@@ -33,7 +33,33 @@
   var openBtn = document.getElementById("sideOpen");
   if (foldBtn) foldBtn.addEventListener("click", function () { setFold(true); });
   if (openBtn) openBtn.addEventListener("click", function () { setFold(false); });
-  try { if (localStorage.getItem(FOLD) === "1") setFold(true); } catch (e) {}
+  /* 手机上侧栏 148px 一摊，390 宽的屏只剩一半给列表，条目挤成两行。
+     手机上默认收起来，要用点心那个「展开」；没点过的人也不用先去关一次。
+     注意：这里只加类，不写存储——免得在手机上自动收起之后，回头用电脑也一直收着。 */
+  function autoFoldPhone() {
+    var pref = null;
+    try { pref = localStorage.getItem(FOLD); } catch (e) {}
+    if (pref === "1") { setFold(true); return; }
+    if (pref === null && window.matchMedia && window.matchMedia("(max-width:620px)").matches) {
+      var homeEl2 = document.getElementById("home");
+      if (homeEl2) homeEl2.classList.add("folded");
+    }
+  }
+  autoFoldPhone();
+
+  /* 点抽屉外面（那层暗色）就收回去 */
+  var homeBox = document.getElementById("home");
+  if (homeBox) homeBox.addEventListener("click", function (e) {
+    if (!window.matchMedia || !window.matchMedia("(max-width:620px)").matches) return;
+    if (e.target === homeBox) setFold(true);
+  });
+
+  /* 手机抽屉：点完文件夹就收回去，不挡着看列表 */
+  document.addEventListener("click", function (e) {
+    if (!window.matchMedia || !window.matchMedia("(max-width:620px)").matches) return;
+    var f = e.target.closest && e.target.closest("[data-folder]");
+    if (f) setFold(true);
+  }, true);
 
   window.HOME2_REFRESH = renderAll;
   /* 从哪个文件夹点「新建」，就建哪种：阅读文件夹里建出来的是阅读错题 */
