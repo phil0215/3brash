@@ -173,6 +173,42 @@ async def main():
         ok("手机错因库没报 JS 错", not errs, errs)
         await ctx.close()
 
+        # ---------- 5c. 错因库：导出、最近时间、深色纸内文字 ----------
+        ctx, pg, errs = await new_page(b)
+        await pg.evaluate("""()=>{const now=Date.now();
+          localStorage.setItem('cuoti:causes:v1', JSON.stringify({
+            'p:2025年12月亚洲A卷':{'粗心问题|读题|题目信息遗漏/看错':{n:2,notes:['第1题漏单位'],t:now-86400000*2}}}));}""")
+        await pg.reload(wait_until="networkidle")
+        await pg.wait_for_timeout(600)
+        await pg.click("#czBtn")
+        await pg.wait_for_timeout(500)
+        await pg.click("#causeRank")
+        await pg.wait_for_timeout(400)
+        rk = await pg.inner_text(".rk-row")
+        ok("排行写了最近一次", "最近" in rk, rk[:40])
+        try:
+            async with pg.expect_download(timeout=15000) as dl:
+                await pg.evaluate("()=>window.CUOTI_EXPORT_CAUSE()")
+            dd = await dl.value
+            pth = "/tmp/cuoti_cause.md"
+            await dd.save_as(pth)
+            body = open(pth, encoding="utf-8").read()
+            ok("错因库能导出 Markdown", body.startswith("# 错因库") and "题目信息遗漏" in body)
+        except Exception as e:
+            ok("错因库能导出 Markdown", False, str(e)[:60])
+        await ctx.close()
+
+        # 深色：纸是白的，纸里的字必须是深的
+        ctx, pg, errs = await new_page(b)
+        await pg.evaluate("()=>localStorage.setItem('cuoti:look:v1', JSON.stringify({theme:'dark'}))")
+        await pg.goto(BASE + "/math/", wait_until="networkidle")
+        await pg.wait_for_timeout(900)
+        lum = await pg.evaluate("""()=>{const e=document.querySelector('.c-draft .c-h > span');
+          if(!e) return 999; const m=getComputedStyle(e).color.match(/\d+/g);
+          return (parseInt(m[0])*0.299 + parseInt(m[1])*0.587 + parseInt(m[2])*0.114);}""")
+        ok("深色下白纸里是深字", lum < 130, round(lum))
+        await ctx.close()
+
         # ---------- 6. 导出 PDF ----------
         ctx, pg, errs = await new_page(b)
         await make_card(pg, "导出冒烟 2025 年 12 月 亚洲 A 卷")
