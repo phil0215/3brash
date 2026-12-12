@@ -1,0 +1,47 @@
+/* ================= 历史版本 ================= */
+.hist-list{display:flex; flex-direction:column; gap:8px; margin:6px 0 4px}
+.hist-item{
+  display:flex; align-items:center; gap:10px;
+  padding:9px 11px;
+  border:1px solid var(--card-line,#eadcc3);
+  border-radius:8px;
+  background:rgba(255,255,255,.5);
+}
+.hist-when{flex:1; min-width:0; font-size:13px; color:var(--ui-fg)}
+.hist-when i{display:block; font-style:normal; font-size:12px; color:var(--ui-muted); margin-top:2px}
+.hist-go{
+  flex:0 0 auto; height:28px; padding:0 12px;
+  border:1px solid rgba(184,140,74,.4); border-radius:8px;
+  background:rgba(184,140,74,.1); color:#8a5f28;
+  font:inherit; font-size:12px; cursor:pointer;
+}
+.hist-go:hover{background:rgba(184,140,74,.18)}
+.hist-empty{font-size:13px; color:var(--ui-muted); padding:10px 0; line-height:1.7}
+html[data-theme="dark"] .hist-item{background:rgba(255,255,255,.04); border-color:#1f1f1f}
+html[data-theme="dark"] .hist-go{color:#9dc0ea; border-color:rgba(184,140,74,.45); background:rgba(184,140,74,.14)}
+@media (prefers-color-scheme: dark){
+  html:not([data-theme="light"]) .hist-item{background:rgba(255,255,255,.04); border-color:#1f1f1f}
+  html:not([data-theme="light"]) .hist-go{color:#9dc0ea; border-color:rgba(184,140,74,.45); background:rgba(184,140,74,.14)}
+}
+
+/* toast 上的动作按钮（撤回） */
+.toast-act{
+  margin-left:10px; padding:3px 10px;
+  border:1px solid rgba(255,255,255,.35); border-radius:8px;
+  background:rgba(255,255,255,.14); color:#fff;
+  font:inherit; font-size:13px; cursor:pointer;
+}
+.toast-act:hover{background:rgba(255,255,255,.24)}
+
+/* ================= 手机端高度兜底 ================= */
+/* 手机浏览器把地址栏算进 100vh，面板会顶出屏幕；有 dvh 就用 dvh */
+@supports (height: 100dvh){
+  .panel{max-height:calc(100dvh - 160px)}
+  .set-panel{max-height:calc(100dvh - 140px)}
+  .cz-panel{max-height:86dvh}
+  .lib-list{max-height:min(62dvh,520px)}
+  @media (max-width:700px){
+    .panel{max-height:calc(100dvh - 130px)}
+  }
+}
+
