@@ -25,7 +25,7 @@
   var ROOT = rootPath().replace(/\/$/, "");
   window.__ROOT = ROOT;
 
-  var BUILD = "2026121309";
+  var BUILD = "2026121310";
   window.__BUILD = BUILD;
 
   try {
@@ -96,8 +96,8 @@
   } catch (e) {}
 })();
 </script>
-<link rel="stylesheet" href="styles.min.css?v=2026121309">
-<link rel="stylesheet" href="print.min.css?v=2026121309">
+<link rel="stylesheet" href="styles.min.css?v=2026121310">
+<link rel="stylesheet" href="print.min.css?v=2026121310">
 <script>
 /* 路由把地址改成 /cuoti/math（没有尾斜杠）后，相对路径会往上多跳一级，
    所以这里在 head 就把导出样式的绝对地址记下来，导出时用这个 */
@@ -403,6 +403,21 @@ window.__PRINT_CSS = (function () {
     </div>
   </div>
   <div class="lib-list" id="libList"></div>
+</div>
+
+<div class="lib-mask" id="trPrevMask" hidden></div>
+<div class="panel panel-wide trprev-panel" id="trPreview" hidden>
+  <div class="lib-head">
+    <h3 id="trPrevTitle">预览</h3>
+    <button class="lib-x" id="trPrevClose" type="button" aria-label="关闭">×</button>
+  </div>
+  <div class="trprev-meta" id="trPrevMeta"></div>
+  <div class="trprev-body" id="trPrevBody"></div>
+  <div class="trprev-foot">
+    <button class="p-btn danger" id="trPrevDel" type="button">彻底删除</button>
+    <span class="fp-sp"></span>
+    <button class="p-btn primary" id="trPrevRestore" type="button">恢复这条</button>
+  </div>
 </div>
 
 <div class="lib-mask" id="czMask" hidden></div>
