@@ -38,10 +38,14 @@ html[data-theme="dark"] .sheet textarea::placeholder{
    纸里就按浅色主题那套来：标题深、说明中灰、彩色标签各自回自己的颜色。 */
 html[data-theme="dark"] .sheet .c-h i{color:#6f6759}
 html[data-theme="dark"] .sheet .c-h > span[class^="t-"]{color:#1f1f1f}
-html[data-theme="dark"] .sheet .c-h > .t-orange{color:#b45309 !important}
-html[data-theme="dark"] .sheet .c-h > .t-red{color:#c53030 !important}
-html[data-theme="dark"] .sheet .c-h > .t-purple{color:#6b46c1 !important}
-html[data-theme="dark"] .sheet .c-h > .t-blue{color:#1b4f9c !important}
+/* 纸永远是白的，纸里的标题就不能跟着主题变色：
+   原来这里把六个卡头分别染成橙/红/紫/蓝，白纸上一眼就是"两个主题打架"。
+   颜色只留在标题前那颗 6px 的小点上。 */
+html[data-theme="dark"] .sheet .c-h > .t-orange,
+html[data-theme="dark"] .sheet .c-h > .t-red,
+html[data-theme="dark"] .sheet .c-h > .t-purple,
+html[data-theme="dark"] .sheet .c-h > .t-blue,
+html[data-theme="dark"] .sheet .c-h > .t-green{color:#1f1f1f !important}
 html[data-theme="dark"] .sheet .slot-empty{color:#6f6a61}
 html[data-theme="dark"] .sheet .c-h > .t-note{color:#6f6759}
 
