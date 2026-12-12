@@ -541,11 +541,15 @@
 <div class="bar">
   <div class="addgrp">
     <button class="btn ghost" id="addBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg><span>添加</span></button>
-    <input class="count" id="pageCount" type="number" min="1" max="999" value="1" inputmode="numeric" aria-label="一次添加几张">
-    <span class="countunit">张</span>
+    <span class="cntwrap">
+      <input class="count" id="pageCount" type="number" min="1" max="999" value="1" inputmode="numeric" aria-label="一次添加几张">
+      <span class="countunit" aria-hidden="true">张</span>
+    </span>
   </div>
-  <button class="btn ghost" id="importBtn" type="button" aria-expanded="false" aria-controls="importPanel">导入</button>
-  <button class="btn ghost bar-desmos" id="barDesmos" type="button">Desmos</button>
+  <div class="bar-tools">
+    <button class="btn ghost" id="importBtn" type="button" aria-expanded="false" aria-controls="importPanel">导入</button>
+    <button class="btn ghost bar-desmos" id="barDesmos" type="button">Desmos</button>
+  </div>
   <button class="btn ghost bar-danger" id="clearBtn" type="button">清空</button>
   <div class="bar-sep" aria-hidden="true"></div>
   <button class="btn save" id="saveBtn" type="button">保存</button>
