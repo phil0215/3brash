@@ -1,0 +1,52 @@
+
+<!-- 放大写：把一格放成一整块画布 -->
+<div class="ink-mask" id="inkMask" hidden></div>
+
+<div class="ink-panel" id="inkPanel" hidden>
+  <div class="ik-bar">
+    <div class="ik-left">
+      <button class="ik-tool ik-pen on" id="ikPen" type="button" title="笔">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l.9-3.6L15.6 5.7a2 2 0 0 1 2.8 0l.9.9a2 2 0 0 1 0 2.8L8.6 20.1 5 21z" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round"/><path d="M14.2 7.1l3.7 3.7" stroke="currentColor" stroke-width="1.4"/></svg>
+      </button>
+      <button class="ik-tool ik-era" id="ikEra" type="button" title="橡皮擦">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.6 4.4 4.9 14.1a1.9 1.9 0 0 0 0 2.7l2.3 2.3c.7.7 1.9.7 2.7 0l9.7-9.7-4.9-4.9z" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round"/><path d="M9.2 9.8l4.9 4.9" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
+      </button>
+      <span class="ik-sep"></span>
+      <span class="ik-dots" id="ikDots">
+        <button class="cd cd-ink on" type="button" data-bigc="ink" style="--cd:#1f1f1e" title="黑笔"></button>
+        <button class="cd cd-blue" type="button" data-bigc="blue" style="--cd:#2b5cab" title="蓝笔"></button>
+        <button class="cd cd-red" type="button" data-bigc="red" style="--cd:#c8453c" title="红笔"></button>
+      </span>
+      <span class="ik-sep"></span>
+      <span class="ik-sizes" id="ikSizes">
+        <button class="wdot w1" type="button" data-bigw="1" title="细笔"><i></i></button>
+        <button class="wdot w2 on" type="button" data-bigw="2" title="中笔"><i></i></button>
+        <button class="wdot w3" type="button" data-bigw="3" title="粗笔"><i></i></button>
+      </span>
+    </div>
+    <div class="ik-right">
+      <button class="ik-tool" id="ikUndo" type="button" title="撤销">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4.5 11.5 9 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.8 11.5h8.4a5.2 5.2 0 0 1 0 10.4H9.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+      <button class="ik-tool" id="ikRedo" type="button" title="重做">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 7l4.5 4.5L15 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.2 11.5H10.8a5.2 5.2 0 0 0 0 10.4h3.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+      <button class="ik-close" id="ikDone" type="button">完成</button>
+    </div>
+  </div>
+  <div class="ik-stage" id="ikStage"><canvas id="inkBig"></canvas></div>
+</div>
+
+<div class="splith" id="splitBar" title="拖我调比例"></div>
+<div class="dragshield" id="dragShield"></div>
+
+<div class="dpane" id="desmosPane">
+  <div class="d-head">
+    <span class="d-title">Desmos</span>
+    <div class="d-acts">
+      <a class="d-link" href="https://www.desmos.com/testing/collegeboard/graphing?lang=en" target="_blank" rel="noopener">新窗口打开</a>
+      <button class="d-x" id="desmosClose" type="button">关闭</button>
+    </div>
+  </div>
+  <iframe id="desmosFrame" src="about:blank" title="Desmos 图形计算器" allow="fullscreen; clipboard-write"></iframe>
+</div>
