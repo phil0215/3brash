@@ -48,5 +48,4 @@
 }
 
 /* 错因库的「‹ 首页」跟编辑页那个对齐，别差这四像素 */
-#causePanel .fp-head{padding-left:18px}
-#causePanel .fp-back{margin-left:0; padding-left:0}
+#causePanel .fp-back{margin-left:-4px}
