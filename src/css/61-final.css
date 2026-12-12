@@ -178,3 +178,125 @@ html[data-theme="dark"] .trprev-foot{border-color:#2a2a2a}
 .fold-more:hover{background:rgba(0,0,0,.07)}
 .fold-more{color:#9c9488 !important}
 .fold-more:hover{color:#3b342b !important}
+.tp-imgs img.tp-ink{border-color:#ddd3be; background:#fff}
+.np-tip{margin:18px 2px 0; font-size:12px; line-height:1.75; color:#a29a8c; max-width:230px}
+
+/* ---------------- 首页 v2 深色 ----------------
+   之前只给老的 .home/.tile 写了深色，v2 这套全是硬编码浅色，
+   切深色时首页纹丝不动——等于开关坏了。这里补齐。 */
+html[data-theme="dark"]{
+  --dk-page:#15120e; --dk-side:#181510; --dk-line:rgba(255,255,255,.09);
+  --dk-fg:#e9e2d6; --dk-fg2:#b5ab98; --dk-muted:#8b8172; --dk-hover:rgba(255,255,255,.06);
+}
+html[data-theme="dark"] .home2,html[data-theme="dark"] .main2{background:var(--dk-page)}
+html[data-theme="dark"] .side{background:var(--dk-side); border-right-color:var(--dk-line)}
+html[data-theme="dark"] .side-mark{background:#e9e2d6; color:#1a1613}
+html[data-theme="dark"] .side-words b{color:var(--dk-fg)}
+html[data-theme="dark"] .side-words i,html[data-theme="dark"] .side-lab{color:var(--dk-muted)}
+html[data-theme="dark"] .fitem{color:#cdc4b4}
+html[data-theme="dark"] .fitem:hover,html[data-theme="dark"] .side-row:hover,
+html[data-theme="dark"] .side-add:hover,html[data-theme="dark"] .side-ico:hover,
+html[data-theme="dark"] .side-txt:hover{background:var(--dk-hover)}
+html[data-theme="dark"] .fitem.on{background:rgba(232,169,127,.13); color:#e8a97f}
+html[data-theme="dark"] .side-row{color:var(--dk-fg2)}
+html[data-theme="dark"] .side-row i{color:var(--dk-muted)}
+html[data-theme="dark"] .side-row i.has,html[data-theme="dark"] .side-add:hover,
+html[data-theme="dark"] .side-txt:hover{color:#e8a97f}
+html[data-theme="dark"] .side-add,html[data-theme="dark"] .side-ico,html[data-theme="dark"] .side-txt{color:var(--dk-fg2)}
+html[data-theme="dark"] .side-foot{border-top-color:var(--dk-line)}
+html[data-theme="dark"] .side-fold{color:#7d7466}
+html[data-theme="dark"] .side-fold:hover{background:var(--dk-hover); color:var(--dk-fg)}
+html[data-theme="dark"] .side-search input{background:#1d1913; border-color:#2a251d; color:var(--dk-fg)}
+html[data-theme="dark"] .side-search input::placeholder{color:#6f6759}
+html[data-theme="dark"] .side-open{background:#1d1913; border-color:#2a251d; color:var(--dk-fg2)}
+html[data-theme="dark"] .m2-head h2{color:var(--dk-fg)}
+html[data-theme="dark"] .m2-head span{color:var(--dk-muted)}
+html[data-theme="dark"] .m2-empty b{color:var(--dk-fg2)}
+html[data-theme="dark"] .m2-empty span{color:var(--dk-muted)}
+html[data-theme="dark"] .m2-empty-btn{background:#1d1913; border-color:#2a251d; color:var(--dk-fg)}
+html[data-theme="dark"] .m2-empty-btn:hover{background:#241f18}
+html[data-theme="dark"] .mitem:hover{background:var(--dk-hover)}
+html[data-theme="dark"] .mitem+.mitem{border-top-color:var(--dk-line)}
+html[data-theme="dark"] .mmain b{color:var(--dk-fg)}
+html[data-theme="dark"] .mmain i,html[data-theme="dark"] .msnip{color:var(--dk-muted)}
+html[data-theme="dark"] .mopen{color:#dfa07a}
+html[data-theme="dark"] .mopen:hover{background:rgba(255,255,255,.09)}
+html[data-theme="dark"] .mdel{color:#7d7466}
+html[data-theme="dark"] .mdel:hover{background:rgba(255,255,255,.1); color:#e0836a}
+html[data-theme="dark"] .fabplus{background:#e9e2d6; color:#1a1613}
+html[data-theme="dark"] .fabplus:hover{background:#fff}
+html[data-theme="dark"] .mitem mark{background:rgba(232,169,127,.22); color:#f0c9a6}
+
+/* 53-plain.css 那层全是 !important 的白，深色要被它压回来，只能同等 !important */
+html[data-theme="dark"] .home2,html[data-theme="dark"] .main2{background:#15120e !important}
+html[data-theme="dark"] .side{background:#181510 !important; border-right-color:rgba(255,255,255,.09) !important}
+html[data-theme="dark"] .side-mark{background:#e9e2d6 !important; color:#1a1613 !important}
+html[data-theme="dark"] .side-foot{border-top-color:rgba(255,255,255,.09) !important}
+html[data-theme="dark"] .side-words b{color:#e9e2d6 !important}
+html[data-theme="dark"] .side-words i,html[data-theme="dark"] .side-lab,html[data-theme="dark"] .fitem i{color:#8b8172 !important}
+html[data-theme="dark"] .fitem{color:#cdc4b4 !important}
+html[data-theme="dark"] .fitem:hover{background:rgba(255,255,255,.06) !important}
+html[data-theme="dark"] .fitem.on{background:rgba(232,169,127,.13) !important; color:#e8a97f !important}
+html[data-theme="dark"] .side-row{color:#b5ab98 !important}
+html[data-theme="dark"] .side-row:hover,html[data-theme="dark"] .side-add:hover,
+html[data-theme="dark"] .side-ico:hover,html[data-theme="dark"] .side-txt:hover{background:rgba(255,255,255,.06) !important}
+html[data-theme="dark"] .side-add{color:#8b8172 !important}
+html[data-theme="dark"] .m2-empty,html[data-theme="dark"] .m2-empty b{color:#b5ab98 !important}
+html[data-theme="dark"] #stage > .rail{background:#181510 !important; border-right-color:rgba(255,255,255,.09) !important}
+html[data-theme="dark"] #rail .backbtn:hover,html[data-theme="dark"] #rail .setbtn:hover{background:rgba(255,255,255,.07) !important}
+html[data-theme="dark"] #rail .bar .btn:hover{background:rgba(255,255,255,.07) !important}
+html[data-theme="dark"] #rail .bar .btn.save{background:#241f18 !important; border-color:#3a332a !important}
+html[data-theme="dark"] #rail .bar .btn.primary{background:#e9e2d6 !important; color:#1a1613 !important}
+html[data-theme="dark"] .doc-sync{background:#241f18 !important; color:#b5ab98 !important}
+html[data-theme="dark"] .side-txt,html[data-theme="dark"] .side-ico{color:#b5ab98 !important}
+html[data-theme="dark"] .side-foot *{color:#9a9080}
+html[data-theme="dark"] .m2-head span{color:#8b8172 !important}
+
+/* 新建面板 / 卷子浮层：深色补齐（这块之前完全没写深色，标题白字压在白底上） */
+html[data-theme="dark"] .panel.new-panel,html[data-theme="dark"] .panel.full-panel.new-panel{
+  background:#1b1712 !important; border-color:rgba(255,255,255,.14) !important;
+  box-shadow:0 40px 90px -46px rgba(0,0,0,.75), 0 0 0 100vmax rgba(0,0,0,.55) !important}
+html[data-theme="dark"] .new-panel .fp-head{border-bottom-color:rgba(255,255,255,.08) !important}
+html[data-theme="dark"] .new-panel .fp-head h3{color:#e9e2d6 !important}
+html[data-theme="dark"] .new-panel .fp-x{color:#8b8172 !important}
+html[data-theme="dark"] .new-panel .fp-x:hover{background:rgba(255,255,255,.08) !important; color:#e9e2d6 !important}
+html[data-theme="dark"] .np-left{background:#1b1712 !important; border-right-color:rgba(255,255,255,.08) !important}
+html[data-theme="dark"] .np-lab{color:#8b8172 !important}
+html[data-theme="dark"] .np-in{background:#221d16 !important; border-color:#332c23 !important; color:#e9e2d6 !important}
+html[data-theme="dark"] .np-in::placeholder{color:#6f6759 !important}
+html[data-theme="dark"] .np-ro{background:#201b15 !important; border-color:#332c23 !important; color:#b5ab98 !important}
+html[data-theme="dark"] .ntpl{background:#221d16 !important; border-color:#332c23 !important}
+html[data-theme="dark"] .ntpl b{color:#d8d0c2 !important}
+html[data-theme="dark"] .ntpl.on{border-color:#c98a63 !important; box-shadow:0 0 0 2px rgba(201,138,99,.24) !important}
+html[data-theme="dark"] .ntpl-paper{background:#2a241c !important; border-color:#3a332a !important}
+html[data-theme="dark"] .ntpl-paper i{background:#4a4136 !important}
+html[data-theme="dark"] .np-tip{color:#8b8172 !important}
+html[data-theme="dark"] .new-panel .fp-foot{background:#1b1712 !important; border-top-color:rgba(255,255,255,.08) !important}
+html[data-theme="dark"] .p-btn{background:#221d16 !important; border-color:#332c23 !important; color:#d8d0c2 !important}
+html[data-theme="dark"] .p-btn:hover{background:#2a241c !important}
+html[data-theme="dark"] .p-btn.primary{background:#e9e2d6 !important; border-color:#e9e2d6 !important; color:#1a1613 !important}
+html[data-theme="dark"] .p-btn.primary:hover{background:#fff !important}
+html[data-theme="dark"] .np-pick{color:#8b8172 !important}
+html[data-theme="dark"] .np-pick:hover{background:rgba(255,255,255,.08) !important; color:#e9e2d6 !important}
+html[data-theme="dark"] .pp-pop{background:#1e1a15 !important; border-color:#332c23 !important; box-shadow:0 14px 38px rgba(0,0,0,.6) !important}
+html[data-theme="dark"] .pp-row > span{color:#7d7466 !important}
+html[data-theme="dark"] .pp-c{background:#221d16 !important; border-color:#332c23 !important; color:#cdc4b4 !important}
+html[data-theme="dark"] .pp-c:hover{background:#2a241c !important}
+html[data-theme="dark"] .pp-c.on{background:#e9e2d6 !important; border-color:#e9e2d6 !important; color:#1a1613 !important}
+html[data-theme="dark"] .pp-sel{background:#221d16 !important; border-color:#332c23 !important; color:#cdc4b4 !important}
+html[data-theme="dark"] .pp-foot{border-top-color:rgba(255,255,255,.08) !important}
+html[data-theme="dark"] .pp-foot b{color:#e9e2d6 !important}
+html[data-theme="dark"] .pp-ok{background:#e9e2d6 !important; color:#1a1613 !important}
+html[data-theme="dark"] .new-panel .np-right{background:#1b1712 !important}
+html[data-theme="dark"] .new-panel .np-left{background:#1b1712 !important; border-right-color:rgba(255,255,255,.08) !important}
+/* 面板高度跟着内容走：原来死钉 740，底下空出一大片 */
+.panel.full-panel.new-panel{height:auto !important; max-height:min(700px,calc(100vh - 48px)) !important}
+html[data-theme="dark"] .new-panel .fp-head{background:#1b1712 !important; border-bottom-color:rgba(255,255,255,.08) !important}
+html[data-theme="dark"] .new-panel .fp-head h3{color:#e9e2d6 !important}
+html[data-theme="dark"] .new-panel .fp-x{color:#8b8172 !important}
+html[data-theme="dark"] .fold-menu{background:#1e1a15 !important; border-color:#332c23 !important; box-shadow:0 10px 30px rgba(0,0,0,.6) !important}
+html[data-theme="dark"] .fm-i{color:#d8d0c2 !important}
+html[data-theme="dark"] .fm-i:hover{background:rgba(255,255,255,.08) !important}
+html[data-theme="dark"] .fm-lab{color:#7d7466 !important}
+html[data-theme="dark"] .fm-c.on{box-shadow:0 0 0 2px #1e1a15, 0 0 0 3px #6b6154 !important}
+html[data-theme="dark"] .fold-more:hover{background:rgba(255,255,255,.1) !important; color:#e9e2d6 !important}
