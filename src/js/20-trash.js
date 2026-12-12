@@ -80,24 +80,30 @@
     renderLib();
   }
 
+  /* 真正把一条挪进回收站。silent=true 给「重做」用，不再弹提示也不再压撤回栈 */
+  function trashTake(e, idx, data, silent) {
+    if (!e) return;
+    if (!silent) undoPush({ kind: "del", index: idx, item: e, data: data, text: "删掉「" + (e.title || "未命名") + "」" });
+    trashPut({
+      id: e.id, mode: e.mode, title: e.title || "", tag: e.tag || "",
+      pc: e.pc || (data && data.cards ? data.cards.length : 0),
+      deletedAt: Date.now()
+    }, data);
+    lib.items = lib.items.filter(function (x) { return x.id !== e.id; });
+    if (CURID === e.id) { CURID = null; }
+    if (_itId === e.id) { _itId = null; }
+    kvDel(itemKey(e.id)).catch(function () {});
+    saveLib(true);
+    renderLib();
+  }
+
   async function delEntry(id) {
     var e = entryOf(id);
     if (!e) return;
     if (!(await ask("删掉「" + (e.title || "未命名") + "」？\n会先进回收站，10 天内都能找回。"))) return;
     var idx = lib.items.indexOf(e);
     var go = function (data) {
-      undoPush({ kind: "del", index: idx, item: e, data: data, text: "删掉「" + (e.title || "未命名") + "」" });
-      trashPut({
-        id: e.id, mode: e.mode, title: e.title || "", tag: e.tag || "",
-        pc: e.pc || (data && data.cards ? data.cards.length : 0),
-        deletedAt: Date.now()
-      }, data);
-      lib.items = lib.items.filter(function (x) { return x.id !== id; });
-      if (CURID === id) { CURID = null; }
-      if (_itId === id) { _itId = null; }
-      kvDel(itemKey(id)).catch(function () {});
-      saveLib(true);
-      renderLib();
+      trashTake(e, idx, data, false);
       toast("已放进回收站，10 天内可找回", 5000, "撤回", undoLast);
     };
     if (e.data) go(e.data);
@@ -305,6 +311,14 @@
       (imgs[k] || []).forEach(function (src) {
         th += '<img src="' + src + '" alt="">';
       });
+    });
+    /* 手写墨迹是单独存的 PNG，别漏掉——不然写满字的题在预览里像空白 */
+    var ink = c.ink || {};
+    Object.keys(ink).forEach(function (k) {
+      var v = ink[k];
+      if (typeof v === "string" && v.slice(0, 5) === "data:") {
+        th += '<img class="tp-ink" src="' + v + '" alt="">';
+      }
     });
     if (th) out += '<div class="tp-imgs">' + th + "</div>";
 
