@@ -80,7 +80,10 @@
     }).join("");
     POP.hidden = false;
     var r = input.getBoundingClientRect();
-    var h = Math.min(POP.scrollHeight || 300, 320);
+    /* 可视区已经很矮（键盘占了一半）时，320 高度的弹层塞不进去，
+       先按可用空间压一下，别让它一半在键盘后面 */
+    var avail = (window.visualViewport ? window.visualViewport.height : window.innerHeight) - 24;
+    var h = Math.min(POP.scrollHeight || 300, 320, Math.max(150, avail - 56));
     /* 手机上软键盘弹起来时 innerHeight 不变（还是整屏高），
        下拉会贴到键盘底下、看不见。visualViewport 才是真正还能看见的那块。 */
     var vv = window.visualViewport;
@@ -88,6 +91,7 @@
     var vw = vv ? vv.width + vv.offsetLeft : window.innerWidth;
     var top = r.bottom + 6;
     if (top + h > vh - 8) top = Math.max(8, r.top - h - 6);
+    if (top + h > vh - 8) top = Math.max(8, vh - 8 - h);
     POP.style.left = Math.max(8, Math.min(r.left, vw - 340)) + "px";
     POP.style.top = top + "px";
     POP.style.width = Math.max(r.width, 320) + "px";
