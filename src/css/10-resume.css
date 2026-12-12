@@ -1,0 +1,94 @@
+/* ================= 继续上次的草稿 ================= */
+
+.resume{
+  width:fit-content;
+  max-width:calc(100vw - 36px);
+  margin:0 auto 14px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  height:44px;
+  padding:0 8px 0 15px;
+  border:1px solid rgba(128,128,128,.2);
+  border-radius:12px;
+  background:rgba(255,255,255,.86);
+  -webkit-backdrop-filter:blur(14px);
+  backdrop-filter:blur(14px);
+  box-shadow:0 2px 10px rgba(30,25,15,.06);
+  font-size:13px;
+  color:var(--ui-fg);
+  white-space:nowrap;
+}
+.resume[hidden]{display:none}
+.r-txt{color:var(--ui-muted)}
+.r-txt b{color:var(--ui-fg); font-weight:600}
+.r-go{
+  border:0;
+  background:#1a1a1a;
+  color:#fff;
+  font:inherit;
+  font-size:13px;
+  padding:6px 13px;
+  border-radius:8px;
+  cursor:pointer;
+}
+.r-drop{
+  border:0;
+  background:transparent;
+  color:var(--ui-muted);
+  font:inherit;
+  font-size:13px;
+  padding:6px 10px;
+  border-radius:8px;
+  cursor:pointer;
+}
+.r-drop:hover{background:#f3f1ec; color:var(--ui-fg)}
+
+/* 跟随系统（用户没强制选浅色时生效） */
+@media (prefers-color-scheme: dark){
+  html:not([data-theme="light"]) .resume{background:rgba(32,27,21,.92)}
+  html:not([data-theme="light"]) .r-go{background:#ece6db; color:#1f1f1f}
+}
+/* 用户手动选了深色 */
+html[data-theme="dark"] .resume{background:rgba(32,27,21,.92)}
+html[data-theme="dark"] .r-go{background:#ece6db; color:#1f1f1f}
+
+
+
+.p-note{
+  margin-top:10px;
+  padding-top:10px;
+  border-top:1px solid #f1eee7;
+  font-size:12px;
+  color:#8b8172;
+  line-height:1.65;
+}
+.sw-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  font-size:13px;
+  color:#1f1f1f;
+  cursor:pointer;
+}
+.sw-row input{
+  width:34px;
+  height:19px;
+  margin:0;
+  flex:none;
+  accent-color:#b45309;
+  cursor:pointer;
+}
+
+body.split-narrow .cols{flex-direction:column}
+body.split-narrow .col.left, body.split-narrow .col.right{flex:1 1 auto}
+body.split-narrow .checks{grid-template-columns:repeat(2, minmax(0, 1fr))}
+body.split-narrow .slot{min-height:160px}
+body.split-narrow .doc-head{gap:20px}
+body.split-narrow .bar .btn{padding:11px 13px}
+body.split-narrow .bar .btn.primary{min-width:0; flex:1.3}
+
+body.split .panel{max-width:calc(var(--split-w) - 36px)}
+body.splitv .panel{max-height:calc(var(--split-h) - 110px)}
+
