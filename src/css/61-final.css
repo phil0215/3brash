@@ -324,3 +324,57 @@ html[data-theme="dark"] .fold-more:hover{background:rgba(255,255,255,.1) !import
 }
 html[data-theme="dark"] .title-input::placeholder{color:rgba(233,226,214,.34)}
 html[data-theme="dark"] .title-input{background:rgba(28,28,30,.78); color:#ece6db}
+
+/* 列表行右边那个「⋯」：跟删除的尺寸一致，不抢「打开」 */
+.mmore{width:28px; height:28px; padding:0; border:0; background:transparent; border-radius:8px;
+  display:grid; place-items:center; cursor:pointer; color:#b9ad99; flex:0 0 auto}
+.mmore svg{width:16px; height:16px; fill:currentColor}
+.mmore:hover{background:rgba(0,0,0,.08); color:#1f1f1f}
+html[data-theme="dark"] .mmore{color:#7d7466}
+html[data-theme="dark"] .mmore:hover{background:rgba(255,255,255,.1); color:#e9e2d6}
+
+/* 两个小菜单共用：分隔线、当前项、危险项、色点 */
+.fm-sep{height:1px; margin:6px 4px; background:#ececec}
+html[data-theme="dark"] .fm-sep{background:rgba(255,255,255,.09)}
+.fm-i{display:flex; align-items:center; gap:8px}
+.fm-i.on{color:#8f4f34; font-weight:600; cursor:default}
+.fm-i[disabled]{cursor:default; opacity:.55}
+.fm-i.danger{color:#b0543a}
+.fm-i.danger:hover{background:#fbeeea}
+html[data-theme="dark"] .fm-i.danger{color:#e0836a}
+html[data-theme="dark"] .fm-i.danger:hover{background:rgba(224,131,106,.14)}
+html[data-theme="dark"] .fm-i.on{color:#e8a97f}
+.fm-dot{width:9px; height:9px; border-radius:50%; flex:0 0 auto}
+.imenu{width:190px; min-width:190px}
+.m2-empty-btn{display:inline-flex; align-items:center; gap:6px}
+.m2-empty-btn svg{width:15px; height:15px}
+
+/* 手机：侧栏 172px 占掉 390 的一半，标题全折行 —— 收到 148 并压字号 */
+@media screen and (max-width:560px){
+  .side{flex:0 0 148px !important; width:148px !important}
+  .side-brand{padding:14px 10px 10px; gap:8px}
+  .side-mark{width:30px; height:30px; font-size:13px; border-radius:9px}
+  .side-words b{font-size:13px}
+  .side-words i{font-size:10px; margin-top:1px; display:none}
+  .side-search{padding:0 8px 8px}
+  .side-search input{font-size:12px; padding:6px 8px}
+  .side-scroll{padding:2px 6px 10px}
+  .side-lab{font-size:10px; padding:6px 6px 4px}
+  .fitem{font-size:12.5px; padding:8px 6px; gap:6px}
+  .fitem i{display:none}
+  .side-row{font-size:12px; padding:8px 6px; gap:6px}
+  .side-row i{max-width:52px; font-size:10.5px}
+  .side-add{font-size:12px; padding:7px 6px}
+  .side-foot{padding:8px 8px 10px; gap:4px; flex-wrap:wrap}
+  .side-txt{font-size:12px; padding:6px 6px}
+  .side-ico{width:30px; height:30px}
+  .m2-head{padding:16px 14px 4px}
+  .m2-head h2{font-size:18px}
+  .m2-head h2::before{width:7px; height:7px; margin-right:7px}
+  .m2-body{padding:2px 10px 96px}
+  .m2-empty{padding:16vh 12px 0}
+  .fabplus{right:18px; bottom:20px; width:50px; height:50px}
+}
+@media screen and (max-width:560px){
+  .side-copy{font-size:10px; line-height:1.5; padding-left:2px}
+}
