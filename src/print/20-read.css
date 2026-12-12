@@ -1,0 +1,67 @@
+/* ---------- 字号系数 ---------- */
+
+.doc{font-size:calc(9.5pt * var(--fs,1))}
+.doc .doc-head{font-size:calc(11.5pt * var(--fs,1))}
+.doc .c-h{font-size:calc(9pt * var(--fs,1))}
+.doc .t-note{font-size:calc(8pt * var(--fs,1))}
+.doc .ph{font-size:calc(8.5pt * var(--fs,1))}
+.doc .ck{font-size:calc(8.5pt * var(--fs,1))}
+.doc .other{font-size:calc(8.5pt * var(--fs,1))}
+.doc .val-box{font-size:calc(9.5pt * var(--fs,1))}
+.doc .c-answer .c-h{font-size:calc(9.5pt * var(--fs,1))}
+.doc .c-answer .val-box{font-size:calc(10pt * var(--fs,1))}
+
+/* ---------- 阅读错题本 ---------- */
+
+.doc .col.left .c-board{flex:1.7 1 0; display:flex; flex-direction:column}
+.doc .col.left .c-board > .c-b{flex:1; min-height:0; position:relative}
+
+.doc .col.left .c-sol{flex:1.25 1 0}
+.doc .col.left .c-blank{flex:1 1 0}
+
+.doc .col.right .c-cod,
+.doc .col.right .c-improve,
+.doc .col.right .c-trans,
+.doc .col.right .c-right,
+.doc .col.right .c-wrongopt,
+.doc .col.right .c-vocab{
+  flex:1 1 0;
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+}
+.doc .col.right .c > .c-b{flex:1; min-height:0; display:flex}
+.doc .col.right .c-improve .val-box,
+.doc .col.right .c-cod .val-box,
+.doc .col.right .c-trans .val-box,
+.doc .col.right .c-right .val-box,
+.doc .col.right .c-wrongopt .val-box,
+.doc .col.right .c-vocab .val-box{flex:1; min-height:0; padding:1.6mm 2.5mm}
+
+
+
+/* ---------- 按内容裁高（普通导出用；空白模板不受影响） ---------- */
+
+.doc.natural .sheet{min-height:0}
+.doc.natural .cols{flex:0 0 auto; align-items:flex-start}
+.doc.natural .col.left .c,
+.doc.natural .col.right .c{flex:0 0 auto}
+
+/* 没贴图的格子压成一条窄带，别留大片空 */
+.doc.natural .c-b:has(.ph){min-height:14mm}
+/* 贴了图：高度跟着图走 */
+.doc.natural .c-b:has(.imgs){position:static; overflow:visible}
+.doc.natural .c-b:has(.imgs) .imgs{position:static; display:flex; padding:1mm 0}
+.doc.natural .c-b:has(.imgs) .imgs img{max-height:110mm; max-width:100%; width:auto}
+/* 空白字段只留标题那一行，不留空盒子 */
+.doc.natural .val-box{min-height:13mm}
+.doc.natural .val-box.empty{display:none}
+.doc.natural .c-b{min-height:0}
+.doc.natural .c-sol{display:block}
+.doc.natural .c-sol > .c-b{display:block; position:static}
+.doc.natural .c-sol .val-box{flex:0 0 auto}
+.doc.natural .col.right .c,
+.doc.natural .col.right .c > .c-b,
+.doc.natural .col.right .val-box{flex:0 0 auto}
+
+
