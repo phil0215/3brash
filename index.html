@@ -25,7 +25,7 @@
   var ROOT = rootPath().replace(/\/$/, "");
   window.__ROOT = ROOT;
 
-  var BUILD = "2026121342";
+  var BUILD = "2026121343";
   window.__BUILD = BUILD;
 
   try {
@@ -96,8 +96,8 @@
   } catch (e) {}
 })();
 </script>
-<link rel="stylesheet" href="styles.min.css?v=2026121342">
-<link rel="stylesheet" href="print.min.css?v=2026121342">
+<link rel="stylesheet" href="styles.min.css?v=2026121343">
+<link rel="stylesheet" href="print.min.css?v=2026121343">
 <script>
 /* 路由把地址改成 /cuoti/math（没有尾斜杠）后，相对路径会往上多跳一级，
    所以这里在 head 就把导出样式的绝对地址记下来，导出时用这个 */
@@ -721,10 +721,8 @@ window.__PRINT_CSS = (function () {
 <div class="bar">
   <div class="addgrp">
     <button class="btn ghost" id="addBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg><span>添加</span></button>
-    <span class="cntwrap">
-      <input class="count" id="pageCount" type="number" min="1" max="999" value="1" inputmode="numeric" aria-label="一次添加几张">
-      <span class="countunit" aria-hidden="true">张</span>
-    </span>
+    <input class="count" id="pageCount" type="number" min="1" max="999" value="1" inputmode="numeric" aria-label="一次添加几张">
+    <span class="countunit" aria-hidden="true">张</span>
   </div>
   <div class="bar-tools">
     <button class="btn ghost" id="importBtn" type="button" aria-expanded="false" aria-controls="importPanel">导入</button>
@@ -806,7 +804,7 @@ window.__PRINT_CSS = (function () {
 
 <input type="file" id="fileInput" accept="image/*" multiple hidden>
 
-<script src="config.min.js?v=2026121342"></script>
-<script id="appjs" src="app.min.js?v=2026121342" onerror="window.__appFail()"></script>
+<script src="config.min.js?v=2026121343"></script>
+<script id="appjs" src="app.min.js?v=2026121343" onerror="window.__appFail()"></script>
 </body>
 </html>
