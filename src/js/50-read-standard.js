@@ -73,7 +73,7 @@
     if (on) renderCauseStats();
   }
 
-  if (czBtn) czBtn.addEventListener("click", function () { if (window.openCausePanel) window.openCausePanel(); else openCz(true); });
+  if (czBtn) czBtn.addEventListener("click", function () { if (window.openCausePanel) window.openCausePanel(true); else openCz(true); });
   if (czMask) czMask.addEventListener("click", function () { openCz(false); });
   if (document.getElementById("czClose")) {
     document.getElementById("czClose").addEventListener("click", function () { openCz(false); });
