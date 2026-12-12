@@ -1,0 +1,77 @@
+/* ================= 设置面板 ================= */
+.p-head-r{display:flex; align-items:center; gap:2px}
+.p-gear{
+  width:28px; height:28px; padding:0;
+  border:0; border-radius:8px;
+  background:transparent; color:#6f6a61;
+  display:inline-flex; align-items:center; justify-content:center;
+  cursor:pointer;
+}
+.p-gear svg{width:16px; height:16px}
+.p-gear:hover{background:#f4f2ee; color:#1f1f1f}
+html[data-theme="dark"] .p-gear{color:#8b8172}
+html[data-theme="dark"] .p-gear:hover{background:rgba(255,255,255,.08); color:#e8e5e0}
+
+.set-panel{top:50%; max-height:min(84vh,780px)}
+
+.bg-row{gap:8px}
+.bg-sw{
+  width:30px; height:30px; padding:0; border-radius:50%;
+  border:1px solid rgba(0,0,0,.10); cursor:pointer;
+  position:relative;
+}
+.bg-sw.on{box-shadow:0 0 0 2px var(--ui-fg,#1a1a1a), 0 0 0 2px transparent}
+.bg-sw.on::after{
+  content:""; position:absolute; inset:auto; left:50%; top:50%;
+  width:6px; height:6px; margin:-3px 0 0 -3px; border-radius:50%;
+  background:rgba(0,0,0,.55);
+}
+
+.home-dot{opacity:.4; font-size:12px}
+
+/* 面板在深色下的样子 */
+@media (prefers-color-scheme: dark){
+html:not([data-theme="light"]) .panel{background:#1c1b19;border-color:#1f1f1f;color:#e9e6e1;box-shadow:0 18px 44px rgba(0,0,0,.55),0 1px 2px rgba(0,0,0,.4)}
+html:not([data-theme="light"]) .p-head b{color:#efece7}
+html:not([data-theme="light"]) .p-x{color:#6f6a61}
+html:not([data-theme="light"]) .p-x:hover{background:rgba(255,255,255,.08);color:#f2efea}
+html:not([data-theme="light"]) .p-label{color:#a09a8e}
+html:not([data-theme="light"]) .p-val{color:#6f6a61}
+html:not([data-theme="light"]) .p-tip{color:#6f6a61}
+html:not([data-theme="light"]) .p-note{color:#6f6a61}
+html:not([data-theme="light"]) .p-sec{border-top-color:#1f1f1f}
+html:not([data-theme="light"]) .tpl{background:#26241f;border-color:#1f1f1f;color:#ded9d1}
+html:not([data-theme="light"]) .tpl.on{border-color:#8a7752;background:#33302a;color:#f6efdf}
+html:not([data-theme="light"]) .opt{background:#26241f;border-color:#1f1f1f;color:#ded9d1}
+html:not([data-theme="light"]) .opt.on{background:#3a352b;border-color:#8a7752;color:#f4ecdc}
+html:not([data-theme="light"]) .p-btn{background:#2a2823;border-color:#1f1f1f;color:#e4e0d9}
+html:not([data-theme="light"]) .p-btn:hover{background:#33302a;border-color:#4a4336}
+html:not([data-theme="light"]) .sw-row span{color:#ded9d1}
+html:not([data-theme="light"]) .store-bar{background:#2b2925}
+html:not([data-theme="light"]) .lib-tab{background:#26241f;border-color:#1f1f1f;color:#a09a8e}
+html:not([data-theme="light"]) .lib-tab.on{background:#3a352b;border-color:#8a7752;color:#f4ecdc}
+html:not([data-theme="light"]) .cz-cell input, html:not([data-theme="light"]) .cz-cell select{background:#26241f;border-color:#1f1f1f;color:#e6e2db}
+}
+html[data-theme="dark"] .panel{background:#1c1b19;border-color:#1f1f1f;color:#e9e6e1;box-shadow:0 18px 44px rgba(0,0,0,.55),0 1px 2px rgba(0,0,0,.4)}
+html[data-theme="dark"] .p-head b{color:#efece7}
+html[data-theme="dark"] .p-x{color:#6f6a61}
+html[data-theme="dark"] .p-x:hover{background:rgba(255,255,255,.08);color:#f2efea}
+html[data-theme="dark"] .p-label{color:#a09a8e}
+html[data-theme="dark"] .p-val{color:#6f6a61}
+html[data-theme="dark"] .p-tip{color:#6f6a61}
+html[data-theme="dark"] .p-note{color:#6f6a61}
+html[data-theme="dark"] .p-sec{border-top-color:#1f1f1f}
+html[data-theme="dark"] .tpl{background:#26241f;border-color:#1f1f1f;color:#ded9d1}
+html[data-theme="dark"] .tpl.on{border-color:#8a7752;background:#33302a;color:#f6efdf}
+html[data-theme="dark"] .opt{background:#26241f;border-color:#1f1f1f;color:#ded9d1}
+html[data-theme="dark"] .opt.on{background:#3a352b;border-color:#8a7752;color:#f4ecdc}
+html[data-theme="dark"] .p-btn{background:#2a2823;border-color:#1f1f1f;color:#e4e0d9}
+html[data-theme="dark"] .p-btn:hover{background:#33302a;border-color:#4a4336}
+html[data-theme="dark"] .sw-row span{color:#ded9d1}
+html[data-theme="dark"] .store-bar{background:#2b2925}
+html[data-theme="dark"] .lib-tab{background:#26241f;border-color:#1f1f1f;color:#a09a8e}
+html[data-theme="dark"] .lib-tab.on{background:#3a352b;border-color:#8a7752;color:#f4ecdc}
+html[data-theme="dark"] .cz-cell input, html[data-theme="dark"] .cz-cell select{background:#26241f;border-color:#1f1f1f;color:#e6e2db}
+
+/* 首页底部两个文字入口并排：别各占一行，也别被拉开 */
+
