@@ -1,0 +1,72 @@
+/* ===================================================================
+   三处"看起来像没做完"的地方。
+
+   1) 手机上的「题目 / 年数 / 月份 / 卷型」四个胶囊：宽度跟着字走，
+      第一行右边窄、第二行右边宽，两行像个歪的表格；
+      "收起"还被挤到第三行最左，一个人占一整行。
+      66-doc-fold 里有一条 flex:0 1 auto !important 把它钉住了，这里翻回来。
+
+   2) 手机首页左上角那颗菜单钮，34px 带描边，比 21px 的标题还抢。
+      它只需要"在那儿"，不需要"被看见"。
+
+   3) 深色竖栏里六颗按钮每颗都套一个 1px 框，六层框叠起来像老式工具栏。
+      浅色本来是透明的，深色不该变成另一套语言。
+   =================================================================== */
+
+/* ---------- 1. 字段 ---------- */
+@media screen and (max-width:620px){
+  .sheet .doc-head .doc-f{
+    flex:1 1 calc(50% - 4px) !important;
+    max-width:none !important;
+    justify-content:space-between;
+  }
+  .sheet .doc-head .doc-fields{
+    display:flex; flex-wrap:wrap; gap:7px 8px;
+    width:100%;
+  }
+  /* 收起挪到右端：它是一行的结束，不该是一行的开始 */
+  .sheet .doc-head .doc-fold-x{
+    margin-left:auto !important; flex:0 0 auto !important;
+    height:26px; font-size:12px;
+  }
+  .sheet .doc-head .doc-sync{margin-left:0 !important}
+}
+
+/* ---------- 2. 首页菜单钮 ---------- */
+.home2.folded .side-open{
+  border-color:transparent !important;
+  background:transparent !important;
+  color:#6a6357;
+}
+.home2.folded .side-open:hover{
+  background:rgba(0,0,0,.055) !important; color:#1f1f1f;
+}
+.home2.folded .side-open:active{background:rgba(0,0,0,.10) !important}
+html[data-theme="dark"] .home2.folded .side-open{
+  background:transparent !important; border-color:transparent !important; color:#cfc6b7;
+}
+html[data-theme="dark"] .home2.folded .side-open:hover{
+  background:rgba(255,255,255,.08) !important; color:#fff;
+}
+
+/* ---------- 3. 深色竖栏去框 ---------- */
+html[data-theme="dark"] #stage > .rail .bar .btn.ghost{
+  border-color:transparent !important;
+}
+html[data-theme="dark"] #stage > .rail .bar .btn.ghost:hover{
+  border-color:transparent !important;
+}
+
+/* ------------------------------------------------------------------
+   空图位是"虚线框里再套一个虚线圆"，两层虚线叠着，像没画完的草稿。
+   框留着（它说明"这块能放东西"），圆改成一层很浅的底 + 细实线，
+   让眼睛只认一个形状。
+   ------------------------------------------------------------------ */
+.sheet .slot .slot-empty::before{
+  border:1px solid rgba(160,138,100,.20);
+  background-color:rgba(160,138,100,.045);
+}
+html[data-theme="dark"] .sheet .slot .slot-empty::before{
+  border-color:rgba(240,232,216,.20);
+  background-color:rgba(240,232,216,.05);
+}
