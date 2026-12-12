@@ -1,0 +1,79 @@
+/* ===================================================================
+   纸顶那排「题目 / 年数 / 月份 / 卷型」
+   —— 填全的卷子收成一行摘要（题源 · 2025 年 12 月 亚洲 A 卷），
+      要改再点开；没填全的一进来就是展开的，不然新人找不到入口。
+   —— 这一层要压过 35 / 41 / 42 / 44 / 61 里那几套 .doc-head 的排版，
+      所以用 .sheet .doc-head 的权重 + !important，别再被 grid / 横滑顶掉。
+   =================================================================== */
+@media screen{
+  .sheet .doc-head{
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:stretch !important;
+    flex-wrap:nowrap !important;
+    justify-content:flex-start !important;
+    gap:8px !important;
+    overflow:visible !important;
+    padding-bottom:12px;
+  }
+  .sheet .doc-head > .doc-fold{width:100% !important; flex:0 0 auto !important; grid-column:auto !important}
+  .sheet .doc-head > .doc-fields{
+    display:flex !important; flex-wrap:wrap !important; align-items:center !important;
+    gap:8px !important; width:100% !important;
+  }
+  .sheet .doc-head:not(.open) > .doc-fields{display:none !important}
+  .sheet .doc-head.open > .doc-fold{display:none !important}
+
+  /* 收起态那一行：左边"题源"，中间卷名，右边小箭头 */
+  .doc-fold{
+    display:flex; align-items:center; gap:9px;
+    width:100%; height:34px; padding:0 4px 0 2px;
+    border:0; background:transparent; cursor:pointer;
+    font:inherit; font-size:13px; color:#4a4336; text-align:left;
+  }
+  .doc-fold-k{
+    flex:0 0 auto; font-size:11.5px; color:#a2988a; letter-spacing:.04em;
+  }
+  .doc-fold b{
+    flex:1 1 auto; min-width:0; font-size:13.5px; font-weight:600; color:#1f1f1f;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .doc-fold .doc-chev{
+    flex:0 0 auto; width:15px; height:15px; color:#9b9384;
+    transition:transform .16s ease;
+  }
+  .doc-fold:hover .doc-chev{color:#4a4336}
+  .doc-fold:hover b{color:#000}
+
+  /* 展开之后右下角那颗「收起」 */
+  /* 展开态的"收起"：原来只是一行灰字贴在右边，看着像标签不像按钮 */
+  .doc-fold-x{
+    order:99; margin-left:auto; height:26px; padding:0 9px 0 8px;
+    display:inline-flex; align-items:center; gap:5px;
+    border:1px solid rgba(0,0,0,.1); border-radius:7px; background:#fbf8f3;
+    font:inherit; font-size:12px; color:#7d7568; cursor:pointer;
+  }
+  .doc-fold-x::after{
+    content:""; width:0; height:0;
+    border-left:3.5px solid transparent; border-right:3.5px solid transparent;
+    border-bottom:4.5px solid currentColor; opacity:.55;
+  }
+  .doc-fold-x:hover{background:#f4eee3; color:#3f382d; border-color:rgba(0,0,0,.16)}
+  html[data-theme="dark"] .doc-fold-x{background:#2a2722; border-color:rgba(255,255,255,.12); color:#b3a996}
+  html[data-theme="dark"] .doc-fold-x:hover{background:#332f29; color:#e9e2d6}
+
+  /* 手机上摘要那行再紧一点 */
+  @media (max-width:640px){
+    .doc-fold{height:32px; gap:7px}
+    .doc-fold-k{font-size:11px}
+    .doc-fold b{font-size:13px}
+    .sheet .doc-head > .doc-fields{gap:7px !important}
+  }
+}
+
+/* 折叠着也别忘了提醒"还差卷型"，不然摘要看着像填完了 */
+.doc-fold .doc-miss{font-style:normal; font-size:11px; color:#b8804f;
+  margin-left:8px; padding:1px 6px; border-radius:5px; background:rgba(201,138,99,.12);
+  flex:0 0 auto}
+html[data-theme="dark"] .doc-fold .doc-miss{color:#e0b48c; background:rgba(201,138,99,.18)}
+@media print{ .doc-fold{display:none !important} .doc-fields{display:flex !important} }
