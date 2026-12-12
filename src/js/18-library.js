@@ -223,6 +223,8 @@
       e.peek = window.CUOTI_PEEK ? window.CUOTI_PEEK(e.data) : e.peek;
       e.tag = typeof libHead === "function" ? libHead(e.data) : e.tag;
       kvSet(itemKey(e.id), e.data).catch(function () {});
+      /* 顺手补一张列表缩略图（异步，不挡保存） */
+      if (window.CUOTI_THUMB) try { window.CUOTI_THUMB(e, saveLib); } catch (_e) {}
       /* 索引里那句摘要也得跟着更新，不然首页永远显示上一次的样子 */
       saveLib();
     }, 420);
@@ -235,6 +237,7 @@
       e.peek = window.CUOTI_PEEK ? window.CUOTI_PEEK(e.data) : e.peek;
       e.tag = typeof libHead === "function" ? libHead(e.data) : e.tag;
       kvSet(itemKey(e.id), e.data).catch(function () {});
+      if (window.CUOTI_THUMB) try { window.CUOTI_THUMB(e, saveLib); } catch (_e) {}
     }
   }
 
