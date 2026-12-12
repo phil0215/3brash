@@ -1,0 +1,73 @@
+/* ===================================================================
+   手机编辑页：竖栏再瘦一点，纸多出一指；空槽别撑成一整屏
+   —— 竖栏 62 → 46，四条横栏 46+12 就能把纸推到视口边上。
+      首页按钮改成只留箭头，位置还是在最左上（这条是硬要求）。
+   =================================================================== */
+@media screen and (max-width:620px){
+  body:not(.at-home) #stage{padding-left:52px; padding-bottom:70px}
+  body:not(.at-home) #stage > .rail{width:52px; padding:8px 4px}
+  body:not(.at-home) .topbar{left:52px !important}
+  body:not(.at-home) .sheet{max-width:calc(100vw - 52px - 12px)}
+
+  /* 六个操作竖着堆在 52px 里，"Desmos" 只能截成 "Desmo s"；
+     横着摊到底部才是手机该有的样子，拇指也够得着 */
+  #rail .bar{
+    position:fixed !important; left:0 !important; right:0 !important; bottom:0 !important; top:auto !important;
+    display:flex !important; flex-direction:row !important; align-items:center !important;
+    justify-content:flex-start !important;
+    gap:6px !important; padding:7px 10px calc(7px + env(safe-area-inset-bottom)) !important;
+    width:100% !important; height:auto !important; min-height:56px;
+    background:rgba(255,255,255,.96) !important;
+    border-top:1px solid rgba(0,0,0,.1) !important;
+    border-radius:0 !important;
+    box-shadow:0 -6px 18px -14px rgba(0,0,0,.4) !important;
+    backdrop-filter:blur(18px) saturate(160%) !important;
+    -webkit-backdrop-filter:blur(18px) saturate(160%) !important;
+    overflow:visible !important;
+    scrollbar-width:none; z-index:200 !important;
+  }
+  #rail .bar::-webkit-scrollbar{display:none}
+  /* 六个按钮刚好铺满一行；真放不下就自己缩字，不要横滑——
+     backing-filter 会把 overflow 变成裁切区，导出菜单会被它切掉 */
+  @media (max-width:360px){
+    #rail .bar .btn{font-size:12px !important; padding:0 8px !important}
+  }
+  #rail .bar .btn{
+    width:auto !important; flex:0 0 auto !important; height:38px !important;
+    padding:0 12px !important; font-size:13px !important; font-weight:400 !important;
+    justify-content:center !important; border-radius:10px !important;
+    white-space:nowrap !important; min-width:0 !important; letter-spacing:0 !important;
+  }
+  #rail .bar .btn.primary{min-width:0 !important; padding:0 18px !important}
+  #rail .bar .addgrp{flex:0 0 auto !important; width:auto !important}
+  #rail .bar .expwrap{width:auto !important; flex:0 0 auto !important}
+  #rail .bar .count, #rail .bar .countunit{display:none !important}
+  /* 菜单要跟底栏一样贴边，否则左边留一条、右边空一块 */
+  /* 底栏有 backdrop-filter，fixed 子元素会以底栏为参照系：
+     直接按底栏的坐标写，菜单就从底栏上沿往上长，左右各留 12 */
+  #rail .bar .menu{
+    position:fixed !important; left:12px !important; right:12px !important;
+    bottom:76px !important; top:auto !important; margin:0 !important;
+    width:auto !important; max-height:58vh; overflow:auto;
+    border-radius:14px !important; z-index:210 !important;
+  }
+  html[data-theme="dark"] #rail .bar{
+    background:rgba(24,21,17,.96) !important; border-top-color:rgba(255,255,255,.1) !important;
+  }
+
+  #rail .backbtn{font-size:0; justify-content:center !important; padding:0 !important; height:34px}
+  #rail .backbtn .back-ico{width:18px; height:18px}
+  #rail .rail-fn{height:34px; font-size:11.5px; padding:0 !important}
+  #rail .bar .btn{font-size:11.5px !important; padding:0 2px !important; height:32px !important}
+  #rail .rail-mid{margin-top:26px}
+
+  /* 空槽提示原来在 260px 宽里被挤成"粘 / 贴"两行，缩一号就整了 */
+  .slot-empty{font-size:12px !important; line-height:1.65 !important; padding:0 2px !important;
+    letter-spacing:-.01em; max-width:100%}
+  .slot-empty::before{opacity:.8}
+
+  /* 空着的那一格不该比写完的还高 */
+  .sheet .c-draft .slot:not(.has), .sheet .c-blank .slot:not(.has){min-height:120px !important}
+  /* 卡片标题后面那句说明（"原题、随手推算"），窄屏上被截成"原题、随…"反而碍眼 */
+  .c-h > .t-note{display:none}
+}
