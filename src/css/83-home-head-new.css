@@ -1,0 +1,30 @@
+/* ===================================================================
+   列表头右上角那颗「＋ 新建」。
+   1440 宽的屏幕上，右下角那颗圆钮离内容三百多像素，鼠标得跑一趟；
+   Notion / GoodNotes 都是在标题行右边放一个新建。这里放着，圆钮留着不管。
+   手机上加这一颗会把标题挤掉，所以只在宽屏出。
+   =================================================================== */
+.m2-new{
+  margin-left:auto; display:none; align-items:center; gap:6px;
+  height:30px; padding:0 11px 0 9px; border-radius:8px;
+  border:1px solid rgba(0,0,0,.16); background:transparent; color:#5b5245;
+  font:inherit; font-size:12.5px; cursor:pointer; flex:0 0 auto;
+  align-self:center;
+}
+.m2-new svg{width:13px; height:13px}
+.m2-new:hover{background:rgba(0,0,0,.055); color:#1f1f1f; border-color:rgba(0,0,0,.26)}
+html[data-theme="dark"] .m2-new{border-color:rgba(255,255,255,.18); color:#cfc6b7}
+html[data-theme="dark"] .m2-new:hover{background:rgba(255,255,255,.07); color:#fff}
+
+@media screen and (min-width:821px){
+  .m2-new{display:inline-flex}
+}
+/* 空态时已经有中间那颗「新建一道」，头上这颗别跟着露面 */
+body.at-home:has(.m2-empty:not([hidden])) .m2-new{display:none !important}
+
+@media screen and (max-width:620px){
+  /* 底栏六颗挤成一排，每颗只剩 55px，「保存」「导出」看着像同一件事。
+     清空是危险操作，本来就不该常驻；挪进「功能 → 操作」。 */
+  #rail .bar .bar-danger{display:none !important}
+  #rail .bar .btn.primary{padding:0 16px !important}
+}
