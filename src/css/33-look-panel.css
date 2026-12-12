@@ -1,0 +1,36 @@
+/* ===== 功能面板：三页签 + 三列模板 ===== */
+#lookPanel{width:360px}
+.p-tabs{display:flex; gap:4px; padding:2px 0 10px; border-bottom:1px solid #efe8da}
+.p-tabs button{
+  flex:1 1 0; height:30px; border:1px solid transparent; border-radius:8px; background:transparent;
+  font:inherit; font-size:13px; color:#6f6a61; cursor:pointer; transition:background .12s ease, color .12s ease;
+}
+.p-tabs button:hover{background:#faf6ee}
+.p-tabs button.on{background:#f6efe2; border-color:#e6dcc6; color:#1f1f1f; font-weight:600}
+#lookPanel .p-sec[data-lktab]{display:none}
+#lookPanel[data-lktab="look"] .p-sec[data-lktab="look"],
+#lookPanel[data-lktab="layout"] .p-sec[data-lktab="layout"],
+#lookPanel[data-lktab="ops"] .p-sec[data-lktab="ops"]{display:block}
+#lookPanel .p-sec.lk{padding-top:12px}
+@media screen and (min-width:821px){
+  .tpl-row{grid-template-columns:repeat(3,1fr); gap:6px}
+  .tpl{padding:7px 7px; gap:6px; font-size:12px}
+  .tpl-sw{width:20px; height:20px; border-radius:6px}
+}
+@media screen and (max-width:820px){
+  #lookPanel{width:auto}
+  .tpl-row{grid-template-columns:1fr 1fr}
+}
+html[data-theme="dark"] .p-tabs{border-color:#1f1f1f}
+html[data-theme="dark"] .p-tabs button{color:#8b8172}
+html[data-theme="dark"] .p-tabs button:hover{background:#232220}
+html[data-theme="dark"] .p-tabs button.on{background:#2b2925; border-color:#1f1f1f; color:#f0ece4}
+/* 外观页的字体 / 颜色选项：均分一行，别剩一个孤零零换行 */
+#lookPanel .opt-row{gap:5px}
+#lookPanel .opt-row .opt{flex:1 1 0; min-width:0; padding:6px 2px; text-align:center}
+#lookPanel .ink-row{gap:6px; flex-wrap:nowrap}
+#lookPanel .ink-row > *{flex:1 1 0}
+/* 颜色圆点不能被拉成椭圆 */
+#lookPanel .ink-row{justify-content:space-between; flex-wrap:nowrap; gap:8px}
+#lookPanel .ink-row > *{flex:0 0 auto}
+
