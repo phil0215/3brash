@@ -16,6 +16,8 @@
   var fn = document.getElementById("setBtn");
   if (fn) fn.hidden = true;            /* 老的单入口不要了，三项直接摊开 */
 
+
+
   var PANEL = document.getElementById("lookPanel");
 
   function syncOn(which) {
@@ -52,8 +54,14 @@
     });
   }
 
+  /* 阅读模式的「标准」原来横在顶栏，和竖栏三项不是一个层级；
+     挪进来之后按 rail-fn 的样子走，像一项真功能 */
   var std = document.getElementById("stdBtn");
-  if (std && mid) mid.appendChild(std);
+  if (std && mid) {
+    std.className = "rail-fn rail-fn-std";
+    std.setAttribute("data-railfn", "std");
+    mid.appendChild(std);
+  }
 
   var acts = document.getElementById("topActs");
   if (acts) acts.hidden = true;        /* 回收站、设置这两个不要了 */
