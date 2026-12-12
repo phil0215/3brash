@@ -28,14 +28,30 @@
 
   /* 撤回栈：只记"会让人后悔"的动作，编辑本身靠历史版本 */
   var UNDO = [];
+  var REDO = [];
   function undoPush(x) {
     UNDO.push(x);
     if (UNDO.length > 20) UNDO.shift();
+    REDO.length = 0;                 /* 有了新动作，之前能重做的那条线就断了 */
     syncUndoUI();
+  }
+  function redoPush(x) {
+    REDO.push(x);
+    if (REDO.length > 20) REDO.shift();
+    syncUndoUI();
+  }
+  function snapState() {
+    try { return JSON.parse(JSON.stringify(state)); } catch (e) { return null; }
   }
   function syncUndoUI() {
     var b = document.getElementById("undoBtn"), tip = document.getElementById("undoTip");
+    var rb = document.getElementById("redoBtn");
     var top = UNDO[UNDO.length - 1];
+    if (rb) {
+      rb.classList.toggle("has", REDO.length > 0);
+      rb.disabled = !REDO.length;
+      rb.title = REDO.length ? "重做：" + REDO[REDO.length - 1].text : "没有可以重做的";
+    }
     if (b) b.classList.toggle("has", !!top);
     if (tip) {
       tip.textContent = top
@@ -55,14 +71,17 @@
       kvDel(trashKey(x.item.id)).catch(function () {});
       saveLib(true);
       renderLib();
+      redoPush({ kind: "del", index: x.index, item: x.item, data: x.data, text: x.text });
       toast("已撤回，题目回来了");
       return;
     }
     if (x.kind === "clear") {
+      var afterClear = snapState();
       state = normalizeData(x.data, MODE);
       if (!CURID) CURID = x.id || null;
       persist();
       renderAll();
+      redoPush({ kind: "state", id: x.id, data: afterClear, text: "再清空一次" });
       toast("已撤回，内容回来了");
       return;
     }
@@ -73,11 +92,13 @@
         renderAll();
         save();
         snapNow(CURID, "撤回加卡", true);
+        redoPush({ kind: "add", n: k, text: "再加 " + k + " 张" });
         toast("已撤回，删掉刚加的 " + k + " 张");
       }
       return;
     }
-    if (x.kind === "hist") {
+    if (x.kind === "hist" || x.kind === "state") {
+      var keep = snapState();
       var id = x.id || CURID;
       if (id) {
         var e = entryOf(id);
@@ -91,7 +112,41 @@
       state = normalizeData(x.data, MODE);
       persist();
       renderAll();
+      redoPush({ kind: "state", id: x.id, data: keep, text: "再换回去" });
       toast("已回到恢复之前的样子");
+    }
+  }
+
+  /* 重做：把刚才撤回的那一步再做一遍。做完压回撤回栈，可以来回倒 */
+  function redoLast() {
+    var x = REDO.pop();
+    if (!x) { toast("没有可以重做的操作"); return; }
+    syncUndoUI();
+    if (x.kind === "del") {
+      if (typeof trashTake === "function") trashTake(x.item, x.index, x.data, true);
+      UNDO.push({ kind: "del", index: x.index, item: x.item, data: x.data, text: x.text });
+      syncUndoUI();
+      toast("已重做：又删掉一次");
+      return;
+    }
+    if (x.kind === "add") {
+      var n = x.n || 1;
+      for (var i = 0; i < n; i++) state.cards.push(emptyCard());
+      renderAll();
+      save();
+      UNDO.push({ kind: "add", n: n, text: "加了 " + n + " 张空题" });
+      syncUndoUI();
+      toast("已重做：又加了 " + n + " 张");
+      return;
+    }
+    if (x.kind === "state") {
+      var back = snapState();
+      state = normalizeData(x.data, MODE);
+      persist();
+      renderAll();
+      UNDO.push({ kind: "state", id: x.id, data: back, text: "重做" });
+      syncUndoUI();
+      toast("已重做");
     }
   }
 
