@@ -63,8 +63,14 @@
     mid.appendChild(std);
   }
 
+  /* 回收站和设置以前是直接 hidden 掉的：编辑页里想清个回收站，
+     得先退回首页。现在挂到竖栏底下（工具条上面），手机上也一样够得着。 */
   var acts = document.getElementById("topActs");
-  if (acts) acts.hidden = true;        /* 回收站、设置这两个不要了 */
+  if (acts && ops) {
+    acts.hidden = false;
+    acts.classList.add("rail-acts");
+    ops.insertBefore(acts, ops.firstChild);
+  }
 
   var bar = document.querySelector(".bar");
   if (bar && ops) ops.appendChild(bar);
