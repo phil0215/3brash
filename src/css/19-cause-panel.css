@@ -1,0 +1,128 @@
+/* ---------------- 错因库 ---------------- */
+.czbar{margin-top:10px}
+.cz-wrap{display:flex; flex-direction:column; gap:5px}
+.cz{font:inherit; font-size:11px; line-height:1.45; padding:1.5px 6px; border-radius:6px; cursor:pointer;
+  border:1px solid #e6dfcf; background:#ffffff; color:#4a4336; white-space:nowrap; transition:background .12s,color .12s,border-color .12s}
+.cz:hover{border-color:#d8cdb4}
+.cz.on{background:#f6e2e0; border-color:#e2b3ad; color:#a4453c}
+html[data-theme="dark"] .cz{background:#16161a; border-color:#1f1f1f; color:#8b8172}
+html[data-theme="dark"] .cz.on{background:#2a1d1c; border-color:#5a3330; color:#e08b80}
+
+.cz-print{display:block; font-size:11px; line-height:1.6; color:#4a4336}
+
+.cz-panel{width:min(560px,94vw); z-index:150; max-height:86vh; display:flex; flex-direction:column}
+.cz-panel[data-cztab="entry"]{min-height:min(460px,76vh); width:min(1080px,96vw)}
+.cz-sum{padding:2px 18px 10px; font-size:12px; color:#6f6a61}
+.cz-sum b{color:#1f1f1f; font-weight:600}
+.cz-body{overflow:auto; padding:0 18px 16px; flex:1 1 auto; min-height:0}
+.cz-group{padding:9px 0; border-top:1px solid #eee9dd}
+.cz-group:first-child{border-top:0}
+.cz-gh{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px}
+.cz-gh b{font-size:12px; color:#1f1f1f; letter-spacing:.04em}
+.cz-gh span{font-size:11px; color:#8b8172}
+.cz-empty{padding:24px 4px; font-size:12px; line-height:1.9; color:#6f6a61}
+.cz-foot{padding:10px 18px 16px; display:flex; justify-content:flex-end; flex:0 0 auto}
+.cz-foot .p-btn{min-width:180px}
+.cz-mask{position:fixed; inset:0; background:rgba(20,18,15,.34); z-index:140}
+html[data-theme="dark"] .cz-track{background:#232327}
+html[data-theme="dark"] .cz-track i{background:#8a6a58}
+html[data-theme="dark"] .cz-n,html[data-theme="dark"] .cz-sum{color:#8b8172}
+html[data-theme="dark"] .cz-group{border-color:#1f1f1f}
+
+.cz-edit{font:inherit; font-size:12px; padding:4px 12px; border-radius:24px; cursor:pointer;
+  border:1px solid #e6dfcf; background:#ffffff; color:#4a4336; margin-left:auto; margin-right:8px}
+.cz-edit.on{background:#f0ead9; border-color:#dccfae; color:#1f1f1f}
+.cz-eds{display:flex; flex-wrap:wrap; gap:6px}
+.cz-e{display:inline-flex; align-items:center; gap:4px; font-size:12px; padding:3px 4px 3px 9px;
+  border-radius:8px; background:#ffffff; border:1px solid #e9e2d2; color:#4a4336}
+.cz-e button{font:inherit; border:0; background:transparent; color:#a09a8e; cursor:pointer; padding:0 4px; font-size:14px; line-height:1}
+.cz-e button:hover{color:#b0564a}
+.cz-add{font:inherit; font-size:12px; padding:3px 9px; border-radius:8px; cursor:pointer;
+  border:1px dashed #ddd4bf; background:transparent; color:#6f6a61}
+.cz-add:hover{border-color:#c9bda1; color:#4a4336}
+.cz-delg{font:inherit; font-size:11px; padding:2px 8px; border-radius:24px; cursor:pointer;
+  border:1px solid transparent; background:transparent; color:#a09a8e; margin-left:auto}
+.cz-delg:hover{color:#b0564a}
+.cz-addgroup{display:block; width:100%; margin-top:12px; font:inherit; font-size:13px; padding:9px;
+  border-radius:8px; cursor:pointer; border:1px dashed #ddd4bf; background:transparent; color:#6f6a61}
+.cz-addgroup:hover{border-color:#c9bda1; color:#4a4336}
+.cz-tip{margin-top:10px; font-size:12px; line-height:1.8; color:#8b8172}
+html[data-theme="dark"] .cz-e{background:#16161a; border-color:#1f1f1f; color:#a09a8e}
+html[data-theme="dark"] .cz-edit,html[data-theme="dark"] .cz-add,html[data-theme="dark"] .cz-addgroup{background:#16161a; border-color:#1f1f1f; color:#8b8172}
+
+/* 卡片上的死因：一行快捷项，省地方 */
+.c-reason .cz-wrap{gap:4px}
+.c-reason .input-line{margin-top:2px}
+
+/* ---------------- 登录 / 注册 ---------------- */
+.gate{position:fixed; inset:0; z-index:300; display:flex; align-items:center; justify-content:center;
+  background:#f7f6f2; padding:24px; overflow:auto}
+html[data-theme="dark"] .gate{background:#17130f}
+.gate-card{width:min(380px,100%); text-align:center}
+.gate-title{font-size:28px; letter-spacing:.06em; margin:14px 0 6px; color:#1f1f1f}
+.gate-sub{font-size:13px; color:#8b8172; margin:0 0 26px; letter-spacing:.04em}
+.gate-tabs{display:flex; gap:0; border-bottom:1px solid #e8e2d4; margin-bottom:20px}
+.gate-tab{flex:1; font:inherit; font-size:14px; padding:10px 0; background:transparent; border:0;
+  cursor:pointer; color:#8b8172; border-bottom:2px solid transparent; margin-bottom:-1px; transition:.15s}
+.gate-tab.on{color:#1f1f1f; border-bottom-color:#1f1f1f}
+.gate-form{display:flex; flex-direction:column; gap:10px; text-align:left}
+.g-f{display:flex; flex-direction:column; gap:5px}
+.g-f span{font-size:11px; color:#8b8172; letter-spacing:.04em}
+.g-f input{font:inherit; font-size:14px; padding:11px 13px; border-radius:8px; border:1px solid #e6dfcf;
+  background:#ffffff; color:#1f1f1f; outline:none; transition:.15s}
+.g-f input:focus{border-color:#c9bda1; background:#fff}
+.gate-form.g-upmode .g-up{display:flex}
+.gate-form:not(.g-upmode) .g-up{display:none}
+.g-submit{margin-top:8px; font:inherit; font-size:14px; padding:12px; border-radius:8px; border:0;
+  background:#1f1d1a; color:#f7f3e8; cursor:pointer; letter-spacing:.05em}
+.g-submit:disabled{opacity:.5; cursor:default}
+.g-msg{margin-top:12px; font-size:12px; line-height:1.7; color:#b0564a; min-height:18px}
+.g-msg.ok{color:#4a7a52}
+.g-foot{margin-top:18px}
+.g-link{font:inherit; font-size:12px; background:transparent; border:0; color:#8b8172; cursor:pointer; text-decoration:underline; text-underline-offset:3px}
+.g-link:hover{color:#4a4336}
+.g-tok{width:100%; margin-top:10px; font:inherit; font-size:12px; padding:9px 12px; border-radius:8px;
+  border:1px solid #e6dfcf; background:#ffffff; outline:none}
+html[data-theme="dark"] .gate-title{color:#f0ece4}
+html[data-theme="dark"] .gate-tab.on{color:#f0ece4; border-bottom-color:#f0ece4}
+html[data-theme="dark"] .gate-tabs{border-color:#1f1f1f}
+html[data-theme="dark"] .g-f input,html[data-theme="dark"] .g-tok{background:#141416; border-color:#1f1f1f; color:#e8e4dc}
+html[data-theme="dark"] .g-submit{background:#f0ece4; color:#1f1f1f}
+body.gated #stage,body.gated #home,body.gated .bar{display:none !important}
+.p-btn.p-quiet{background:transparent; border-color:#e8e2d4; color:#8b8172}
+.p-btn.p-quiet:hover{color:#b0564a; border-color:#a09a8e}
+.gate .home-mark{display:inline-flex; margin:0 auto 4px; font-size:22px; width:46px; height:46px}
+.gate[hidden]{display:none}
+
+/* 跟随系统（用户没强制选浅色时生效） */
+@media (prefers-color-scheme: dark){
+  html:not([data-theme="light"]) /* 暗色下这两个白底会把浅色字盖掉，换成几乎透明的深色 */
+  .libbar{background:rgba(255,255,255,.055); border-color:rgba(255,255,255,.12)}
+  html:not([data-theme="light"]) .libbar:hover{background:rgba(255,255,255,.09); border-color:rgba(255,255,255,.2)}
+  html:not([data-theme="light"]) .libbar-c{background:rgba(255,255,255,.08)}
+  html:not([data-theme="light"]) .title-input{background:rgba(28,28,30,.78); border-color:rgba(255,255,255,.14)}
+  html:not([data-theme="light"]) .title-input:focus{background:#241f18; border-color:rgba(184,140,74,.55)}
+}
+/* 用户手动选了深色 */
+html[data-theme="dark"] /* 暗色下这两个白底会把浅色字盖掉，换成几乎透明的深色 */
+  .libbar{background:rgba(255,255,255,.055); border-color:rgba(255,255,255,.12)}
+html[data-theme="dark"] .libbar:hover{background:rgba(255,255,255,.09); border-color:rgba(255,255,255,.2)}
+html[data-theme="dark"] .libbar-c{background:rgba(255,255,255,.08)}
+html[data-theme="dark"] .title-input{background:rgba(28,28,30,.78); border-color:rgba(255,255,255,.14)}
+html[data-theme="dark"] .title-input:focus{background:#241f18; border-color:rgba(184,140,74,.55)}
+
+
+
+/* ---------------- 顶栏底色 ----------------
+   首页/功能/标题是三个浮在页面上的独立按钮，滚动时内容会从按钮缝隙里露出半行字，
+   看着很脏。这里在顶部铺一条和页面同色的底，把滚动过去的内容挡住。 */
+#stage::before{
+  content:"";
+  position:fixed; top:0; left:0; right:0; height:74px;
+  background:linear-gradient(to bottom, var(--ui-bg) 0%, var(--ui-bg) 20%, rgba(255,255,255,0) 100%);
+  z-index:40;
+  pointer-events:none;
+}
+@media screen and (max-width:820px){#stage::before{height:82px}}
+@media screen and (max-width:560px){#stage::before{height:76px}}
+
