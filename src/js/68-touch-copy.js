@@ -42,8 +42,7 @@
     var em = drop.querySelector("em");
     if (b) b.textContent = "点这里选图片 / PDF";
     if (sp) {
-      sp.textContent = "图片按整页进「空题」格，多出来的点图右下角「裁」拖掉。" +
-        "PDF 会照着草稿、正确解法、空题、COD、考点翻译这些标题自动分格，认不出就整页放进来。";
+      sp.textContent = "图片会整页放进「空题」，多出来的点一下图、右下角「裁」掉。PDF 按草稿、解法、空题这些标题自动分格，认不出就整页放。";
     }
     if (em) em.textContent = "也可以长按输入框，粘贴刚截的图";
   }
