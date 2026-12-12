@@ -106,7 +106,8 @@
       }
 
       if (t.hasAttribute("data-czwipe")) {
-        if (!confirm("把每道数学错题卡上勾的「死因」全清掉？\n手填的卷子数据不受影响，清了撤不回来。")) return;
+        ask("把每道数学错题卡上勾的「死因」全清掉？\n手填的卷子数据不受影响，清了撤不回来。").then(function (ok) {
+        if (!ok) return;
         var wiped = 0;
         mathEntries().forEach(function (en) {
           var hit = 0;
@@ -123,39 +124,43 @@
         updateCzCount();
         renderCauseStats();
         toast(wiped ? "清掉了 " + wiped + " 处标记" : "本来就干净");
+        });
         return;
       }
 
       if (t.hasAttribute("data-czgaddp")) {
-        var np = prompt("加卷子，名字写全（比如「2026年5月 美国A卷」）。\n一次加很多也行：一行一个，或者用逗号隔开。");
-        np = (np || "").trim();
-        if (!np) return;
-        var parts = np.split(/[\n,，;；]+/).map(function (s) { return s.trim(); }).filter(Boolean);
-        var list = paperList(), added = 0, dup = 0;
-        parts.forEach(function (name) {
-          if (list.indexOf(name) >= 0) { dup++; return; }
-          list.push(name);
-          added++;
+        askText("加卷子，名字写全（比如「2026年5月 美国A卷」）。\n一次加很多也行：一行一个，或者用逗号隔开。", "", "2026年5月 美国A卷").then(function (np) {
+          np = (np || "").trim();
+          if (!np) return;
+          var parts = np.split(/[\n,，;；]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+          var list = paperList(), added = 0, dup = 0;
+          parts.forEach(function (name) {
+            if (list.indexOf(name) >= 0) { dup++; return; }
+            list.push(name);
+            added++;
+          });
+          if (!added) { say("这些都加过了。"); return; }
+          lib.paperCur = parts[parts.length - 1];
+          saveLib();
+          renderCauseStats();
+          if (dup) toast("加了 " + added + " 套，" + dup + " 套本来就有");
         });
-        if (!added) { alert("这些都加过了。"); return; }
-        lib.paperCur = parts[parts.length - 1];
-        saveLib();
-        renderCauseStats();
-        if (dup) toast("加了 " + added + " 套，" + dup + " 套本来就有");
         return;
       }
 
       if (t.hasAttribute("data-czgdelp")) {
         var ps = paperList();
-        if (ps.length <= 1) { alert("至少留一套。"); return; }
+        if (ps.length <= 1) { say("至少留一套。"); return; }
         var cur0 = t.getAttribute("data-czgdelp") || lib.paperCur || ps[0];
-        if (!confirm("把「" + cur0 + "」这套卷子连同填过的数一起删掉？")) return;
-        var g0 = ensureGrid();
-        delete g0[cur0];
-        lib.papers = ps.filter(function (x) { return x !== cur0; });
-        lib.paperCur = lib.papers[0];
-        saveLib();
-        renderCauseStats();
+        ask("把「" + cur0 + "」这套卷子连同填过的数一起删掉？").then(function (ok) {
+          if (!ok) return;
+          var g0 = ensureGrid();
+          delete g0[cur0];
+          lib.papers = ps.filter(function (x) { return x !== cur0; });
+          lib.paperCur = lib.papers[0];
+          saveLib();
+          renderCauseStats();
+        });
         return;
       }
 
@@ -174,16 +179,17 @@
 
       if (t.hasAttribute("data-czadd")) {
         var g2 = t.getAttribute("data-czadd");
-        var name = prompt("往「" + g2 + "」里加一项，写错因：");
-        name = (name || "").trim();
-        if (!name) return;
-        for (var j = 0; j < gs.length; j++) {
-          if (gs[j].g !== g2) continue;
-          if (gs[j].items.indexOf(name) >= 0) { alert("这一项已经有了。"); return; }
-          gs[j].items.push(name);
-        }
-        saveCauses();
-        renderCauseStats();
+        askText("往「" + g2 + "」里加一项，写错因：", "", "比如：抄错符号").then(function (name) {
+          name = (name || "").trim();
+          if (!name) return;
+          for (var j = 0; j < gs.length; j++) {
+            if (gs[j].g !== g2) continue;
+            if (gs[j].items.indexOf(name) >= 0) { say("这一项已经有了。"); return; }
+            gs[j].items.push(name);
+          }
+          saveCauses();
+          renderCauseStats();
+        });
         return;
       }
 
@@ -192,25 +198,29 @@
         var grp = null;
         for (var m = 0; m < gs.length; m++) if (gs[m].g === g3) grp = gs[m];
         if (!grp) return;
-        if (!confirm("删掉「" + g3 + "」这一组（" + grp.items.length + " 项）？")) return;
-        lib.causes = gs.filter(function (x) { return x.g !== g3; });
-        saveCauses();
-        renderCauseStats();
+        ask("删掉「" + g3 + "」这一组（" + grp.items.length + " 项）？").then(function (ok) {
+          if (!ok) return;
+          lib.causes = gs.filter(function (x) { return x.g !== g3; });
+          saveCauses();
+          renderCauseStats();
+        });
         return;
       }
 
       if (t.id === "czAddGroup") {
-        var gn = prompt("新大类的名字（比如「审题」「验算」）：");
-        gn = (gn || "").trim();
-        if (!gn) return;
-        if (gs.some(function (x) { return x.g === gn; })) { alert("这个大类已经有了。"); return; }
-        var it = prompt("「" + gn + "」下面的第一项叫什么？");
-        it = (it || "").trim();
-        var next = causeGroups().map(function (g) { return { g: g.g, items: g.items.slice() }; });
-        next.push({ g: gn, items: it ? [it] : [] });
-        lib.causes = next;
-        saveCauses();
-        renderCauseStats();
+        askText("新大类的名字（比如「审题」「验算」）：", "", "新大类").then(function (gn) {
+          gn = (gn || "").trim();
+          if (!gn) return;
+          if (gs.some(function (x) { return x.g === gn; })) { say("这个大类已经有了。"); return; }
+          return askText("「" + gn + "」下面的第一项叫什么？", "", "第一项").then(function (it) {
+            it = (it || "").trim();
+            var next = causeGroups().map(function (g) { return { g: g.g, items: g.items.slice() }; });
+            next.push({ g: gn, items: it ? [it] : [] });
+            lib.causes = next;
+            saveCauses();
+            renderCauseStats();
+          });
+        });
       }
     });
   }
