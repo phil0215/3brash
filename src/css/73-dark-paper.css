@@ -83,4 +83,9 @@ html[data-theme="dark"] .sheet .c-h > .t-note{color:#6f6759}
 @media (max-width:700px){
   #causePanel.ranking .cd-head{margin-top:2px}
   #causePanel.ranking .cd-head > b{display:none}
+  /* 手机底部两个按钮并排，别让"复制"孤零零换行 */
+  #causePanel .co-foot{display:flex; justify-content:center; gap:26px; flex-wrap:wrap}
+  /* 之前给"导出"单独上了 margin:auto 居中，现在它和"复制"是一组，别各占一头 */
+  #causePanel .co-foot .co-export{margin:0}
+  #causePanel .co-copy{color:#8a7a63}
 }
