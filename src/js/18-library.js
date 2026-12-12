@@ -257,3 +257,12 @@
     try { if (typeof persist === "function") persist(); } catch (e) {}
   });
 
+/* 改过还没落盘就关标签页，浏览器会问一句 —— 这一句能救回一整道题 */
+window.addEventListener("beforeunload", function (e) {
+  try {
+    if (!dirty) return;
+    if (document.body.classList.contains("at-home")) return;
+    e.preventDefault();
+    e.returnValue = "";
+  } catch (err) {}
+});
