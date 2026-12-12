@@ -1,3 +1,7 @@
+/* ==MAIN==
+   [主样式] 这一片不是补丁，是编辑页顶栏/底栏的主排版，颜色间距层级大半在这里定。
+   整块删掉页面会直接崩（全屏面板会全部挂在屏幕上）。改之前先跑 tests/smoke.py。
+   ========== */
   .bar .expwrap{order:91}
   .bar .btn{padding:11px 10px; font-size:13.5px}
 
