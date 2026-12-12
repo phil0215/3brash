@@ -1,0 +1,43 @@
+/* ================= 底栏 ================= */
+
+/* 数学专用：Desmos 直接放底栏，不用翻功能面板 */
+.bar-desmos{display:inline-flex}
+body.mode-read .bar-desmos{display:none}
+
+.bar{
+  position:fixed;
+  left:0; right:0; bottom:0;
+  z-index:100;            /* 要有层级，不然导出菜单会被卡片抢走点击 */
+  display:flex;
+  gap:8px;
+  align-items:center;
+  justify-content:flex-end;
+  max-width:1140px;
+  margin:0 auto;
+  padding:14px 20px calc(14px + env(safe-area-inset-bottom));
+  background:var(--bar);
+  backdrop-filter:saturate(180%) blur(22px);
+  -webkit-backdrop-filter:saturate(180%) blur(22px);
+}
+
+.btn{
+  font:inherit;
+  font-size:14px;
+  font-weight:500;
+  padding:11px 20px;
+  border-radius:12px;
+  border:1px solid transparent;
+  cursor:pointer;
+  transition:opacity .16s ease, border-color .16s ease, background .16s ease;
+}
+
+.btn.primary{background:var(--ui-fg); color:var(--ui-bg); min-width:132px}
+.btn.primary:hover{opacity:.86}
+.btn.primary:active{opacity:.74}
+.btn.primary:disabled{opacity:.5; cursor:default}
+
+.btn.ghost{background:transparent; color:var(--ui-muted); border-color:rgba(128,128,128,.28)}
+.btn.ghost:hover{color:var(--ui-fg); border-color:rgba(128,128,128,.5)}
+
+.btn:focus-visible{outline:2px solid var(--ui-fg); outline-offset:2px}
+
