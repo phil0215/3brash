@@ -203,10 +203,31 @@
 
   /* 搜卷子时按空格分词，"2024 3 亚洲" 这种乱序也能搜到；命中的字眼标出来。 */
   function qWords(q) { return String(q || "").split(/\s+/).filter(Boolean); }
+  /* 卷名全是「2025年12月亚洲A卷」这种，手机上切输入法打中文很烦。
+     给一套只覆盖卷名用字的首字母表：打 yz 就找得到亚洲，打 gj 找国际。 */
+  var ABBR = {
+    "年": "n", "月": "y", "份": "f", "美": "m", "国": "g", "际": "j", "亚": "y", "洲": "z",
+    "北": "b", "卷": "j", "真": "z", "题": "t", "模": "m", "考": "k", "上": "s", "下": "x",
+    "套": "t", "年": "n", "秋": "q", "春": "c", "夏": "x", "冬": "d", "一": "y", "二": "e", "三": "s"
+  };
+  function abbr(s) {
+    var out = "";
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charAt(i);
+      out += ABBR[c] || (/[0-9a-z]/i.test(c) ? c.toLowerCase() : "");
+    }
+    return out;
+  }
   function hitName(s, q) {
     var ws = qWords(q);
     if (!ws.length) return true;
-    for (var i = 0; i < ws.length; i++) if (s.indexOf(ws[i]) < 0) return false;
+    var az = abbr(s);
+    for (var i = 0; i < ws.length; i++) {
+      var w = ws[i];
+      if (s.indexOf(w) >= 0) continue;
+      if (az && az.indexOf(w.toLowerCase()) >= 0) continue;
+      return false;
+    }
     return true;
   }
   function markName(name, q) {
