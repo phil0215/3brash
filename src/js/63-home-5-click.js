@@ -52,6 +52,15 @@
     if (o && window.CUOTI_OPEN) window.CUOTI_OPEN(o.getAttribute("data-open"));
   });
 
+  /* 键盘用户 Tab 到列表行，回车/空格就该同鼠标点一下 */
+  elBody.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    var row = e.target.closest && e.target.closest(".mitem[data-open]");
+    if (!row) return;
+    e.preventDefault();
+    if (window.CUOTI_OPEN) window.CUOTI_OPEN(row.getAttribute("data-open"));
+  });
+
   document.getElementById("sideAdd").addEventListener("click", function () {
     var all = loadFolders();
     var n = all.filter(function (f) { return !f.builtin; }).length + 1;
