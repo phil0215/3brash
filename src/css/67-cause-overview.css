@@ -26,3 +26,8 @@ html[data-theme="dark"] .co-main b{color:#e9e2d6}
 html[data-theme="dark"] .co-row{border-top-color:var(--dk-line,rgba(255,255,255,.1))}
 html[data-theme="dark"] .co-steps li b{color:#e9e2d6}
 html[data-theme="dark"] .co-steps li::before{border-color:rgba(255,255,255,.2); color:#9c9384}
+
+/* 卷子清单里的「最近打开」：跟年份分组同一套行样式，只多一条分界线 */
+.cp-sep{height:1px; margin:8px 12px 4px; background:rgba(0,0,0,.07)}
+html[data-theme="dark"] .cp-sep{background:rgba(255,255,255,.1)}
+.cp-item.cp-recent b{font-weight:600}
