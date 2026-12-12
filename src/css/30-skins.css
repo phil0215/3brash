@@ -1,0 +1,140 @@
+/* ================= 配色皮肤 + 首页质感 ================= */
+:root{
+  --skin-rgb:180,83,9;
+  --skin-bg1:#ffffff; --skin-bg2:#f5f5f5; --skin-dot:rgba(178,146,96,.085);
+  --tile-line:#e7ddca; --tile-line-hi:#d6c5a3;
+  --mark-bg:#1a1a1a;
+}
+/* 青瓷 */
+html[data-skin="celadon"]{
+  --orange:#2c6a5f; --skin-rgb:44,106,95;
+  --skin-bg1:#fbfefb; --skin-bg2:#dbeae1; --skin-dot:rgba(44,106,95,.085);
+  --tile-line:#dde8e0; --tile-line-hi:#b9d0c3; --mark-bg:#1f423a;
+  --fabbar:rgba(248,252,249,.97); --fabbar-line:#d6e3da;
+}
+/* 靛蓝 */
+html[data-skin="inkblue"]{
+  --orange:#34548f; --skin-rgb:52,84,143;
+  --skin-bg1:#fbfcff; --skin-bg2:#dfe7f5; --skin-dot:rgba(52,84,143,.085);
+  --tile-line:#dfe6f2; --tile-line-hi:#c0cde7; --mark-bg:#22355c;
+  --fabbar:rgba(249,251,255,.97); --fabbar-line:#d9e2f1;
+}
+/* 樱粉 */
+html[data-skin="sakura"]{
+  --orange:#b0586f; --skin-rgb:176,88,111;
+  --skin-bg1:#fffafb; --skin-bg2:#f9e0e7; --skin-dot:rgba(176,88,111,.075);
+  --tile-line:#f1dde2; --tile-line-hi:#e2c0c9; --mark-bg:#47202a;
+  --fabbar:rgba(255,250,251,.97); --fabbar-line:#f0dde2;
+}
+
+/* 首页底色跟着皮肤走 */
+.home{background:
+    radial-gradient(120% 78% at 6% -12%, var(--skin-bg1) 0%, rgba(255,253,247,0) 58%),
+    radial-gradient(84% 66% at 102% 112%, var(--skin-bg2) 0%, rgba(245,233,214,0) 60%),
+    radial-gradient(var(--skin-dot) 1px, rgba(0,0,0,0) 1.2px) 0 0 / 24px 24px,
+    var(--ui-bg);}
+
+/* 首页整体收紧一点，层次更清楚 */
+.home-wrap{max-width:864px}
+.home-head{margin-bottom:28px}
+.home-mark{background:var(--mark-bg); box-shadow:0 10px 24px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.18)}
+.home-words h1{font-size:28px; letter-spacing:.05em}
+
+.tiles{gap:16px}
+.tile{
+  min-height:252px;
+  padding:26px 26px 66px;
+  border-radius:18px;
+  border-color:var(--tile-line);
+  box-shadow:0 1px 2px rgba(60,45,20,.05), 0 14px 30px rgba(60,45,20,.05), inset 0 1px 0 rgba(255,255,255,.75);
+}
+.tile:hover{
+  border-color:var(--tile-line-hi);
+  box-shadow:0 2px 4px rgba(60,45,20,.06), 0 22px 46px rgba(60,45,20,.11), inset 0 1px 0 rgba(255,255,255,.85);
+}
+.tile::after{background:radial-gradient(circle at 50% 50%, rgba(var(--skin-rgb),.11), rgba(var(--skin-rgb),0) 68%)}
+.tile::before{background:linear-gradient(90deg, rgba(var(--skin-rgb),.20), rgba(var(--skin-rgb),0))}
+.tile:nth-child(2)::before{background:linear-gradient(90deg, rgba(var(--skin-rgb),.13), rgba(var(--skin-rgb),0))}
+
+.tile-ico{border-radius:14px}
+.tile-ico-math{background:color-mix(in srgb, var(--orange) 10%, #ffffff); color:var(--orange)}
+.tile-ico-read{background:color-mix(in srgb, var(--orange) 13%, #ffffff); color:var(--orange)}
+.tile-t{font-size:22px; letter-spacing:.06em}
+.tile-art{width:98px; height:126px; right:22px; top:76px; padding:14px 12px; opacity:.85}
+
+/* 设置里的配色选择 */
+.skin-row{display:flex; gap:10px; flex-wrap:wrap; padding-bottom:20px}
+.skin-sw{
+  position:relative; width:44px; height:44px; padding:0;
+  border-radius:14px; border:1px solid var(--card-line);
+  cursor:pointer; background:#fff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7), 0 2px 6px rgba(60,45,20,.07);
+  transition:transform .15s ease, box-shadow .15s ease;
+}
+.skin-sw:hover{transform:translateY(-2px)}
+.skin-sw.on{border-color:#1f1f1f; box-shadow:0 0 0 2px rgba(26,26,26,.12), 0 4px 10px rgba(60,45,20,.12)}
+.skin-sw::after{
+  content:attr(data-name); position:absolute; left:50%; top:calc(100% + 5px);
+  transform:translateX(-50%); font-size:11px; color:var(--ui-muted); white-space:nowrap;
+}
+.skin-sw i{position:absolute; inset:6px; border-radius:8px; display:block}
+html[data-theme="dark"] .skin-sw{background:#1e1e21; border-color:#1f1f1f}
+html[data-theme="dark"] .skin-sw.on{border-color:#efe9de; box-shadow:0 0 0 2px rgba(255,255,255,.10)}
+
+/* 皮肤下：纸片、仓库图标都跟着纸色走，别一处绿一处米黄 */
+.tile-art{background:color-mix(in srgb, var(--skin-bg2) 26%, #ffffff); border-color:color-mix(in srgb, var(--skin-bg2) 46%, #ffffff)}
+.tile-art.alt{background:color-mix(in srgb, var(--skin-bg2) 16%, #ffffff); border-color:color-mix(in srgb, var(--skin-bg2) 38%, #ffffff)}
+.tile-art .ln{background:color-mix(in srgb, var(--skin-bg2) 62%, #ffffff)}
+.tile-art .ln:first-child{background:color-mix(in srgb, var(--orange) 34%, #ffffff)}
+.tile-art.alt .ln{background:color-mix(in srgb, var(--skin-bg2) 52%, #ffffff)}
+.tile-art.alt .ln:first-child{background:color-mix(in srgb, var(--skin-bg2) 68%, #ffffff)}
+.libbar-ico{background:color-mix(in srgb, var(--orange) 12%, #ffffff); color:var(--orange)}
+/* 数学那个图标保留蓝色，跟阅读区分开；阅读跟着皮肤走 */
+.tile-ico-math{background:color-mix(in srgb, #1b4f9c 9%, #ffffff); color:#1b4f9c}
+html[data-theme="dark"] .tile-ico-math{background:rgba(122,162,232,.14); color:#8fb2ee}
+.tile-ico-read{background:color-mix(in srgb, var(--orange) 13%, #ffffff); color:var(--orange)}
+
+/* 深色下这些跟着一起暗，别留一块米黄/纯白 */
+html[data-theme="dark"]{
+  --tile-line:#2b2b30; --tile-line-hi:#3f3f46;
+}
+html[data-theme="dark"] .tile-art{background:#242322; border-color:#1f1f1f; box-shadow:0 10px 24px rgba(0,0,0,.45)}
+html[data-theme="dark"] .tile-art.alt{background:#1f1e1d; border-color:#1f1f1f}
+html[data-theme="dark"] .tile-art .ln{background:#3a3733}
+html[data-theme="dark"] .tile-art .ln:first-child{background:color-mix(in srgb, var(--orange) 42%, #363330)}
+html[data-theme="dark"] .tile-art.alt .ln{background:#332f2b}
+html[data-theme="dark"] .tile-art.alt .ln:first-child{background:#3d3934}
+html[data-theme="dark"] .libbar-ico{background:rgba(255,255,255,.07); color:var(--orange)}
+@media (prefers-color-scheme: dark){
+  html:not([data-theme="light"]){ --tile-line:#2b2b30; --tile-line-hi:#3f3f46; }
+  html:not([data-theme="light"]) .tile-art{background:#242322; border-color:#1f1f1f; box-shadow:0 10px 24px rgba(0,0,0,.45)}
+  html:not([data-theme="light"]) .tile-art.alt{background:#1f1e1d; border-color:#1f1f1f}
+  html:not([data-theme="light"]) .tile-art .ln{background:#3a3733}
+  html:not([data-theme="light"]) .tile-art .ln:first-child{background:color-mix(in srgb, var(--orange) 42%, #363330)}
+  html:not([data-theme="light"]) .tile-art.alt .ln{background:#332f2b}
+  html:not([data-theme="light"]) .tile-art.alt .ln:first-child{background:#3d3934}
+  html:not([data-theme="light"]) .libbar-ico{background:rgba(255,255,255,.07); color:var(--orange)}
+}
+
+/* 仓库/错因库那两条：跟皮肤一个调，别看着像两张白纸 */
+.libbar{background:color-mix(in srgb, var(--skin-bg2) 14%, rgba(255,255,255,.82)); border-color:color-mix(in srgb, var(--skin-bg2) 34%, rgba(150,130,100,.16))}
+.libbar:hover{background:color-mix(in srgb, var(--skin-bg2) 20%, rgba(255,255,255,.95)); border-color:color-mix(in srgb, var(--orange) 22%, rgba(150,130,100,.3))}
+.libbar-c{background:color-mix(in srgb, var(--skin-bg2) 30%, rgba(150,130,100,.05))}
+html[data-theme="dark"] .libbar{background:rgba(255,255,255,.045); border-color:rgba(255,255,255,.09)}
+html[data-theme="dark"] .libbar:hover{background:rgba(255,255,255,.075); border-color:rgba(255,255,255,.16)}
+html[data-theme="dark"] .libbar-c{background:rgba(255,255,255,.07)}
+
+/* 右下角入口：图标沉一点，hover 才亮成强调色 */
+.fab svg{color:color-mix(in srgb, var(--ui-fg) 55%, transparent)}
+.fab:hover svg{color:var(--orange)}
+
+@media screen and (max-width:720px){
+  /* 手机上卡片别留一大片空，标题和说明挨近点 */
+  .home .tiles{gap:12px}
+  .home .tile{min-height:0; padding:20px 20px 54px; gap:14px; border-radius:14px}
+  .home .tile-ico{width:50px; height:50px; border-radius:12px}
+  .home .tile-ico svg{width:34px; height:34px}
+  .home .tile-t{font-size:22px}
+  .home .tile-d{font-size:12px}
+}
+
