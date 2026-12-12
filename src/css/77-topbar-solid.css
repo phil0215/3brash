@@ -1,0 +1,32 @@
+/* ===================================================================
+   编辑页顶栏的"实体感"。
+   之前 body:not(.at-home) .topbar 被设成完全透明，想让标题直接浮在纸上；
+   代价是页面一滚，卡片文字就从标题底下穿过去，看着像没渲染完。
+   这里给它一层 86% 的米白 + 20px 模糊：静止时几乎看不出边，滚动时才
+   浮出一条细线和一点影，纸仍然是从"后面"滑过去的，但不会糊在一起。
+   =================================================================== */
+body:not(.at-home) .topbar{
+  background:rgba(255,253,247,.86) !important;
+  -webkit-backdrop-filter:saturate(180%) blur(20px) !important;
+  backdrop-filter:saturate(180%) blur(20px) !important;
+  border-bottom:1px solid transparent !important;
+  transition:background .22s ease, border-color .22s ease, box-shadow .22s ease;
+}
+body:not(.at-home).scrolled .topbar{
+  background:rgba(255,253,247,.95) !important;
+  border-bottom-color:rgba(0,0,0,.07) !important;
+  box-shadow:0 8px 20px -18px rgba(40,30,15,.55) !important;
+}
+html[data-theme="dark"] body:not(.at-home) .topbar{
+  background:rgba(22,20,17,.86) !important;
+  border-bottom-color:transparent !important;
+}
+html[data-theme="dark"] body:not(.at-home).scrolled .topbar{
+  background:rgba(22,20,17,.95) !important;
+  border-bottom-color:rgba(255,255,255,.09) !important;
+  box-shadow:0 8px 20px -18px rgba(0,0,0,.8) !important;
+}
+
+/* 顶栏里那颗标题：透明底时它跟纸上的黑字抢视觉，给一条极淡的底，
+   只在悬停/聚焦时显形，避免"未命名"三个字孤零零飘着。 */
+body:not(.at-home) #topbar #titleInput{border-radius:8px}
