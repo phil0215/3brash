@@ -243,11 +243,11 @@
     pdfjsLoading = new Promise(function (resolve, reject) {
       var sc = document.createElement("script");
       /* 必须是绝对路径：在 /math/ 这种子目录页面里，相对路径会去找 /math/pdf.min.js 然后 404 */
-      sc.src = ROOT + "/pdf.min.js?v=" + v;
+      sc.src = ROOT + "/assets/pdf.min.js?v=" + v;
       sc.onload = function () {
         if (!window.pdfjsLib) return reject(new Error("pdf.js 没起来"));
         try {
-          window.pdfjsLib.GlobalWorkerOptions.workerSrc = ROOT + "/pdf.worker.min.js?v=" + v;
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = ROOT + "/assets/pdf.worker.min.js?v=" + v;
         } catch (e) {}
         resolve(window.pdfjsLib);
       };
