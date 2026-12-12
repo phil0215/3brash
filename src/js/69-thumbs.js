@@ -7,7 +7,7 @@
    =================================================================== */
 (function () {
   if (window.CUOTI_THUMB) return;
-  var tried = {};
+  var tried = {};   /* id → 上次那张图的指纹，换了图要重算 */
 
   function firstImage(d) {
     var cards = (d && d.cards) || [];
@@ -31,10 +31,13 @@
   /* entry: 索引里那一条（有 data 的那个）; done: 生成完回调 */
   window.CUOTI_THUMB = function (entry, done) {
     if (!entry || !entry.id || !entry.data) return;
-    if (tried[entry.id]) return;
     var src = firstImage(entry.data);
-    if (!src) return;
-    tried[entry.id] = 1;
+    if (!src) { tried[entry.id] = ""; return; }
+    /* 同一道题换过图，缩略图还留着上一张——用长度 + 末位字符当指纹，
+       不一样就重算。比整串 dataURL 比较省事，也不会漏得太勤。 */
+    var sig = src.length + ":" + src.charCodeAt(src.length - 1);
+    if (tried[entry.id] === sig) return;
+    tried[entry.id] = sig;
     setTimeout(function () {
       var img = new Image();
       img.onload = function () {
