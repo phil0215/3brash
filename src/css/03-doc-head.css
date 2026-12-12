@@ -1,0 +1,35 @@
+/* ---- 顶部 Grade / Unit ---- */
+
+.doc-head{
+  display:flex;
+  align-items:baseline;
+  gap:38px;
+  margin-bottom:16px;
+  font-size:16px;
+  font-weight:700;
+  color:var(--ink);
+}
+
+.doc-f{display:flex; align-items:baseline; gap:9px}
+.doc-k{white-space:nowrap}
+
+.doc-f input{
+  width:86px;
+  border:0;
+  border-bottom:1.5px solid #2a2a2a;
+  background:transparent;
+  font:inherit;
+  font-weight:700;
+  color:var(--ink);
+  padding:1px 3px 2px;
+  border-radius:0;
+}
+.doc-f input:focus{outline:none; border-bottom-color:var(--orange)}
+
+.doc-v{
+  display:inline-block;
+  min-width:34px;
+  border-bottom:1.5px solid #2a2a2a;
+  padding:1px 6px 2px;
+}
+
