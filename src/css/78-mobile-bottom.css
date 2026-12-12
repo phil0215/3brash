@@ -1,0 +1,11 @@
+/* ===================================================================
+   手机编辑页底部三层留白叠在一起：纸自己 padding-bottom 96、
+   #stage 又 70、body 再 104，滚到底会空出将近 280px 的灰底，
+   像纸被截断了。只保留底栏本身需要的高度。
+   =================================================================== */
+@media screen and (max-width:620px){
+  body:not(.at-home) #stage{padding-bottom:0 !important}
+  body:not(.at-home) .sheet{padding-bottom:28px !important; margin-bottom:0 !important}
+  body:not(.at-home) #pages{padding-bottom:0 !important}
+  body:not(.at-home){padding-bottom:64px !important}
+}
