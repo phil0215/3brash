@@ -139,3 +139,6 @@ html[data-theme="dark"] .mitem .msnip{color:#8a857c}
     min-width:0 !important; width:auto !important; flex:1 1 auto}
   .sheet .doc-head > :first-child{grid-column:1 / -1}
 }
+
+#lookPanel.pop{height:auto !important; min-height:0 !important}
+#lookPanel.pop .p-sec:last-child{padding-bottom:14px}
