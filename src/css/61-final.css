@@ -376,7 +376,7 @@ html[data-theme="dark"] .fm-i.on{color:#e8a97f}
   .fabplus{right:18px; bottom:20px; width:50px; height:50px}
 }
 @media screen and (max-width:560px){
-  .side-copy{font-size:10px; line-height:1.5; padding-left:2px}
+  .side-copy{font-size:10px; line-height:1.5; padding-left:14px; padding-bottom:14px}
 }
 
 /* 图标统一成 SVG 之后补尺寸 */
@@ -478,3 +478,79 @@ html[data-theme="dark"] [class$="-mask"], html[data-theme="dark"] .mask{backgrou
 
 /* 面板一开，右下角那个黑色「＋」还在边上露半个圆，像没关干净 */
 body.panel-open .home-fab{display:none !important}
+
+/* ============================================================
+   手机：解法原来还是左右两栏（54-math-layout 里那条 row !important 太硬），
+   右栏 234px 直接干到屏幕外，解法二在手机上根本够不着。改成上下叠。
+   ============================================================ */
+@media screen and (max-width:820px){
+  body:not(.mode-read) .c-sol .c-b.sol-duo{flex-direction:column !important}
+  body:not(.mode-read) .c-sol .sol-pane{
+    flex:0 0 auto !important; width:100% !important; max-width:none !important;
+    padding:0 !important; border-left:0 !important;
+  }
+  body:not(.mode-read) .c-sol .sol-pane + .sol-pane{
+    border-top:1px solid #ecebe7; padding-top:12px !important; margin-top:12px;
+  }
+  body:not(.mode-read) .c-sol .sol-pane .pane-body,
+  body:not(.mode-read) .c-sol .sol-pane .pane-text{min-height:0}
+  body:not(.mode-read) .c-sol .sol-pane .pane-text .mf,
+  body:not(.mode-read) .c-sol .sol-pane .pane-body .mf{min-height:140px}
+  /* 卡别再去撑满整列，底下那截空白就是这么来的 */
+  body:not(.mode-read) .col.right > .c-sol{flex:0 0 auto !important; min-height:0 !important}
+}
+
+/* ============================================================
+   手指比鼠标粗：手机上能点的东西至少 34px 起，
+   原来 24 / 22 / 26 的，点十次错三次
+   ============================================================ */
+@media screen and (max-width:820px){
+  .side-fold{width:34px !important; height:34px !important}
+  .fold-more{width:34px !important; height:34px !important; margin-right:-6px}
+  .cz2-i{padding:7px 0 !important; min-height:38px}
+  .cz2-box{width:19px; height:19px}
+  .seg button, .pane-seg .seg button, .seg-mini button{min-height:34px !important; padding:0 12px !important}
+  .side-ico, .side-txt{min-height:34px; min-width:34px}
+  .side-add{min-height:38px}
+  .seg-ink, .pane-seg .seg-ink{min-width:30px}
+  .doc-sel{min-height:34px}
+  .mopen{padding:8px 10px !important}
+  .trash-mini{padding:8px 10px !important}
+}
+
+/* ============================================================
+   手机首页：侧栏改成抽屉
+   原来 390 宽的屏上，侧栏硬占 148px（38%），列表被挤得日期换行、
+   「打开」和「⋯」打架。收起时是一条 52px 的窄边，点开才是抽屉，盖在内容上。
+   ============================================================ */
+@media screen and (max-width:620px){
+  .home2 .side{
+    position:absolute; left:0; top:0; bottom:0; z-index:70;
+    width:min(284px, 84vw) !important; flex:0 0 auto !important;
+    box-shadow:12px 0 34px rgba(0,0,0,.10);
+    transition:transform .2s ease;
+  }
+  .home2.folded .side{
+    width:min(284px, 84vw) !important; overflow:visible !important;
+    transform:translateX(-100%); box-shadow:none; border-right:0;
+  }
+  .home2 .main2{padding-left:0 !important}
+  .home2.folded .main2{padding-left:52px !important}
+  .home2 .side-open{left:14px; top:14px}
+}
+
+/* 抽屉拉开时后面压一层淡淡的黑，不然列表和抽屉叠在一起看不清谁在上；
+   点这层就收回去（点的是 .home2 本身，见 63-home-6-search.js） */
+@media screen and (max-width:620px){
+  .home2::after{
+    content:""; position:fixed; inset:0; z-index:65;
+    background:rgba(0,0,0,.20);
+    opacity:0; pointer-events:none; transition:opacity .18s ease;
+  }
+  .home2:not(.folded)::after{opacity:1; pointer-events:auto}
+}
+
+/* 抽屉拉开时，右下角那个「＋」浮在暗色上面很怪，收起来 */
+@media screen and (max-width:620px){
+  .home2:not(.folded) .fabplus{display:none !important}
+}
