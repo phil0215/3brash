@@ -1,0 +1,25 @@
+/* ===================================================================
+   首页空态时，屏幕中间已经有一个「＋ 新建一道」，右下角那颗黑色大圆
+   还是浮在那儿，两个入口干同一件事，新用户反而要选一下。
+   空态就只留中间那个按钮；一旦有卡片，圆钮自己回来。
+   =================================================================== */
+body.at-home:has(.m2-empty:not([hidden])) #newBtn.fabplus{
+  display:none !important;
+}
+/* 空态整块往上提一点：原来垂直居中在 900 高里，离标题太远，
+   看着像两个不相干的页面拼在一起。 */
+body.at-home .m2-empty{transform:translateY(-9vh)}
+@media screen and (max-width:620px){
+  body.at-home .m2-empty{transform:translateY(-4vh)}
+}
+
+/* 错因库里"还没记过错因 / 上面搜「…」这样的卷名"这些说明字太淡
+   （#a19a8d 在白底上大约 2.6:1），手机上基本读不清。压到 4.5 附近。 */
+.cc-empty{color:#7d7466}
+.cc-empty span{color:#8b8172}
+.cause-panel .cc-t{color:#8b8172}
+.cp-item i{color:#7d7466}
+
+/* 导入面板在 390 宽上最后一行"不上传服务器"只露出半个字，差三十来像素；
+   给内容底部留一点，滚到底时整句是完整的。 */
+#importPanel{padding-bottom:18px !important}
