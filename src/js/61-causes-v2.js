@@ -156,12 +156,55 @@
     }).join("");
   }
 
-  function renderDetail() {
-    if (ranking) return renderRank();
-    if (!curPaper || !curCat) {
-      elDetail.innerHTML = '<div class="cd-empty">左边挑一套卷子，再挑一类错因</div>';
+  /* 聚合所有套卷的错因，按次数排 */
+  function aggAll() {
+    var agg = {}, total = 0;
+    Object.keys(book).forEach(function (id) {
+      Object.keys(book[id] || {}).forEach(function (k) {
+        var n = (book[id][k] && book[id][k].n) || 0;
+        if (!n) return;
+        agg[k] = (agg[k] || 0) + n; total += n;
+      });
+    });
+    var rows = Object.keys(agg).map(function (k) { return { k: k, n: agg[k] }; })
+      .sort(function (a, b) { return b.n - a.n; });
+    return { rows: rows, total: total, papers: Object.keys(book).length };
+  }
+
+  /* 一进来什么都没选的时候别留一整片白：先把"最常犯的几条"摊出来，
+     这一眼就是用户最想知道的答案；再教他怎么记第一条。 */
+  function renderOverview() {
+    var a = aggAll();
+    if (!a.rows.length) {
+      elDetail.innerHTML = '<div class="cd-head"><b>还没记过错因</b>' +
+        '<span>记一次就有排名，两次就能看出习惯</span></div>' +
+        '<ol class="co-steps">' +
+          '<li><b>左边点一套卷子</b><span>没有就点最下面的「＋ 加一套卷子」</span></li>' +
+          '<li><b>勾一条你犯的错</b><span>三栏：读题、知识、方法，找最像的那个</span></li>' +
+          '<li><b>写第几题、当时怎么想的</b><span>一两句就行，下次翻回来能看懂就够</span></li>' +
+        '</ol>';
       return;
     }
+    var max = a.rows[0].n || 1;
+    var html = '<div class="cd-head"><b>最常犯的 ' + Math.min(6, a.rows.length) + ' 条</b>' +
+      '<span>' + a.papers + ' 套卷 · 一共记了 ' + a.total + ' 次</span></div>' +
+      '<div class="co-list">';
+    a.rows.slice(0, 6).forEach(function (r, i) {
+      var p = r.k.split("|");
+      html += '<div class="co-row">' +
+        '<span class="co-no">' + (i + 1) + '</span>' +
+        '<div class="co-main"><b>' + esc2(p[2] || p[1] || p[0]) + '</b>' +
+        '<i>' + esc2(p[0] + (p[1] ? " · " + p[1] : "")) + '</i>' +
+        '<div class="co-bar"><span style="width:' + Math.round(r.n / max * 100) + '%"></span></div></div>' +
+        '<span class="co-n">' + r.n + ' 次</span></div>';
+    });
+    html += '</div><div class="co-foot"><button class="co-more" type="button" data-rank="1">看全部排行 →</button></div>';
+    elDetail.innerHTML = html;
+  }
+
+  function renderDetail() {
+    if (ranking) return renderRank();
+    if (!curPaper || !curCat) return renderOverview();
     var cat = TREE.filter(function (c) { return c.k === curCat; })[0];
     var b = bag(curPaper);
     var html = '<div class="cd-head"><b>' + esc2(cat.k) + '</b><span>勾上犯了哪几条，填错了几题，再一条条写当时怎么回事</span></div>';
@@ -190,15 +233,8 @@
   }
 
   function renderRank() {
-    var agg = {}, total = 0;
-    Object.keys(book).forEach(function (id) {
-      Object.keys(book[id]).forEach(function (k) {
-        var n = book[id][k].n || 0;
-        agg[k] = (agg[k] || 0) + n; total += n;
-      });
-    });
-    var rows = Object.keys(agg).map(function (k) { return [k, agg[k]]; })
-      .sort(function (a, b) { return b[1] - a[1]; });
+    var A = aggAll(), total = A.total;
+    var rows = A.rows.map(function (r) { return [r.k, r.n]; });
     var html = '<div class="cd-head"><b>错因排行</b><span>所有套卷加起来，共 ' + total + ' 次</span></div>';
     if (!rows.length) {
       html += '<div class="cd-empty">还没记过任何错因</div>';
@@ -248,6 +284,12 @@
     renderCats(); renderDetail();
   });
   elDetail.addEventListener("click", function (e) {
+    if (e.target.closest("[data-rank]")) {
+      ranking = true;
+      panel.classList.add("ranking");
+      renderDetail();
+      return;
+    }
     var box = e.target.closest(".cd-box");
     if (box) {
       var item = box.closest(".cd-item");
