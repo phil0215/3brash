@@ -1,0 +1,31 @@
+/* ===================================================================
+   手机上列表那一行。
+   "打开 →" 在手机上是多余的：整行本来就点得动，多这两个字只会把
+   标题挤短（390 宽里标题只剩 180px，卷名稍长就变成"2025年12月 亚…"）。
+   手机上收掉它，标题拿回 46px；桌面鼠标用户还是留着，那是个明确的落点。
+   =================================================================== */
+@media screen and (max-width:620px){
+  .mitem .mopen{display:none}
+  .mitem{gap:9px; padding:12px 8px}
+  .mitem .mmain b{font-size:13.5px}
+  .mitem .mmore{width:26px; height:26px}
+  /* 搜索命中时那行上下文（.msnip）原来两行就被压成一团，给足行高 */
+  .mitem .msnip{line-height:1.5}
+}
+
+/* ------------------------------------------------------------------
+   手机首页左边那条 52px 的空白，本来是留给左上角菜单钮的，
+   但标题从 66 起、菜单钮到 70 为止——两边差 4px，实际是贴在一起的，
+   而下面列表的标题从 72 起，又比大标题右移 6px，一眼就看得出没对齐。
+   这里把留白放到 64，菜单钮右边留出 6px 缝；大标题和每行的卷名
+   统一落在 76，左边一条竖线似的齐。
+   ------------------------------------------------------------------ */
+@media screen and (max-width:620px){
+  .home2.folded .main2{padding-left:64px !important}
+  .m2-head{padding:16px 12px 4px}
+  .m2-body{padding:2px 12px 96px}
+  .mitem{padding:12px 0 !important} /* 64-side-menu 里那条 12px 10px 带了 !important */
+  .mitem .mmore{width:28px; height:28px; margin-right:-2px}
+  /* 空态整块跟着内容区居中，别按整屏居中，不然偏到右边去 */
+  .m2-empty{padding:0 6px}
+}
