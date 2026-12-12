@@ -1,0 +1,52 @@
+/* ===================================================================
+   首页补几样：收起侧栏、搜错题、空状态那个按钮
+   =================================================================== */
+.side-fold{
+  margin-left:auto; flex:0 0 auto; width:24px; height:24px; border:0; background:none;
+  color:#b0b0b0; border-radius:6px; display:flex; align-items:center; justify-content:center;
+  cursor:pointer; padding:0;
+}
+.side-fold:hover{background:#ededed; color:#1f1f1f}
+.side-fold svg{width:17px; height:17px}
+
+.side-search{padding:0 14px 10px}
+.side-search input{
+  width:100%; border:1px solid #ececec; background:#fff; border-radius:9px;
+  padding:7px 10px; font:inherit; font-size:12.5px; color:#2b2b2b; outline:none;
+  -webkit-appearance:none; appearance:none;
+}
+.side-search input:focus{border-color:#c9c9c9}
+.side-search input::placeholder{color:#b6b6b6}
+.side-search input::-webkit-search-cancel-button{display:none}
+
+.home2.folded .side{flex:0 0 0 !important; width:0 !important; border-right:0; overflow:hidden}
+.home2.folded .main2{padding-left:52px}
+
+.side-open{
+  display:none; position:fixed; left:14px; top:14px; z-index:60;
+  width:34px; height:34px; border-radius:9px; border:1px solid #e8e8e8; background:#fff;
+  color:#4a4a4a; align-items:center; justify-content:center; cursor:pointer; padding:0;
+}
+.side-open:hover{background:#f4f4f4; color:#1f1f1f}
+.side-open svg{width:17px; height:17px}
+.home2.folded .side-open{display:flex}
+
+.m2-empty-btn{
+  margin-top:16px; border:1px solid #e2e2e2; background:#fff; border-radius:999px;
+  padding:8px 18px; font:inherit; font-size:13px; color:#1f1f1f; cursor:pointer;
+}
+.m2-empty-btn:hover{background:#f6f6f6}
+
+.m2-empty span{color:#9a9a9a}
+
+/* 1280 这一档：左边 176 的栏 + 1140 的纸会顶满，纸先收一点 */
+@media screen and (max-width:1360px){
+  .sheet{max-width:calc(100vw - 176px - 56px)}
+}
+@media screen and (max-width:1180px){
+  .sheet{max-width:calc(100vw - 176px - 28px)}
+}
+
+/* 错因库的「‹ 首页」跟编辑页那个对齐，别差这四像素 */
+#causePanel .fp-head{padding-left:18px}
+#causePanel .fp-back{margin-left:0; padding-left:0}
