@@ -50,7 +50,7 @@
 
     var limit = FORM.maxImages || 3;
     var room = limit - card.images[key].length;
-    if (room <= 0) { alert("这一格最多贴 " + limit + " 张图"); return; }
+    if (room <= 0) { say("这一格最多贴 " + limit + " 张图"); return; }
     list = list.slice(0, room);
 
     Promise.all(list.map(readFile)).then(function (urls) {
@@ -58,7 +58,7 @@
       renderThumbs(slotKey);
       save();
     }).catch(function () {
-      alert("有张图读不出来，换一张试试");
+      say("有张图读不出来，换一张试试");
     });
   }
 
