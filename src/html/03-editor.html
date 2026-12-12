@@ -1,0 +1,537 @@
+<div id="stage">
+
+<div class="rail" id="rail">
+  <div class="rail-top" id="railTop"></div>
+  <div class="rail-mid" id="railMid"></div>
+  <div class="rail-sp"></div>
+  <div class="rail-ops" id="railOps"></div>
+</div>
+
+
+<div class="topbar" id="topbar">
+
+<button class="backbtn" id="backBtn" type="button" aria-label="回到首页">
+  <svg class="back-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.4 6.4 8.8 12l5.6 5.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>首页
+</button>
+
+<div class="titlewrap" id="titleWrap" hidden>
+  <input class="title-input" id="titleInput" type="text" maxlength="40" placeholder="未命名" aria-label="这份错题的名字">
+</div>
+
+<button class="setbtn" id="setBtn" type="button" aria-expanded="false" aria-controls="lookPanel">
+  <span class="setbtn-dot"><i></i><i></i><i></i></span>
+  <span class="setbtn-t">功能</span>
+</button>
+
+<button class="stdbtn" id="stdBtn" type="button" aria-label="阅读错题本标准" hidden>标准</button>
+
+<div class="top-acts" id="topActs">
+  <button class="top-act" id="topTrash" type="button" aria-label="回收站" title="回收站">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <button class="top-act" id="topSet" type="button" aria-label="设置" title="设置">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M19.2 12c0-.4 0-.8-.1-1.2l1.7-1.3-1.7-2.9-2 .8c-.6-.5-1.3-.9-2-1.2l-.3-2.1h-3.4l-.3 2.1c-.7.3-1.4.7-2 1.2l-2-.8-1.7 2.9L7 10.8c-.1.4-.1.8-.1 1.2s0 .8.1 1.2l-1.7 1.3 1.7 2.9 2-.8c.6.5 1.3.9 2 1.2l.3 2.1h3.4l.3-2.1c.7-.3 1.4-.7 2-1.2l2 .8 1.7-2.9-1.7-1.3c.1-.4.1-.8.1-1.2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+</div>
+
+</div><!-- /topbar -->
+
+
+<div class="ask-mask" id="askMask" hidden>
+  <div class="ask-box" role="dialog" aria-modal="true" aria-labelledby="askTxt">
+    <p class="ask-t" id="askTxt"></p>
+    <div class="ask-btns">
+      <button class="ask-no" id="askNo" type="button">取消</button>
+      <button class="ask-yes" id="askYes" type="button">确定</button>
+    </div>
+  </div>
+</div>
+<div class="lib-mask" id="stdMask" hidden></div>
+
+<div class="panel panel-wide std-panel" id="stdPanel" hidden>
+  <div class="lib-head">
+    <h3>阅读错题本标准 <i class="std-cap">满分 25</i></h3>
+    <button class="lib-x" id="stdClose" type="button" aria-label="关闭">×</button>
+  </div>
+  <div class="std-body" id="stdBody"></div>
+</div>
+
+
+<div class="fb-mask" id="fbMask" hidden></div>
+
+<div class="panel panel-wide fb-panel" id="fbPanel" hidden>
+  <div class="fb-head">
+    <h3>反馈</h3>
+    <button class="lib-x" id="fbClose" type="button" aria-label="关闭">×</button>
+  </div>
+  <div class="fb-kinds">
+    <button class="fb-kind on" data-kind="bug" type="button">哪里不对</button>
+    <button class="fb-kind" data-kind="idea" type="button">想要的功能</button>
+    <button class="fb-kind" data-kind="other" type="button">其他</button>
+  </div>
+  <textarea class="fb-ta" id="fbText" maxlength="2000" placeholder="具体是哪一页、哪一格？写清楚一点，改起来才快。"></textarea>
+  <p class="fb-foot"><span id="fbTip">写完点提交，我这边直接收到。</span><span class="fb-count" id="fbCount">0 / 2000</span></p>
+  <div class="fb-hookbar" id="fbHookBar" hidden>
+    <input class="fb-hookin" id="fbHookIn" type="text" spellcheck="false" placeholder="粘一个接收地址，比如飞书群机器人的 webhook">
+    <button class="btn ghost" id="fbHookSave" type="button">保存</button>
+  </div>
+  <div class="fb-acts">
+    <button class="btn ghost" id="fbHook" type="button">接收地址</button>
+    <button class="btn ghost" id="fbCopy" type="button">复制</button>
+    <button class="btn primary" id="fbSend" type="button">提交</button>
+  </div>
+</div>
+
+<div class="lib-mask" id="libMask" hidden></div>
+
+<!-- 错题列表：点首页"打开数学/阅读"进来，占满整屏 -->
+<div class="panel full-panel list-panel" id="listPanel" hidden>
+  <div class="fp-head">
+    <button class="fp-back" id="listBack" type="button">‹ 首页</button>
+    <h3 id="listTitle">数学错题</h3>
+    <span class="fp-sp"></span>
+    <button class="p-btn" id="listNew" type="button">＋ 新建</button>
+  </div>
+  <div class="fp-body" id="listBody"></div>
+</div>
+
+<!-- 新建错题：模板 + 纸色 + 名字 + 日期 + 卷子 -->
+<div class="panel full-panel new-panel" id="newPanel" hidden>
+  <div class="fp-head">
+    <h3>新建错题</h3>
+    <span class="fp-sp"></span>
+    <button class="fp-x" id="newClose" type="button" aria-label="关闭">×</button>
+  </div>
+  <div class="np-body">
+    <div class="np-left">
+      <div class="np-lab">模板</div>
+      <div class="ntpl-row" id="npTplRow">
+        <button class="ntpl on" data-tpl="math" type="button">
+          <span class="ntpl-paper" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <b>数学</b>
+        </button>
+        <button class="ntpl" data-tpl="read" type="button">
+          <span class="ntpl-paper alt" aria-hidden="true"><i></i><i></i><i></i></span>
+          <b>阅读</b>
+        </button>
+      </div>
+      <div class="np-lab">纸色</div>
+      <div class="nclr-row" id="npClrRow">
+        <button class="nclr c-cream on" data-clr="cream" type="button" aria-label="米色"></button>
+        <button class="nclr c-sand" data-clr="sand" type="button" aria-label="沙色"></button>
+        <button class="nclr c-mint" data-clr="mint" type="button" aria-label="薄荷"></button>
+        <button class="nclr c-sky" data-clr="sky" type="button" aria-label="天蓝"></button>
+        <button class="nclr c-rose" data-clr="rose" type="button" aria-label="浅粉"></button>
+      </div>
+    </div>
+    <div class="np-right">
+      <label class="np-lab" for="newTitle">错题名</label>
+      <input class="np-in" id="newTitle" type="text" autocomplete="off" placeholder="比如 亚太 A 卷 M1 函数">
+      <div class="np-lab">创建日期</div>
+      <div class="np-ro" id="newDate">—</div>
+      <label class="np-lab" for="newPaper">卷子</label>
+      <input class="np-in" id="newPaper" type="text" autocomplete="off" placeholder="2024 亚太 A 卷（可以先空着）">
+    </div>
+  </div>
+  <div class="fp-foot">
+    <button class="p-btn" id="newCancel" type="button">取消</button>
+    <button class="p-btn primary" id="newOk" type="button">创建</button>
+  </div>
+</div>
+
+<div class="panel full-panel cause-panel" id="causePanel" hidden>
+  <div class="fp-head">
+    <button class="fp-back" id="causeBack" type="button">‹ 首页</button>
+    <h3 id="causeTitle">错因库</h3>
+    <span class="fp-sp"></span>
+    <button class="p-btn" id="causeRank" type="button">排行</button>
+    <button class="fp-x" id="causeClose" type="button" aria-label="关闭">×</button>
+  </div>
+  <div class="cause-body">
+    <div class="cause-col cause-papers">
+      <div class="cc-t">套卷</div>
+      <div class="cp-search"><input id="cpQ" type="search" placeholder="搜卷子：2025年12 / 国际" aria-label="搜卷子"></div>
+      <div class="cc-list" id="causePapers"></div>
+      <button class="cp-add" id="cpAdd" type="button">＋ 加一套卷子</button>
+    </div>
+    <div class="cause-col cause-cats">
+      <div class="cc-t">错因</div>
+      <div class="cc-list" id="causeCats"></div>
+    </div>
+    <div class="cause-detail" id="causeDetail"></div>
+  </div>
+</div>
+
+<div class="panel full-panel about-panel" id="aboutPanel" hidden>
+  <div class="fp-head">
+    <button class="fp-back" id="aboutBack" type="button">‹ 返回</button>
+    <h3>关于错题卡</h3>
+    <span class="fp-sp"></span>
+    <button class="fp-x" id="aboutClose" type="button" aria-label="关闭">×</button>
+  </div>
+  <div class="ab-body">
+    <div class="ab-brand">错题卡 · Cuoti</div>
+    <p class="ab-sub">XiaoLi Studio 出品 · 2026</p>
+
+    <h4>这是什么</h4>
+    <p>一道错题一页纸。题目截图、错在哪、怎么改、正确解法，写在同一张卡上，导出 A4 PDF 打印出来，夹进本子手写复盘。</p>
+    <p>没有账号，没有服务器，你的错题从头到尾只存在这台设备的浏览器里。</p>
+
+    <h4>服务条款</h4>
+    <ul>
+      <li>免费使用，不用注册，不用付费。</li>
+      <li>按「现状」提供。写错了、导出的 PDF 少了一页，我们不承担赔偿责任，导出前自己翻一遍。</li>
+      <li>数据在你本地。清缓存、换浏览器、换电脑，内容不会跟着走，也不会有人帮你找回。重要的自己导出留档。</li>
+      <li>别拿它干违法的事。</li>
+      <li>条款改了会在这里更新，继续用就算接受新版本。</li>
+    </ul>
+
+    <h4>隐私政策</h4>
+    <ul>
+      <li>我们没有服务器，不收集、不上传、不分析你的任何错题内容。</li>
+      <li>没有账号系统，没有 Cookie 追踪，没有第三方统计脚本。</li>
+      <li>文字、图片、笔迹全部写进浏览器本地存储（IndexedDB / localStorage），只在这台设备上。</li>
+      <li>会联网的只有两处：点「反馈」时，你写的那段话会发到公共通知服务 ntfy.sh；点「Desmos」时加载 Desmos 官方页面。除此之外不往外发任何东西。</li>
+      <li>清理浏览器数据会连错题一起清掉，这个我们没法替你恢复。</li>
+    </ul>
+
+    <h4>联系</h4>
+    <p>XiaoLi Studio。问题、建议、想加的功能，走左上角「反馈」，或者首页左下角的「反馈」。</p>
+
+    <p class="ab-foot">版本 2026.12 · 数据格式 v1</p>
+  </div>
+</div>
+
+<div class="panel panel-wide lib-panel" id="libPanel" hidden>
+  <div class="lib-head">
+    <h3 id="libTitle">仓库</h3>
+    <button class="lib-x" id="libClose" type="button" aria-label="关闭">×</button>
+  </div>
+  <div class="lib-tabs cz-tabs" id="libTabs" role="tablist">
+    <button class="lib-tab on" data-lib="read" type="button" role="tab">阅读</button>
+    <button class="lib-tab" data-lib="math" type="button" role="tab">数学</button>
+  </div>
+  <div class="lib-tip" id="libTip" hidden>删掉的错题先放这儿，10 天后自动清掉</div>
+  <div class="tr-bar" id="trBar" hidden>
+    <label class="tr-all"><input type="checkbox" id="trSelAll"><span>全选</span></label>
+    <span class="tr-num" id="trNum"></span>
+    <div class="tr-acts">
+      <button class="tr-a" type="button" id="trRestoreAll">全部还原</button>
+      <button class="tr-a danger" type="button" id="trDelete">清空回收站</button>
+    </div>
+  </div>
+  <div class="lib-list" id="libList"></div>
+</div>
+
+<div class="lib-mask" id="czMask" hidden></div>
+
+<div class="panel panel-wide cz-panel" id="czPanel" hidden>
+  <div class="lib-head">
+    <h3>数学错因库</h3>
+    <button class="cz-edit" id="czEdit" type="button">编辑</button>
+    <button class="lib-x" id="czClose" type="button" aria-label="关闭">×</button>
+  </div>
+  <div class="cz-sum" id="czSum"></div>
+  <div class="cz-body" id="czBody"></div>
+  <div class="cz-foot">
+    <button class="p-btn" id="czCsv" type="button">导出表格（对齐你的 xlsx）</button>
+  </div>
+</div>
+
+<div class="lib-mask" id="lookMask" hidden></div>
+<div class="panel" id="lookPanel" hidden>
+  <div class="p-head">
+    <b>功能</b>
+    <div class="p-head-r">
+      <button class="p-gear" id="openSet" type="button" aria-label="设置" title="设置">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M19.2 12c0-.4 0-.8-.1-1.2l1.7-1.3-1.7-2.9-2 .8c-.6-.5-1.3-.9-2-1.2l-.3-2.1h-3.4l-.3 2.1c-.7.3-1.4.7-2 1.2l-2-.8-1.7 2.9L7 10.8c-.1.4-.1.8-.1 1.2s0 .8.1 1.2l-1.7 1.3 1.7 2.9 2-.8c.6.5 1.3.9 2 1.2l.3 2.1h3.4l.3-2.1c.7-.3 1.4-.7 2-1.2l2 .8 1.7-2.9-1.7-1.3c.1-.4.1-.8.1-1.2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="p-x" id="panelClose" type="button" aria-label="关闭">✕</button>
+    </div>
+  </div>
+
+  
+  <div class="p-tabs" id="lkTabs" role="tablist">
+    <button class="on" type="button" role="tab" data-lktab="look">外观</button>
+    <button type="button" role="tab" data-lktab="layout">排版</button>
+    <button type="button" role="tab" data-lktab="ops">操作</button>
+  </div>
+
+<div class="p-sec lk" data-lktab="ops">
+    <div class="p-label">最近操作</div>
+    <div class="sync-row">
+      <button class="p-btn" id="undoBtn" type="button">撤回上一步</button>
+      <button class="p-btn" id="histBtn" type="button">历史版本</button>
+    </div>
+    <div class="p-tip" id="undoTip">删题、清空都能撤回来，电脑上按 Ctrl+Z 也行。</div>
+  </div>
+
+  <div class="p-sec lk" data-lktab="ops">
+    <div class="p-label">去哪</div>
+    <div class="jump-grid">
+      <button class="jump" type="button" data-jump="cz">错因库</button>
+      <button class="jump" type="button" data-jump="lib">仓库</button>
+      <button class="jump" type="button" data-jump="trash">回收站</button>
+      <button class="jump" type="button" data-jump="import">导入错题</button>
+      <button class="jump" type="button" data-jump="set">设置</button>
+      <button class="jump" type="button" data-jump="feed">反馈</button>
+    </div>
+    <div class="p-tip">首页右下角也有这几个，编辑到一半不用先退回去。</div>
+  </div>
+
+  <div class="p-sec lk" data-lktab="look">
+    <div class="p-label">模板</div>
+    <div class="tpl-row" id="tplRow"></div>
+  </div>
+
+  <div class="p-sec lk" data-lktab="layout">
+    <div class="p-label">版式</div>
+    <div class="p-tip">按住每块的标题能拖着换位置，按住块的底边上下拉能调高矮。竖屏手机暂时不能拖。</div>
+    <button class="p-btn" id="resetLayout" type="button">恢复默认排版</button>
+  </div>
+
+  <div class="p-sec lk" data-lktab="layout">
+    <div class="p-label">纸张</div>
+    <div class="opt-row" id="paperRow"></div>
+    <div class="p-tip">管打印和导出 PDF 用多大纸。A5 / B5 就是把同一版式缩小印。</div>
+  </div>
+
+  <div class="p-sec lk" data-lktab="look">
+    <div class="p-label">字体</div>
+    <div class="opt-row" id="fontRow"></div>
+  </div>
+
+  <div class="p-sec lk" data-lktab="look">
+    <div class="p-label">字号<span class="p-val" id="fsVal">100%</span></div>
+    <input class="rng" id="fsRange" type="range" min="90" max="125" step="5" value="100" aria-label="字号">
+  </div>
+
+  <div class="p-sec lk" data-lktab="look">
+    <div class="p-label">字体颜色</div>
+    <div class="ink-row" id="inkRow"></div>
+  </div>
+
+  <div class="p-sec p-last p-note-sec" data-lktab="ops">
+    <div class="p-note">不联网也能用：所有内容只存在这台设备的浏览器里。换设备靠「设置 → 备份」带走。</div>
+  </div>
+
+</div>
+
+
+<div class="panel panel-wide hist-panel" id="histPanel" hidden>
+  <div class="p-head">
+    <b>历史版本</b>
+    <button class="p-x" id="histClose" type="button" aria-label="关闭">✕</button>
+  </div>
+  <div class="p-sec p-last">
+    <div class="p-label" id="histTitle">最近的记录</div>
+    <div class="hist-list" id="histList"></div>
+    <div class="p-tip">手动点「保存」每次都留一份，自动保存 45 秒合成一份，最多留 8 份。点「恢复」就换回那一刻的内容；换之前会先把现在这份存下来，恢复这件事本身也能再撤回。</div>
+  </div>
+</div>
+
+<div class="lib-mask" id="setMask" hidden></div>
+<div class="panel set-panel" id="setPanel" hidden>
+  <div class="set-win">
+    <aside class="set-nav">
+      <div class="set-nav-head">设置<button class="set-x" id="setClose" type="button" aria-label="关闭">✕</button></div>
+      <label class="set-search-wrap">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <input id="setSearch" type="search" placeholder="搜索设置项" aria-label="搜索设置项">
+      </label>
+      <div class="set-nav-g">常规</div>
+      <button class="set-nav-i on" type="button" data-setnav="general"><i><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.6 5.4h10.8M2.6 10.6h10.8"/><circle cx="6" cy="5.4" r="1.7" fill="#fff"/><circle cx="10.4" cy="10.6" r="1.7" fill="#fff"/></svg></i>通用</button>
+      <button class="set-nav-i" type="button" data-setnav="look"><i><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.3"/><path d="M8 2.7v10.6"/><path d="M8 2.7a5.3 5.3 0 0 1 0 10.6z" fill="currentColor" stroke="none" opacity=".18"/></svg></i>外观</button>
+      <button class="set-nav-i" type="button" data-setnav="pen"><i><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 12.8l.7-2.6 6.6-6.6 1.9 1.9-6.6 6.6-2.6.7z"/><path d="M9.4 4.6l1.9 1.9"/></svg></i>书写</button>
+      <div class="set-nav-g">数据</div>
+      <button class="set-nav-i" type="button" data-setnav="data"><i><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="8" cy="4.3" rx="4.5" ry="1.7"/><path d="M3.5 4.3v7.4c0 .9 2 1.7 4.5 1.7s4.5-.8 4.5-1.7V4.3"/><path d="M3.5 8c0 .9 2 1.7 4.5 1.7s4.5-.8 4.5-1.7"/></svg></i>数据与备份</button>
+      <div class="set-nav-g">其他</div>
+      <button class="set-nav-i" type="button" data-setnav="about"><i><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 7.3v3.9"/><circle cx="8" cy="5" r=".75" fill="currentColor" stroke="none"/></svg></i>关于</button>
+      <div class="set-nav-foot" id="setVer">v—</div>
+    </aside>
+
+    <div class="set-main">
+      <div class="set-body" id="setBody">
+
+        <section class="set-sec" data-setnav="general">
+          <h4 class="set-h">常规</h4>
+          <div class="sr">
+            <div class="sr-t"><b>打开时接上上次写的内容</b><span>关掉则每次打开都是全新一张，已经存过的不会丢。</span></div>
+            <div class="sr-c"><label class="sw"><input type="checkbox" id="autoResume"><i></i></label></div>
+          </div>
+          <div class="sr">
+            <div class="sr-t"><b>主题</b><span>深色只影响界面，错题卡上那层纸仍是白的，导出 PDF 也永远是白纸。</span></div>
+            <div class="sr-c"><div class="opt-row" id="themeRow">
+              <button class="opt" type="button" data-theme-opt="auto">跟随系统</button>
+              <button class="opt" type="button" data-theme-opt="light">浅色</button>
+              <button class="opt" type="button" data-theme-opt="dark">深色</button>
+            </div></div>
+          </div>
+          <div class="sr">
+            <div class="sr-t"><b>联网</b><span>不需要。所有内容只在这台设备的浏览器里，断网照样写、照样导出。</span></div>
+            <div class="sr-c sr-v">离线可用</div>
+          </div>
+        </section>
+
+        <section class="set-sec" data-setnav="look" hidden>
+          <h4 class="set-h">外观</h4>
+          <div class="sr sr-col">
+            <div class="sr-t"><b>强调色</b><span>按钮、链接、右下角入口跟着换。错题卡自己的纸色在「功能 → 外观 → 模板」里调。</span></div>
+            <div class="sr-c"><div class="skin-row" id="skinRow"></div></div>
+          </div>
+          <div class="sr sr-col">
+            <div class="sr-t"><b>页面背景</b><span>只改最外面这一层底色。</span></div>
+            <div class="sr-c"><div class="ink-row bg-row" id="bgRow"></div></div>
+          </div>
+          <div class="sr">
+            <div class="sr-t"><b>错题卡模板</b><span>纸色、字体、字号、排版都在「功能」里改。</span></div>
+            <div class="sr-c"><button class="p-btn sr-btn" id="setOpenTpl" type="button">去改模板</button></div>
+          </div>
+        </section>
+
+        <section class="set-sec" data-setnav="pen" hidden>
+          <h4 class="set-h">书写</h4>
+          <div class="sr sr-col">
+            <div class="sr-t"><b>默认笔</b><span>新打开的格子用这支笔。格子里右上角还能临时换。</span></div>
+            <div class="sr-c"><div class="opt-row" id="penTypeRow">
+              <button class="opt" type="button" data-pentype="ball">圆珠笔</button>
+              <button class="opt" type="button" data-pentype="fountain">钢笔</button>
+              <button class="opt" type="button" data-pentype="marker">马克笔</button>
+            </div></div>
+          </div>
+          <div class="sr sr-col">
+            <div class="sr-t"><b>默认颜色</b><span>只有黑、蓝、红三支，够用了。</span></div>
+            <div class="sr-c"><div class="pen-dots" id="penColorRow">
+              <button class="cd cd-ink" type="button" data-pencolor="ink" style="--cd:#1f1f1e" title="黑笔"></button>
+              <button class="cd cd-blue" type="button" data-pencolor="blue" style="--cd:#2b5cab" title="蓝笔"></button>
+              <button class="cd cd-red" type="button" data-pencolor="red" style="--cd:#c8453c" title="红笔"></button>
+            </div></div>
+          </div>
+          <div class="sr sr-col">
+            <div class="sr-t"><b>默认粗细</b><span>细的适合写过程，粗的适合圈重点。</span></div>
+            <div class="sr-c"><div class="ink-sizes" id="penWRow">
+              <button class="wdot w1" type="button" data-penw="1" title="细"><i></i></button>
+              <button class="wdot w2" type="button" data-penw="2" title="中"><i></i></button>
+              <button class="wdot w3" type="button" data-penw="3" title="粗"><i></i></button>
+            </div></div>
+          </div>
+          <div class="sr">
+            <div class="sr-t"><b>放大写</b><span>格子里空间小，点右上角那颗箭头，会把这一格原比例铺满整屏，带橡皮、撤销、重做。</span></div>
+            <div class="sr-c sr-v"><svg viewBox="0 0 24 24" style="width:18px;height:18px" aria-hidden="true"><path d="M9 5h10v10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 5 9.5 14.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M15 19H5V9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          </div>
+        </section>
+
+        <section class="set-sec" data-setnav="data" hidden>
+          <h4 class="set-h">数据与备份</h4>
+          <div class="sr">
+            <div class="sr-t"><b>本机占用<span class="p-val" id="storeState">—</span></b><span id="storeTip">错题和手写都存在这台设备的浏览器里，一般给几个 G。</span></div>
+            <div class="sr-c"><button class="p-btn sr-btn" id="clearCache" type="button">清理缓存</button></div>
+          </div>
+          <div class="sr">
+            <div class="sr-t"><b>备份到文件</b><span>把错题、手写、错因库打包成一个文件，放网盘或拷到另一台设备。</span></div>
+            <div class="sr-c"><button class="p-btn sr-btn" id="bkUp" type="button">开始备份</button></div>
+          </div>
+          <div class="sr">
+            <div class="sr-t"><b>从备份恢复</b><span>合并恢复，重复的题自动跳过，不会覆盖现在的东西。</span></div>
+            <div class="sr-c"><button class="p-btn sr-btn" id="bkDown" type="button">选文件</button></div>
+          </div>
+          <input type="file" id="bkFile" accept=".json,.gz,application/json,application/gzip" hidden>
+          <div class="sr">
+            <div class="sr-t"><b>回收站</b><span>删掉的题先放这儿，10 天内都能找回。</span></div>
+            <div class="sr-c"><button class="p-btn sr-btn" id="setTrash" type="button">去看看</button></div>
+          </div>
+        </section>
+
+        <section class="set-sec" data-setnav="about" hidden>
+          <h4 class="set-h">关于</h4>
+          <div class="sr"><div class="sr-t"><b>版本</b><span>每次更新都会自动检查，不会打断正在写的东西。</span></div><div class="sr-c sr-v" id="aboutBuild">—</div></div>
+          <div class="sr"><div class="sr-t"><b>数据位置</b><span>只存在这台设备的浏览器里，不联网也能用。</span></div><div class="sr-c sr-v">本机</div></div>
+          <div class="sr"><div class="sr-t"><b>反馈</b><span>哪里不对、想要什么功能，写清楚是哪一页哪一格，改起来最快。</span></div><div class="sr-c"><button class="p-btn sr-btn" id="setFeed" type="button">提一条</button></div></div>
+          <h4 class="set-h set-h2">快捷操作</h4>
+          <div class="sr"><div class="sr-t"><b>撤回上一步</b></div><div class="sr-c sr-kbd"><kbd>Ctrl</kbd> + <kbd>Z</kbd></div></div>
+          <div class="sr"><div class="sr-t"><b>粘贴截图</b></div><div class="sr-c sr-kbd"><kbd>Ctrl</kbd> + <kbd>V</kbd></div></div>
+          <div class="sr"><div class="sr-t"><b>看大图</b><span>点格子里贴的图，铺满屏幕看细节。</span></div><div class="sr-c sr-v">点一下</div></div>
+        </section>
+
+        <div class="set-empty" id="setEmpty" hidden>没有匹配的设置项</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="lib-mask" id="importMask" hidden></div>
+
+<div class="panel panel-wide import-panel" id="importPanel" hidden>
+  <div class="p-head">
+    <b>导入错题</b>
+    <button class="p-x" id="importClose" type="button" aria-label="关闭">✕</button>
+  </div>
+
+  <div class="p-sec">
+    <div class="drop" id="importDrop" tabindex="0" role="button" aria-label="选择错题截图">
+      <b>拖图片 / PDF / .ntb 笔记包进来，或者点这里选</b>
+      <span>图片按整页进「空题」格，多出来的点图右下角「裁」拖掉。PDF 会照着草稿、正确解法、空题、COD、考点翻译这些标题自动分格，认不出就整页放进来。</span>
+      <em>也可以直接 Ctrl+V 粘贴截图</em>
+    </div>
+    <input type="file" id="importFile" accept="image/*,application/pdf,.ntb" multiple hidden>
+    <div class="imp-range">
+      <span class="ir-t">只导第</span>
+      <input type="number" id="impFrom" value="1" min="1" inputmode="numeric" aria-label="起始页">
+      <span class="ir-t">页 到第</span>
+      <input type="number" id="impTo" value="" placeholder="末页" min="1" inputmode="numeric" aria-label="结束页">
+      <span class="ir-t">页</span>
+      <span class="ir-note">不填 = 到最后一页</span>
+    </div>
+    <div class="p-tip">大文件按页读，不会撑爆内存。别人的模板也认，标题对得上就行；实在找不到标题，就按中间白缝切掉右半。</div>
+  </div>
+
+  <div class="p-sec">
+    <div class="p-label">或者把题目文字粘进来</div>
+    <textarea class="imp-ta" id="importText" rows="4" placeholder="A) … B) … C) … D) …&#10;Answer: B&#10;也可以粘导入码 {…}"></textarea>
+    <div class="imp-row">
+      <button class="p-btn" id="importParse" type="button">拆开填进去</button>
+    </div>
+    <div class="p-tip">认出 Answer 就按它把选项分到「正确选项 / 错误选项」；没认出就四个都放「错误选项」，答案你自己点。</div>
+  </div>
+
+  <div class="p-sec p-last p-note-sec">
+    <div class="p-note">导入后就是普通卡片，每一格都能改。图片只留在你这台设备上，不上传服务器。</div>
+  </div>
+</div>
+
+<div class="resume" id="resumeBar" hidden>
+  <span class="r-txt">上次的草稿 · <b id="resumeN">1</b> 张</span>
+  <button class="r-go" id="resumeGo" type="button">继续</button>
+  <button class="r-drop" id="resumeDrop" type="button">不要了</button>
+</div>
+
+<main id="pages"></main>
+
+<datalist id="pointList"></datalist>
+
+<div class="bar">
+  <div class="addgrp">
+    <button class="btn ghost" id="addBtn" type="button">＋ 添加</button>
+    <input class="count" id="pageCount" type="number" min="1" max="999" value="1" inputmode="numeric" aria-label="一次添加几张">
+    <span class="countunit">张</span>
+  </div>
+  <button class="btn ghost" id="importBtn" type="button" aria-expanded="false" aria-controls="importPanel">导入</button>
+  <button class="btn ghost bar-desmos" id="barDesmos" type="button">Desmos</button>
+  <button class="btn ghost" id="clearBtn" type="button">清空</button>
+  <button class="btn save" id="saveBtn" type="button">保存</button>
+  <div class="expwrap">
+    <button class="btn primary" id="exportBtn" type="button">导出</button>
+    <div class="menu" id="exportMenu" hidden>
+      <button type="button" data-mode="pdf"><b>PDF</b><span>直接下载文件，一页一张 A4</span></button>
+      <button type="button" data-mode="png"><b>单张图片</b><span>每页导出一张 PNG</span></button>
+      <button type="button" data-mode="long"><b>长图</b><span>所有页拼成一张长图</span></button>
+      <button type="button" data-mode="blank"><b>空白模板</b><span>下载空白 A4，打印手写</span></button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+
+
+</div><!-- /stage -->
