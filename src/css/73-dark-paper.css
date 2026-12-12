@@ -1,0 +1,79 @@
+/* 深色主题底下有个老坑：整站的文字色变量被换成浅色，
+   但纸（.sheet）永远白 —— 于是白纸上的字也是浅的，几乎看不见。
+   纸不是界面，纸就是纸：进到纸里把所有颜色变量换回浅色主题那一套。 */
+html[data-theme="dark"] .sheet{
+  --pl-ink:#1f1f1f;
+  --pl-ink-2:#4a4a4a;
+  --pl-mut:#8c8c8c;
+  --pl-mut-2:#a8a8a8;
+  --pl-line:#ececec;
+  --pl-line-soft:#f0f0f0;
+  --pl-hover:#f6f6f6;
+  --pl-on:#f0f0f0;
+  --pl-on-ink:#111111;
+  --pl-mark:#1f1f1f;
+  --pl-mark-ink:#ffffff;
+  --pl-fill:#f5f5f5;
+  --pl-fill-line:#e4e4e4;
+  --note:#8c8c8c;
+  --card-line:#ececec;
+  --slot-line:#e7e7e7;
+  --field-line:#e7e7e7;
+  color:#1f1f1f;
+  background:#ffffff;
+}
+html[data-theme="dark"] .sheet input,
+html[data-theme="dark"] .sheet textarea,
+html[data-theme="dark"] .sheet [contenteditable]{
+  color:#1f1f1f;
+  caret-color:#1f1f1f;
+}
+html[data-theme="dark"] .sheet input::placeholder,
+html[data-theme="dark"] .sheet textarea::placeholder{
+  color:#a8a2a2;
+  opacity:1;
+}
+
+/* 上一版把纸内卡头统一刷成 #8a8377，白纸上看像褪色。
+   纸里就按浅色主题那套来：标题深、说明中灰、彩色标签各自回自己的颜色。 */
+html[data-theme="dark"] .sheet .c-h i{color:#6f6759}
+html[data-theme="dark"] .sheet .c-h > span[class^="t-"]{color:#1f1f1f}
+html[data-theme="dark"] .sheet .c-h > .t-orange{color:#b45309 !important}
+html[data-theme="dark"] .sheet .c-h > .t-red{color:#c53030 !important}
+html[data-theme="dark"] .sheet .c-h > .t-purple{color:#6b46c1 !important}
+html[data-theme="dark"] .sheet .c-h > .t-blue{color:#1b4f9c !important}
+html[data-theme="dark"] .sheet .slot-empty{color:#6f6a61}
+html[data-theme="dark"] .sheet .c-h > .t-note{color:#6f6759}
+
+/* 手机上头部塞了"导出 + 排行 + ×"，挤成一排胶囊；
+   导出是全局操作，挪到排行页底下更顺，头部只留排行。 */
+@media screen and (max-width:700px){
+  #causePanel #causeExport{display:none !important}
+}
+@media screen and (min-width:701px){
+  #causePanel .co-export{display:none !important}
+}
+
+/* 手机上进了排行，左上"‹ 返回"已经能退，右上再来一个"返回"是重复 */
+@media screen and (max-width:700px){
+  #causePanel.ranking #causeRank{display:none !important}
+  #causePanel .rk-list + .co-foot{text-align:center; padding-top:18px}
+}
+
+/* 排行条目在手机上被挤成一团：名字和"最近今天"抢一行，还会把字折断。
+   名字占一行，说明另起一行，序号和次数始终贴着上下居中的位置。 */
+@media screen and (max-width:700px){
+  #causePanel .rk-main{display:flex !important; flex-direction:column; align-items:flex-start; gap:2px; min-width:0}
+  #causePanel .rk-main > b{white-space:normal; line-height:1.35}
+  #causePanel .rk-main > i{
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%;
+    font-size:11.5px;
+  }
+  #causePanel .rk-row{align-items:center}
+  #causePanel .co-export{display:block; margin:0 auto}
+}
+
+/* 上面把排行条目改成上下两行后，进度条跟着塌成 0 宽——它是这条的核心信息，拉满整行 */
+@media screen and (max-width:700px){
+  #causePanel .rk-main > .rk-bar{width:100%; align-self:stretch; margin-top:3px}
+}
