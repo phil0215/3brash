@@ -364,3 +364,14 @@
   }
 }
 
+
+/* 导出的纸是给人看的：卡头别淡成水印。
+   之前 .t-note 用了 #a29b8d、卡头又被后加的规则染浅，
+   手机上看着像没渲染完。统一拉回深色字，说明文字用中灰。 */
+.doc .c-h{color:#1f1f1f !important}
+.doc .c-h > .t-orange,
+.doc .c-h > .t-purple,
+.doc .c-h > .t-blue,
+.doc .c-h > .t-green{color:#2c2620 !important}
+.doc .c-h > .t-red{color:#9b3a33 !important}
+.doc .c-h > .t-note{color:#6f6759 !important}
