@@ -1,0 +1,54 @@
+/* ===================================================================
+   深色主题下，纸永远是白的（这条是硬要求）。
+   但纸里面的东西——空图位的「＋」、占位提示字、输入框的 placeholder——
+   有一批规则是按"深色背景"配的色：#f0e8d8、#6f6a61 这种。
+   配在深色面上没问题，配在白纸上就是"看不见"和"看不太清"。
+
+   所以这条规矩写死：`.sheet` 里的一切都用浅色那套墨色，
+   深色主题只能改纸外面的界面。要改纸内的颜色，去改 59-calm / 73-dark-paper
+   那两个管"纸内墨色"的文件，不要在这里按主题翻。
+   =================================================================== */
+
+/* 空图位的圆：深色下原来是 rgba(240,232,216,.28) —— 白纸上等于没画 */
+html[data-theme="dark"] .sheet .slot .slot-empty::before{
+  border-color:rgba(160,138,100,.22) !important;
+  background-color:rgba(160,138,100,.05) !important;
+  /* 那个「＋」是两条渐变画的，原来也是浅色（.45 的米白），白纸上等于没有 */
+  background-image:
+    linear-gradient(rgba(160,138,100,.55),rgba(160,138,100,.55)),
+    linear-gradient(rgba(160,138,100,.55),rgba(160,138,100,.55)) !important;
+  background-position:center center, center center !important;
+  background-size:13px 1.5px, 1.5px 13px !important;
+  background-repeat:no-repeat !important;
+}
+/* 空图位那三行提示字：深色下被提到 #a09a8e，白纸上只有 2.6:1 */
+html[data-theme="dark"] .sheet .slot .slot-empty,
+html[data-theme="dark"] .sheet .slot-empty{
+  color:#7d7361 !important;
+}
+/* 输入框的灰字：深色下被压到 #6f6a61，纸上比正文还重 */
+html[data-theme="dark"] .sheet textarea::placeholder,
+html[data-theme="dark"] .sheet input::placeholder,
+html[data-theme="dark"] .sheet .val-box textarea::placeholder,
+html[data-theme="dark"] .sheet .val-box input::placeholder{
+  color:#a9a29a !important;
+}
+
+/* ------------------------------------------------------------------
+   功能浮层是没有全屏遮罩的（popover，要能点左边竖栏切换页），
+   所以背后那条工具条一直是正常亮度——看着像还能点。
+   真去点会被 pointer-events 拦掉，但"看着能点却点不动"比"明显灰了"更糟。
+   这里让它明显灰掉；竖栏那几项保持原样，因为切页要用。
+   ------------------------------------------------------------------ */
+body.panel-open #rail .bar{
+  opacity:.42;
+  transition:opacity .16s ease;
+}
+body.panel-open #rail .bar *{pointer-events:none !important}
+
+/* 面板里的"清空这道题"和底栏那颗是同一件事，颜色也该是同一套：
+   浅色墨棕、hover 转暗红，别让它看起来像"重做"那样的普通按钮 */
+#opsClear{color:#8a5a44}
+#opsClear:hover{color:#b4372c; border-color:rgba(180,55,44,.4)}
+html[data-theme="dark"] #opsClear{color:#d99a7d}
+html[data-theme="dark"] #opsClear:hover{color:#f08a72}
