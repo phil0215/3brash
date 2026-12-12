@@ -1,0 +1,281 @@
+/* ===================================================================
+   首页 v2：左边一栏，上面固定几项，下面才是自己加的文件夹
+   —— 每个文件夹右边一个「⋯」，点开能改名、能换颜色
+   =================================================================== */
+(function () {
+  var FKEY = "cuoti:folders:v1";
+  var CKEY = "cuoti:cur-folder";
+  var COLORS = ["#c98a63", "#8fa8c8", "#8fb89b", "#c9a35f", "#b58fb8", "#9a9a9a"];
+  var BUILTIN = [
+    { id: "math", name: "数学错题本", color: "#c98a63" },
+    { id: "read", name: "阅读错题本", color: "#8fa8c8" }
+  ];
+
+  var scroller = document.querySelector(".side-scroll");
+  var elFixed = document.getElementById("sideFixed");
+  var elFolders = document.getElementById("sideFolders");
+  var elTitle = document.getElementById("m2Title");
+  var elCount = document.getElementById("m2Count");
+  var elBody = document.getElementById("m2Body");
+  var elLastName = document.getElementById("sideLastName");
+  if (!elFolders || !elBody || !elFixed) return;
+
+  var cur = "math";
+  try { cur = localStorage.getItem(CKEY) || "math"; } catch (e) {}
+
+  function rawExtra() {
+    var a = [];
+    try { a = JSON.parse(localStorage.getItem(FKEY) || "[]") || []; } catch (e) { a = []; }
+    return Array.isArray(a) ? a : [];
+  }
+  function loadFolders() {
+    var extra = rawExtra();
+    var over = {};
+    extra.forEach(function (f) {
+      if (f && (f.id === "math" || f.id === "read")) over[f.id] = f;
+    });
+    var base = BUILTIN.map(function (b) {
+      var o = over[b.id] || {};
+      return { id: b.id, name: o.name || b.name, color: o.color || b.color, builtin: b.id };
+    });
+    var custom = extra.filter(function (f) { return f && f.id && f.id !== "math" && f.id !== "read"; });
+    return base.concat(custom);
+  }
+  function saveExtra(all) {
+    try { localStorage.setItem(FKEY, JSON.stringify(all.filter(function (f) { return !f.builtin; }))); } catch (e) {}
+  }
+  function setFolder(id, patch) {
+    var extra = rawExtra();
+    var f = extra.filter(function (x) { return x && x.id === id; })[0];
+    if (f) { for (var k in patch) { if (Object.prototype.hasOwnProperty.call(patch, k)) f[k] = patch[k]; } }
+    else {
+      var o = { id: id };
+      for (var k2 in patch) { if (Object.prototype.hasOwnProperty.call(patch, k2)) o[k2] = patch[k2]; }
+      extra.push(o);
+    }
+    saveExtra(extra);
+    renderAll();
+  }
+
+  function allItems() {
+    var L = window.CUOTI_LIB;
+    return (L && L.items) ? L.items : [];
+  }
+  function folderOf(it) { return it.folder || (it.mode === "read" ? "read" : "math"); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+  function day(ts) {
+    var d = new Date(ts || Date.now());
+    return d.getFullYear() + "." + (d.getMonth() + 1) + "." + d.getDate();
+  }
+
+  function rowHtml(f, n) {
+    return '<button class="fitem' + (f.id === cur ? " on" : "") + '" data-folder="' + esc(f.id) + '" type="button">' +
+      '<span class="fdot" style="background:' + esc(f.color || "#c98a63") + '"></span>' +
+      '<span class="fname">' + esc(f.name) + '</span>' +
+      '<i>' + (n || "") + '</i>' +
+      '<span class="fold-more" data-more="' + esc(f.id) + '" role="button" aria-label="更多">⋯</span>' +
+      '</button>';
+  }
+
+  function renderSide() {
+    var folders = loadFolders();
+    var items = allItems();
+    function nOf(id) {
+      return items.filter(function (it) { return folderOf(it) === id; }).length;
+    }
+    elFixed.innerHTML = folders.filter(function (f) { return f.builtin; })
+      .map(function (f) { return rowHtml(f, nOf(f.id)); }).join("");
+    elFolders.innerHTML = folders.filter(function (f) { return !f.builtin; })
+      .map(function (f) { return rowHtml(f, nOf(f.id)); }).join("");
+
+    var last = null;
+    try { last = JSON.parse(localStorage.getItem("cuoti:last-open") || "null"); } catch (e) {}
+    if (last && last.title) {
+      elLastName.textContent = last.title;
+      elLastName.classList.add("has");
+    } else {
+      elLastName.textContent = "还没有";
+      elLastName.classList.remove("has");
+    }
+  }
+
+  function renderMain() {
+    var folders = loadFolders();
+    var f = folders.filter(function (x) { return x.id === cur; })[0] || folders[0];
+    if (!f) return;
+    elTitle.textContent = f.name;
+    elTitle.style.setProperty("--fc", f.color || "#c98a63");
+    var items = allItems().filter(function (it) { return folderOf(it) === f.id; })
+      .sort(function (a, b) { return (b.updated || 0) - (a.updated || 0); });
+    elCount.textContent = items.length ? items.length + " 份" : "";
+    if (!items.length) {
+      elBody.innerHTML = '<div class="m2-empty"><b>这里还空着</b><span>右下角的加号，选个模板就开始了</span></div>';
+      return;
+    }
+    elBody.innerHTML = items.map(function (it) {
+      var n = it.pc || (it.data && it.data.cards ? it.data.cards.length : 0);
+      return '<div class="mitem" data-open="' + esc(it.id) + '">' +
+        '<span class="mfolder"><span class="fdot" style="background:' + esc(f.color || "#c98a63") + '"></span></span>' +
+        '<div class="mmain"><b>' + esc(it.title || "未命名") + '</b>' +
+        '<i>' + day(it.updated) + (n ? " · " + n + " 道" : "") + '</i></div>' +
+        '<button class="mopen" data-open="' + esc(it.id) + '" type="button">打开 →</button>' +
+        '<button class="mdel" data-del="' + esc(it.id) + '" type="button" aria-label="删除">×</button>' +
+        '</div>';
+    }).join("");
+  }
+
+  var editingId = null, sig = "";
+  function sigOf() {
+    return allItems().length + "|" + cur + "|" + (window.CUOTI_LIB ? 1 : 0);
+  }
+  function renderAll() {
+    if (editingId) { renderMain(); sig = sigOf(); return; }
+    renderSide();
+    renderMain();
+    sig = sigOf();
+  }
+
+  /* ---------- 「⋯」小菜单 ---------- */
+  var MENU = null, menuFor = null;
+
+  function buildMenu() {
+    MENU = document.createElement("div");
+    MENU.className = "fold-menu";
+    MENU.hidden = true;
+    MENU.innerHTML = '<button class="fm-i" data-act="rename" type="button">重命名</button>' +
+      '<div class="fm-lab">颜色</div><div class="fm-colors"></div>';
+    document.body.appendChild(MENU);
+    MENU.addEventListener("mousedown", function (e) { e.stopPropagation(); });
+    MENU.addEventListener("click", function (e) {
+      var c = e.target.closest(".fm-c");
+      if (c && menuFor) { setFolder(menuFor, { color: c.getAttribute("data-c") }); closeMenu(); return; }
+      var r = e.target.closest('[data-act="rename"]');
+      if (r && menuFor) { var id = menuFor; closeMenu(); beginRename(id); }
+    });
+    return MENU;
+  }
+
+  function openMenu(id, anchor) {
+    if (!MENU) buildMenu();
+    menuFor = id;
+    var f = loadFolders().filter(function (x) { return x.id === id; })[0] || {};
+    MENU.querySelector(".fm-colors").innerHTML = COLORS.map(function (c) {
+      return '<button class="fm-c' + (c === f.color ? " on" : "") + '" type="button" data-c="' + c +
+        '" style="background:' + c + '" aria-label="' + c + '"></button>';
+    }).join("");
+    MENU.hidden = false;
+    var r = anchor.getBoundingClientRect();
+    var w = MENU.offsetWidth || 168, h = MENU.offsetHeight || 96;
+    var left = Math.min(r.right - w, window.innerWidth - w - 10);
+    var top = r.bottom + 4;
+    if (top + h > window.innerHeight - 10) top = Math.max(10, r.top - h - 4);
+    MENU.style.left = Math.max(10, left) + "px";
+    MENU.style.top = top + "px";
+  }
+  function closeMenu() { if (MENU) MENU.hidden = true; menuFor = null; }
+
+  document.addEventListener("mousedown", function (e) {
+    if (!MENU || MENU.hidden) return;
+    if (e.target.closest && (e.target.closest(".fold-menu") || e.target.closest("[data-more]"))) return;
+    closeMenu();
+  }, true);
+  window.addEventListener("resize", closeMenu);
+  document.addEventListener("scroll", closeMenu, true);
+
+  /* ---------- 改名：直接在行里改 ---------- */
+  function beginRename(id) {
+    var host = document.querySelector('.fitem[data-folder="' + id + '"]');
+    if (!host) return;
+    var nameEl = host.querySelector(".fname");
+    if (!nameEl) return;
+    var old = nameEl.textContent;
+    editingId = id;
+    var inp = document.createElement("input");
+    inp.className = "fname-edit";
+    inp.value = old;
+    inp.setAttribute("spellcheck", "false");
+    nameEl.replaceWith(inp);
+    inp.focus();
+    inp.select();
+    var done = false;
+    function commit(ok) {
+      if (done) return;
+      done = true;
+      editingId = null;
+      var v = (inp.value || "").trim();
+      if (ok && v && v !== old) setFolder(id, { name: v });
+      else renderAll();
+    }
+    inp.addEventListener("click", function (e) { e.stopPropagation(); });
+    inp.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); commit(true); }
+      else if (e.key === "Escape") { commit(false); }
+      e.stopPropagation();
+    });
+    inp.addEventListener("blur", function () { commit(true); });
+  }
+
+  /* ---------- 点击 ---------- */
+  if (scroller) scroller.addEventListener("click", function (e) {
+    var more = e.target.closest("[data-more]");
+    if (more) {
+      e.preventDefault();
+      e.stopPropagation();
+      var mid = more.getAttribute("data-more");
+      if (MENU && !MENU.hidden && menuFor === mid) closeMenu();
+      else openMenu(mid, more);
+      return;
+    }
+    var t = e.target.closest("[data-folder]");
+    if (!t) return;
+    cur = t.getAttribute("data-folder");
+    try { localStorage.setItem(CKEY, cur); } catch (e2) {}
+    renderAll();
+  });
+
+  elBody.addEventListener("click", function (e) {
+    var d = e.target.closest("[data-del]");
+    if (d) {
+      e.stopPropagation();
+      var id = d.getAttribute("data-del");
+      if (window.CUOTI_DEL) window.CUOTI_DEL(id);
+      setTimeout(renderAll, 600);
+      return;
+    }
+    var o = e.target.closest("[data-open]");
+    if (o && window.CUOTI_OPEN) window.CUOTI_OPEN(o.getAttribute("data-open"));
+  });
+
+  document.getElementById("sideAdd").addEventListener("click", function () {
+    var all = loadFolders();
+    var n = all.filter(function (f) { return !f.builtin; }).length + 1;
+    var f = { id: "f" + Date.now().toString(36), name: "文件夹 " + n, color: COLORS[all.length % COLORS.length] };
+    all.push(f);
+    saveExtra(all);
+    cur = f.id;
+    try { localStorage.setItem(CKEY, cur); } catch (eX) {}
+    renderAll();
+    beginRename(f.id);
+  });
+
+  document.getElementById("sideLast").addEventListener("click", function () {
+    var last = null;
+    try { last = JSON.parse(localStorage.getItem("cuoti:last-open") || "null"); } catch (e) {}
+    if (!last || !last.id) { renderSide(); return; }
+    var it = allItems().filter(function (x) { return x.id === last.id; })[0];
+    if (it && window.CUOTI_OPEN) window.CUOTI_OPEN(it.id);
+  });
+
+  /* 数据是异步载进来的，隔一会儿对一次，省得首页空白 */
+  setInterval(function () {
+    var ns = sigOf();
+    if (ns !== sig) renderAll();
+  }, 500);
+
+  window.HOME2_REFRESH = renderAll;
+  window.setTimeout(renderAll, 300);
+})();
