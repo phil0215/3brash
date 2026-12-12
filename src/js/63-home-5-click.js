@@ -59,8 +59,10 @@
     if (it && window.CUOTI_OPEN) window.CUOTI_OPEN(it.id);
   });
 
-  /* 数据是异步载进来的，隔一会儿对一次，省得首页空白 */
+  /* 数据是异步载进来的，隔一会儿对一次，省得首页空白。
+     半秒一次太密：页面切到后台还在跑，白烧电池。放慢到 0.9s，藏起来就不跑。 */
   setInterval(function () {
+    if (document.visibilityState === "hidden") return;
     var ns = sigOf();
     if (ns !== sig) renderAll();
-  }, 500);
+  }, 900);
