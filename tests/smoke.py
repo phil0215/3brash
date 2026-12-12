@@ -4,7 +4,7 @@
 用法： 先起本地服务（site/ 根，8433），再 python3 tests/smoke.py
 只依赖 playwright + chromium，失败不阻塞，只报哪一条挂了。
 """
-import asyncio, os, sys
+import asyncio, os, os, sys
 
 BASE = os.environ.get("CUOTI_BASE", "http://127.0.0.1:8433")
 CHROME = "/usr/local/bin/chromium"
@@ -24,7 +24,9 @@ async def new_page(browser, w=1440, h=900, mobile=False):
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
     await pg.goto(BASE + "/home/", wait_until="networkidle")
-    await pg.wait_for_timeout(700)
+    # 线上是 GitHub Pages，首次拉 CDN 常常比本地慢一拍；
+    # CUOTI_SLOW=1 时把固定等待拉长，别把网络慢当成产品 bug。
+    await pg.wait_for_timeout(1600 if os.environ.get("CUOTI_SLOW") else 700)
     return ctx, pg, errs
 
 
@@ -234,6 +236,23 @@ async def main():
           if(!e) return 999; const m=getComputedStyle(e).color.match(/\d+/g);
           return (parseInt(m[0])*0.299 + parseInt(m[1])*0.587 + parseInt(m[2])*0.114);}""")
         ok("深色下白纸里是深字", lum < 130, round(lum))
+        await ctx.close()
+
+        # ---------- 5d. 编辑页里直接到回收站 / 设置 ----------
+        ctx, pg, errs = await new_page(b)
+        await pg.goto(BASE + "/math/", wait_until="networkidle")
+        await pg.wait_for_timeout(900)
+        await pg.evaluate("()=>document.getElementById('topTrash').click()")
+        await pg.wait_for_timeout(450)
+        opened = await pg.evaluate("()=>!document.getElementById('libPanel').hidden")
+        ok("编辑页能直接开回收站", opened)
+        await pg.evaluate("()=>document.getElementById('libClose').click()")
+        await pg.wait_for_timeout(300)
+        await pg.evaluate("()=>document.getElementById('topSet').click()")
+        await pg.wait_for_timeout(450)
+        set_open = await pg.evaluate("()=>{const p=document.getElementById('setPanel');return p&&!p.hidden}")
+        ok("编辑页能直接开设置", set_open)
+        ok("编辑页没报 JS 错", not errs, (errs[:1] or [""])[0])
         await ctx.close()
 
         # ---------- 6. 导出 PDF ----------
