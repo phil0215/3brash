@@ -1,0 +1,41 @@
+/* ===================================================================
+   竖栏底部那七颗，和列表右边那个橙字。
+
+   七颗里"清空"和"导入 / Desmos"一个颜色：它会把整道题清掉，
+   而旁边那两颗只是往里加东西。危险操作要在颜色上先说一遍。
+   "保存"前面拉一条极细的线：上面是"往里加"，下面是"落盘"和"拿走"。
+
+   列表右边的「打开 →」是全页唯一的橙字，眼睛先被它抓走，
+   而它其实是整行里最不需要看的东西。降成灰，鼠标进这一行才亮起来。
+   =================================================================== */
+
+/* ---------- 竖栏底部 ---------- */
+#rail .bar #clearBtn{color:#8a5a44 !important}
+#rail .bar #clearBtn:hover{color:#b4372c !important; background:rgba(180,55,44,.07) !important}
+html[data-theme="dark"] #rail .bar #clearBtn{color:#c08a72 !important}
+html[data-theme="dark"] #rail .bar #clearBtn:hover{color:#f08a72 !important; background:rgba(240,138,114,.10) !important}
+
+/* 保存和上面的"往里加"之间一条线。按钮有 overflow:hidden 会把伪元素裁掉、
+   负 spread 的 box-shadow 又会被 .bar 裁，所以插了一个真元素。 */
+#rail .bar .bar-sep{height:1px; flex:0 0 1px; margin:7px 2px 3px; background:rgba(0,0,0,.15); border-radius:1px}
+html[data-theme="dark"] #rail .bar .bar-sep{background:rgba(255,255,255,.13)}
+#rail .bar #saveBtn{margin-top:0 !important}
+
+/* ---------- 列表的「打开 →」 ---------- */
+@media screen and (min-width:821px){
+  .mitem .mopen{color:#b3a894; transition:color .12s ease, background .12s ease}
+  .mitem:hover .mopen,
+  .mitem:focus-within .mopen{color:#b06a4a}
+  .mitem .mopen:hover{background:rgba(0,0,0,.07)}
+}
+html[data-theme="dark"] .mitem .mopen{color:#7d7466}
+html[data-theme="dark"] .mitem:hover .mopen,
+html[data-theme="dark"] .mitem:focus-within .mopen{color:#d08f6b}
+
+/* 搜索图标和提示字之间再让开一点（原来只差 3px） */
+.side-search input{padding-left:40px !important}
+
+/* 「＋ 添加」原来居中，下面是"导入 / Desmos"左对齐，两种对齐方式挨着。
+   统一靠左，跟其余每一颗对齐。 */
+#rail .bar .addgrp .btn{justify-content:flex-start !important; padding-left:8px !important}
+#rail .bar .addgrp .btn svg{margin-right:2px}
