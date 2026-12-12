@@ -57,6 +57,9 @@ html[data-theme="dark"] .setbtn[aria-expanded="true"]{background:#241f18}
   font-size:13px;
 }
 .panel[hidden]{display:none}
+/* 全屏面板自己写了 display:flex，会把 [hidden] 顶掉——
+   这条兜底原来埋在一份补丁文件里，删那块就会把面板全放出来。归位。 */
+.panel.full-panel[hidden]{display:none !important}
 
 .p-head{
   display:flex;
