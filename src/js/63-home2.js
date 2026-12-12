@@ -149,7 +149,9 @@
     if (!items.length) {
       elBody.innerHTML = '<div class="m2-empty"><b>这里还空着</b>' +
         '<span>点一下就开始，模板会帮你把格子摆好</span>' +
-        '<button class="m2-empty-btn" type="button" data-empty-new>＋ 新建一道</button></div>';
+        '<button class="m2-empty-btn" type="button" data-empty-new>' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">' +
+          '<path d="M12 5.5v13M5.5 12h13"/></svg><span>新建一道</span></button></div>';
       return;
     }
     elBody.innerHTML = items.map(function (it) { return itemHtml(it, f); }).join("");
@@ -206,7 +208,9 @@
       (snip ? '<span class="msnip">' + hl(snip) + '</span>' : '') +
       '</div>' +
       '<button class="mopen" data-open="' + esc(it.id) + '" type="button">打开 →</button>' +
-      '<button class="mdel" data-del="' + esc(it.id) + '" type="button" aria-label="删除">×</button>' +
+      '<button class="mmore" data-imenu="' + esc(it.id) + '" type="button" aria-label="更多">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6.4" cy="12" r="2.15"/><circle cx="12" cy="12" r="2.15"/><circle cx="17.6" cy="12" r="2.15"/></svg>' +
+      '</button>' +
       '</div>';
   }
 
@@ -229,14 +233,18 @@
     MENU.className = "fold-menu";
     MENU.hidden = true;
     MENU.innerHTML = '<button class="fm-i" data-act="rename" type="button">重命名</button>' +
-      '<div class="fm-lab">颜色</div><div class="fm-colors"></div>';
+      '<div class="fm-lab">颜色</div><div class="fm-colors"></div>' +
+      '<div class="fm-sep"></div>' +
+      '<button class="fm-i danger" data-act="drop" type="button" hidden>删除文件夹</button>';
     document.body.appendChild(MENU);
     MENU.addEventListener("mousedown", function (e) { e.stopPropagation(); });
     MENU.addEventListener("click", function (e) {
       var c = e.target.closest(".fm-c");
       if (c && menuFor) { setFolder(menuFor, { color: c.getAttribute("data-c") }); closeMenu(); return; }
       var r = e.target.closest('[data-act="rename"]');
-      if (r && menuFor) { var id = menuFor; closeMenu(); beginRename(id); }
+      if (r && menuFor) { var id = menuFor; closeMenu(); beginRename(id); return; }
+      var dr = e.target.closest('[data-act="drop"]');
+      if (dr && menuFor) { var did = menuFor; closeMenu(); dropFolder(did); }
     });
     return MENU;
   }
@@ -249,6 +257,7 @@
       return '<button class="fm-c' + (c === f.color ? " on" : "") + '" type="button" data-c="' + c +
         '" style="background:' + c + '" aria-label="' + c + '"></button>';
     }).join("");
+    MENU.querySelector('[data-act="drop"]').hidden = !!f.builtin;
     MENU.hidden = false;
     var r = anchor.getBoundingClientRect();
     var w = MENU.offsetWidth || 168, h = MENU.offsetHeight || 96;
@@ -272,6 +281,93 @@
   }, true);
   window.addEventListener("resize", closeMenu);
   document.addEventListener("scroll", closeMenu, true);
+
+  function dropFolder(id) {
+    var folders = loadFolders();
+    var f = folders.filter(function (x) { return x.id === id; })[0];
+    if (!f || f.builtin) return;
+    var n = allItems().filter(function (it) { return folderOf(it) === id; }).length;
+    var msg = n ? ("删掉「" + f.name + "」？里面的 " + n + " 道题会退回数学 / 阅读，不会丢。")
+                : ("删掉空文件夹「" + f.name + "」？");
+    var askFn = window.CUOTI_ASK || function (m) { return Promise.resolve(window.confirm(m)); };
+    askFn(msg).then(function (ok) {
+      if (!ok) return;
+      allItems().forEach(function (it) {
+        if (folderOf(it) === id) it.folder = "";
+      });
+      if (window.CUOTI_SAVE) window.CUOTI_SAVE();
+      saveExtra(rawExtra().filter(function (x) { return x.id !== id; }));
+      if (cur === id) { cur = "math"; try { localStorage.setItem(CKEY, cur); } catch (e) {} }
+      renderAll();
+    });
+  }
+
+  /* ---------- 改题名 / 移到别的文件夹：列表里那个「⋯」 ---------- */
+  var IMENU = null, imenuFor = null;
+
+  function closeIMenu() { if (IMENU) IMENU.hidden = true; imenuFor = null; }
+
+  function openIMenu(id, anchor) {
+    if (!IMENU) {
+      IMENU = document.createElement("div");
+      IMENU.className = "fold-menu imenu";
+      IMENU.hidden = true;
+      document.body.appendChild(IMENU);
+      IMENU.addEventListener("mousedown", function (e) { e.stopPropagation(); });
+      IMENU.addEventListener("click", function (e) {
+        var mv = e.target.closest("[data-move]");
+        if (mv && imenuFor) {
+          var to = mv.getAttribute("data-move");
+          var it = allItems().filter(function (x) { return x.id === imenuFor; })[0];
+          closeIMenu();
+          if (!it) return;
+          it.folder = to === "math" || to === "read" ? "" : to;
+          if (window.CUOTI_SAVE) window.CUOTI_SAVE();
+          renderAll();
+          var tf = loadFolders().filter(function (x) { return x.id === (to === "math" || to === "read" ? it.mode : to); })[0];
+          if (tf && window.CUOTI_TOAST) window.CUOTI_TOAST("已移到「" + tf.name + "」");
+          return;
+        }
+        var dl = e.target.closest("[data-idel]");
+        if (dl && imenuFor) {
+          var xid = imenuFor;
+          closeIMenu();
+          if (window.CUOTI_DEL) window.CUOTI_DEL(xid);
+          setTimeout(renderAll, 600);
+        }
+      });
+    }
+    imenuFor = id;
+    var it = allItems().filter(function (x) { return x.id === id; })[0];
+    var here = it ? folderOf(it) : "";
+    var rows = loadFolders().filter(function (f) {
+      /* 数学题进阅读本是另一套版式，不给这个入口，免得搬过去排版全乱 */
+      return !f.builtin || (it && f.id === it.mode);
+    }).map(function (f) {
+      var on = f.id === here || (f.builtin && f.id === here);
+      return '<button class="fm-i' + (on ? " on" : "") + '" data-move="' + esc(f.id) + '" type="button"' +
+        (on ? ' disabled' : '') + '>' +
+        '<span class="fm-dot" style="background:' + esc(f.color || "#c98a63") + '"></span>' + esc(f.name) + '</button>';
+    }).join("");
+    IMENU.innerHTML = '<div class="fm-lab">移到</div>' + rows +
+      '<div class="fm-sep"></div>' +
+      '<button class="fm-i danger" data-idel="1" type="button">删除这道题</button>';
+    IMENU.hidden = false;
+    var r = anchor.getBoundingClientRect();
+    var w = IMENU.offsetWidth || 180, h = IMENU.offsetHeight || 200;
+    var left = Math.min(r.right - w, window.innerWidth - w - 12);
+    if (left < 12) left = 12;
+    var top = r.bottom + 6;
+    if (top + h > window.innerHeight - 12) top = Math.max(12, r.top - h - 6);
+    IMENU.style.left = left + "px";
+    IMENU.style.top = top + "px";
+  }
+
+  document.addEventListener("mousedown", function (e) {
+    if (!IMENU || IMENU.hidden) return;
+    if (e.target.closest && (e.target.closest(".imenu") || e.target.closest("[data-imenu]"))) return;
+    closeIMenu();
+  }, true);
 
   /* ---------- 改名：直接在行里改 ---------- */
   function beginRename(id) {
@@ -325,6 +421,15 @@
   });
 
   elBody.addEventListener("click", function (e) {
+    var im = e.target.closest("[data-imenu]");
+    if (im) {
+      e.preventDefault();
+      e.stopPropagation();
+      var iid = im.getAttribute("data-imenu");
+      if (IMENU && !IMENU.hidden && imenuFor === iid) closeIMenu();
+      else openIMenu(iid, im);
+      return;
+    }
     var d = e.target.closest("[data-del]");
     if (d) {
       e.stopPropagation();
