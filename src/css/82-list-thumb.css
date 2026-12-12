@@ -4,7 +4,7 @@
    像一张压在桌上的小纸片；没有图的卡不占位，列表还是紧凑的。
    =================================================================== */
 .mthumb{
-  flex:0 0 auto; width:44px; height:58px; border-radius:5px;
+  flex:0 0 auto; width:52px; height:68px; border-radius:5px;
   object-fit:cover; object-position:top center;
   background:#fff; border:1px solid rgba(0,0,0,.10);
   box-shadow:0 1px 2px rgba(40,30,15,.07);
@@ -16,7 +16,7 @@ html[data-theme="dark"] .mthumb{
 }
 html[data-theme="dark"] .mitem:hover .mthumb{border-color:rgba(255,255,255,.26)}
 @media screen and (max-width:620px){
-  .mthumb{width:38px; height:50px; border-radius:4px}
+  .mthumb{width:42px; height:56px; border-radius:4px}
   .mitem{align-items:flex-start}
   .mitem .mmain b{line-height:1.35}
 }
