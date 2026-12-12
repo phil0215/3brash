@@ -1,0 +1,54 @@
+/* ---------------- 反馈 ---------------- */
+
+
+.fb-mask{
+  position:fixed; inset:0; z-index:140;
+  background:rgba(40,33,22,.22);
+  -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px);
+}
+.fb-panel{
+  z-index:150;
+  left:50%; top:50%; transform:translate(-50%,-50%);
+  width:min(560px, calc(100vw - 36px));
+  max-height:min(82vh, 720px);
+  padding:18px 18px 16px;
+}
+.fb-head{display:flex; align-items:center; margin-bottom:14px}
+.fb-head h3{margin:0; font-size:16px; font-weight:650}
+.fb-kinds{display:flex; gap:6px; margin-bottom:10px}
+.fb-kind{
+  border:1px solid rgba(150,130,100,.24); background:#fff;
+  color:var(--ui-muted); font:inherit; font-size:13px;
+  padding:6px 13px; border-radius:8px; cursor:pointer;
+}
+.fb-kind.on{background:rgba(150,130,100,.1); color:var(--ui-fg); font-weight:600; border-color:rgba(150,130,100,.4)}
+.fb-ta{
+  width:100%; min-height:140px; box-sizing:border-box;
+  padding:12px 13px;
+  border:1px solid rgba(150,130,100,.28); border-radius:12px;
+  background:#ffffff;
+  color:var(--ui-fg); font:inherit; font-size:14px; line-height:1.7;
+  resize:vertical;
+}
+.fb-ta:focus{outline:none; border-color:rgba(184,140,74,.55)}
+.fb-foot{margin:10px 0 14px; font-size:12px; line-height:1.6; color:var(--ui-muted)}
+.fb-acts{display:flex; justify-content:flex-end; gap:8px}
+.fb-acts .btn.primary{min-width:96px}
+
+/* 表头下拉 */
+.doc-sel{
+  appearance:none; -webkit-appearance:none;
+  border:0; border-bottom:1.5px solid rgba(60,50,35,.35);
+  background:transparent;
+  color:var(--ink,#2a2118);
+  font:inherit; font-size:14px; font-weight:600;
+  padding:2px 18px 3px 2px;
+  cursor:pointer; border-radius:0;
+  background-image:linear-gradient(45deg,transparent 50%,rgba(60,50,35,.6) 50%),linear-gradient(135deg,rgba(60,50,35,.6) 50%,transparent 50%);
+  background-position:calc(100% - 8px) 62%, calc(100% - 4px) 62%;
+  background-size:4px 4px, 4px 4px;
+  background-repeat:no-repeat;
+}
+.doc-sel:focus{outline:none; border-bottom-color:rgba(170,122,58,.8)}
+.doc-head .doc-f{gap:6px}
+
