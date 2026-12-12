@@ -1,0 +1,99 @@
+/* ===================================================================
+   竖栏原来是一根从顶到底的工具栏：三个功能、两颗圆角白块、
+   六颗按钮，中间靠一块 320px 的空白硬撑开。
+   靠空白撑开的问题不是"空"，是看不出哪几颗是一组。
+
+   这里只做分组，不搬按钮：
+     上  —— 返回（永远最左上）
+     中  —— 外观 / 排版 / 操作（工具）
+     弹  —— 空白（这一块是有意的，写它是因为它属于节奏）
+     下  —— 回收站 / 设置（两个图标并排，不再各占一整行白块）
+            ＋ 添加 / 张数 / 导入 / Desmos / 清空
+            保存 / 导出
+   =================================================================== */
+
+/* 返回与三项之间别隔着 52px 的空气 */
+#rail .rail-mid{margin-top:18px !important; gap:2px !important; padding-top:10px;
+  border-top:1px solid rgba(0,0,0,.07)}
+html[data-theme="dark"] #rail .rail-mid{border-top-color:rgba(255,255,255,.08)}
+
+/* 三项做成"可点的一行"：hover 有底、打开哪一项哪一项留一条左侧色条 */
+#rail .rail-fn{
+  height:34px; border-radius:9px; padding:0 9px !important;
+  position:relative; justify-content:flex-start !important;
+}
+#rail .rail-fn:hover{background:rgba(0,0,0,.055)}
+#rail .rail-fn.on{background:rgba(0,0,0,.06)}
+#rail .rail-fn.on::before{
+  content:""; position:absolute; left:0; top:9px; bottom:9px; width:2px;
+  border-radius:2px; background:#b06a4a;
+}
+html[data-theme="dark"] #rail .rail-fn:hover{background:rgba(255,255,255,.07)}
+html[data-theme="dark"] #rail .rail-fn.on{background:rgba(255,255,255,.09)}
+html[data-theme="dark"] #rail .rail-fn.on::before{background:#d08a63}
+
+/* 回收站 / 设置：两个 32 的小方块并排，别各占一整条 */
+#rail .rail-acts{
+  flex-direction:row !important; flex-wrap:nowrap;
+  gap:6px !important; padding:10px 0 6px !important;
+  justify-content:flex-start;
+}
+#rail .rail-acts .top-act{
+  width:32px !important; height:30px !important; flex:0 0 auto;
+  border-radius:8px !important;
+  border:1px solid rgba(0,0,0,.10) !important;
+  background:transparent !important; color:#8a7a63;
+}
+#rail .rail-acts .top-act svg{width:16px; height:16px}
+#rail .rail-acts .top-act:hover{background:rgba(0,0,0,.06) !important; color:#3b342b}
+html[data-theme="dark"] #rail .rail-acts .top-act{border-color:rgba(255,255,255,.14) !important; color:#b6ab99}
+html[data-theme="dark"] #rail .rail-acts .top-act:hover{background:rgba(255,255,255,.08) !important}
+
+/* 数字框那行：+ 添加 | 1 | 张，三样挨着，别让"张"飘到最右边 */
+#rail .bar .addgrp{gap:6px}
+#rail .bar .addgrp .count{width:38px; height:30px}
+#rail .bar .countunit{margin-left:0}
+
+/* 搜索框比它下面的每一行都矮，像个填错的控件 */
+.side-search input{
+  height:34px;
+  padding:0 11px;
+  font-size:13px;
+  border-radius:10px;
+}
+
+/* 搜索框里放一颗放大镜：光靠 placeholder 的"搜错题"，
+   在 34 高的空框里只像一行没写完的字 */
+.side-search{position:relative}
+.side-search-ico{
+  position:absolute; left:23px; top:50%; margin-top:-8px;
+  width:16px; height:16px; color:#a9a094; pointer-events:none;
+}
+.side-search input{padding-left:37px !important}
+.side-search input:focus + .side-search-ico,
+.side-search:focus-within .side-search-ico{color:#6f6a61}
+
+/* 数字框那一组：+ 添加 一行，框和张挤在第二行左边，别一左一右 */
+#rail .bar .addgrp{grid-template-columns:46px 1fr !important; gap:6px !important}
+#rail .bar .addgrp .count{width:46px !important; justify-self:start}
+#rail .bar .addgrp .countunit{justify-self:start}
+
+/* 收起侧栏那颗「‹」太小太淡，在标题右边像一条装饰线 */
+.side-fold{width:26px; height:26px; color:#8a7a63}
+.side-fold svg{width:18px; height:18px}
+.side-fold:hover{background:rgba(0,0,0,.06); color:#3b342b}
+html[data-theme="dark"] .side-fold{color:#b6ab99}
+html[data-theme="dark"] .side-fold:hover{background:rgba(255,255,255,.08); color:#fff}
+
+/* 52px 宽的竖栏放不下两个 32 的方块并排（会溢出到纸上），
+   手机上恢复成上下两个 */
+@media screen and (max-width:620px){
+  #rail .rail-acts{flex-direction:column !important; gap:5px !important; padding:8px 0 4px !important}
+  #rail .rail-acts .top-act{width:100% !important; height:32px !important}
+}
+
+/* 手机底栏是 fixed 的，不占流；竖栏底部那两颗图标会被它整块盖住，
+   等于"设置"这颗根本点不到。给底部让出一条底栏的高度。 */
+@media screen and (max-width:620px){
+  #rail .rail-ops{padding-bottom:64px}
+}
