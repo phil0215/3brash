@@ -1,0 +1,25 @@
+/* ===================================================================
+   首页侧栏：上面固定那几项 + 文件夹右边的「⋯」小菜单
+   =================================================================== */
+.side-fixed{display:flex; flex-direction:column; gap:1px}
+.side-gap.lg{height:24px}
+
+.fitem i{min-width:13px; text-align:right}
+.fold-more{flex:0 0 auto; width:18px; height:18px; line-height:15px; text-align:center;
+  border-radius:5px; font-size:14px; color:#a9a9a9; opacity:.5;
+  font-weight:400; letter-spacing:0; user-select:none; cursor:pointer}
+.fitem:hover .fold-more{opacity:1}
+.fold-more:hover{background:#e8e8e8; color:#333}
+
+.fold-menu{position:fixed; z-index:1200; width:168px; min-width:168px; background:#fff;
+  border:1px solid #ececec; border-radius:10px; box-shadow:0 8px 26px rgba(0,0,0,.10); padding:6px}
+.fm-i{display:block; width:100%; text-align:left; padding:7px 9px; border-radius:7px;
+  font-size:13px; color:#2b2b2b; background:none; border:0; cursor:pointer}
+.fm-i:hover{background:#f3f3f3}
+.fm-lab{font-size:11px; color:#ababab; padding:7px 9px 4px }
+.fm-colors{display:flex; gap:8px; padding:3px 10px 8px}
+.fm-c{width:16px; height:16px; border-radius:50%; border:0; padding:0; cursor:pointer}
+.fm-c.on{box-shadow:0 0 0 2px #fff, 0 0 0 3px #c4c4c4}
+
+.fname-edit{flex:1 1 auto; min-width:0; border:0; border-bottom:1px solid #c9c9c9;
+  background:none; font:inherit; color:inherit; padding:0 1px; outline:none}
