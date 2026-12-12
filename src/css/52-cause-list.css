@@ -10,7 +10,8 @@
 .cp-item b{font-size:13px; font-weight:500; color:#3b342b; flex:1 1 auto}
 .cp-item i{font-style:normal; font-size:11px; color:#b06a4a; flex:0 0 auto}
 .cp-item:hover{background:rgba(0,0,0,.07)}
-.cp-item.on{background:rgba(0,0,0,.12)}
+/* 选中的卷子跟中列错因用同一套语言：浅橙底 + 左边一条橙线，别只糊一层灰 */
+.cp-item.on{background:#f4ece0; box-shadow:inset 2px 0 0 #b06a4a}
 .cp-item.on b{color:#8f4f30}
 .cp-add{flex:0 0 auto; margin:8px 12px 12px; height:34px; border-radius:9px;
   border:1px dashed rgba(0,0,0,.34); background:transparent; color:#8a7a63;
