@@ -1,0 +1,38 @@
+/* 键盘党：Tab 到哪儿，哪儿得看得见。
+   以前只有 .btn / .slot / .fab 有焦点环，列表行、侧栏项、错因库条目全是"隐形焦点"。 */
+.mitem:focus-visible,
+.fitem:focus-visible,
+.side-row:focus-visible,
+.side-add:focus-visible,
+.cp-item:focus-visible,
+.cc-item:focus-visible,
+.cp-add:focus-visible,
+.cd-box:focus-visible,
+.cd-item:focus-visible,
+.mmore:focus-visible,
+.mopen:focus-visible,
+.co-more:focus-visible,
+.rk-row:focus-visible,
+.cause-export:focus-visible {
+  outline: 2px solid #b06a4a;
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+html[data-theme="dark"] .mitem:focus-visible,
+html[data-theme="dark"] .fitem:focus-visible,
+html[data-theme="dark"] .side-row:focus-visible,
+html[data-theme="dark"] .cp-item:focus-visible,
+html[data-theme="dark"] .cc-item:focus-visible,
+html[data-theme="dark"] .cd-box:focus-visible,
+html[data-theme="dark"] .mmore:focus-visible,
+html[data-theme="dark"] .mopen:focus-visible,
+html[data-theme="dark"] .co-more:focus-visible {
+  outline-color: #d9a279;
+}
+/* 触摸屏上不需要焦点环，点完留个框反而碍眼 */
+@media (hover: none) {
+  .mitem:focus-visible,
+  .fitem:focus-visible,
+  .cp-item:focus-visible,
+  .cc-item:focus-visible { outline: none; }
+}
