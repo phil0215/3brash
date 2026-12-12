@@ -68,8 +68,11 @@ html[data-theme="dark"] .sheet .pane-body,
 html[data-theme="dark"] .sheet .pane-text,
 html[data-theme="dark"] .sheet .thumbs{background:#fff !important; color:#1f1f1f !important}
 html[data-theme="dark"] .sheet .c-h{color:#3a352d !important}
-html[data-theme="dark"] .sheet .c-h i,
-html[data-theme="dark"] .sheet .c-h span{color:#8a8377 !important}
+/* 纸永远是白的，所以纸里的卡头文字必须按浅色主题来：
+   标题近黑、说明中灰，不能再刷成深色主题那套浅字（白底上等于看不清）。 */
+html[data-theme="dark"] .sheet .c-h i{color:#6f6759 !important}
+html[data-theme="dark"] .sheet .c-h span{color:#1f1f1f !important}
+html[data-theme="dark"] .sheet .c-h span.t-note{color:#6f6759 !important}
 
 /* 填空区（.mf）和笔迹工具条，深色下也回到纸上那种浅色 */
 html[data-theme="dark"] .sheet .mf{background:#fff !important; color:#1f1f1f !important}
