@@ -144,6 +144,8 @@
       }
       var del = e.target.closest ? e.target.closest("[data-del]") : null;
       if (del) { delEntry(del.getAttribute("data-del")); return; }
+      var trv = e.target.closest ? e.target.closest("[data-trview]") : null;
+      if (trv) { openTrPrev(trv.getAttribute("data-trview")); return; }
       var trs = e.target.closest ? e.target.closest("[data-trrestore]") : null;
       if (trs) { trashRestore(trs.getAttribute("data-trrestore")); return; }
       var trd = e.target.closest ? e.target.closest("[data-trdel]") : null;
