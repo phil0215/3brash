@@ -68,9 +68,11 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
     });
   }
+  /* 今年的日期只写 月.日（列表里那一长串年份纯占宽度）；跨年才带年份。 */
   function day(ts) {
-    var d = new Date(ts || Date.now());
-    return d.getFullYear() + "." + (d.getMonth() + 1) + "." + d.getDate();
+    var d = new Date(ts || Date.now()), y = d.getFullYear(), now = new Date().getFullYear();
+    var md = (d.getMonth() + 1) + "." + d.getDate();
+    return y === now ? md : y + "." + md;
   }
 
   function rowHtml(f, n) {
@@ -206,7 +208,8 @@
     if (window.CUOTI_PEEK && it.data) {
       try { var p = window.CUOTI_PEEK(it.data); if (p) return p; } catch (e) {}
     }
-    return it.tag || "";
+    /* 摘要只放真内容：拿"真题模考"这种卷型凑数等于没写，留着反而像坏了 */
+    return "";
   }
 
   function itemHtml(it, f) {
