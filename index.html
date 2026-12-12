@@ -25,7 +25,7 @@
   var ROOT = rootPath().replace(/\/$/, "");
   window.__ROOT = ROOT;
 
-  var BUILD = "2026121302";
+  var BUILD = "2026121303";
   window.__BUILD = BUILD;
 
   try {
@@ -96,8 +96,8 @@
   } catch (e) {}
 })();
 </script>
-<link rel="stylesheet" href="styles.min.css?v=2026121302">
-<link rel="stylesheet" href="print.min.css?v=2026121302">
+<link rel="stylesheet" href="styles.min.css?v=2026121303">
+<link rel="stylesheet" href="print.min.css?v=2026121303">
 <script>
 /* 路由把地址改成 /cuoti/math（没有尾斜杠）后，相对路径会往上多跳一级，
    所以这里在 head 就把导出样式的绝对地址记下来，导出时用这个 */
@@ -117,12 +117,7 @@ window.__PRINT_CSS = (function () {
     </div>
 
     <div class="side-scroll">
-      <div class="side-lab">错题本</div>
-      <div id="sideFolders"></div>
-      <button class="side-add" id="sideAdd" type="button">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-        新建文件夹
-      </button>
+      <div class="side-fixed" id="sideFixed"></div>
 
       <div class="side-gap"></div>
       <button class="side-row" id="sideLast" type="button">
@@ -132,7 +127,15 @@ window.__PRINT_CSS = (function () {
         <span>回收站</span>
       </button>
       <button class="side-row" id="czBtn" type="button">
-        <span>错因库</span>
+        <span>数学错因库</span>
+      </button>
+
+      <div class="side-gap lg"></div>
+      <div class="side-lab">文件夹</div>
+      <div id="sideFolders"></div>
+      <button class="side-add" id="sideAdd" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        新建文件夹
       </button>
     </div>
 
