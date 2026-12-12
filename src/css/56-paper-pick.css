@@ -1,0 +1,44 @@
+/* ===================================================================
+   新建面板：卷子右边那个箭头 + 挑卷子的浮层
+   =================================================================== */
+.np-paper{position:relative; display:flex; align-items:center; width:100%}
+.np-paper .np-in{flex:1 1 auto; width:100%; min-width:0; padding-right:36px}
+.np-pick{position:absolute; right:5px; top:50%; transform:translateY(-50%);
+  width:26px; height:26px; border:0; background:none; color:#a2a2a2;
+  display:flex; align-items:center; justify-content:center; border-radius:7px; cursor:pointer}
+.np-pick:hover{background:#f1f1f1; color:#2b2b2b}
+.np-pick svg{width:16px; height:16px}
+
+.pp-pop{position:fixed; z-index:1300; background:#fff; border:1px solid #e8e8e8;
+  border-radius:12px; box-shadow:0 12px 34px rgba(0,0,0,.12);
+  padding:8px 12px 8px; max-height:70vh; overflow:auto}
+.pp-row{display:flex; gap:10px; align-items:flex-start; padding:5px 0}
+.pp-row > span{flex:0 0 28px; font-size:11.5px; color:#a5a5a5; padding-top:6px}
+.pp-btns{display:flex; flex-wrap:wrap; gap:6px; flex:1 1 auto}
+.pp-c{border:1px solid #ececec; background:#fff; border-radius:99px; padding:4px 10px;
+  font-size:12.5px; color:#3a3a3a; cursor:pointer; line-height:1.5}
+.pp-c:hover{background:#f5f5f5}
+.pp-c.on{border-color:#1f1f1f; background:#1f1f1f; color:#fff}
+.pp-unit{align-items:center; gap:7px}
+.pp-num{width:62px; border:1px solid #e2e2e2; border-radius:8px; padding:4px 8px;
+  font:inherit; font-size:12.5px; outline:none}
+.pp-num:focus{border-color:#1f1f1f}
+.pp-unit i{font-style:normal; font-size:12px; color:#8d8d8d}
+.pp-foot{display:flex; align-items:center; justify-content:space-between; gap:10px;
+  margin-top:8px; padding-top:9px; border-top:1px solid #f0f0f0}
+.pp-foot b{font-size:12.5px; color:#1f1f1f; font-weight:600}
+.pp-ok{border:0; background:#1f1f1f; color:#fff; border-radius:8px;
+  padding:6px 13px; font-size:12.5px; cursor:pointer}
+.pp-ok:hover{background:#000}
+
+/* 跟输入框一样宽，箭头才不会跑到外面 */
+.new-panel .np-paper{width:100%; max-width:560px}
+.new-panel .np-paper .np-in{max-width:none}
+
+/* 年份 / 月份 / 卷型 三个下拉并排 */
+.pp-line{flex-wrap:nowrap; gap:7px}
+.pp-sel{flex:1 1 0; min-width:0; border:1px solid #ececec; background:#fff; border-radius:8px;
+  padding:5px 7px; font:inherit; font-size:12.5px; color:#2f2f2f; outline:none; cursor:pointer}
+.pp-sel:hover{background:#f7f7f7}
+.pp-sel:focus{border-color:#1f1f1f}
+.pp-ok[disabled]{background:#e6e6e6; color:#a8a8a8; cursor:default}
