@@ -1,0 +1,18 @@
+/* ================= 两栏 ================= */
+
+.cols{
+  display:flex;
+  gap:14px;
+  align-items:stretch;
+}
+
+.col{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  min-width:0;
+}
+
+.col.left{flex:0 0 58%}
+.col.right{flex:1; min-height:0}
+
