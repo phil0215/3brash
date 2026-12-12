@@ -1,0 +1,180 @@
+/* ================= 错因库三个页签收成一套 =================
+   表格页宽 1080、统计/错因只有 560，切页签时面板宽度整个跳一下，
+   看着像两个不相干的东西。现在宽度统一，内容各自限宽居中。 */
+.cz-panel{width:min(1080px,96vw)}
+.cz-panel[data-cztab="entry"]{width:min(1080px,96vw); min-height:min(460px,76vh)}
+.cz-panel[data-cztab="stats"] .cz-body,
+.cz-panel[data-cztab="def"] .cz-body{max-width:760px; margin:0 auto; width:100%}
+
+/* 错因分组：组名和删除更整齐，chips 高度对齐 */
+.cz-group{padding:14px 0 12px; border-top:1px solid rgba(150,130,100,.16)}
+.cz-gh{align-items:center; margin-bottom:9px}
+.cz-gh b{font-size:13px; letter-spacing:.05em; color:#1f1f1f}
+.cz-delg{
+  font:inherit; font-size:12px; padding:3px 9px; border-radius:8px; cursor:pointer;
+  border:1px solid transparent; background:transparent; color:#8b8172;
+}
+.cz-delg:hover{background:rgba(176,86,74,.08); color:#a8564a; border-color:rgba(176,86,74,.18)}
+.cz-eds{gap:7px}
+.cz-e{padding:4px 5px 4px 10px; border-radius:8px; font-size:13px; line-height:1.45}
+.cz-e button{width:18px; height:18px; border-radius:6px}
+.cz-e button:hover{background:rgba(176,86,74,.1)}
+.cz-add{padding:4px 10px; border-radius:8px; font-size:13px}
+.cz-addgroup{
+  width:auto; align-self:flex-start; margin-top:4px; padding:7px 14px;
+  border:1px dashed rgba(150,130,100,.45); border-radius:8px;
+  font-size:13px; color:#6f6a61; background:transparent; cursor:pointer;
+}
+.cz-addgroup:hover{border-color:rgba(var(--skin-rgb),.6); color:var(--orange); background:rgba(var(--skin-rgb),.05)}
+.cz-tip{font-size:12px; line-height:1.7; color:#8b8172; margin-top:14px}
+
+/* 统计页的空状态：别钉在左上角 */
+.cz-empty{
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:10px; padding:38px 18px 30px; text-align:center;
+}
+.cz-empty .ce-i{
+  width:44px; height:44px; border-radius:14px; display:grid; place-items:center;
+  background:rgba(var(--skin-rgb),.10); color:var(--orange);
+}
+.cz-empty .ce-i svg{width:22px; height:22px}
+.cz-empty b{font-size:14px; font-weight:600; color:var(--ui-fg)}
+.cz-empty p{margin:0; max-width:38em; font-size:13px; line-height:1.75; color:var(--ui-muted)}
+html[data-theme="dark"] .cz-gh b{color:#e8e3da}
+html[data-theme="dark"] .cz-delg{color:#6f6a61}
+html[data-theme="dark"] .cz-e{background:#1c1b19; border-color:#1f1f1f; color:#d9d3c8}
+html[data-theme="dark"] .cz-addgroup{border-color:#1f1f1f; color:#6f6a61}
+
+/* 页签要跟标题左对齐，只有内容居中 */
+.cz-panel[data-cztab="stats"] .cz-body,
+.cz-panel[data-cztab="def"] .cz-body{max-width:none; margin:0}
+.cz-panel[data-cztab="stats"] .cz-body > :not(.cz-tabs),
+.cz-panel[data-cztab="def"] .cz-body > :not(.cz-tabs){max-width:760px; margin-left:auto; margin-right:auto}
+.cz-panel[data-cztab="stats"] .cz-foot,
+.cz-panel[data-cztab="def"] .cz-foot{justify-content:center}
+@media screen and (max-width:720px){
+  .cz-panel[data-cztab="stats"] .cz-body > :not(.cz-tabs),
+  .cz-panel[data-cztab="def"] .cz-body > :not(.cz-tabs){max-width:100%}
+}
+.cz-addgroup{margin-left:0; margin-right:auto; display:inline-flex; align-items:center; gap:4px}
+
+/* 面板标题原来有两种字号（lib-head 16px / p-head 13.5px），收成一种 */
+.p-head b{font-size:16px; letter-spacing:.01em}
+.p-head{padding:12px 0 10px}
+@media screen and (max-width:720px){
+  .cz-delg{padding:6px 10px; font-size:12px}      /* 手机上点得着 */
+  .cz-gh b{font-size:13px}
+}
+/* 「＋ 新增大类」和下面的提示跟内容一样限宽左对齐，别跑到面板最左边 */
+.cz-def-foot{max-width:760px; margin:0 auto; display:flex; flex-direction:column; align-items:flex-start}
+.cz-def-foot .cz-tip{margin-top:12px}
+@media screen and (max-width:720px){ .cz-def-foot{max-width:100%} }
+
+/* 这一块以前按用途分成橙紫绿蓝红五色，一页看下来像五个产品拼的。
+   现在统一墨色，只留「死因 / 错误选项」一处红（见文件末尾的收口规则）。 */
+
+/* 手机底部这一排：把空隙均摊开，别都挤在左边、右边空一大块 */
+@media screen and (max-width:560px){
+  .bar{justify-content:space-between}
+  .bar #saveBtn, .bar .expwrap{flex:1 1 0}
+  .bar #exportBtn{min-width:0}
+  .bar .btn{height:44px; padding:0 10px}
+  .bar .count{height:44px}
+}
+@media screen and (max-width:560px){
+  /* 定高之后字要真的居中（默认是行盒贴顶，Desmos / 清空会看着偏上） */
+  .bar .btn, .bar .count{display:inline-flex; align-items:center; justify-content:center; line-height:1}
+  .bar .btn{padding-top:0; padding-bottom:0}
+}
+
+/* 统计页：错因名固定一列，条形才都从同一条竖线起步；条形加粗一点才像图 */
+.czg-n{flex:0 0 auto; width:172px; max-width:none; font-size:13px}
+.czg-bar{height:8px; border-radius:24px; background:#f1ebdf}
+.czg-bar i{border-radius:24px; background:linear-gradient(90deg,#e3b795,#c8875c)}
+.czg-v{width:2.6em; font-weight:650; color:#1f1f1f}
+.czg-d{padding-left:20px}
+html[data-theme="dark"] .czg-bar{background:#232327}
+html[data-theme="dark"] .czg-bar i{background:linear-gradient(90deg,#a97d5f,#8a6a58)}
+@media screen and (max-width:560px){
+  .czg-n{width:118px; font-size:12px}
+  .czg-bar{height:7px}
+}
+
+/* 错因页：超长的自定义错因只占一行，鼠标/长按能看到全称 */
+.cz-e{max-width:100%}
+.cz-et{display:inline-block; max-width:196px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:400}
+@media screen and (max-width:560px){ .cz-et{max-width:132px} }
+
+/* 错因页分组名太浅，和 chip 分不开 */
+.cz-gh b{color:#1f1f1f; letter-spacing:.01em}
+html[data-theme="dark"] .cz-gh b{color:#e2ddd3}
+
+/* 设置：居中一张，带页签，内容多了自己滚，别再贴右下角被屏幕切掉半截 */
+.set-panel{
+  left:50%; right:auto; top:50%; bottom:auto;
+  width:min(620px,94vw);
+  transform:translate(-50%,-50%);
+  max-height:min(84vh,780px);
+  border-radius:18px;
+  padding:0 0 6px;
+  overflow:auto;
+  overscroll-behavior:contain;
+}
+.set-panel .p-head{
+  position:sticky; top:0; z-index:3;
+  background:inherit; padding:18px 22px 12px;
+  border-radius:18px 18px 0 0;
+}
+.set-panel .p-tabs{margin:0 22px 14px; position:sticky; top:56px; z-index:3}
+.set-panel .p-sec{margin:0 22px 4px; padding:14px 0 16px}
+.set-panel .p-last{padding-bottom:18px}
+/* 页签切换：没选中的段直接不显示 */
+.set-panel[data-settab="look"] .p-sec:not([data-settab="look"]),
+.set-panel[data-settab="data"] .p-sec:not([data-settab="data"]),
+.set-panel[data-settab="about"] .p-sec:not([data-settab="about"]){display:none}
+.about-row{display:flex; align-items:center; justify-content:space-between; padding:9px 0; border-bottom:1px solid rgba(0,0,0,.05); font-size:13px}
+.about-row span{color:var(--muted)}
+.about-row b{font-weight:600; color:var(--ink)}
+.about-row:last-child{border-bottom:0}
+/* 卷起来的时候给一条看得见的滚动条，不然不知道下面还有设置 */
+.panel{scrollbar-width:thin; scrollbar-color:rgba(150,135,105,.38) transparent}
+.panel::-webkit-scrollbar{width:9px}
+.panel::-webkit-scrollbar-thumb{background:rgba(150,135,105,.32); border-radius:8px; border:3px solid transparent; background-clip:padding-box}
+.panel::-webkit-scrollbar-thumb:hover{background:rgba(150,135,105,.5); background-clip:padding-box}
+@media screen and (max-width:720px){
+  .set-panel{left:50%; right:auto; top:50%; bottom:auto; width:calc(100vw - 24px); max-height:calc(100dvh - 108px); transform:translate(-50%,-50%)}
+}
+.set-panel{padding-bottom:6px}
+
+/* 深色模式下错题卡那张纸仍然是白的（产品口径），纸里的东西就不能跟着变暗，
+   否则死因那种方框会变成一块黑疙瘩、字也灰得看不清 */
+html[data-theme="dark"] .sheet{color-scheme:light}
+html[data-theme="dark"] .sheet .cz2-box{background:#fff; border-color:#a09a8e}
+html[data-theme="dark"] .sheet .cz2-i{color:#1f1f1f}
+html[data-theme="dark"] .sheet .cz2-i.on .cz2-box{border-color:#b0564a}
+html[data-theme="dark"] .sheet .cz2-i.on .cz2-box::after{border-color:#b0564a}
+html[data-theme="dark"] .sheet .cz2-i.on{background:rgba(176,86,74,.07)}
+html[data-theme="dark"] .sheet .opt{background:#fff; border-color:#e7ddca; color:#1f1f1f}
+html[data-theme="dark"] .sheet .opt.on{background:#f6efe0; border-color:#c9a97a; color:#1f1f1f}
+html[data-theme="dark"] .sheet .slot-plus,
+html[data-theme="dark"] .sheet .slot-pen{background:rgba(255,255,255,.94); border-color:rgba(0,0,0,.13); color:#6f6a61}
+html[data-theme="dark"] .sheet .slot-pen.on{background:#c8453c; border-color:#c8453c; color:#fff}
+html[data-theme="dark"] .sheet .ink-btn.ink-eraser{background:#fbf7ee; border-color:#e4dac6; color:#4a4336}
+html[data-theme="dark"] .sheet .ink-btn.ink-eraser.on{background:#f6e7c9; border-color:#cfa666; color:#7a5620}
+html[data-theme="dark"] .sheet .seg button{color:#4a4336}
+html[data-theme="dark"] .sheet .seg button.on{background:#fff; color:#1f1f1f}
+
+/* 深色下标题框只换了底，字还是深色，等于看不见 */
+html[data-theme="dark"] .title-input{color:#e9e5dd}
+html[data-theme="dark"] .title-input::placeholder{color:rgba(233,229,221,.42)}
+@media (prefers-color-scheme:dark){
+  html:not([data-theme="light"]) .title-input{color:#e9e5dd}
+  html:not([data-theme="light"]) .title-input::placeholder{color:rgba(233,229,221,.42)}
+}
+
+/* 导入面板的页码范围：文字被 flex 压成竖排过，这里锁死不许压 */
+.imp-range{flex-wrap:wrap; row-gap:6px}
+.imp-range .ir-t{flex:0 0 auto; white-space:nowrap}
+.imp-range input{flex:0 0 46px; width:46px}
+.imp-range .ir-note{flex:0 0 100%; color:#8b8172; font-size:12px}
+
