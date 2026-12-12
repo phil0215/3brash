@@ -81,9 +81,14 @@
     POP.hidden = false;
     var r = input.getBoundingClientRect();
     var h = Math.min(POP.scrollHeight || 300, 320);
+    /* 手机上软键盘弹起来时 innerHeight 不变（还是整屏高），
+       下拉会贴到键盘底下、看不见。visualViewport 才是真正还能看见的那块。 */
+    var vv = window.visualViewport;
+    var vh = vv ? vv.height + vv.offsetTop : window.innerHeight;
+    var vw = vv ? vv.width + vv.offsetLeft : window.innerWidth;
     var top = r.bottom + 6;
-    if (top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 6);
-    POP.style.left = Math.max(8, Math.min(r.left, window.innerWidth - 340)) + "px";
+    if (top + h > vh - 8) top = Math.max(8, r.top - h - 6);
+    POP.style.left = Math.max(8, Math.min(r.left, vw - 340)) + "px";
     POP.style.top = top + "px";
     POP.style.width = Math.max(r.width, 320) + "px";
   }
@@ -130,6 +135,12 @@
   }, true);
 
   window.addEventListener("resize", hide);
+  /* 键盘弹起/收起会改 visualViewport，跟着重新摆一次位置，别让它卡在键盘后面 */
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", function () {
+      if (POP && !POP.hidden && cur) show(cur);
+    });
+  }
   document.addEventListener("scroll", hide, true);
 })();
 
