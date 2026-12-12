@@ -62,6 +62,22 @@
   }, true);
 
   window.HOME2_REFRESH = renderAll;
+  /* 给 63-home-7-drag.js 用：拖拽要拿题目、文件夹和重绘，别复制一份逻辑 */
+  window.HOME2_API = {
+    items: allItems, folders: loadFolders, folderOf: folderOf, render: renderAll,
+    move: function (id, to) {
+      var it = allItems().filter(function (x) { return x.id === id; })[0];
+      if (!it) return null;
+      var here = folderOf(it);
+      if (here === to) return null;
+      it.folder = to === "math" || to === "read" ? "" : to;
+      if (window.CUOTI_SAVE) window.CUOTI_SAVE();
+      renderAll();
+      var tf = loadFolders().filter(function (x) { return x.id === to; })[0];
+      if (tf && window.CUOTI_TOAST) window.CUOTI_TOAST("已移到「" + tf.name + "」");
+      return tf || null;
+    }
+  };
   /* 从哪个文件夹点「新建」，就建哪种：阅读文件夹里建出来的是阅读错题 */
   window.HOME2_MODE = function () { return cur === "read" ? "read" : "math"; };
   window.setTimeout(renderAll, 300);
