@@ -40,15 +40,28 @@
       });
     }
 
-    window.CUOTI_SCROLLHINT = scan;
-    scan();
-    window.addEventListener("resize", scan, { passive: true });
-    /* 列表是异步画的，内容变了要重新量一次 */
-    if (window.MutationObserver) {
-      var mo = new MutationObserver(function () {
+    /* 一整页 DOM 的变化都盯着的话，打字时每敲一个字都会重新量一遍布局（读 scrollWidth 要强制回流），
+       打一百来个字就卡成幻灯片。改成：变化只记一个「脏」标记，一帧最多量一次。 */
+    var dirty = false, rafId = 0;
+    function later() {
+      if (dirty) return;
+      dirty = true;
+      rafId = requestAnimationFrame(function () {
+        dirty = false;
+        if (document.visibilityState === "hidden") return;
         scan();
       });
+    }
+
+    window.CUOTI_SCROLLHINT = later;
+    scan();
+    window.addEventListener("resize", later, { passive: true });
+    if (window.MutationObserver) {
+      var mo = new MutationObserver(later);
       mo.observe(document.body, { childList: true, subtree: true });
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") later();
+      });
     }
     setTimeout(scan, 400);
     setTimeout(scan, 1200);
