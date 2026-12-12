@@ -1,0 +1,28 @@
+/* 新建错题不要铺满整屏：中间一块大面板，四周留出来，背景压暗。
+   顺带把右边那条露出来的缝封掉（原来靠 inset:0 撑满，右边总差一截）。 */
+.panel.full-panel.new-panel{
+  left:50% !important; top:50% !important; right:auto !important; bottom:auto !important;
+  transform:translate(-50%,-50%) !important;
+  width:min(1040px, calc(100vw - 56px)) !important;
+  height:min(740px, calc(100vh - 56px)) !important;
+  border-radius:20px !important;
+  border:1px solid rgba(0,0,0,.16) !important;
+  box-shadow:0 40px 90px -46px rgba(50,35,15,.5), 0 0 0 100vmax rgba(43,34,22,.22);
+  overflow:hidden;
+}
+@media screen and (max-width:720px){
+  .panel.full-panel.new-panel{
+    width:calc(100vw - 16px) !important;
+    height:calc(100vh - 16px) !important;
+    border-radius:16px !important;
+  }
+}
+/* 遮罩层要压过首页底部那条工具条（它的 z-index 比面板高） */
+.panel.full-panel.new-panel{
+  z-index:520 !important;
+  box-shadow:0 40px 90px -46px rgba(50,35,15,.5), 0 0 0 100vmax rgba(43,34,22,.3) !important;
+}
+/* 面板开着的时候，首页那几个悬浮按钮别浮在上面 */
+body.np-open .home-fab{display:none !important}
+body.np-open .bar{display:none !important}
+
