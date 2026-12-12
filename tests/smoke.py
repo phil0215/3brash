@@ -29,6 +29,9 @@ async def new_page(browser, w=1440, h=900, mobile=False):
 
 
 async def make_card(pg, title):
+    # 手机首屏的"＋"要等 autoFoldPhone 落定才可见，线上首次加载 CDN 更慢，
+    # 先等它出现再点，别把网络慢当成产品 bug。
+    await pg.wait_for_selector("#newBtn", state="visible", timeout=20000)
     await pg.click("#newBtn")
     await pg.wait_for_timeout(350)
     await pg.fill("#newTitle", title)
