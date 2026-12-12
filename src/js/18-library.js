@@ -18,7 +18,10 @@
          手上正好有正文就现算一份 */
       peek: e.peek || (e.data && window.CUOTI_PEEK ? window.CUOTI_PEEK(e.data) : ""),
       /* 少了这一行，刷新之后题就不在文件夹里了（索引里没存归属） */
-      folder: e.folder || ""
+      folder: e.folder || "",
+      /* 列表左边那张小图。它不属于正文，按题另存会多读一次 IndexedDB；
+         一张 1.5KB，一百道也就 150KB，直接跟着索引走 */
+      thumb: e.thumb || ""
     };
   }
 
