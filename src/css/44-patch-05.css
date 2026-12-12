@@ -1,0 +1,700 @@
+  .bar .expwrap{order:91}
+  .bar .btn{padding:11px 10px; font-size:13.5px}
+
+  .topbar{gap:4px; padding:0 10px}
+  .topbar .titlewrap{
+    display:flex; flex:1 1 auto; min-width:0; max-width:none;
+  }
+  .topbar .title-input{width:100%; min-width:0}
+  .topbar .backbtn{padding:0 6px}
+  .topbar .stdbtn{padding:0 8px}
+}
+
+/* 「张」被藏了以后，工具条上那个孤零零的「1」谁也看不懂。
+   按钮收紧一点，把单位放回来。 */
+@media screen and (max-width:560px){
+  .bar .countunit{display:inline; font-size:12px}
+  .bar .addgrp{gap:4px}
+  .bar .addgrp .btn{padding:10px 7px; font-size:13px}
+}
+
+/* 深色下首页左上角糊着一片米白的雾：背景那两层 radial 用的是 --skin-bg1/2，
+   这套变量是按浅色主题配的，切到深色没跟着换。
+   深色单独给一层：暖光改成极淡的琥珀，别在纯黑上打一块奶白。 */
+html[data-theme="dark"] .home::before{
+  background:
+    radial-gradient(120% 78% at 6% -12%, rgba(120,96,62,.16) 0%, rgba(0,0,0,0) 56%),
+    radial-gradient(84% 66% at 102% 112%, rgba(96,78,50,.13) 0%, rgba(0,0,0,0) 60%),
+    radial-gradient(rgba(255,255,255,.045) 1px, rgba(0,0,0,0) 1.2px) 0 0 / 24px 24px,
+    var(--ui-bg);
+}
+
+/* ===================================================================
+   顶栏 / 工具条的形状
+   1) 顶栏后面原来还垫着一条 74px 高的竖向渐变带（#stage::before），
+      它横贯整个屏宽、颜色比页面底色更白一点，远看就是"上面那一条白"。
+      它的本职是让纸滚上去时被糊掉；现在顶栏自己做玻璃，这条可以去掉了。
+   2) 底部工具条是 border-radius:18px 18px 0 0 贴死的托盘形，
+      下面是方的、上面是圆的。改成四角都圆的悬浮条。
+   =================================================================== */
+#stage::before{display:none !important}
+
+.bar{
+  bottom:12px;
+  border-radius:18px;
+  border:1px solid rgba(140,118,86,.13);
+  box-shadow:0 10px 28px -20px rgba(60,45,20,.4);
+}
+@media screen and (max-width:720px){
+  .bar{
+    width:calc(100vw - 16px);
+    border-radius:16px;
+    bottom:8px;
+  }
+}
+html[data-theme="dark"] .bar{
+  border-color:rgba(255,255,255,.08);
+  box-shadow:0 10px 28px -18px rgba(0,0,0,.9);
+}
+
+/* ---- 滚动时的液态玻璃 ----
+   没滚的时候几乎全透，让纸从底下透出来；
+   一旦滚起来，玻璃变实一点、阴影收上来，纸从下面滑过去时能看出"隔了一层"。
+   这个变化是渐变的，不是开关。 */
+.topbar{
+  background:linear-gradient(180deg, rgba(255,255,255,.26), rgba(255,255,255,.16));
+  transition:background .34s cubic-bezier(.22,.9,.3,1),
+             box-shadow .34s cubic-bezier(.22,.9,.3,1),
+             border-color .34s ease;
+}
+body.scrolled .topbar{
+  background:linear-gradient(180deg, rgba(255,255,255,.62), rgba(255,255,255,.50));
+  border-color:rgba(255,255,255,.72);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.95),
+    inset 0 -1px 0 rgba(255,255,255,.35),
+    0 14px 40px -26px rgba(50,40,25,.38);
+}
+html[data-theme="dark"] .topbar{
+  background:linear-gradient(180deg, rgba(40,37,32,.30), rgba(30,28,24,.22));
+}
+html[data-theme="dark"] body.scrolled .topbar{
+  background:linear-gradient(180deg, rgba(44,41,35,.72), rgba(34,31,26,.62));
+  border-color:rgba(255,255,255,.12);
+}
+
+/* 玻璃调透一点：blur 30 会把底下的东西糊成一整块白，什么都看不出来，
+   那就不是玻璃，是一块板。降到 16，滚动时纸的边、字的位置能隐约透出来；
+   不透明度也压一档，别滚两下就变成实心白条。 */
+.topbar{
+  -webkit-backdrop-filter:blur(16px) saturate(185%) brightness(1.04);
+  backdrop-filter:blur(16px) saturate(185%) brightness(1.04);
+}
+body.scrolled .topbar{
+  background:linear-gradient(180deg, rgba(255,255,255,.54), rgba(255,255,255,.42));
+}
+html[data-theme="dark"] body.scrolled .topbar{
+  background:linear-gradient(180deg, rgba(44,41,35,.66), rgba(34,31,26,.56));
+}
+/* 工具条两侧也松一格，别贴着圆角 */
+.bar{padding-left:20px; padding-right:20px}
+@media screen and (max-width:720px){
+  .bar{padding-left:12px; padding-right:12px}
+}
+
+/* ===================================================================
+   解法那两块从卡片底下露出去了
+   .sol-duo 上写着 flex:1 1 auto + min-height:0，这是"允许被压缩"的意思：
+   卡片只有 276 高，中间那块被压到 201，可里面两个 pane 要 250（34 的分段条 + 210 的写字区），
+   多的 49px 没人接，就顺着底边漏到卡外面，连圆角一起露出来。
+   解法这块高度本来就该由图决定（图多高，卡就多高），所以把压缩关掉。
+   =================================================================== */
+.sheet .c-sol{height:auto !important}
+.sheet .c-sol > .c-b{min-height:0; overflow:hidden; border-radius:10px}
+.sheet .c-sol .sol-duo{min-height:min-content}
+.sheet .c-sol .sol-pane .pane-body{flex:0 0 auto; min-height:210px}
+
+/* 纸的最后一张卡几乎贴着纸的下沿，只剩十几像素，
+   而上面每一块与块之间是 22 的间距——底边比内部还紧，看着就是"没装下"。
+   纸底留出比块间距更大的一档（32），让最后一块像"放进去了"而不是"顶到头"。 */
+.sheet{padding-bottom:32px; margin-bottom:16px}
+.sheet:last-child{padding-bottom:32px; margin-bottom:88px}
+@media screen and (max-width:820px){
+  .sheet{padding-bottom:24px}
+  .sheet:last-child{padding-bottom:24px; margin-bottom:72px}
+}
+
+/* ---------- 一页里 8 个模块是平铺的：草稿、怎么做错的、空题、考点、死因、
+   解法、如何改进、答案，全是同样的方块，从上到下一条，谁也说不清哪几块是
+   一回事。要的是"分几段"，不是"排一列"。
+   左列是题目那一侧，右列是分析那一侧，各给一条分组标题带：
+   小字、疏字距、一条细线收到列宽，中间的间距不动。 */
+.sheet .col{position:relative}
+.sheet .col::before{
+  display:block;
+  font:600 11.5px/1.35 var(--f);
+  color:#8b8172;
+  letter-spacing:.22em;
+  padding:0 2px 10px;
+  border-bottom:1px solid rgba(120,100,60,.14);
+  margin-bottom:-1px;
+}
+.sheet .col.left::before{content:"题目"}
+.sheet .col.right::before{content:"分析"}
+@media screen and (max-width:820px){
+  .sheet .col.left::before{content:"题目"}
+  .sheet .col.right::before{content:"分析"}
+}
+
+/* "如何改进"被 flex:1 硬撑，右边永远比左边高出一截，看着像有个模块被拉长了。
+   去掉这个撑高，高度交给内容。 */
+.sheet .col.right > .c-improve{flex:0 0 auto; display:block}
+
+/* ---------- 卡片被"分配高度"而不是"按内容长" ----------
+   草稿、空题、解法这三块写的是 flex:1 1 0：基准 0、可分剩余空间。
+   好处是两列等长，坏处是内容比分配到的空间大时不会把卡片撑开，
+   多出来的部分直接从卡片底下漏出去（解法卡写字区就漏过 30px，手机上是 300）。
+   基准改回 auto：内容能撑开卡片，剩余空间照样由它吸收。 */
+body:not(.mode-read) .c-draft,
+body:not(.mode-read) .c-blank,
+body:not(.mode-read) .c-sol{flex:1 1 auto}
+
+/* 解法卡头上的"打字/贴图"分段在窄卡里放不下，会顶出卡片右边。
+   让它能缩，缩到底就只留图标。 */
+.c-sol > .c-h .seg{flex:0 1 auto; min-width:0; overflow:hidden}
+
+/* 平板那一档（834 左右）右列只有 300 宽，解法头上的"打字 / 贴图 / 笔"
+   三个按钮挤不下，最后一个顶到卡片外面。把按钮自己收紧，别让它们破卡。 */
+@media screen and (max-width:940px){
+  .c-sol .pane-seg .seg-mini button{padding:2px 5px; font-size:10px; letter-spacing:0}
+  .c-sol .pane-seg .seg-mini{gap:2px}
+}
+
+/* ===================================================================
+   中轴对不齐
+   顶栏 fixed 居中 860、工具条 shrink 到内容 610、纸 1140，
+   三条浮层三个宽度、三个中心，叠在一屏里就是"三个东西乱放"。
+   统一成纸宽：顶栏、工具条、纸共用一条 1140 的中轴。
+   =================================================================== */
+.topbar{width:min(1140px, calc(100vw - 24px)) !important}
+.bar{
+  width:min(1140px, calc(100vw - 24px)) !important;
+  max-width:none !important;
+  justify-content:center;
+  gap:10px;
+}
+@media screen and (max-width:900px){
+  .topbar{width:calc(100vw - 24px) !important}
+  .bar{width:calc(100vw - 24px) !important; justify-content:space-between}
+}
+@media screen and (max-width:720px){
+  .topbar{width:calc(100vw - 16px) !important}
+  .bar{width:calc(100vw - 16px) !important}
+}
+
+/* 单列的时候左右不存在，"题目 / 分析"两条表头只会把页面拉长、还各带一条断开的线 */
+@media screen and (max-width:820px){
+  .sheet .col::before{display:none}
+}
+
+/* ===================================================================
+   解法两块之间还留着一道缝和一条竖线
+   分段条下面各是一块白底圆角，中间 padding 12 + 1px 竖线，
+   远看就是"两张小卡并排"，不是一条。
+   内边距和竖线都清零，圆角只留外侧两个角。
+   =================================================================== */
+.sheet .c-sol .sol-duo > .sol-pane{padding:0 !important; border:0 !important}
+.sheet .c-sol .sol-duo > .sol-pane .pane-body{border-radius:0}
+.sheet .c-sol .sol-duo > .sol-pane:first-child .pane-body{border-radius:10px 0 0 10px}
+.sheet .c-sol .sol-duo > .sol-pane + .sol-pane .pane-body{border-radius:0 10px 10px 0}
+@media screen and (max-width:820px){
+  .sheet .c-sol .sol-duo > .sol-pane .pane-body{border-radius:10px}
+}
+
+/* ===================================================================
+   手机上的卷型表头：四个字段各占一行的一半，"套用全部"再单占一整行，
+   一进页面 200px 没了。
+   场上只有三个字段是常用的：题目 / 年数 / 月份 / 卷型 里，
+   把它压成"三个一小行 + 一个带按钮的收尾行"。
+   =================================================================== */
+@media screen and (max-width:560px){
+  .sheet .doc-head{
+    gap:7px 8px;
+    padding:11px 12px 12px;
+    align-items:center;
+  }
+  .sheet .doc-head .doc-f{flex:1 1 30%; min-width:0}
+  .sheet .doc-head .doc-k{font-size:11px; letter-spacing:.02em}
+  .sheet .doc-head .doc-sel{
+    height:30px; padding:0 6px; font-size:12.5px;
+  }
+  .sheet .doc-head .doc-sync{
+    flex:1 1 100%;
+    height:30px; font-size:12px;
+    justify-content:center;
+  }
+}
+
+/* 首页右下角三个入口竖着摞，常驻展开，150px 高，压在背景上很扎眼。
+   改成横着一条，三个都在，占的是底下 40px。 */
+@media screen and (min-width:721px){
+  .home-fab{flex-direction:row; right:20px; bottom:18px; gap:8px}
+  .fab{padding:9px 13px 9px 11px; font-size:12.5px}
+}
+
+/* 解法两块中间还有一道 1px：左边那块的白底带着右边框，右边那块左边没框，
+   一拼就成了"一条线把整条切开"。要的是整条，把中间那道边框去掉。 */
+.sheet .c-sol .sol-duo > .sol-pane:first-child .mf,
+.sheet .c-sol .sol-duo > .sol-pane:first-child .slot{border-right:0}
+.sheet .c-sol .sol-duo > .sol-pane + .sol-pane .mf,
+.sheet .c-sol .sol-duo > .sol-pane + .sol-pane .slot{border-left:0}
+
+/* 顶栏 1140 宽以后，左边"首页＋未命名"、右边"功能＋两个图标"，
+   中间空出七百多像素，像两个人站在门两头。标题挪到正中，顶栏才有重心。 */
+@media screen and (min-width:561px){
+  .topbar .titlewrap{
+    position:absolute; left:50%; transform:translateX(-50%);
+    flex:0 1 360px; max-width:360px; margin:0;
+  }
+  .topbar .title-input{text-align:center}
+}
+
+/* 纸的圆角 26、卡片圆角 8，一页纸上大小两套圆，纸像块橡皮泥。
+   收到 18，和卡片同一套比例（外套 18 / 内件 10）。 */
+.sheet{border-radius:18px}
+
+/* "1" 和"张"之间隔着半个身位，看着像两个数 */
+.bar .count{gap:2px}
+.bar .countunit{margin-left:1px}
+
+/* 手机上"套用全部"单占一整行，一进页面就吃掉三行。
+   把它挪到表头右上角，四个字段回到两行。 */
+@media screen and (max-width:560px){
+  .sheet .doc-head{position:relative; padding-right:84px}
+  .sheet .doc-head .doc-f{flex:1 1 44%}
+  .sheet .doc-head .doc-sync{
+    position:absolute; right:12px; top:11px;
+    flex:0 0 auto; width:64px; height:30px;
+    padding:0; font-size:11px; justify-content:center;
+    white-space:nowrap;
+  }
+}
+
+/* ---------- 颜色与控件 ---------- */
+/* 开关的"开"是土黄 #b98a4a，全站主按钮是深墨棕 #33291d，
+   同一个界面里两套强调色，一个像旧版。开关跟主色走。 */
+.sw input:checked + i{background:#33291d}
+.sw input:focus-visible + i{box-shadow:0 0 0 3px rgba(51,41,29,.18)}
+html[data-theme="dark"] .sw input:checked + i{background:#e8e0d2}
+
+/* 外观面板里五个字体颜色点被 justify-content:space-between 撑满整行，
+   间距 260px，五个孤零零的点横在天上。收到 12px。 */
+#lookPanel .ink-row{justify-content:flex-start; gap:12px}
+
+/* 深色下工具条里的页数输入框还是白底，夜里像一盏小灯 */
+html[data-theme="dark"] .bar .count,
+html[data-theme="dark"] .bar .count input,
+html[data-theme="dark"] .bar input[type="number"]{
+  background:rgba(255,255,255,.10);
+  border-color:rgba(255,255,255,.14);
+  color:#f2ece1;
+}
+
+/* 深色首页两张卡的白描边比周围亮一档，看着像选中态 */
+html[data-theme="dark"] .tile{border-color:rgba(255,255,255,.07)}
+html[data-theme="dark"] .tile:hover{border-color:rgba(255,255,255,.13)}
+
+/* ===================================================================
+   手机上「功能」面板整个飘到屏幕外面
+   它是个贴着「功能」按钮的浮层，位置由 JS 按按钮算：按钮在右侧，
+   面板宽 360，于是 left 被算成负数，整块从左边出去，标题都被切掉。
+   手机上不做贴按钮的浮层，直接居中成一张面板。
+   =================================================================== */
+@media screen and (max-width:720px){
+  #lookPanel{
+    left:50% !important;
+    right:auto !important;
+    top:50% !important;
+    bottom:auto !important;
+    transform:translate(-50%,-50%) !important;
+    width:calc(100vw - 24px) !important;
+    max-width:none !important;
+    max-height:calc(100dvh - 108px) !important;
+    border-radius:16px;
+  }
+}
+
+/* 按钮打开时面板会自己算高度，手机上算出来的比屏幕还高，
+   内容能滚但底边出屏。给它一条上界。 */
+@media screen and (max-width:720px){
+  .panel{max-height:calc(100dvh - 108px) !important}
+}
+
+/* 手机上页数输入框被撑成 54×54 的方块，和旁边 30 高的按钮不是一套 */
+@media screen and (max-width:560px){
+  .bar .count{height:30px}
+  .bar .count input{height:30px; font-size:13px}
+  .bar .countunit{line-height:30px}
+}
+
+/* 首页两张大卡：图标、标题、说明、底线、脚注，中间还空着 70px。
+   卡高 258 是按最小高度定的，内容只要 200，空白全堆在说明和底线之间。 */
+.tile{min-height:216px}
+
+/* 手机上面板居中后压在顶栏下半截（顶栏 16–66，面板从 54 开始）。
+   下面还有一条 74 高的工具条，面板底边不能压上去。
+   从顶栏下面 76 开始，高度只到工具条上沿。 */
+@media screen and (max-width:720px){
+  .panel{
+    left:50% !important; right:auto !important;
+    top:76px !important; bottom:auto !important;
+    transform:translateX(-50%) !important;
+    width:calc(100vw - 24px) !important;
+    max-width:none !important;
+    max-height:calc(100dvh - 156px) !important;
+  }
+  #lookPanel{
+    top:76px !important; transform:translateX(-50%) !important;
+    max-height:calc(100dvh - 156px) !important;
+  }
+}
+
+/* 手机设置窗口的高度写死成 100dvh-40，加上顶部 76 的起点，底边直接出屏 52。
+   改成"顶栏下面到工具条上沿"。 */
+@media screen and (max-width:720px){
+  .panel.set-panel,
+  .set-win{
+    height:calc(100dvh - 156px) !important;
+    max-height:calc(100dvh - 156px) !important;
+    min-height:0 !important;
+  }
+}
+
+/* 834 这一档，解法卡头里"两种都行，左边先写…"那句说明还占着位置，
+   右边的分段按钮被挤到 74 宽、内容 86，最后一个图标被裁一半。
+   说明只是提示，窄屏上先让它让位。 */
+@media screen and (max-width:940px){
+  .c-sol > .c-h > .t-note{display:none}
+}
+
+/* 900 以下解法两块改上下：并排时每块只有 130 宽，
+   卡头"解法一 打字 贴图 笔"一行要 150，怎么压都会裁掉一个图标。
+   上下排之后每块都是整卡宽，一条都放得下。 */
+@media screen and (max-width:900px){
+  .sheet .c-sol .sol-duo{flex-direction:column; gap:12px}
+  .sheet .c-sol .sol-duo > .sol-pane{width:100%; flex:0 0 auto}
+  .sheet .c-sol .sol-duo > .sol-pane .pane-body{border-radius:10px !important}
+  .c-sol > .c-h .seg{flex:0 0 auto; min-width:auto}
+}
+
+/* 深色工具条：页数框孤零零一块白底（number 输入框自带底色，前面的
+   background:transparent 没盖住），"保存"还是浅米色的胶囊。
+   夜里这两块比纸还亮，一眼先看到它们。 */
+html[data-theme="dark"] .bar input.count{
+  background:rgba(255,255,255,.10) !important;
+  border-color:rgba(255,255,255,.14) !important;
+  color:#f2ece1 !important;
+}
+html[data-theme="dark"] .bar .btn.save{
+  background:rgba(255,255,255,.10);
+  border-color:rgba(255,255,255,.14);
+  color:#f0e9dc;
+}
+html[data-theme="dark"] .bar .countunit{color:#a8a196}
+
+/* ===================================================================
+   首页那层是透明的，底色与点阵画在 ::before 上。
+   ::before 是 absolute，随滚动容器一起滚：手机上首页一滚，
+   底下的编辑页就从缝隙里露出来（"略微能看到其他模块的东西"）。
+   底色直接给 .home 自己，纹理还是叠在上面的 ::before。
+   =================================================================== */
+.home{background:var(--ui-bg)}
+
+/* 卡片头上「贴图 / 草稿纸 / 打字 / 笔」这些按钮只有 21px 高，
+   手机上手指按上去经常点空。抬到 28。 */
+.c-h .seg button,
+.c-h .ink-tools button,
+.c-h .seg-mini button{min-height:26px}
+@media screen and (max-width:820px){
+  .c-h .seg button,
+  .c-h .ink-tools button,
+  .c-h .seg-mini button{min-height:28px; padding-top:0; padding-bottom:0}
+}
+
+/* 卷型那排下拉框只有 25 高，也是手机上难点 */
+@media screen and (max-width:820px){
+  .doc-head .doc-sel{height:28px}
+  .doc-head .doc-sync{min-height:28px}
+}
+
+/* 仓库顶部那行统计：文字比格子宽 11px，尾巴被切掉 */
+.libbar-d{font-size:12px; letter-spacing:0}
+
+/* 首页滚到底时，底部露出一条比背景浅的横带：纹理画在 ::before 上，
+   它跟着内容一起滚，滚出可视区后剩下的是 .home 自己的底色，两层颜色不一样。
+   纹理改成固定到视口，怎么滚都是同一片。 */
+.home::before{position:fixed !important; inset:0 !important}
+
+/* 解法卡里"打字 / 贴图"实际挂在 .pane-seg 下，上一条写的是 .c-h 里的，
+   没命中，按钮还是 14 高。 */
+.pane-seg .seg-mini button{min-height:26px}
+@media screen and (max-width:820px){
+  .pane-seg .seg-mini button{min-height:28px}
+}
+
+/* 仓库顶上那行统计被格子切掉 11px，允许它换行 */
+.libbar-d{white-space:normal; line-height:1.45}
+
+/* 首页那两行窄卡：说明文字比格子宽 11px 被切，我上一版让它换行，
+   结果"和卡片一起算"折成两行、整行高了一截。
+   改回单行 + 省略号，真正需要的是给文字让出空间：body 可以缩，右侧标签不让。 */
+.libbar-body{min-width:0}
+.libbar-d{
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  max-width:100%;
+}
+.libbar-c{flex:0 0 auto}
+
+/* 平板（561–900）顶栏错位：标题绝对居中之后，流里只剩返回、功能、
+   垃圾桶、齿轮，没有 margin-left:auto 把它们推到右边，"功能"就贴在
+   "首页"后面，右边空一大片。功能按钮吃掉剩余空间，右侧那组才回到边。 */
+@media screen and (min-width:561px){
+  .topbar .setbtn{margin-left:auto}
+  .topbar .titlewrap{
+    position:absolute; left:50%; transform:translateX(-50%);
+    margin:0; flex:0 1 300px; max-width:300px;
+  }
+  .topbar .title-input{text-align:center}
+}
+
+/* 上面那条把"绝对居中标题"铺到了 561 以上，768 的平板上标题正好
+   压在"功能"按钮下面（两个字叠成"三未功能"）。
+   绝对居中只在 901 以上用；平板这一段标题留在流里，功能照样靠右。 */
+@media screen and (min-width:561px) and (max-width:900px){
+  .topbar .titlewrap{
+    position:static; left:auto; transform:none;
+    flex:0 1 240px; max-width:240px; margin:0;
+  }
+  .topbar .title-input{text-align:left}
+  .topbar .setbtn{margin-left:auto}
+}
+
+/* ===================================================================
+   鼠标一放上去就浮起来的效果，说过了全不要。
+   上一轮清了一批，但还有五处漏在外面：右下角入口、顶栏图标、
+   外观面板的皮肤块、设置里的跳转按钮、卡片里的空槽。只留颜色变化。
+   =================================================================== */
+.fab:hover,
+.skin-sw:hover,
+.top-act:hover,
+.jump:hover,
+.cd:hover,
+.sheet .slot:not(.has):hover,
+.lib-tab:hover,
+.c-h .seg button:hover,
+.ink:hover{transform:none !important}
+.fab:hover{box-shadow:inherit}
+
+/* ===================================================================
+   这一批是照着截图一张一张量出来的。
+   =================================================================== */
+
+/* 1. 两栏 59:41，右栏被压成一条，解法两个框挤在里面。
+      改成 54:46 —— 左栏还是主区，右栏不再像附注。 */
+.col.left{flex:0 0 54%}
+
+/* 2. 顶栏标题：本来是流里的白胶囊，被左边「首页」推着走，
+      手机上永远不在中间，平板上还跟「功能」抢位置。
+      现在脱出文档流真居中，平时是透明字，点进去才有框。 */
+.titlewrap{
+  position:absolute !important;
+  left:50% !important; transform:translateX(-50%) !important;
+  max-width:min(38vw,340px); margin:0 !important;
+}
+.title-input{
+  width:100%; border-color:transparent !important;
+  background:transparent !important; box-shadow:none !important;
+  text-align:center;
+}
+.title-input:hover{border-color:rgba(128,128,128,.16) !important}
+.title-input:focus{border-color:rgba(184,140,74,.55) !important; background:#fff !important}
+.setbtn{margin-left:auto}
+
+/* 3. 遮罩 22% 太透，面板后面那层卡片、贴图按钮全看得见，
+      像没关严。加深一档，模糊也加一点。 */
+.lib-mask,.fb-mask,body .mask,.panel-mask{
+  background:rgba(38,31,20,.34) !important;
+  -webkit-backdrop-filter:blur(3px) !important; backdrop-filter:blur(3px) !important;
+}
+
+/* 标题绝对居中在窄屏会跟「功能」撞在一起（390 上直接叠成"三未功能名"）。
+   901 以上才用绝对居中，以下回到流里，占剩下的那截并居中。 */
+@media (max-width:900px){
+  .titlewrap{
+    position:static !important; transform:none !important;
+    flex:1 1 auto; min-width:0; max-width:none; margin:0 10px !important;
+  }
+  .setbtn{margin-left:0 !important}
+}
+
+/* 面板写死 660 高，内容少的时候底下空一大片（回收站空态最夸张：
+   中间一个小图标，上下各空 200px）。改成跟着内容走，上限还是 660，
+   设置窗口那种内容多的保持原样。 */
+.panel:not(.set-panel){
+  height:auto !important;
+  min-height:360px;
+  max-height:min(680px, calc(100dvh - 72px));
+}
+#libPanel, #fbPanel, #czPanel{min-height:340px}
+
+/* 阅读模式顶上多一个「标准」，390 宽挤不下，标题被截成「未…」。
+   窄屏把「功能」两个字收进图标里，腾出来的位置还给标题。 */
+@media (max-width:560px){
+  .setbtn-t{display:none}
+  .setbtn{padding:0 11px !important; gap:0 !important}
+  .titlewrap{margin:0 6px !important}
+  .title-input{font-size:13.5px; padding:0 8px}
+}
+
+/* 首页大卡：
+   一、桌面那张卡上有一条断在半截的虚线 —— 旧的圆形光晕写着 width:220px，
+       新加的虚线只改了 left/right，没把 width 收回，两个一起用宽度赢，
+       于是虚线只有 220 宽。收掉宽度，线才通到两边。
+   二、这张卡自己还带着 translateY(-3px) 的悬停上浮，上一轮清漏了。
+       「鼠标一放上去就浮起来」这事在首页最大的一块上还在发生。 */
+.tile::after{width:auto !important}
+.tile:hover{transform:none !important}
+.tile:hover .tile-art,
+.tile:hover .tile-art.alt{transform:none !important}
+
+/* 上一轮把面板改成「高度跟着内容走」，误伤了错因库：
+   它是 flex 列（头 / 表格 / 底栏），高度必须固定，表格才能在中间滚。
+   高度一松，表格整个铺开、被面板下沿裁掉，导出按钮还压在最后一行上。
+   这里单独把错因库的高度钉回去。 */
+.cz-panel{height:min(680px, calc(100dvh - 72px)) !important}
+.cz-panel .cz-body{overflow:auto !important; min-height:0 !important}
+
+/* 错因库的表格区没有可见滚动条，最后一行永远「切一半」，
+   看着像做坏了。给它一条细滚动条，让人知道下面还有。 */
+.cz-body{scrollbar-width:thin; scrollbar-color:rgba(150,130,100,.35) transparent}
+.cz-body::-webkit-scrollbar{width:8px}
+.cz-body::-webkit-scrollbar-track{background:transparent}
+.cz-body::-webkit-scrollbar-thumb{background:rgba(150,130,100,.32); border-radius:99px; border:2px solid transparent; background-clip:content-box}
+.cz-body::-webkit-scrollbar-thumb:hover{background:rgba(150,130,100,.5); background-clip:content-box}
+
+/* 「撤回上一步」「历史版本」「导出表格」原来是浅黄底棕字，
+   在一堆白卡里像警告条。改成跟其他次要按钮一个样，主按钮才用实底。 */
+.p-btn{background:#ffffff !important; border-color:#e6ddcb !important; color:#1f1f1f !important}
+.p-btn:hover{background:#fff !important; border-color:#d6c9ae !important}
+.p-btn.p-quiet{background:transparent !important; color:#8b8172 !important}
+.import-panel #importParse{background:#1c1a16 !important; color:#f7f3ea !important; border-color:#1c1a16 !important}
+
+/* 手机上错因库那张表最小 760 宽，面板只有 366，只能横着滑。
+   手指横滑是通的，但右边一刀切下去像是坏了。补上惯性滚动，
+   再把表头钉住，至少知道自己在哪一列。 */
+.cz-body{-webkit-overflow-scrolling:touch; overscroll-behavior-x:contain}
+.cz-body thead th{position:sticky; top:0; z-index:3}
+@media (max-width:700px){
+  .cz-panel{padding-left:0; padding-right:0}
+  .cz-panel .lib-head{padding-left:16px; padding-right:16px}
+  .cz-panel .cz-sum{padding-left:16px}
+  .cz-panel .cz-foot{padding-left:16px; padding-right:16px}
+  .cz-panel .cz-foot .p-btn{width:100%; min-width:0}
+}
+
+/* ---------- 320 宽（老的 SE / 小安卓） ---------- */
+/* 卡片头的「草稿」被挤成竖排两个字，题源那一行挤成一团、
+   「套用全部」和年数下拉叠在一起，底部「1 张」的「张」也没了。 */
+@media (max-width:360px){
+  .c-h{white-space:nowrap; font-size:12.5px; letter-spacing:0}
+  .c-h .c-h-sub{font-size:11.5px}
+  .doc-head{gap:10px !important; font-size:13px !important; flex-wrap:wrap !important}
+  .doc-f{flex:1 1 auto; min-width:0}
+  .doc-k{font-size:11.5px}
+  .doc-sel{max-width:100%}
+  .doc-sync{padding:0 9px; flex:0 0 auto; font-size:11.5px}
+  .bar{gap:8px; padding-left:8px; padding-right:8px}
+  .bar .u-lbl{display:none}
+}
+.c-h{white-space:nowrap}
+
+/* ---------- 横屏（手机横过来 / 平板横放） ---------- */
+/* 390 高的时候顶栏 70 + 题源 110 + 表头 40 + 工具条 90，剩不下 100 给内容，
+   等于横屏根本没法写。整体压薄一档。 */
+@media (max-height:540px) and (orientation:landscape){
+  .topbar{height:52px !important; min-height:52px !important}
+  .backbtn,.setbtn{height:34px}
+  .title-input{height:32px !important}
+  .top-act{width:34px !important; height:34px !important}
+  .doc-head{margin-bottom:8px !important}
+  .sheet{padding-top:16px !important}
+  .bar{bottom:6px !important; padding:6px 10px !important}
+  .bar button,.bar .p-era{height:34px !important}
+  .sheet .col::before{padding-bottom:6px}
+}
+
+/* 320 那档还是一团：题源四个字段挤在一行，「真题模考」压在「年数」上，
+   「套用全部」盖住年数下拉框；底部「1 张」和「清空」粘成一条。
+   字段改成两列格，谁也不许盖谁。 */
+@media (max-width:360px){
+  .doc-head{display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px 10px !important}
+  .doc-f{min-width:0; overflow:hidden}
+  .doc-f .doc-sel{width:100% !important; max-width:100% !important}
+  .doc-sync{grid-column:1 / -1; justify-self:start; margin-top:2px}
+  .bar{gap:9px !important}
+  .bar .p-era{margin-right:1px}
+  .bar button{padding-left:9px; padding-right:9px}
+}
+
+/* 两列还是太窄（每个字段只剩 70px，卷型直接看不见）。
+   320 这个尺寸干脆一列一个，宁可贵一点高度。 */
+@media (max-width:360px){
+  .doc-head{grid-template-columns:1fr !important; gap:8px !important}
+  .doc-sync{grid-column:1 !important; justify-self:end !important; margin-top:0 !important}
+  .doc-k{flex:0 0 34px}
+}
+
+/* 浏览器自带的 confirm 一弹出来，整套界面就跳回系统窗口，
+   和这里的圆角、米白、液态玻璃完全不搭。换成自己的。 */
+.ask-mask{
+  position:fixed; inset:0; z-index:300;
+  display:grid; place-items:center;
+  background:rgba(38,31,20,.34);
+  -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px);
+}
+.ask-mask[hidden]{display:none}
+.ask-box{
+  width:min(420px, calc(100vw - 40px));
+  padding:22px 22px 16px;
+  background:#fffdf9;
+  border:1px solid #e8e2d6;
+  border-radius:18px;
+  box-shadow:0 24px 60px rgba(60,45,20,.18);
+}
+.ask-t{margin:0 0 18px; font-size:14px; line-height:1.75; color:#1f1f1f; white-space:pre-line}
+.ask-btns{display:flex; gap:8px; justify-content:flex-end}
+.ask-btns button{font:inherit; font-size:13.5px; padding:9px 18px; border-radius:10px; cursor:pointer}
+.ask-no{background:#fff; border:1px solid #e6ddcb; color:#4a4336}
+.ask-no:hover{background:#fdfaf3}
+.ask-yes{background:#1c1a16; border:1px solid #1c1a16; color:#f7f3ea}
+.ask-yes:hover{background:#000}
+html[data-theme="dark"] .ask-box{background:#1d1c19; border-color:#1f1f1f}
+html[data-theme="dark"] .ask-t{color:#e8e3da}
+html[data-theme="dark"] .ask-no{background:#16161a; border-color:#1f1f1f; color:#d8d4cb}
+html[data-theme="dark"] .ask-yes{background:#f0e8d9; border-color:#f0e8d9; color:#1c1a16}
+
+/* 设置窗口写死 720 高，深色下右下那块纯黑能空掉 480px，
+   像页面没加载完。跟着内容收，上限还在。 */
+.set-panel{
+  height:auto !important;
+  min-height:520px !important;
+  max-height:min(720px, calc(100dvh - 72px)) !important;
+}
+@media (max-width:700px){
+  .set-panel{min-height:440px !important}
+  .sr-c.sr-v{align-self:flex-start; margin-top:2px}
+}
+
+/* 手机上开关和「离线可用」都被排到说明文字下面，
+   一个孤零零在左边，一个快掉出卡片。改成标题右边那一列。 */
+@media (max-width:700px){
