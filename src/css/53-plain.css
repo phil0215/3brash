@@ -1,0 +1,80 @@
+/* ===================================================================
+   朴素化：白底、没有渐变、没有点阵，走 Notability 那种素净
+   =================================================================== */
+:root{
+  --ui-bg:#fafafa;
+  --paper:#ffffff;
+  --card:#ffffff;
+  --card-line:#ececec;
+  --slot:#ffffff;
+  --slot-line:#e7e7e7;
+  --field:#ffffff;
+  --field-line:#e7e7e7;
+  --note:#8c8c8c;
+  --fabbar:rgba(255,255,255,.96);
+  --fabbar-line:#e8e8e8;
+  --bar:rgba(255,255,255,.94);
+}
+html[data-theme="dark"]{
+  --ui-bg:#141414;
+  --paper:#1b1b1b;
+  --card:#1f1f1f;
+  --card-line:#2e2e2e;
+  --slot:#1f1f1f;
+  --slot-line:#333;
+  --field:#1f1f1f;
+  --field-line:#333;
+  --bar:rgba(20,20,20,.94);
+}
+
+body{background:#fafafa !important; background-image:none !important}
+html[data-theme="dark"] body{background:#141414 !important}
+
+/* 旧首页 / 新首页：整片白 */
+.home{background:#fafafa !important; background-image:none !important}
+.home2{background:#ffffff !important}
+.main2{background:#ffffff !important}
+.side{background:#fbfbfb !important; border-right:1px solid #ececec !important}
+.side-mark{background:#1f1f1f !important; box-shadow:none !important}
+.side-words b{color:#1f1f1f}
+.side-words i{color:#9a9a9a}
+.side-lab{color:#a8a8a8; letter-spacing:.1em}
+.fitem{color:#2b2b2b}
+.fitem:hover{background:#f4f4f4}
+.fitem.on{background:#f0f0f0; color:#111; font-weight:600}
+.fitem i{color:#a8a8a8}
+.side-row{color:#4a4a4a}
+.side-row:hover{background:#f4f4f4}
+.side-row i{color:#a8a8a8}
+.side-add{color:#8c8c8c}
+.side-add:hover{background:#f4f4f4; color:#1f1f1f}
+.side-foot{border-top-color:#ececec !important}
+.side-gap{height:26px}
+
+/* 编辑页竖栏也白 */
+#stage > .rail{background:#fbfbfb !important; border-right:1px solid #ececec !important}
+#rail .backbtn:hover, #rail .setbtn:hover{background:#f0f0f0 !important}
+#rail .bar .btn:hover{background:#f4f4f4 !important}
+#rail .bar .btn.save{background:#fff !important; border-color:#e4e4e4 !important}
+#rail .bar .btn.primary{background:#1f1f1f !important}
+
+/* 纸：更平的影子，不玩光 */
+.sheet{box-shadow:0 1px 2px rgba(0,0,0,.04), 0 6px 20px rgba(0,0,0,.035) !important}
+
+/* 卡片：白底细边，不要米黄 */
+.card, .pane, .blk, .c{background:#fff !important; border-color:#ececec !important}
+
+/* 不管选哪个皮肤，首页都白到底：没有渐变、没有点阵 */
+.home{background:#fafafa !important; background-image:none !important}
+.tile{background:#ffffff !important; border-color:#ebebeb !important; box-shadow:0 1px 2px rgba(0,0,0,.03) !important}
+.tile:hover{border-color:#dcdcdc !important; box-shadow:0 2px 8px rgba(0,0,0,.05) !important}
+.tile::after, .tile::before{display:none !important}
+.home-mark{box-shadow:none !important}
+/* 编辑页里那几块暖色也压成灰白 */
+.allbtn, .all-btn, .bar .allbtn{background:#f5f5f5 !important; color:#3a3a3a !important}
+.sheet{background:#ffffff}
+.doc-sync{background:#f5f5f5 !important; color:#3a3a3a !important; border-color:transparent !important}
+.doc-sync:hover{background:#ececec !important}
+.m2-empty, .m2-empty b{color:#9a9a9a !important}
+.m2-empty b{color:#6f6f6f !important}
+
