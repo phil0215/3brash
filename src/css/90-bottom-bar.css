@@ -39,3 +39,34 @@ html[data-theme="dark"] .mitem:focus-within .mopen{color:#d08f6b}
    统一靠左，跟其余每一颗对齐。 */
 #rail .bar .addgrp .btn{justify-content:flex-start !important; padding-left:8px !important}
 #rail .bar .addgrp .btn svg{margin-right:2px}
+
+/* ------------------------------------------------------------------
+   1)「1 张」——"张"原来是个独立 <span> 挂在输入框右边，像括号外半个字。
+      现在塞进输入框里当后缀，读作一个词。
+   2)「导入 / Desmos」——两颗都是"从外面拿东西进来"，并排成一条工具带；
+      「清空」单独一行，因为它跟它们不是一类。
+   ------------------------------------------------------------------ */
+#rail .bar .addgrp{display:flex !important; flex-direction:column; align-items:flex-start !important; justify-content:flex-start !important; gap:5px; grid-template-columns:none}
+#rail .bar .addgrp .btn{width:100%}
+
+/* 「1 张」整体做成一枚小胶囊：数字是输入框，张是它的单位。
+   两个分开摆的时候，中间永远隔着一截空白，读起来像两个不相干的东西。 */
+#rail .bar .cntwrap{
+  position:relative; display:inline-flex; align-items:center;
+  width:78px; height:30px; padding:0 10px;
+  border:1px solid rgba(0,0,0,.13); border-radius:9px; background:#fff;
+}
+#rail .bar .count{
+  width:32px !important; height:100% !important; margin:0 !important; padding:0 !important;
+  border:0 !important; background:transparent !important; border-radius:0 !important;
+  text-align:left; font-size:13px; line-height:1;
+}
+#rail .bar .count:focus{outline:none !important}
+#rail .bar .cntwrap:focus-within{border-color:rgba(0,0,0,.42); box-shadow:0 0 0 3px rgba(0,0,0,.05)}
+#rail .bar .countunit{position:static; transform:none; font-size:11px; color:#a89a86; line-height:1; pointer-events:none}
+html[data-theme="dark"] #rail .bar .cntwrap{background:#221e18; border-color:rgba(255,255,255,.14)}
+html[data-theme="dark"] #rail .bar .count{color:#efe7d8}
+html[data-theme="dark"] #rail .bar .countunit{color:#8a8172}
+
+#rail .bar .bar-tools{display:flex; gap:6px; width:100%}
+#rail .bar .bar-tools .btn{flex:1 1 0; min-width:0; justify-content:center; padding-left:0 !important; padding-right:0 !important; font-size:12px}
