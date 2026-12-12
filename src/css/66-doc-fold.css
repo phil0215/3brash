@@ -21,6 +21,11 @@
     display:flex !important; flex-wrap:wrap !important; align-items:center !important;
     gap:8px !important; width:100% !important;
   }
+  /* 选项里有 "Information & Ideas" 这种长词，下拉会被撑得特别宽，
+     四个字段一宽一窄就散；给上限，右侧留给「套用全部 / 收起」 */
+  .sheet .doc-head .doc-f{min-width:0 !important; flex:0 1 auto !important; max-width:none !important}
+  .sheet .doc-head .doc-sel{min-width:104px !important; max-width:170px !important; width:auto !important}
+  .sheet .doc-head .doc-sync{margin-left:auto !important}
   .sheet .doc-head:not(.open) > .doc-fields{display:none !important}
   .sheet .doc-head.open > .doc-fold{display:none !important}
 
@@ -48,7 +53,7 @@
   /* 展开之后右下角那颗「收起」 */
   /* 展开态的"收起"：原来只是一行灰字贴在右边，看着像标签不像按钮 */
   .doc-fold-x{
-    order:99; margin-left:auto; height:26px; padding:0 9px 0 8px;
+    order:99; margin-left:9px; height:26px; padding:0 9px 0 8px;
     display:inline-flex; align-items:center; gap:5px;
     border:1px solid rgba(0,0,0,.1); border-radius:7px; background:#fbf8f3;
     font:inherit; font-size:12px; color:#7d7568; cursor:pointer;
