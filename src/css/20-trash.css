@@ -1,0 +1,15 @@
+/* ================= 回收站 ================= */
+.trash-row .lib-item{padding-right:104px}
+.lib-item.stat{background:transparent; border-color:transparent; cursor:default}
+.lib-item.stat .lib-nm{color:#4a4336}
+.tr-btn{
+  position:absolute; right:40px; top:50%; transform:translateY(-50%);
+  font:inherit; font-size:13px; padding:6px 11px; border-radius:8px;
+  border:1px solid rgba(112,144,200,.42); background:rgba(112,144,200,.09);
+  color:#4a6698; cursor:pointer; transition:background .15s ease, border-color .15s ease;
+}
+.tr-btn:hover{background:rgba(112,144,200,.17); border-color:rgba(112,144,200,.6)}
+html[data-theme="dark"] .tr-btn{color:#a7bde0; border-color:rgba(112,144,200,.35); background:rgba(112,144,200,.12)}
+html[data-theme="dark"] .tr-btn:hover{background:rgba(112,144,200,.2)}
+html[data-theme="dark"] .lib-item.stat .lib-nm{color:#6f6a61}
+
