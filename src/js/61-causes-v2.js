@@ -48,8 +48,43 @@
   var book = {};
   var curPaper = null, curCat = null, ranking = false;
 
+  /* 老版本错因库的大类名跟现在不是一套（"计算""读题"…），
+     直接用会出现"明明记过，点进粗心问题却是空的"。加载时按别名归并一次，
+     归并前留一份原始备份，免得改坏没处找。 */
+  var ALIAS = {
+    "计算": "粗心问题", "读题": "读题问题", "知识": "知识点问题", "知识点": "知识点问题",
+    "思路": "思路问题", "流程": "流程问题", "时间": "时间不够", "时间管理": "时间不够"
+  };
+  function tidyKeys() {
+    var names = {};
+    TREE.forEach(function (c) { names[c.k] = 1; });
+    var dirty = false;
+    Object.keys(book).forEach(function (pid) {
+      var bag0 = book[pid] || {}, next = {};
+      Object.keys(bag0).forEach(function (k) {
+        var p = k.split("|");
+        if (names[p[0]]) { next[k] = bag0[k]; return; }
+        var to = ALIAS[p[0]];
+        if (!to) { next[k] = bag0[k]; return; }
+        dirty = true;
+        var nk = to + "|" + (p[1] || "其他") + "|" + (p[2] || p[0]);
+        var old = next[nk];
+        if (old) {
+          old.n = (old.n || 0) + (bag0[k].n || 0);
+          old.notes = (old.notes || []).concat(bag0[k].notes || []);
+          old.t = Math.max(old.t || 0, bag0[k].t || 0);
+        } else next[nk] = bag0[k];
+      });
+      book[pid] = next;
+    });
+    if (dirty) {
+      try { localStorage.setItem("cuoti:causes:backup:v1", JSON.stringify(book)); } catch (e) {}
+      save();
+    }
+  }
   function load() {
     try { book = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { book = {}; }
+    tidyKeys();
   }
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(book)); } catch (e) {}
@@ -68,6 +103,19 @@
     var d = new Date(ts || Date.now());
     return d.getFullYear() + "." + (d.getMonth() + 1) + "." + d.getDate();
   }
+  /* 排行榜里"最近一次"比次数更能说明问题：次数说明你犯了多少，时间说明你还在不在犯 */
+  function ago(ts) {
+    if (!ts) return "";
+    var d = new Date(ts), now = new Date();
+    var a = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    var b0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var days = Math.round((b0 - a) / 86400000);
+    if (days <= 0) return "今天";
+    if (days === 1) return "昨天";
+    if (days < 30) return days + " 天前";
+    return (d.getMonth() + 1) + "." + d.getDate();
+  }
+
   function catCount(id, cat) {
     var b = book[id] || {}, n = 0;
     Object.keys(b).forEach(function (k) { if (k.indexOf(cat + "|") === 0) n += (b[k].n || 0); });
@@ -193,7 +241,11 @@
     /* 目录里有六十多套卷子，但错因库是"我记过什么"，不是"卷子大全"：
        平常只列记过的，想加新的就在搜索框里打两个字 */
     var all = customPapers().concat(SAT_PAPERS).concat(usedPapers());
-    var list = q ? all.filter(function (s) { return hitName(s, q); }) : usedPapers();
+    /* 不搜索时也不能只列"记过错因的"：自己手动加的卷子要是没显示，
+       用户会以为刚加的没了；所以自定义卷永远在列表里，跟记过的合并去重。 */
+    var mine = customPapers(), used = usedPapers(), merged = mine.slice();
+    used.forEach(function (n) { if (merged.indexOf(n) < 0) merged.push(n); });
+    var list = q ? all.filter(function (s) { return hitName(s, q); }) : merged;
     if (!list.length) {
       elPapers.innerHTML = '<div class="cc-empty">' +
         (q ? '没搜到「' + esc2(q) + '」<br><span>换个词，或者点最下面的「＋ 加一套卷子」自己写</span>'
@@ -262,13 +314,20 @@
     var agg = {}, total = 0;
     Object.keys(book).forEach(function (id) {
       Object.keys(book[id] || {}).forEach(function (k) {
-        var n = (book[id][k] && book[id][k].n) || 0;
+        var rec = book[id][k] || {};
+        var n = rec.n || 0;
         if (!n) return;
-        agg[k] = (agg[k] || 0) + n; total += n;
+        var row = agg[k] || (agg[k] = { n: 0, last: 0, first: 0 });
+        row.n += n;
+        if (rec.t && rec.t > row.last) row.last = rec.t;
+        var f = rec.f || rec.t;
+        if (f && (!row.first || f < row.first)) row.first = f;
+        total += n;
       });
     });
-    var rows = Object.keys(agg).map(function (k) { return { k: k, n: agg[k] }; })
-      .sort(function (a, b) { return b.n - a.n; });
+    var rows = Object.keys(agg).map(function (k) {
+      return { k: k, n: agg[k].n, last: agg[k].last };
+    }).sort(function (a, b) { return b.n - a.n; });
     return { rows: rows, total: total, papers: Object.keys(book).length };
   }
 
@@ -295,12 +354,29 @@
       html += '<div class="co-row">' +
         '<span class="co-no">' + (i + 1) + '</span>' +
         '<div class="co-main"><b>' + esc2(p[2] || p[1] || p[0]) + '</b>' +
-        '<i>' + esc2(p[0] + (p[1] ? " · " + p[1] : "")) + '</i>' +
+        '<i>' + esc2(p[0] + (p[1] ? " · " + p[1] : "")) +
+          (r.last ? " · 最近 " + esc2(ago(r.last)) : "") + '</i>' +
         '<div class="co-bar"><span style="width:' + Math.round(r.n / max * 100) + '%"></span></div></div>' +
         '<span class="co-n">' + r.n + ' 次</span></div>';
     });
-    html += '</div><div class="co-foot"><button class="co-more" type="button" data-rank="1">看全部排行 →</button></div>';
+    html += '</div><div class="co-foot"><button class="co-more" type="button" data-rank="1">看全部排行</button></div>';
     elDetail.innerHTML = html;
+  }
+
+  function notesHtml(key, rec) {
+    var out = "", n = rec.n || 1, i;
+    for (i = 0; i < n; i++) {
+      out += '<textarea class="cd-note" rows="2" data-key="' + esc2(key) + '" data-i="' + i +
+        '" placeholder="第 ' + (i + 1) + ' 题：为什么错（看到什么、漏了什么）">' +
+        esc2((rec.notes || [])[i] || "") + "</textarea>";
+    }
+    return out;
+  }
+  function fillHtml(key, rec) {
+    return '<div class="cd-fill"><label>错了几题</label>' +
+      '<input class="cd-n" type="number" min="1" max="20" inputmode="numeric" value="' + (rec.n || 1) +
+      '" data-key="' + esc2(key) + '"><label>题</label></div>' +
+      '<div class="cd-notes">' + notesHtml(key, rec) + "</div>";
   }
 
   function renderDetail() {
@@ -316,26 +392,39 @@
         var rec = b[key];
         html += '<div class="cd-item' + (rec ? " on" : "") + '" data-key="' + esc2(key) + '">' +
           '<button class="cd-box" type="button" aria-label="勾选">' + (rec ? "✓" : "") + '</button>' +
-          '<div class="cd-main"><span class="cd-name">' + esc2(item) + '</span>';
-        if (rec) {
-          html += '<div class="cd-fill"><label>错了几题</label>' +
-            '<input class="cd-n" type="number" min="1" max="20" value="' + (rec.n || 1) + '" data-key="' + esc2(key) + '">' +
-            '<label>题</label></div><div class="cd-notes">';
-          for (var i = 0; i < (rec.n || 1); i++) {
-            html += '<textarea class="cd-note" rows="2" data-key="' + esc2(key) + '" data-i="' + i + '" placeholder="第 ' + (i + 1) + ' 题：为什么错（看到什么、漏了什么）">' + esc2((rec.notes || [])[i] || "") + '</textarea>';
-          }
-          html += '</div>';
-        }
-        html += '</div></div>';
+          '<div class="cd-main"><span class="cd-name">' + esc2(item) + '</span>' +
+          (rec ? fillHtml(key, rec) : "") +
+          '</div></div>';
       });
       html += '</div>';
     });
+    /* 标准条目之外，老数据里还留着自定义条目——
+       以前这里直接不画，用户会以为"记过的没了"。补一个尾巴组兜住。 */
+    var known = {}, extra = [];
+    cat.subs.forEach(function (g) { g.items.forEach(function (it) { known[g.g + "|" + it] = 1; }); });
+    Object.keys(b).forEach(function (k) {
+      var p = k.split("|");
+      if (p[0] !== cat.k) return;
+      if (known[p[1] + "|" + p[2]]) return;
+      extra.push(k);
+    });
+    if (extra.length) {
+      html += '<div class="cd-group"><div class="cd-g">以前的记录</div>';
+      extra.forEach(function (key) {
+        var rec = b[key], p = key.split("|");
+        html += '<div class="cd-item' + (rec ? " on" : "") + '" data-key="' + esc2(key) + '">' +
+          '<button class="cd-box" type="button" aria-label="勾选">' + (rec ? "✓" : "") + '</button>' +
+          '<div class="cd-main"><span class="cd-name">' + esc2(p[2] || p[1]) + '</span>' +
+          (rec ? fillHtml(key, rec) : "") + '</div></div>';
+      });
+      html += '</div>';
+    }
     elDetail.innerHTML = html;
   }
 
   function renderRank() {
     var A = aggAll(), total = A.total;
-    var rows = A.rows.map(function (r) { return [r.k, r.n]; });
+    var rows = A.rows.map(function (r) { return [r.k, r.n, r.last]; });
     var html = '<div class="cd-head"><b>错因排行</b><span>所有套卷加起来，共 ' + total + ' 次</span></div>';
     if (!rows.length) {
       html += '<div class="cd-empty">还没记过任何错因</div>';
@@ -347,10 +436,12 @@
       return '<div class="rk-row">' +
         '<span class="rk-no">' + (i + 1) + '</span>' +
         '<div class="rk-main"><b>' + esc2(p[2] || p[1] || p[0]) + '</b>' +
-        '<i>' + esc2(p[0] + (p[1] ? " · " + p[1] : "")) + '</i>' +
+        '<i>' + esc2(p[0] + (p[1] ? " · " + p[1] : "")) +
+          (r[2] ? " · 最近 " + esc2(ago(r[2])) : "") + '</i>' +
         '<div class="rk-bar"><span style="width:' + Math.round(r[1] / max * 100) + '%"></span></div></div>' +
         '<span class="rk-n">' + r[1] + '</span></div>';
-    }).join("") + '</div>';
+    }).join("") + '</div>' +
+      '<div class="co-foot"><button class="co-more co-export" type="button" data-export="1">导出 Markdown</button></div>';
     elDetail.innerHTML = html;
   }
 
@@ -401,6 +492,7 @@
     if (isPhone()) setStep("detail");
   });
   elDetail.addEventListener("click", function (e) {
+    if (e.target.closest("[data-export]")) { exportCause(); return; }
     if (e.target.closest("[data-rank]")) {
       ranking = true;
       panel.classList.add("ranking");
@@ -412,10 +504,24 @@
     if (box) {
       var item = box.closest(".cd-item");
       var key = item.getAttribute("data-key");
-      var b = bag(curPaper);
-      if (b[key]) delete b[key];
-      else b[key] = { n: 1, notes: [""] };
-      save(); renderDetail(); renderCats();
+      var b = bag(curPaper), main = item.querySelector(".cd-main");
+      if (b[key]) {
+        /* 取消勾选：只把这一行里的输入区摘掉，别整块重画——重画会把滚动条顶回最上面 */
+        delete b[key];
+        item.classList.remove("on");
+        box.textContent = "";
+        var f = main.querySelector(".cd-fill"), nn = main.querySelector(".cd-notes");
+        if (f) f.parentNode.removeChild(f);
+        if (nn) nn.parentNode.removeChild(nn);
+      } else {
+        b[key] = { n: 1, notes: [""], t: Date.now(), f: Date.now() };
+        item.classList.add("on");
+        box.textContent = "✓";
+        main.insertAdjacentHTML("beforeend", fillHtml(key, b[key]));
+        var nt = main.querySelector(".cd-note");
+        if (nt) setTimeout(function () { try { nt.focus(); } catch (e) {} }, 30);
+      }
+      save(); renderCats();
     }
   });
   elDetail.addEventListener("input", function (e) {
@@ -429,17 +535,21 @@
       rec.notes = rec.notes || [];
       while (rec.notes.length < n) rec.notes.push("");
       rec.notes.length = n;
+      rec.t = Date.now();
       save();
+      /* 只换这一行的备注框，其它行的输入和整页滚动都别动 */
+      var box2 = t.closest(".cd-item"), notes = box2 && box2.querySelector(".cd-notes");
+      if (notes) notes.innerHTML = notesHtml(key, rec);
       var pos = t.selectionStart;
-      renderDetail();
-      var again = elDetail.querySelector('.cd-n[data-key="' + key + '"]');
-      if (again) { again.focus(); try { again.setSelectionRange(pos, pos); } catch (e2) {} }
+      try { t.focus(); t.setSelectionRange(pos, pos); } catch (e2) {}
       return;
     }
     if (t.classList.contains("cd-note")) {
       var i = parseInt(t.getAttribute("data-i"), 10) || 0;
       rec.notes = rec.notes || [];
       rec.notes[i] = t.value;
+      rec.t = Date.now();
+      if (!rec.f) rec.f = rec.t;
       save();
     }
   });
@@ -450,6 +560,65 @@
     var t = e.target;
     if (t && t.id === "cpQ") renderPapers();
   }, true);
+  /* 导成 Markdown：错因库现在只能看不能带走，复习时想打印/贴到别处就断了 */
+  function exportCause() {
+    var lines = ["# 错因库", ""];
+    var papers = Object.keys(book).filter(function (k) { return k.indexOf("p:") === 0; });
+    papers.sort(function (a, b) {
+      var la = 0, lb = 0;
+      Object.keys(book[a] || {}).forEach(function (k) { la = Math.max(la, book[a][k].t || 0); });
+      Object.keys(book[b] || {}).forEach(function (k) { lb = Math.max(lb, book[b][k].t || 0); });
+      return lb - la;
+    });
+    var total = 0;
+    papers.forEach(function (id) {
+      var b = book[id] || {}, keys = Object.keys(b);
+      if (!keys.length) return;
+      lines.push("## " + id.replace(/^p:/, ""));
+      TREE.forEach(function (c) {
+        var subs = {};
+        keys.forEach(function (k) {
+          var p = k.split("|");
+          if (p[0] !== c.k) return;
+          (subs[p[1]] || (subs[p[1]] = [])).push({ item: p[2], rec: b[k] });
+        });
+        var any = Object.keys(subs).some(function (g) { return subs[g].length; });
+        if (!any) return;
+        lines.push("### " + c.k);
+        Object.keys(subs).forEach(function (g) {
+          subs[g].forEach(function (x) {
+            var rec = x.rec || {}, n = rec.n || 0;
+            total += n;
+            lines.push("- **" + x.item + "** × " + n + " 题" +
+              (rec.t ? "（最近 " + ago(rec.t) + "）" : ""));
+            (rec.notes || []).forEach(function (t) {
+              /* 备注里用户自己会写"第 3 题"，这里再套一遍题号只会重复 */
+              if (String(t || "").trim()) lines.push("  - " + String(t).replace(/\n+/g, " "));
+            });
+          });
+        });
+        lines.push("");
+      });
+    });
+    if (!total) {
+      if (window.toast) window.toast("还没有记过错因");
+      else alert("还没有记过错因");
+      return;
+    }
+    lines[0] = "# 错因库 · 共 " + total + " 条 · " + fmtDay(Date.now());
+    var blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "错因库-" + fmtDay(Date.now()).replace(/\./g, "-") + ".md";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 400);
+  }
+  var cpExp = document.getElementById("causeExport");
+  if (cpExp) cpExp.addEventListener("click", exportCause);
+  window.CUOTI_EXPORT_CAUSE = exportCause;
+
   var cpAdd = document.getElementById("cpAdd");
   if (cpAdd) cpAdd.addEventListener("click", function () {
     var name = window.prompt("哪一套卷子？写成 2026年3月国际A卷 这样", "");
@@ -476,6 +645,8 @@
     this.textContent = ranking ? "返回" : "排行";
     elTitle.textContent = ranking ? "错因排行" : "错因库";
     renderDetail();
+    /* 手机上右栏默认是藏着的，不切过去点"排行"等于没反应 */
+    if (isPhone()) setStep("detail");
   });
   panel.addEventListener("click", function (e) { if (e.target === panel) closeCause(); });
   document.addEventListener("keydown", function (e) {
