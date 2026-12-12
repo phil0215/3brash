@@ -1,140 +1,115 @@
 # 错题卡 · Cuoti
 
-一道错题，一页纸。
+一道错题，一页纸。XiaoLi Studio 出品。
 
-XiaoLi Studio 出品。纯静态网页，没有后端、没有账号、不联网，所有内容存在你自己浏览器里。
+纯静态网页：没有后端、没有账号、不联网，所有内容都存在你自己浏览器的 IndexedDB 里。
 
-线上地址：https://phil0215.github.io/cuoti/
+线上地址：<https://phil0215.github.io/cuoti/>
 
 ---
 
-## 它解决什么事
+## 一件什么事
 
-刷完一套卷子，错的那几道如果只抄个正确答案，下次遇到同类型的题照样栽。
+刷完一套卷子，错的那几道如果只抄个正确答案，下次遇到同类型照样栽。
 
-这个工具就是把每道错题做成一张卡：题目原图、当时错在哪、正确解法、下次怎么改，全放在同一页上。写完导出 A4 PDF，打印出来夹进本子，手写复盘。
+这个工具把每道错题做成一张卡：题目原图、当时错在哪、正确解法、下次怎么改，全在同一页上。写完导出 A4 PDF，打印出来夹进本子，手写复盘。
 
-## 一张卡上有什么
+数学和阅读分开两本，互不影响。
 
-**数学**
+---
 
-- 草稿 —— 贴你当时写的推算过程
-- 空题 —— 贴干净的题目截图
-- 死因 —— 读题漏信息、没思路、粗心、计算错误、知识点不清、时间不够，六选
-- 怎么做错的 —— 一两句，当时卡在哪
-- 如何改进 —— 下次怎么避免
-- 考点 —— 275 条 SAT 数学考点，中英双语，打字母就能联想
-- 答案
-- 解法 —— 左右两栏，可以写两种思路，各自支持打字、贴图、手写
+## 仓库结构
 
-**阅读**
+上线用的只有下面列出来的这些，其余都是源码和工具。
 
-原题、正确解法、空题、COD、改进方法、考点翻译、正确选项、错选项、生词，九个格，和数学那套完全分开存。
+```
+/
+├── index.html            入口（直接打开就是首页）
+├── home/index.html       首页路由
+├── math/index.html       数学错题本
+├── reading/index.html    阅读错题本
+├── 404.html              找不到页面时回首页
+├── version.json          线上版本号，页面靠它判断有没有新版
+│
+├── assets/               所有会被浏览器加载的东西
+│   ├── app.min.js             主程序（由 src/js 拼成）
+│   ├── styles.min.css         样式（由 src/css 拼成）
+│   ├── print.min.css          打印/导出用（由 src/print 拼成）
+│   ├── config.points.min.js   考点库，三百多条，改它不用重下整包
+│   ├── config.form.min.js     表单文案、死因选项
+│   ├── config.read.min.js     阅读错题本的配置
+│   ├── pdf.min.js             PDF 解析（导入 PDF 题目时用）
+│   └── pdf.worker.min.js      PDF 解析的 worker
+│
+├── src/                  源码，按职责拆成一个个小文件
+│   ├── js/      66 个，按文件名排序拼接
+│   ├── css/     87 个，同上
+│   ├── html/    5 个（head / home / editor / 中间 / tail）
+│   ├── config/  3 个（考点 / 表单 / 阅读）
+│   └── print/   3 个（数学卷 / 阅读卷 / 微调）
+│
+├── tests/                自动检查
+│   ├── smoke.py     38 条主流程冒烟
+│   ├── keyboard.py  键盘可达性
+│   ├── csscheck.py  CSS 结构体检（花括号配对、at-rule 没被嵌进样式规则）
+│   └── seed_shot.py 造几张卡并截图
+│
+├── build.py              拼源码、压缩、生成四个页面
+├── cleanup.py            删线上不再使用的文件
+└── push.py               往 GitHub 推文件
+```
 
-## 错因库
+**根目录为什么这么空**：以前 `app.min.js`、`styles.min.css`、`config.js`、`print.css` 全堆在根上，一眼分不出哪些是产物、哪些是人写的。现在产物一律进 `assets/`，根目录只剩入口和版本号。
 
-按套卷记：这套卷错哪一类、错了几题、当时怎么想的。
+---
 
-套卷是真卷子（`2026年12月美国A卷` 这种），2023 年以来的美国和国内版、A/B 卷都在里面，也能自己加。最后出一张排行，看看你的错到底集中在哪。
+## 数据存在哪
 
-## 数据在哪
+| 内容 | 位置 | 键 |
+| --- | --- | --- |
+| 错题索引（标题、更新时间、缩略图） | IndexedDB | `lib:本机` |
+| 每道题的正文 | IndexedDB | `item:<id>` |
+| 错因库 | localStorage | `cuoti:causes:v1` |
+| 外观 / 排版 / 上次打开 | localStorage | `cuoti:look:v1` 等 |
 
-全部在浏览器本地（IndexedDB + localStorage）。
+`本机` 这两个字是账户时代留下的命名空间。账户功能已经删了，但它是 key 前缀，**改它等于让所有已存的错题读不到**，所以保留原值。
 
-- 没有服务器，我们看不到你写了什么
-- 没有账号，换设备内容不跟走
-- 清浏览器数据会连错题一起没，重要的自己导出 PDF 或 JSON 备份
+---
 
-会联网的只有两处：点「反馈」时你写的那段话发到 ntfy.sh；点「Desmos」时加载 Desmos 官方页面。
-
-详细条款见站内「关于」（首页左下角版权那行）。
-
-## 本地跑
+## 改完怎么发
 
 ```bash
-python3 -m http.server 8433 --directory site
+python3 build.py          # 拼源码 → site/
+python3 tests/csscheck.py # CSS 结构必须 0 处错误
+python3 tests/smoke.py    # 38 条
 ```
 
-改源码用 `python3 build.py` 打包，产物在 `site/`。
+改版本号要同步两处：`src/html/01-head.html` 里的 `var BUILD`，和根目录 `version.json` 的 `v`。`build.py` 会把所有 `?v=` 统一换成 BUILD，不用再手改模板。
 
-## 源码怎么放
+然后推：
 
-不再是三个大文件。`src/` 下面按职责拆开了，`build.py` 按文件名排序拼回去，再压一次。
-
-```
-src/
-  html/
-    01-head.html        文档头、meta、内联的版本检查与路由前缀
-    02-home.html        首页：左边文件夹栏 + 右边错题列表
-    03-editor.html      编辑器：左竖栏（首页/功能/操作）+ 纸张
-    04-panels.html      各种面板：放大写、新建、错题列表、错因库、仓库、回收站、关于
-    05-tail.html        脚本引用
-
-  js/                   50 个片段，顺序就是文件名前缀
-    00-header.js        主 IIFE 的开头与总说明
-    10-core-utils.js    小工具函数
-    11-rich-text.js     富文本清洗、只留自己的节点
-    12-caret.js         光标操作
-    13-math-atoms.js    数学原子（根号、分数这类）
-    14-input-rewrite.js 输入时把 sqrt 变根号
-    15-state.js         卡片状态、默认值
-    16-account.js       本机账户
-    17-idb.js           IndexedDB 封装
-    18-library.js       错题仓库（多份、增删改）
-    19-history.js       历史版本与撤回
-    20-trash.js         回收站，10 天自动清
-    21-panel-lock.js    面板打开时锁滚动
-    22-image.js         图片处理
-    23-lightbox.js      看大图
-    24-crop.js          裁切
-    25-sheet-build.js   一张卡的整体装配
-    26-doc-head.js      表头：来源/年月份/卷型/单元
-    27-layout.js        每栏放什么、多大
-    28-read-card.js     阅读卡
-    29-big-canvas.js    放大写
-    30-solution-ink.js  解法手写
-    31-export.js        导出
-    32-pdf.js           自己写的 PDF 生成，不弹打印
-    33-toolbar.js       工具条
-    34-events.js        全局事件
-    35-drag-layout.js   拖拽换位置、拉高矮
-    36-resume.js        继续上次的草稿
-    37-router.js        地址路由 /home /math /reading
-    38-mode.js          数学 / 阅读切换
-    39-look.js          模板、字体、字号
-    40-theme.js         深浅色、页面底色
-    41-settings.js      设置面板
-    42-undo.js          撤回 / 历史
-    43-desmos.js        Desmos 分屏
-    44-png.js           出图：单页 PNG、长图
-    45-import.js        截图/PDF 导入
-    46-feedback.js      反馈
-    47-cause-panel.js   错因库入口
-    48-causes.js        死因 6 项
-    49-matrix.js        错因矩阵：卷子 × 错因
-    50-read-standard.js 阅读标准
-    51-account-stub.js  账户占位
-    52-storage.js       容量、备份文件
-    53-boot.js          启动（主 IIFE 收尾）
-    60-causes-v2.js     错因库 v2：真卷子 × 六大类
-    61-points.js        考点联想（275 条中英）
-    62-home2.js         首页 v2：文件夹 + 列表
-    63-rail.js          编辑页左侧竖栏
-    64-about.js         关于 / 条款 / 隐私
-
-  css/                  51 个片段，同样按前缀排序
-    01-base ... 36-settings-window   基础、纸张、卡片、底栏、各面板
-    40-...-47           历年迭代的覆盖层，按顺序叠
-    48-...-53           考点下拉、新建面板、首页 v2、竖栏、错因列表、朴素化
-    54-math-layout.css  数学卡版式
+```bash
+python3 push.py site/assets/*.js site/assets/*.css
+python3 push.py site/index.html:index.html \
+                site/home/index.html:home/index.html \
+                site/math/index.html:math/index.html \
+                site/reading/index.html:reading/index.html \
+                site/404.html:404.html site/version.json:version.json
 ```
 
-改完不用管顺序，`python3 build.py` 会拼好、压缩、生成三个入口。
+先推 `assets/` 再推页面，避免中间那几秒页面指向还不存在的文件。
+
+---
+
+## 几条改代码时的规矩
+
+- **不要为拆而拆**。`src/css/45-patch-06.css` 末尾的 `.bar{...` 没有闭合，下一行在 `46-patch-07.css` 开头——两半必须一起看。曾经有人按文件补括号，结果整段样式静默失效。
+- **改完必跑 `csscheck`**。CSS 少一个 `}` 不会报错，浏览器会把后面所有规则当成嵌套吞掉，页面只是"变丑了"。
+- **`!important` 同权重才看顺序**。`66-doc-fold`、`59-calm`、`75-dark-rail`、`51-rail` 里都埋了 `!important`，覆盖要用同权重，或者 `#stage > .rail` 这种高一级的选择器。
+- **深色只染界面，纸永远是白的**，纸里的字也永远是浅色墨。
+
+---
 
 ## 许可
 
-MIT，见 [LICENSE](LICENSE)。© 2026 XiaoLi Studio。
-
-## 安全
-
-详见 [SECURITY.md](SECURITY.md)。简单说：没有服务端，不存在拖库这回事。
+见 `LICENSE`。
