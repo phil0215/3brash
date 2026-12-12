@@ -169,3 +169,18 @@
     return out;
   }
 
+
+  /* 新建面板要用同一套选项，这里把它交出去 */
+  window.DOC_META = {
+    SRC_TYPES: SRC_TYPES,
+    READ_SRC_TYPES: READ_SRC_TYPES,
+    READ_SKILLS: READ_SKILLS,
+    READ_LEVELS: READ_LEVELS,
+    MONTHS: MONTHS,
+    PAPERS: PAPERS,
+    YEARS: YEARS,
+    TOPICS: TOPICS,
+    UNITS: UNITS,
+    docOf: docOf,
+    headText: headText
+  };
