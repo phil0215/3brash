@@ -39,13 +39,14 @@
     var here = it ? folderOf(it) : "";
     var rows = loadFolders().filter(function (f) {
       /* 数学题进阅读本是另一套版式，不给这个入口，免得搬过去排版全乱 */
-      return !f.builtin || (it && f.id === it.mode);
+      if (f.builtin && !(it && f.id === it.mode)) return false;
+      /* 「移到」里露出本题现在所在的文件夹没有意义，点也点不动 */
+      return f.id !== here;
     }).map(function (f) {
-      var on = f.id === here || (f.builtin && f.id === here);
-      return '<button class="fm-i' + (on ? " on" : "") + '" data-move="' + esc(f.id) + '" type="button"' +
-        (on ? ' disabled' : '') + '>' +
+      return '<button class="fm-i" data-move="' + esc(f.id) + '" type="button">' +
         '<span class="fm-dot" style="background:' + esc(f.color || "#c98a63") + '"></span>' + esc(f.name) + '</button>';
     }).join("");
+    if (!rows) rows = '<div class="fm-none">还没有别的文件夹<br><span>左边「＋ 新建文件夹」建一个，就能往里搬</span></div>';
     IMENU.innerHTML = '<div class="fm-lab">移到</div>' + rows +
       '<div class="fm-sep"></div>' +
       '<button class="fm-i danger" data-idel="1" type="button">删除这道题</button>';
