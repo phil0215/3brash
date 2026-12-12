@@ -1,0 +1,700 @@
+  /* 手指/鼠标靠近时整条轻轻浮起来一点，这就是「灵动」的那一下 */
+  .bar:hover{
+    transform:translateX(-50%) translateY(-2px);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.95),
+      inset 0 -1px 0 rgba(255,255,255,.3),
+      0 20px 52px rgba(48,38,22,.16),
+      0 4px 12px rgba(48,38,22,.07);
+  }
+
+  /* 顶栏：功能键跟右上那组图标并排靠右，别杵在标题后面 */
+  .topbar .setbtn{margin-left:auto}
+  .topbar .top-acts{margin-left:6px}
+
+  html[data-theme="dark"] .topbar{
+    background:linear-gradient(180deg, rgba(48,44,38,.58), rgba(30,27,23,.52));
+  }
+  html[data-theme="dark"] .bar{
+    background:linear-gradient(180deg, rgba(48,44,38,.60), rgba(28,25,21,.54));
+  }
+}
+
+/* 玻璃条里的控件要「融进玻璃」，不能再各自顶一层白底。
+   原来 .backbtn / .setbtn 的 background 定义得太靠后、特异性也高，
+   普通的 .topbar .backbtn 盖不住，这里用重复类名把权重提上去。 */
+@media screen and (min-width:821px){
+  .topbar .backbtn.backbtn,
+  .topbar .setbtn.setbtn,
+  .topbar .stdbtn.stdbtn,
+  .topbar .top-act.top-act{
+    background:transparent;
+    border-color:transparent;
+    box-shadow:none;
+  }
+  .topbar .backbtn.backbtn:hover,
+  .topbar .setbtn.setbtn:hover,
+  .topbar .stdbtn.stdbtn:hover,
+  .topbar .top-act.top-act:hover{
+    background:rgba(255,255,255,.66);
+    border-color:rgba(255,255,255,.8);
+  }
+  .topbar .setbtn.setbtn[aria-expanded="true"]{
+    background:rgba(255,255,255,.86);
+    border-color:rgba(255,255,255,.9);
+  }
+  .topbar .titlewrap .title-input{
+    background:transparent;
+    border-color:transparent;
+  }
+  .topbar .titlewrap .title-input:hover{background:rgba(255,255,255,.58); border-color:rgba(255,255,255,.75)}
+  .topbar .titlewrap .title-input:focus{background:rgba(255,255,255,.95); border-color:#d8c49a}
+
+  html[data-theme="dark"] .topbar .backbtn.backbtn,
+  html[data-theme="dark"] .topbar .setbtn.setbtn,
+  html[data-theme="dark"] .topbar .stdbtn.stdbtn,
+  html[data-theme="dark"] .topbar .top-act.top-act{
+    background:transparent; border-color:transparent; box-shadow:none; color:#e6dfd2;
+  }
+  html[data-theme="dark"] .topbar .backbtn.backbtn:hover,
+  html[data-theme="dark"] .topbar .setbtn.setbtn:hover,
+  html[data-theme="dark"] .topbar .stdbtn.stdbtn:hover,
+  html[data-theme="dark"] .topbar .top-act.top-act:hover{
+    background:rgba(255,255,255,.10); border-color:rgba(255,255,255,.12);
+  }
+  html[data-theme="dark"] .topbar .titlewrap .title-input{color:#e6dfd2}
+}
+
+/* 标题框在玻璃条里也得是「一块玻璃里的字」。
+   原来 .title-input 自带白底、又有一堆深色覆盖，只能按 id 提权重。 */
+@media screen and (min-width:821px){
+  #topbar #titleInput{
+    background:transparent;
+    border-color:transparent;
+    box-shadow:none;
+    font-weight:600;
+    color:#1f1f1f;
+  }
+  #topbar #titleInput::placeholder{color:rgba(120,110,95,.55)}
+  #topbar #titleInput:hover{background:rgba(255,255,255,.58); border-color:rgba(255,255,255,.75)}
+  #topbar #titleInput:focus{background:rgba(255,255,255,.96); border-color:#d8c49a; box-shadow:0 0 0 3px rgba(201,169,122,.14)}
+  html[data-theme="dark"] #topbar #titleInput{background:transparent; border-color:transparent; color:#eee7da}
+  html[data-theme="dark"] #topbar #titleInput:hover{background:rgba(255,255,255,.08); border-color:rgba(255,255,255,.12)}
+  html[data-theme="dark"] #topbar #titleInput:focus{background:rgba(255,255,255,.10); border-color:#6d6047}
+}
+
+/* ============================================================
+   卡片标题：五色收成一种墨色 + 一个 6px 小色点
+   同一张纸上七个标题七种颜色，是最像「随手拼出来的」的地方。
+   颜色不是不要，是缩到一个小方块里去，负责「认得出是哪一栏」，
+   不再负责「抢眼睛」。
+   ============================================================ */
+.c-h > .t-orange,
+.c-h > .t-red,
+.c-h > .t-purple,
+.c-h > .t-blue,
+.c-h > .t-green{
+  color:#1f1f1f;
+  font-weight:600;
+  display:inline-flex;
+  align-items:center;
+  letter-spacing:.01em;
+}
+.c-h > .t-orange::before,
+.c-h > .t-red::before,
+.c-h > .t-purple::before,
+.c-h > .t-blue::before,
+.c-h > .t-green::before{
+  content:"";
+  flex:0 0 auto;
+  width:6px; height:6px;
+  border-radius:6px;
+  margin-right:7px;
+  transform:translateY(-.5px);
+}
+.c-h > .t-orange::before{background:#e39b46}
+.c-h > .t-red::before{background:#d9615a}
+.c-h > .t-purple::before{background:#9a7cc4}
+.c-h > .t-blue::before{background:#5b87c7}
+.c-h > .t-green::before{background:#67a878}
+
+/* 说明文字跟标题拉开一点，别糊成一坨 */
+.c-h > .t-note{color:#8b8172}
+
+/* 答案这一栏本来没带动词，是光秃秃一行字，跟旁边六个不齐 */
+.c-h > .t-ink{
+  color:#1f1f1f; font-weight:600;
+  display:inline-flex; align-items:center;
+}
+.c-h > .t-ink::before{
+  content:""; flex:0 0 auto; width:6px; height:6px; border-radius:6px;
+  margin-right:7px; background:#8d8579; transform:translateY(-.5px);
+}
+
+/* ============================================================
+   打开面板的时候，后面那本错题本不许跟着滚。
+   以前是靠遮罩挡点击，滚轮照样穿透到 body，鼠标在设置上划两下，
+   后面的纸跟着跑，特别出戏。
+   ============================================================ */
+
+/* 常驻滚动条槽：锁 body 的时候不会因为滚动条消失而整页右移一截 */
+html{scrollbar-gutter:stable}
+
+body.no-scroll{overflow:hidden}
+
+/* 面板内部滚到头了也别把滚动传给后面的页面 */
+.panel,
+.lib-panel,
+.set-panel .set-main,
+.set-panel .set-body,
+.set-panel .set-nav,
+#importPanel .imp-body,
+#lookPanel,
+#czPanel .cz-body{
+  overscroll-behavior:contain;
+}
+
+/* 面板本身可以滚，但滚到头就是到头，不要「橡皮筋」 */
+.panel{overscroll-behavior:contain}
+
+/* ============================================================
+   上一轮统一面板宽度时，把「设置」（880 两栏）和「仓库」（880）
+   一起压成了 560 —— 设置页的说明文字被挤成一列竖排，仓库缩水。
+   这里按各面板本来的尺寸把宽度还回去（用双类名压过 .panel）。
+   ============================================================ */
+.panel.set-panel{width:min(880px, calc(100vw - 40px))}
+.panel.lib-panel{width:min(880px, calc(100vw - 40px))}
+.panel.std-panel{width:min(780px, calc(100vw - 40px))}
+.panel.fb-panel{width:min(620px, calc(100vw - 40px))}
+.panel.cz-panel{width:min(680px, calc(100vw - 40px))}
+.panel.import-panel{width:min(680px, calc(100vw - 40px))}
+.panel.hist-panel{width:min(560px, calc(100vw - 40px))}
+
+/* 设置里「左边说明 / 右边控件」这一行：说明不能被控件挤扁 */
+.set-panel .sr{align-items:flex-start}
+.set-panel .sr-t{flex:1 1 auto; min-width:0}
+.set-panel .sr-t span{max-width:none}
+.set-panel .sr-c{flex:0 0 auto; padding-top:1px}
+
+/* 首页本来就没有顶栏内容，玻璃一上背景就露出一个空条子 */
+body.at-home .topbar,
+body:has(#home:not([hidden])) .topbar{display:none}
+
+/* ============================================================
+   首页：原来上下全是空，四个入口像四块大小不一的砖，
+   圆角一个 20 一个 16，中间空得能塞进一行字。
+   这里把节奏收紧、圆角统一，让它读起来是一张清单。
+   ============================================================ */
+.home{padding:22px 22px 28px}
+.home-wrap{max-width:808px}
+.home-head{margin:0 0 26px; gap:10px}
+.home-words h1{font-size:28px}
+.home-words p{font-size:12px; margin-top:2px}
+
+.tiles{gap:16px}
+.tile{
+  min-height:258px;
+  padding:26px 26px 60px;
+  gap:16px;
+  border-radius:14px;
+}
+.tile-art{width:88px; height:112px; top:62px; right:20px; padding:12px 10px; border-radius:8px}
+.tile-go{bottom:20px; right:24px}
+.tile-foot{bottom:22px; left:26px}
+
+.libbar{
+  margin-top:12px;
+  padding:13px 16px;
+  border-radius:14px;
+}
+.home-note, .home-foot{margin-top:16px}
+
+/* ============================================================
+   光影：整页原来是一张纸平平地印在底色上，没有「放在桌子上」的感觉。
+   底色加一层极淡的中心光，纸下面垫两层影子（近处薄、远处散），
+   纸就跟桌面分开了。
+   ============================================================ */
+body{
+  background:
+    radial-gradient(120% 90% at 50% -10%, rgba(255,255,255,.75), rgba(255,255,255,0) 60%),
+    var(--ui-bg);
+  background-attachment:fixed;
+}
+html[data-theme="dark"] body{
+  background:
+    radial-gradient(120% 90% at 50% -10%, rgba(255,255,255,.045), rgba(255,255,255,0) 55%),
+    var(--ui-bg);
+  background-attachment:fixed;
+}
+
+.sheet{
+  box-shadow:
+    0 1px 1px rgba(58,46,26,.05),
+    0 4px 10px rgba(58,46,26,.045),
+    0 18px 44px rgba(58,46,26,.075);
+  transition:box-shadow .25s ease;
+}
+html[data-theme="dark"] .sheet{
+  box-shadow:
+    0 1px 1px rgba(0,0,0,.5),
+    0 6px 16px rgba(0,0,0,.42),
+    0 22px 56px rgba(0,0,0,.55);
+}
+
+/* 纸上的卡片：只留一层极淡的影子，靠 1px 描边分层，别叠成一摞贴纸 */
+.c{
+  box-shadow:0 1px 2px rgba(58,46,26,.035);
+}
+
+/* ============================================================
+   表头改成「纸上的抬头」：四段并排，每段下面一条细横线，
+   跟导出的 PDF 一模一样，不再像四个网页下拉框排在纸上。
+   ============================================================ */
+@media screen{
+  .doc-head{
+    gap:26px;
+    align-items:flex-end;
+    margin-bottom:20px;
+    padding-bottom:0;
+    border-bottom:0;
+  }
+  .doc-head .doc-f{
+    background:transparent;
+    border:0;
+    border-radius:0;
+    height:auto;
+    min-height:0;
+    padding:0 2px 5px;
+    border-bottom:1px solid rgba(120,100,68,.26);
+    gap:8px;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .doc-head .doc-f:hover{
+    background:rgba(255,252,244,.85);
+    border-bottom-color:#b99662;
+  }
+  .doc-head .doc-f:focus-within{
+    background:#fff;
+    border-bottom-color:#a9824d;
+  }
+  .doc-head .doc-k{
+    font-size:12px;
+    color:#a3967f;
+    letter-spacing:.05em;
+  }
+  .doc-head .doc-sel{
+    font-size:14px;
+    font-weight:600;
+    color:#1f1f1f;
+    background:transparent;
+    padding-right:18px;
+  }
+  .doc-head .doc-sync{
+    border:0; background:transparent;
+    color:#9d9079; font-size:12px;
+    padding:0 2px 5px;
+    border-bottom:1px solid transparent;
+  }
+  .doc-head .doc-sync:hover{
+    background:rgba(255,252,244,.85);
+    border-bottom-color:#c9a97a;
+    color:#4a4336;
+  }
+  html[data-theme="dark"] .sheet .doc-head .doc-f,
+  html[data-theme="dark"] .sheet .doc-head .doc-sync{
+    background:transparent; border-color:rgba(120,105,80,.26);
+  }
+  html[data-theme="dark"] .sheet .doc-head .doc-f:hover,
+  html[data-theme="dark"] .sheet .doc-head .doc-f:focus-within{background:rgba(255,255,255,.9); border-bottom-color:#b99662}
+  html[data-theme="dark"] .sheet .doc-head .doc-k{color:#a3967f}
+  html[data-theme="dark"] .sheet .doc-head .doc-sel{color:#1f1f1f}
+  /* 表头下面那条虚线去掉：字段自己带下划线，再画一条就重了 */
+  .sheet .doc-head{border-bottom:0; box-shadow:none}
+}
+
+/* ============================================================
+   手机底栏：按钮一多就折成两行，一行 56px，直接吃掉四分之一个屏幕。
+   收紧按钮内边距，让它挤回一行；真挤不下就压成紧凑两行。
+   ============================================================ */
+@media screen and (max-width:520px){
+  /* 手机上「导入」「Desmos」在顶栏「功能」里都有，底栏只留最常用的四个 */
+  .bar #importBtn, .bar #barDesmos{display:none}
+  .bar .expwrap{flex:0 0 auto; margin-left:0}
+  .bar .expwrap::before{display:none}
+  .bar .btn.primary{min-width:0}
+  .bar .btn.save{flex:0 0 auto}
+  .bar .addgrp{flex:0 0 auto; gap:3px}
+  .bar .count{width:30px}
+  .bar .countunit{white-space:nowrap}
+  .bar .countunit{font-size:12px}
+  .bar .addgrp{gap:4px}
+  .bar #pageCount{width:34px; padding:6px 0; font-size:13px}
+  .bar{
+    gap:4px;
+    padding:7px 10px calc(7px + env(safe-area-inset-bottom));
+    justify-content:space-between;
+  }
+  .bar .btn{
+    padding:0 8px;
+    font-size:12px;
+    height:34px !important;
+    min-height:0 !important;
+    border-radius:12px;
+    white-space:nowrap;
+  }
+  .bar .btn.ghost{padding:7px 8px}
+  .bar #addBtn{padding:7px 10px}
+  .bar .count{font-size:13px}
+  .bar #exportBtn{padding:7px 14px}
+  /* 2920 那条 .bar #saveBtn{flex:1 1 0} 会把保存撑满整行、把导出顶下去 */
+  .bar #saveBtn{flex:0 0 auto !important; padding:9px 12px}
+  body{padding-bottom:104px}
+}
+
+/* ============================================================
+   回收站从仓库里拆出来了：它不是一个 tab，是另一个地方。
+   ============================================================ */
+.lib-tabs[hidden]{display:none !important}
+.lib-tip{
+  margin:-4px 0 14px;
+  font-size:12px;
+  color:#9d9079;
+  letter-spacing:.02em;
+}
+html[data-theme="dark"] .lib-tip{color:#6f6a61}
+.lib-panel.is-trash .lib-list{padding-top:2px}
+.lib-panel.is-trash .trash-row:first-child{border-top:1px solid rgba(150,130,100,.14); padding-top:18px}
+
+/* 首页大卡：原来标题在上面、底部信息钉在最下面，中间一大片空的，
+   像两块贴纸没粘上。加一条虚线把「是什么」和「多少格」分开，卡就有结构了。 */
+.tile{position:relative}
+.tile::after{
+  content:"";
+  position:absolute;
+  left:26px; right:26px; bottom:56px;
+  height:0;
+  border-top:1px dashed rgba(150,130,100,.28);
+  pointer-events:none;
+}
+.tile:hover::after{border-top-color:rgba(150,130,100,.42)}
+html[data-theme="dark"] .tile::after{border-top-color:rgba(255,255,255,.12)}
+.tile-foot{bottom:20px}
+.tile-go{bottom:18px}
+
+/* ============================================================
+   回收站：批量还原 / 批量删除。勾了就按勾的来，没勾就是全部。
+   ============================================================ */
+.tr-bar{
+  display:flex; align-items:center; gap:12px;
+  padding:0 2px 12px;
+  margin-bottom:4px;
+  border-bottom:1px solid rgba(150,130,100,.14);
+}
+.tr-all{
+  display:inline-flex; align-items:center; gap:7px;
+  font-size:13px; color:#6f6a61;
+  cursor:pointer; user-select:none;
+}
+.tr-all input, .tr-ck input{
+  width:15px; height:15px; margin:0;
+  accent-color:#1f1f1f; cursor:pointer;
+}
+.tr-num{font-size:12px; color:#a3967f}
+.tr-acts{margin-left:auto; display:flex; gap:8px}
+.tr-a{
+  border:1px solid rgba(150,130,100,.26);
+  background:#fff;
+  border-radius:12px;
+  padding:7px 12px;
+  font:inherit; font-size:13px; color:#4a4336;
+  cursor:pointer;
+  transition:background .16s ease, border-color .16s ease;
+}
+.tr-a:hover{background:#ffffff; border-color:rgba(150,130,100,.44)}
+.tr-a.danger{color:#b8443a; border-color:rgba(184,68,58,.28)}
+.tr-a.danger:hover{background:#fdf4f3; border-color:rgba(184,68,58,.45)}
+.tr-ck{display:flex; align-items:center; padding-right:2px}
+.trash-row{align-items:center}
+.trash-row.sel{background:rgba(120,100,70,.055)}
+html[data-theme="dark"] .tr-bar{border-bottom-color:rgba(255,255,255,.1)}
+html[data-theme="dark"] .tr-all{color:#8b8172}
+html[data-theme="dark"] .tr-num{color:#8b8172}
+html[data-theme="dark"] .tr-a{background:rgba(255,255,255,.06); border-color:rgba(255,255,255,.16); color:#e6dfd2}
+html[data-theme="dark"] .tr-a:hover{background:rgba(255,255,255,.11)}
+html[data-theme="dark"] .tr-a.danger{color:#e58a80; border-color:rgba(229,138,128,.32)}
+html[data-theme="dark"] .trash-row.sel{background:rgba(255,255,255,.05)}
+
+/* 回收站的行：加一条极淡的线分开，勾上之后整行是一块，读起来不散 */
+.trash-row{
+  padding:13px 2px;
+  border-bottom:1px solid rgba(150,130,100,.09);
+  border-radius:0;
+}
+.trash-row:last-child{border-bottom:0}
+.trash-row.sel{
+  border-bottom-color:transparent;
+  border-radius:8px;
+}
+.tr-ck{padding-right:4px}
+html[data-theme="dark"] .trash-row{border-bottom-color:rgba(255,255,255,.07)}
+
+/* ============================================================
+   裁切：导入整页之后，把多余的部分拖掉，只留题目那一块。
+   ============================================================ */
+.thumb-crop{
+  position:absolute; right:6px; bottom:6px;
+  width:22px; height:22px; padding:0;
+  border-radius:8px;
+  border:0;
+  background:rgba(30,26,20,.62);
+  color:#fff;
+  font-size:11px; line-height:22px;
+  cursor:pointer;
+  z-index:3;
+  opacity:0;
+  transition:opacity .15s ease;
+}
+.thumb:hover .thumb-crop, .thumb-crop:focus-visible{opacity:1}
+
+#cropWrap{
+  position:fixed; inset:0; z-index:900;
+  display:flex; flex-direction:column;
+  background:rgba(14,12,10,.9);
+  padding:18px;
+}
+#cropWrap[hidden]{display:none}
+.crop-stage{
+  flex:1 1 auto; min-height:0;
+  display:flex; align-items:center; justify-content:center;
+  position:relative;
+}
+.crop-stage img{
+  max-width:100%; max-height:100%;
+  display:block;
+  user-select:none; -webkit-user-drag:none;
+}
+.crop-box{
+  position:absolute;
+  box-shadow:0 0 0 9999px rgba(10,9,8,.55);
+  border:1px solid rgba(255,255,255,.9);
+  cursor:move;
+  touch-action:none;
+}
+.crop-box i{
+  position:absolute;
+  width:12px; height:12px;
+  background:#fff;
+  border-radius:8px;
+  box-shadow:0 1px 3px rgba(0,0,0,.4);
+}
+.crop-box i[data-h="nw"]{left:-6px; top:-6px; cursor:nwse-resize}
+.crop-box i[data-h="ne"]{right:-6px; top:-6px; cursor:nesw-resize}
+.crop-box i[data-h="sw"]{left:-6px; bottom:-6px; cursor:nesw-resize}
+.crop-box i[data-h="se"]{right:-6px; bottom:-6px; cursor:nwse-resize}
+.crop-bar{
+  flex:0 0 auto;
+  display:flex; align-items:center; gap:10px;
+  padding-top:14px;
+}
+.crop-hint{color:rgba(255,255,255,.72); font-size:13px; margin-right:auto}
+.crop-b{
+  border:1px solid rgba(255,255,255,.28);
+  background:transparent;
+  color:#f0ece4;
+  border-radius:12px;
+  padding:9px 16px;
+  font:inherit; font-size:14px;
+  cursor:pointer;
+}
+.crop-b:hover{background:rgba(255,255,255,.1)}
+.crop-b.on{background:#f3eee4; color:#1f1f1f; border-color:transparent}
+.crop-b.on:hover{background:#fff}
+@media screen and (max-width:640px){
+  #cropWrap{padding:10px}
+  .crop-hint{font-size:12px}
+  .crop-b{padding:8px 12px; font-size:13px}
+}
+
+/* ---------------- 收尾：三处不一致的窟窿 ---------------- */
+
+/* hidden 一定要压得住 display，否则「空回收站还挂着全选/清空」这种就出来了 */
+[hidden]{display:none !important}
+
+/* 屏幕上每张纸的题源条：四段装进一条淡框，别四根断掉的线 */
+@media screen{
+  .doc-head{
+    display:flex; align-items:center; gap:0;
+    margin:0 0 16px;
+    padding:5px 8px;
+    border:1px solid rgba(120,100,68,.15);
+    border-radius:12px;
+    background:#f8f1e0;
+    font-size:16px;
+  }
+  .doc-f{
+    flex:1 1 0; min-width:0;
+    display:flex; align-items:center; gap:8px;
+    padding:3px 12px;
+    border-left:1px solid rgba(120,100,68,.16);
+  }
+  .doc-f:first-child{border-left:0; padding-left:5px}
+  .doc-k{font-size:12px; font-weight:500; color:#6f6a61; letter-spacing:.02em}
+  .doc-head .doc-sel{
+    flex:1 1 auto; width:auto; min-width:0;
+    border-bottom:0; padding:3px 17px 3px 0;
+    font-size:14px; font-weight:600;
+  }
+  .doc-head .doc-sync{
+    flex:0 0 auto; margin-left:6px; padding:5px 9px;
+    font-size:12px; color:#6f6a61;
+  }
+  html[data-theme="dark"] .doc-head{background:rgba(255,255,255,.045); border-color:rgba(255,255,255,.1)}
+  html[data-theme="dark"] .doc-f{border-left-color:rgba(255,255,255,.08)}
+  html[data-theme="dark"] .doc-k{color:#8b8172}
+}
+
+/* 首页右下那三个：以前是三个各自飘着的胶囊，现在收进一个玻璃托盘 */
+.home-fab{
+  flex-direction:column; gap:2px;
+  padding:6px;
+  border-radius:20px;
+  border:1px solid rgba(150,130,100,.16);
+  background:rgba(255,252,246,.8);
+  -webkit-backdrop-filter:blur(20px) saturate(1.6);
+  backdrop-filter:blur(20px) saturate(1.6);
+  box-shadow:0 10px 30px rgba(60,45,20,.1), inset 0 1px 0 rgba(255,255,255,.9);
+}
+.home-fab .fab{
+  justify-content:flex-start; min-width:104px;
+  border:0; border-radius:14px; background:transparent; box-shadow:none;
+  padding:9px 14px 9px 11px;
+}
+.home-fab .fab:hover{transform:none; background:rgba(184,140,74,.1); box-shadow:none}
+.home-fab .fab:active{background:rgba(184,140,74,.16)}
+html[data-theme="dark"] .home-fab{
+  background:rgba(34,30,25,.86); border-color:rgba(255,255,255,.1);
+  box-shadow:0 12px 34px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.05);
+}
+html[data-theme="dark"] .home-fab .fab:hover{background:rgba(255,255,255,.07)}
+
+@media screen and (max-width:720px){
+  /* 手机上那段贴底条：把托盘的框、圆角都撤掉，并排一行 */
+  .home .home-fab{
+    flex-direction:row;
+    padding:0 4px env(safe-area-inset-bottom, 0px);
+    border:0; border-top:1px solid var(--fabbar-line);
+    border-radius:0;
+    box-shadow:0 -6px 20px rgba(60,45,20,.07);
+    background:var(--fabbar);
+  }
+  .home-fab .fab{min-width:0; justify-content:center}
+}
+
+/* 编辑页：底栏是浮着的，纸的最后一行别钻到它下面 */
+#pages{padding-bottom:96px}
+@media screen and (max-width:520px){#pages{padding-bottom:120px}}
+
+/* 解法两栏：右上角按钮已经把位置占了，序号贴左上，不挤 */
+.sol-pane{position:relative}
+.sol-pane .pane-seg{padding-left:48px}
+.sol-pane[data-pane="2"]::before,
+.sol-pane[data-pane="1"]::before{
+  position:absolute; left:2px; top:7px;
+  font-size:11px; line-height:1.4; font-weight:600; letter-spacing:.04em;
+  color:rgba(120,100,68,.5); pointer-events:none;
+}
+.sol-pane[data-pane="1"]::before{content:"解法一"}
+.sol-pane[data-pane="2"]::before{content:"解法二"}
+html[data-theme="dark"] .sol-pane[data-pane="1"]::before,
+html[data-theme="dark"] .sol-pane[data-pane="2"]::before{color:rgba(230,220,200,.4)}
+
+/* 纸张底部留白：悬浮工具条落在白边上，不再压住「答案」 */
+@media screen{
+  .sheet{padding-bottom:84px}
+  .sheet .doc-foot:last-child{margin-bottom:0}
+}
+
+/* 设置面板压在遮罩上面（原来 z-index 比遮罩低，整块跟着糊掉） */
+.panel.set-panel{z-index:151}
+
+/* 设置左侧：那几个 ◍◐✎▤ⓘ 是文字符号，笔画粗细不齐，看着杂。
+   收紧成纯文字 + 一条选中竖条，更像系统设置。 */
+.set-nav-i{position:relative; padding-left:14px}
+.set-nav-i i{display:none}
+.set-nav-i.on::before{
+  content:""; position:absolute; left:5px; top:9px; bottom:9px;
+  width:2px; border-radius:2px; background:#b98a4a;
+}
+html[data-theme="dark"] .set-nav-i.on::before{background:#d0a05e}
+.set-main .sr{border-bottom-color:rgba(90,70,40,.09)}
+
+/* 深色：logo 别用纯白块，米白压一档；右上那两张纸片别糊成影子 */
+html[data-theme="dark"] .home-mark{
+  background:linear-gradient(155deg,#463d31,#241e18);
+  color:#f0e8d9;
+  box-shadow:0 12px 28px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.14);
+}
+html[data-theme="dark"] .tile-art{
+  background:#332c24;
+  border-color:rgba(255,255,255,.13);
+  box-shadow:
+    5px 5px 0 -1px #201c17, 5px 5px 0 0 rgba(255,255,255,.1),
+    0 14px 30px rgba(0,0,0,.45);
+}
+html[data-theme="dark"] .tile-art.alt{
+  background:#332c24;
+  border-color:rgba(255,255,255,.13);
+  box-shadow:
+    -5px 5px 0 -1px #201c17, -5px 5px 0 0 rgba(255,255,255,.1),
+    0 14px 30px rgba(0,0,0,.45);
+}
+html[data-theme="dark"] .tile-art .ln{background:rgba(240,232,216,.16)}
+html[data-theme="dark"] .tile-art .ln:first-child{background:rgba(240,232,216,.3)}
+html[data-theme="dark"] .tile-art.alt .ln{background:rgba(240,232,216,.13)}
+html[data-theme="dark"] .tile-art.alt .ln:first-child{background:rgba(240,232,216,.26)}
+
+/* ============================================================
+   一页上六个彩色小标题（橙蓝红绿紫灰）+ 一堆虚线大空框，
+   远看就是六个模块拼起来的，不像一本本子。
+   收紧：标题统一深墨色，小圆点统一暖灰，只有「死因」留红。
+   ============================================================ */
+.c-h > .t-orange,
+.c-h > .t-purple,
+.c-h > .t-blue,
+.c-h > .t-green{color:#1f1f1f}
+.c-h > .t-orange::before,
+.c-h > .t-purple::before,
+.c-h > .t-blue::before,
+.c-h > .t-green::before{background:#c0b29a}
+.c-h > .t-red{color:#9b3a33}
+.c-h > .t-red::before{background:#c86058}
+
+/* 虚线框收细：满页虚线太吵，缩成一条很淡的边 */
+.slot{
+  border-color:rgba(160,138,100,.26);
+  background:rgba(255,253,247,.5);
+}
+.slot:hover{border-color:rgba(160,138,100,.5); background:rgba(255,253,247,.85)}
+.slot-empty{color:#8b8172}
+
+/* 输入框的边也压一档 */
+.mf, .mf-line{border-color:rgba(160,138,100,.18)}
+.mf:focus, .mf-line:focus{border-color:rgba(180,83,9,.42)}
+
+html[data-theme="dark"] .slot{border-color:rgba(255,255,255,.16); background:rgba(255,255,255,.03)}
+html[data-theme="dark"] .c-h > .t-orange,
+html[data-theme="dark"] .c-h > .t-purple,
+html[data-theme="dark"] .c-h > .t-blue,
+html[data-theme="dark"] .c-h > .t-green{color:#efe9de}
+html[data-theme="dark"] .c-h > .t-orange::before,
+html[data-theme="dark"] .c-h > .t-purple::before,
+html[data-theme="dark"] .c-h > .t-blue::before,
+html[data-theme="dark"] .c-h > .t-green::before{background:rgba(240,232,216,.4)}
+
+/* 空图位以前只有一行灰字，方框里空得发慌。
+   加一个很轻的「＋」，一眼知道这儿是放东西的。 */
+.slot-empty::before{
+  content:"";
+  display:block;
+  width:34px; height:34px;
+  margin:0 auto 10px;
