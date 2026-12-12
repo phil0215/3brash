@@ -42,3 +42,32 @@
 .pp-sel:hover{background:#f7f7f7}
 .pp-sel:focus{border-color:#1f1f1f}
 .pp-ok[disabled]{background:#e6e6e6; color:#a8a8a8; cursor:default}
+
+/* ===================================================================
+   卷子改成摊在输入框下面（.np-doc）——不再用浮层
+   =================================================================== */
+.np-doc{
+  margin-top:9px; padding:9px 12px 8px;
+  border:1px solid #ececec; border-radius:11px; background:#fcfbf8;
+}
+.np-doc .pp-row{padding:3px 0}
+.np-doc .pp-row > span{padding-top:5px}
+.np-doc .pp-foot{margin-top:6px; padding-top:7px}
+.np-doc.manual{background:#f7f6f2}
+.np-doc.manual .pp-foot b{color:#8b8172; font-weight:500}
+.pp-clear{border:0; background:none; color:#a29b8d; font:inherit; font-size:12px; cursor:pointer; padding:2px 4px}
+.pp-clear:hover{color:#1f1f1f}
+html[data-theme="dark"] .np-doc{background:#26231e; border-color:rgba(255,255,255,.1)}
+html[data-theme="dark"] .np-doc.manual{background:#221f1b}
+html[data-theme="dark"] .np-doc .pp-c{background:#2c2822; border-color:rgba(255,255,255,.12); color:#ddd5c7}
+html[data-theme="dark"] .np-doc .pp-c.on{background:#f0e9dd; color:#1f1f1f; border-color:transparent}
+html[data-theme="dark"] .np-doc .pp-sel{background:#2c2822; border-color:rgba(255,255,255,.12); color:#e3dccf}
+html[data-theme="dark"] .np-doc .pp-foot{border-top-color:rgba(255,255,255,.08)}
+html[data-theme="dark"] .np-doc .pp-foot b{color:#efe7d9}
+/* 手机上三个下拉挤，改成两行 */
+@media (max-width:520px){
+  .np-doc .pp-line{flex-wrap:wrap}
+  .np-doc .pp-sel{flex:1 1 44%}
+  /* 第三个别留半行空白，直接占满一行 */
+  .np-doc .pp-line .pp-sel:last-child{flex-basis:100%}
+}
