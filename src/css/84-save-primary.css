@@ -1,0 +1,106 @@
+/* ===================================================================
+   两件"语言不统一"的事，在这里一次收口。
+
+   一、底栏那两颗：保存和导出。
+       导出现在是黑底、保存是白底，缩略图一样大并排站着——
+       新用户第一眼会以为"导出"才是把东西存下来的那颗，
+       于是每写一道就导一次 PDF，然后找不到刚才那道题。
+       保存才是每天要按十次的那颗，给它深底；导出留描边，偶尔用。
+
+   二、选中的样式有两套。模板格选中是「浅米底 + 细橙边」，
+       字体和纸张选中却是「黑底白字」，同一块面板里像两种软件。
+       统一成前者；深色下换成深棕底 + 暖白字。
+   =================================================================== */
+
+/* ---------- 一、保存 / 导出 ---------- */
+/* 竖栏那几份老样式把保存做成"透明/浅色"还带了 !important（51-rail 85、
+   61-final 91、75-dark-rail 14），所以这里必须同样 !important 才能翻过来 */
+#rail .bar .btn.save, .bar .btn.save{
+  background:#1d1a16 !important; color:#fff !important; border-color:#1d1a16 !important;
+}
+#rail .bar .btn.save:hover, .bar .btn.save:hover{
+  background:#332d24 !important; border-color:#332d24 !important; color:#fff !important;
+}
+.bar .btn.save:active{background:#0f0d0a !important}
+/* 存过之后的绿边保留，但底还是深的，别一保存就闪成白块 */
+#rail .bar .btn.save.done, .bar .btn.save.done{
+  background:#1d1a16 !important; border-color:rgba(96,160,120,.75) !important; color:#dff0e5 !important;
+}
+#rail .bar .expwrap .btn.primary, .bar .expwrap .btn.primary{
+  background:transparent !important; color:#3f382d !important;
+  border:1px solid rgba(0,0,0,.20) !important; min-width:0;
+}
+#rail .bar .expwrap .btn.primary:hover, .bar .expwrap .btn.primary:hover{
+  background:rgba(0,0,0,.06) !important; border-color:rgba(0,0,0,.30) !important; opacity:1;
+}
+.bar .expwrap .btn.primary:active{opacity:.8}
+
+html[data-theme="dark"] #rail .bar .btn.save, html[data-theme="dark"] .bar .btn.save{
+  background:#f0e9dd !important; color:#1f1f1f !important; border-color:#f0e9dd !important;
+}
+html[data-theme="dark"] #rail .bar .btn.save:hover, html[data-theme="dark"] .bar .btn.save:hover{
+  background:#fff !important; border-color:#fff !important; color:#1f1f1f !important;
+}
+html[data-theme="dark"] #rail .bar .btn.save.done, html[data-theme="dark"] .bar .btn.save.done{
+  background:#f0e9dd !important; border-color:rgba(96,160,120,.8) !important; color:#204a34 !important;
+}
+html[data-theme="dark"] #rail .bar .expwrap .btn.primary,
+html[data-theme="dark"] .bar .expwrap .btn.primary{
+  background:transparent !important; color:#e4dbc9 !important;
+  border:1px solid rgba(255,255,255,.24) !important;
+}
+html[data-theme="dark"] #rail .bar .expwrap .btn.primary:hover,
+html[data-theme="dark"] .bar .expwrap .btn.primary:hover{
+  background:rgba(255,255,255,.08) !important; border-color:rgba(255,255,255,.34) !important;
+}
+
+/* ---------- 二、选中语言 ---------- */
+.opt.on{
+  border-color:#b9a276; background:#fdf8ee; color:#5b4a30;
+  box-shadow:0 0 0 2px rgba(185,162,118,.14); font-weight:600;
+}
+.opt.on:hover{border-color:#a98f5f}
+html[data-theme="dark"] .opt.on{
+  border-color:#8a7a5c; background:#2c2822; color:#f0e4cf;
+  box-shadow:0 0 0 2px rgba(185,162,118,.10);
+}
+html[data-theme="dark"] .opt.on:hover{border-color:#a08e6c}
+
+/* 字体颜色那五个圆点：选中的那颗要看得出来是选中的，
+   原来是五个点一样，靠记忆猜自己点了哪个 */
+.ink-row .ink{position:relative}
+.ink-row .ink.on{box-shadow:0 0 0 2px #fff, 0 0 0 3.5px #b9a276}
+html[data-theme="dark"] .ink-row .ink.on{box-shadow:0 0 0 2px #241f18, 0 0 0 3.5px #a08e6c}
+
+/* 手机上保存换成深底以后，原来那点 padding（0 2px）就露馅了：
+   字贴边、按钮像一条竖着的黑胶带。给它应有的内边距，
+   并且把"存"和"拿"一起推到右边——左边是往里加，右边是往外拿。 */
+@media screen and (max-width:620px){
+  #rail .bar{gap:8px !important}
+  #rail .bar .btn.save{
+    padding:0 16px !important; height:36px !important;
+    border-radius:10px !important; margin-left:auto !important;
+    font-size:13px !important;
+  }
+  #rail .bar .expwrap .btn.primary{
+    padding:0 16px !important; height:36px !important;
+    border-radius:10px !important; font-size:13px !important;
+  }
+  #rail .bar .btn{font-size:13px !important; padding:0 10px !important; height:36px !important}
+  #rail .bar .addgrp .btn{padding:0 8px !important}
+}
+
+/* 344 宽的机器上，五颗按钮会被挤到第二行，于是"导出"孤零零掉到左下角。
+   底栏永远不许换行：挤就再缩一号字和内边距。 */
+@media screen and (max-width:620px){
+  #rail .bar{flex-wrap:nowrap !important}
+  #rail .bar .expwrap .btn.primary{border-color:rgba(0,0,0,.26) !important}
+}
+@media screen and (max-width:380px){
+  #rail .bar{gap:4px !important; padding:7px 8px calc(7px + env(safe-area-inset-bottom)) !important}
+  #rail .bar .btn,
+  #rail .bar .btn.save,
+  #rail .bar .expwrap .btn.primary{padding:0 10px !important; font-size:12px !important}
+  #rail .bar .addgrp .btn{padding:0 6px !important}
+  #rail .bar .bar-desmos{letter-spacing:-.02em}
+}
