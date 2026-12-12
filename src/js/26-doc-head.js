@@ -92,6 +92,34 @@
     return bits.length ? bits.join(" ") : "真题模考";
   }
 
+  /* 表头展开/收起：默认按"这套卷填全了没有"自动决定，
+     填全了就收成一行摘要，写题的地方多出一指宽；手动点过一次就按人点的来 */
+  var docOpen = null;
+  /* 还差哪几项没填：折叠着的时候直接写在摘要后面，
+     不然只剩一行"2024 年 3 月"，谁知道卷型没选 */
+  function missingOf(d) {
+    var t = d.srcType || "real", out = [];
+    if (t === "real") {
+      if (!d.year) out.push("年份");
+      if (!d.month) out.push("月份");
+      if (!d.paper) out.push("卷型");
+    } else if (t === "td") {
+      if (!d.unitNo) out.push("单元");
+    } else if (t === "train") {
+      if (MODE === "read") {
+        if (!d.skill) out.push("题型");
+        if (!d.level) out.push("难度");
+      } else if (!d.topic) out.push("Topic");
+    }
+    return out;
+  }
+  function complete(d) { return !missingOf(d).length; }
+  /* 换了题目类型，字段整套都变了，把"你上次点过收起"这件事忘掉，重新按完整度来 */
+  window.DOC_RESET = function () { docOpen = null; };
+  /* 换类型时必须摊开：用户刚改完"这道是 TD"，下一步八成就是要选单元，
+     这时候还收着，等于把刚变出来的下拉藏起来 */
+  window.DOC_OPEN_NOW = function () { docOpen = true; };
+
   /* 每张卡一份可改的题源信息条。带着 data-card，改哪张就只动哪张。 */
   function headEdit(card) {
     var d = cardDoc(card);
@@ -100,7 +128,16 @@
     var t = d.srcType || "real";
     var isRead = MODE === "read";
     var types = isRead ? READ_SRC_TYPES : SRC_TYPES;
-    var h = '<label class="doc-f"><span class="doc-k">题目</span>' +
+    var open = docOpen === null ? !complete(d) : docOpen;
+    var summary = headText(card);
+    var miss = open ? [] : missingOf(d);
+    var out = '<button class="doc-fold" type="button" data-docfold="1" aria-expanded="' + (open ? "true" : "false") + '">' +
+      '<span class="doc-fold-k">题源</span><b>' + esc(summary) + '</b>' +
+      (miss.length ? '<i class="doc-miss">还差 ' + miss.join("、") + '</i>' : '') +
+      '<svg class="doc-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+      "</button>";
+    var h = '<div class="doc-fields">';
+    h += '<label class="doc-f"><span class="doc-k">题目</span>' +
       '<select class="doc-sel" data-pick="srcType"' + attr + ">" +
       types.map(function (o) {
         return '<option value="' + o.k + '"' + (o.k === t ? " selected" : "") + ">" + o.t + "</option>";
@@ -128,10 +165,10 @@
       }
     } else if (t === "train") {
       h += '<label class="doc-f"><span class="doc-k">Topic</span>' +
-        '<select class="doc-sel" data-pick="topic"' + attr + ">" + opts(TOPICS, d.topic) + "</select></label>";
+        '<select class="doc-sel" data-pick="topic"' + attr + ">" + '<option value="">—</option>' + opts(TOPICS, d.topic) + "</select></label>";
     } else if (t === "td") {
       h += '<label class="doc-f"><span class="doc-k">单元</span>' +
-        '<select class="doc-sel" data-pick="unitNo"' + attr + ">" + opts(UNITS, d.unitNo) + "</select></label>";
+        '<select class="doc-sel" data-pick="unitNo"' + attr + ">" + '<option value="">—</option>' + opts(UNITS, d.unitNo) + "</select></label>";
     } else if (t === "real") {
       h += realBits();
     }
@@ -139,8 +176,41 @@
       h += '<button type="button" class="doc-sync" data-docsync="' + esc(cid) + '"' +
         ' title="把这张的题源信息套到后面所有卡片">套用全部</button>';
     }
-    return h;
+    h += '<button class="doc-fold-x" type="button" data-docfold="1">收起</button>';
+    h += "</div>";
+    return out + h;
   }
+
+  /* 整块表头（含 .doc-head 外壳）：初始展开还是收起只有这里说了算，
+     布局文件别自己再拼一遍 class，否则会拼出"没填完却收着"的错状态 */
+  window.DOC_HEAD_HTML = function (card) {
+    var open = docOpen === null ? !complete(cardDoc(card)) : docOpen;
+    return '<div class="doc-head' + (open ? " open" : "") + '">' + headEdit(card) + "</div>";
+  };
+
+  /* 点「题源」那一行展开，点「收起」收回去；收起后只剩一行摘要 */
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-docfold]");
+    if (!b) return;
+    e.preventDefault();
+    e.stopPropagation();
+    var head = b.closest(".doc-head");
+    if (!head) return;
+    var open = !head.classList.contains("open");
+    docOpen = open;
+    /* 不能只切 class：收起那行的「还差 卷型」是渲染时算的，
+       光切 class 摘要还是老样子，得整块重画一次 */
+    var sec = head.closest(".sheet");
+    var card = sec ? findCard(sec.getAttribute("data-card")) : null;
+    if (window.DOC_HEAD_HTML) {
+      var box = document.createElement("div");
+      box.innerHTML = window.DOC_HEAD_HTML(card);
+      if (box.firstChild) { head.replaceWith(box.firstChild); return; }
+    }
+    head.classList.toggle("open", open);
+    var f = head.querySelector("[data-docfold][aria-expanded]");
+    if (f) f.setAttribute("aria-expanded", open ? "true" : "false");
+  }, true);
 
   /* 打印用：静态文字，一行显示完整四段 */
   function headStatic(card) {
