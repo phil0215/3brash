@@ -150,6 +150,7 @@
     }
   }
 
+
   function persist() {
     if (!state) return;
     var e = curEntry();
@@ -164,6 +165,7 @@
     e.updated = Date.now();
     e.tag = libHead(state);
     e.pc = state.cards ? state.cards.length : 0;
+    e.peek = window.CUOTI_PEEK ? window.CUOTI_PEEK(state) : "";
     queueItem(e.id);
     saveLib();
     syncUrl();
