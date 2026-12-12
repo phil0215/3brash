@@ -97,7 +97,9 @@
     var cfg = formCfg();
     return {
       grade: cfg.grade || "", unit: cfg.unit || "",
-      srcType: "real", topic: "1", year: "", month: "", paper: "", unitNo: "1",
+      /* topic / unitNo 以前默认 "1"：等于替用户声称"这是 Topic 1 / 单元 1"，
+         而"填没填完"也是靠这个判断的，于是新卡永远算"填完了"。默认空着。 */
+      srcType: "real", topic: "", year: "", month: "", paper: "", unitNo: "",
       cards: [emptyCard()]
     };
   }
