@@ -441,7 +441,8 @@
         '<div class="rk-bar"><span style="width:' + Math.round(r[1] / max * 100) + '%"></span></div></div>' +
         '<span class="rk-n">' + r[1] + '</span></div>';
     }).join("") + '</div>' +
-      '<div class="co-foot"><button class="co-more co-export" type="button" data-export="1">导出 Markdown</button></div>';
+      '<div class="co-foot"><button class="co-more co-export" type="button" data-export="1">导出 Markdown</button>' +
+      '<button class="co-more co-copy" type="button" data-copy="1">复制</button></div>';
     elDetail.innerHTML = html;
   }
 
@@ -493,6 +494,7 @@
   });
   elDetail.addEventListener("click", function (e) {
     if (e.target.closest("[data-export]")) { exportCause(); return; }
+    if (e.target.closest("[data-copy]")) { copyCause(); return; }
     if (e.target.closest("[data-rank]")) {
       ranking = true;
       panel.classList.add("ranking");
@@ -561,7 +563,7 @@
     if (t && t.id === "cpQ") renderPapers();
   }, true);
   /* 导成 Markdown：错因库现在只能看不能带走，复习时想打印/贴到别处就断了 */
-  function exportCause() {
+  function causeMd() {
     var lines = ["# 错因库", ""];
     var papers = Object.keys(book).filter(function (k) { return k.indexOf("p:") === 0; });
     papers.sort(function (a, b) {
@@ -600,13 +602,19 @@
         lines.push("");
       });
     });
-    if (!total) {
-      if (window.toast) window.toast("还没有记过错因");
+    if (!total) return "";
+    lines[0] = "# 错因库 · 共 " + total + " 条 · " + fmtDay(Date.now());
+    return lines.join("\n");
+  }
+
+  function exportCause() {
+    var text = causeMd();
+    if (!text) {
+      if (window.CUOTI_TOAST) window.CUOTI_TOAST("还没有记过错因");
       else alert("还没有记过错因");
       return;
     }
-    lines[0] = "# 错因库 · 共 " + total + " 条 · " + fmtDay(Date.now());
-    var blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+    var blob = new Blob([text], { type: "text/markdown;charset=utf-8" });
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
     a.href = url;
@@ -617,7 +625,25 @@
   }
   var cpExp = document.getElementById("causeExport");
   if (cpExp) cpExp.addEventListener("click", exportCause);
+  /* 手机上下载一个 .md 多半躺在"下载"里没人打开，
+     顺手给个"复制"，能直接贴进聊天框/备忘录。 */
+  function copyCause() {
+    var text = causeMd();
+    if (!text) { if (window.CUOTI_TOAST) window.CUOTI_TOAST("还没有记过错因"); return; }
+    function done() { if (window.CUOTI_TOAST) window.CUOTI_TOAST("已复制，去贴吧"); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      ta.remove();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else fallback();
+  }
   window.CUOTI_EXPORT_CAUSE = exportCause;
+  window.CUOTI_COPY_CAUSE = copyCause;
 
   var cpAdd = document.getElementById("cpAdd");
   if (cpAdd) cpAdd.addEventListener("click", function () {
