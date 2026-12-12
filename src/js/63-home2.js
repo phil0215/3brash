@@ -252,9 +252,12 @@
     MENU.hidden = false;
     var r = anchor.getBoundingClientRect();
     var w = MENU.offsetWidth || 168, h = MENU.offsetHeight || 96;
-    /* 优先长在「⋯」右边，别压住侧栏里的文件夹名 */
-    var left = r.right + 6;
-    if (left + w > window.innerWidth - 10) left = Math.max(10, r.left - w - 6);
+    /* 右对齐到侧栏内侧：原来骑在侧栏分界线上，看着像掉在半空 */
+    var side = document.querySelector(".side");
+    var box = side ? side.getBoundingClientRect() : null;
+    var left = box ? Math.min(r.right - w, box.right - 8 - w) : r.right - w;
+    if (left < 8) left = 8;
+    if (left + w > window.innerWidth - 10) left = Math.max(10, window.innerWidth - w - 10);
     var top = r.bottom + 4;
     if (top + h > window.innerHeight - 10) top = Math.max(10, r.top - h - 4);
     MENU.style.left = Math.max(10, left) + "px";
