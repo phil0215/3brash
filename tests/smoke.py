@@ -31,10 +31,14 @@ async def new_page(browser, w=1440, h=900, mobile=False):
 
 
 async def make_card(pg, title):
-    # 手机首屏的"＋"要等 autoFoldPhone 落定才可见，线上首次加载 CDN 更慢，
-    # 先等它出现再点，别把网络慢当成产品 bug。
-    await pg.wait_for_selector("#newBtn", state="visible", timeout=20000)
-    await pg.click("#newBtn")
+    # 空态时右下角那颗"＋"是藏起来的（中间已经有一个"新建一道"，两个入口
+    # 干同一件事）。所以先看空态按钮在不在，没有再用右下角那颗。
+    empty = pg.locator(".m2-empty-btn")
+    if await empty.count() and await empty.first.is_visible():
+        await empty.first.click()
+    else:
+        await pg.wait_for_selector("#newBtn", state="visible", timeout=20000)
+        await pg.click("#newBtn")
     await pg.wait_for_timeout(350)
     await pg.fill("#newTitle", title)
     await pg.click("#newOk")
