@@ -48,3 +48,24 @@
 html[data-theme="dark"] .cp-new input{background:#241f18; color:#e9e2d6; border-color:rgba(255,255,255,.24)}
 html[data-theme="dark"] .cp-new-ok{background:rgba(201,138,99,.18); color:#f3d8bf; border-color:rgba(201,138,99,.4)}
 html[data-theme="dark"] .cp-new-ok, html[data-theme="dark"] .cp-new-x{color:#e9e2d6}
+
+/* 竖栏底部的两颗小图标：回收站、设置。
+   top-acts 原本是顶栏横排，搬进 52px 竖栏后得竖着来。 */
+#rail .rail-acts{
+  position:static !important; top:auto !important; right:auto !important;
+  left:auto !important; bottom:auto !important;
+  display:flex; flex-direction:column; gap:6px;
+  width:100%; padding:6px 0 2px; margin:0 0 4px;
+  border-top:1px solid rgba(0,0,0,.07);
+}
+html[data-theme="dark"] #rail .rail-acts{border-top-color:rgba(255,255,255,.1)}
+#rail .rail-acts .top-act{
+  width:100% !important; height:34px !important;
+  display:flex !important; align-items:center; justify-content:center;
+  border:1px solid transparent !important; background:transparent !important;
+  border-radius:9px !important; color:#8a7a63;
+}
+#rail .rail-acts .top-act svg{width:17px; height:17px}
+#rail .rail-acts .top-act:hover{background:rgba(0,0,0,.07) !important; color:#3b342b}
+html[data-theme="dark"] #rail .rail-acts .top-act{color:#b6ab99}
+html[data-theme="dark"] #rail .rail-acts .top-act:hover{background:rgba(255,255,255,.07) !important; color:#e9e2d6}
