@@ -75,8 +75,8 @@ body:not(.mode-read) .sheet .col{min-height:0}
 body:not(.mode-read) .c-draft,
 body:not(.mode-read) .c-blank,
 body:not(.mode-read) .c-sol{flex:1 1 0}
-body:not(.mode-read) .c-draft{min-height:250px}
-body:not(.mode-read) .c-blank{min-height:200px}
+body:not(.mode-read) .c-draft{min-height:0}
+body:not(.mode-read) .c-blank{min-height:0}
 body:not(.mode-read) .c-sol{min-height:210px}
 body:not(.mode-read) .col > .c:not(.c-draft):not(.c-blank):not(.c-sol){flex:0 0 auto}
 
