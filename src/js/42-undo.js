@@ -93,6 +93,8 @@
 
   var undoBtn = document.getElementById("undoBtn");
   if (undoBtn) undoBtn.addEventListener("click", function () { undoLast(); });
+  var redoBtn = document.getElementById("redoBtn");
+  if (redoBtn) redoBtn.addEventListener("click", function () { redoLast(); });
   var histBtn = document.getElementById("histBtn");
   if (histBtn) histBtn.addEventListener("click", function () { openHist(true); });
   var histClose = document.getElementById("histClose");
@@ -106,12 +108,14 @@
 
   /* Ctrl+Z / ⌘Z：输入框里让浏览器自己撤销，别抢 */
   document.addEventListener("keydown", function (e) {
-    if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
-    if (String(e.key).toLowerCase() !== "z") return;
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    var k = String(e.key).toLowerCase();
+    var redo = (k === "z" && e.shiftKey) || (k === "y" && !e.shiftKey);
+    if (!redo && (k !== "z" || e.shiftKey)) return;
     var t = e.target;
     if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
     e.preventDefault();
-    undoLast();
+    if (redo) redoLast(); else undoLast();
   });
 
   var setBtn = document.getElementById("setBtn");
