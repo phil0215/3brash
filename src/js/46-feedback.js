@@ -105,9 +105,9 @@
   if (document.getElementById("fbSend")) {
     document.getElementById("fbSend").addEventListener("click", function () {
       var p = fbPayload();
-      if (!p) { alert("先写两句吧，空白我这边收不到。"); return; }
+      if (!p) { say("先写两句吧，空白我这边收不到。"); return; }
       if (p.text.length > 2000) {
-        alert("写了 " + p.text.length + " 字，超过 2000 了，砍掉一点再发。");
+        say("写了 " + p.text.length + " 字，超过 2000 了，砍掉一点再发。");
         return;
       }
       var txt = "【反馈·" + KIND_LABEL[p.kind] + "】" + p.text + "\n\n---\n时间：" + p.time +
@@ -177,7 +177,7 @@
   if (document.getElementById("fbCopy")) {
     document.getElementById("fbCopy").addEventListener("click", function () {
       var p = fbPayload();
-      if (!p) { alert("先写两句吧。"); return; }
+      if (!p) { say("先写两句吧。"); return; }
       var txt = "【" + KIND_LABEL[p.kind] + "】" + p.text + "\n（" + p.time + " · " + p.mode + "模式）";
       var done = function () {
         var btn = document.getElementById("fbCopy");
@@ -186,13 +186,13 @@
         setTimeout(function () { btn.textContent = o; }, 1200);
       };
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).then(done, function () { alert(txt); });
+        navigator.clipboard.writeText(txt).then(done, function () { say(txt); });
       } else {
         try {
           fbText.select();
           document.execCommand("copy");
           done();
-        } catch (e) { alert(txt); }
+        } catch (e) { say(txt); }
       }
     });
   }
