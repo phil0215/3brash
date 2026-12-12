@@ -199,6 +199,12 @@ async def main():
             ok("错因库能导出 Markdown", body.startswith("# 错因库") and "题目信息遗漏" in body)
         except Exception as e:
             ok("错因库能导出 Markdown", False, str(e)[:60])
+        # 一键复制（手机在下载目录里翻 .md 太费劲）
+        await pg.evaluate("()=>{window.__cp='';try{navigator.clipboard.writeText=function(t){window.__cp=t;return Promise.resolve()}}catch(e){}}")
+        await pg.click(".co-copy")
+        await pg.wait_for_timeout(300)
+        cp = await pg.evaluate("()=>window.__cp")
+        ok("错因库能一键复制", cp.startswith("# 错因库"))
         await ctx.close()
 
         # 深色：纸是白的，纸里的字必须是深的
