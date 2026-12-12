@@ -234,7 +234,7 @@
     var url = URL.createObjectURL(blob);
     showSaveSheet({
       title: "PDF 已生成",
-      sub: pages + " 页 · A4 · " + name,
+      sub: pages + " 页 · A4 宽 · " + name,
       files: [new File([blob], name, { type: "application/pdf" })],
       urls: [url],
       hint: "在新页面里点「分享」→「存储到文件」"
