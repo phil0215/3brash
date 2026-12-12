@@ -71,4 +71,9 @@ html[data-theme="dark"] #rail .bar .countunit{color:#8a8172}
 
 @media screen and (max-width:560px){
   #rail .bar .bar-tools{display:contents}
+  /* 手机上的"1 张"被"＋ 添加"抢宽，压成一条缝（线上 1343 实测只剩一个点）。
+     这里把按钮交回内容宽，数字框固定 38，和桌面同一套读法。 */
+  #rail .bar .addgrp .btn{flex:0 0 auto !important; width:auto !important; padding-left:6px !important; padding-right:8px !important}
+  #rail .bar .count{flex:0 0 38px !important; width:38px !important; min-width:38px !important}
+  #rail .bar .countunit{flex:0 0 auto !important; font-size:11px !important}
 }
