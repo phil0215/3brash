@@ -283,3 +283,7 @@ function ask(msg){ return dialog({ msg: msg, cancel: true }); }
 function say(msg){ return dialog({ msg: msg, cancel: false, okText: "知道了" }); }
 function askText(msg, val, ph){ return dialog({ msg: msg, cancel: true, input: true, value: val, placeholder: ph }); }
 
+/* 首页那些小菜单在自己的闭包里，够不到 ask / toast，这里开个口子 */
+window.CUOTI_ASK = ask;
+window.CUOTI_SAY = say;
+
