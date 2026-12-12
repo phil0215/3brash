@@ -1,0 +1,50 @@
+/* ===================================================================
+   手机编辑页的导航只留一套。
+   竖栏只干三件事：回首页（最左上，位置不许动）、外观/排版/操作、
+   底部一条工具。以前这三块粘在一起看不出分组，底部六颗按钮也分不清
+   谁是主操作、谁是危险操作。这里只调层级，不搬按钮。
+   =================================================================== */
+@media screen and (max-width:620px){
+  /* 返回和三项之间拉一道缝，让人看得出是两组 */
+  #rail .rail-mid{
+    margin-top:10px !important;
+    padding-top:8px;
+    border-top:1px solid rgba(0,0,0,.07);
+  }
+  html[data-theme="dark"] #rail .rail-mid{border-top-color:rgba(255,255,255,.1)}
+  /* 三项原来被拉得满竖栏均分，看着像飘在半空；贴着返回往下排就好 */
+  #rail .rail-mid{justify-content:flex-start !important; gap:2px !important}
+  #rail .rail-fn{font-size:12px !important; letter-spacing:.02em; height:34px !important}
+
+  /* 底栏：左边是"往里加"，右边是"落盘/拿走"，中间那颗危险操作别抢眼 */
+  #rail .bar .btn{color:#4a4336}
+  /* 只降权，不搬家：推到最右会让左边空一大块、右边挤成一坨 */
+  #rail .bar #clearBtn{color:#a2988a !important}
+  #rail .bar #clearBtn:hover{color:#b4372c !important}
+  html[data-theme="dark"] #rail .bar .btn{color:#dcd4c6}
+  html[data-theme="dark"] #rail .bar #clearBtn{color:#8d8478 !important}
+
+  /* 保存和导出挨着放，别被别的东西挤散 */
+  #rail .bar .btn.primary{margin-left:8px}
+  #rail .bar .save{margin-left:2px}
+}
+
+/* 「＋ 加一套卷子」点开后在原地变成一行输入框，别弹系统 prompt */
+.cp-new{
+  display:flex; align-items:center; gap:6px;
+  margin:8px 12px 12px;
+}
+.cp-new input{
+  flex:1 1 auto; min-width:0; height:34px; padding:0 10px;
+  border:1px solid rgba(0,0,0,.28); border-radius:9px;
+  background:#fff; color:#2c2620; font:inherit; font-size:12.5px;
+}
+.cp-new input:focus{outline:none; border-color:#b06a4a; box-shadow:0 0 0 2px rgba(176,106,74,.16)}
+.cp-new-ok, .cp-new-x{
+  flex:0 0 auto; width:34px; height:34px; border:1px solid rgba(0,0,0,.16);
+  border-radius:9px; background:transparent; color:#3b342b; font-size:14px; cursor:pointer;
+}
+.cp-new-ok{background:#f4ece0; color:#8f4f30; border-color:#e2d3bf}
+html[data-theme="dark"] .cp-new input{background:#241f18; color:#e9e2d6; border-color:rgba(255,255,255,.24)}
+html[data-theme="dark"] .cp-new-ok{background:rgba(201,138,99,.18); color:#f3d8bf; border-color:rgba(201,138,99,.4)}
+html[data-theme="dark"] .cp-new-ok, html[data-theme="dark"] .cp-new-x{color:#e9e2d6}
