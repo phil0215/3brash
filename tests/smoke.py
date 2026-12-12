@@ -238,6 +238,17 @@ async def main():
         ok("深色下白纸里是深字", lum < 130, round(lum))
         await ctx.close()
 
+        # 手机阅读模式下「标准」不能被竖栏精简藏掉（那是评分标准唯一入口）
+        ctx, pg, errs = await new_page(b, mobile=True)
+        await pg.goto(BASE + "/reading/", wait_until="networkidle")
+        await pg.wait_for_timeout(1500)
+        std_vis = await pg.evaluate("""() => {
+          const b = document.querySelector('#rail .rail-fn-std') || document.querySelector('#stdBtn');
+          return !!b && b.offsetParent !== null;
+        }""")
+        ok("手机阅读模式还能打开「标准」", std_vis)
+        await ctx.close()
+
         # ---------- 5d. 编辑页里直接到回收站 / 设置 ----------
         ctx, pg, errs = await new_page(b)
         await pg.goto(BASE + "/math/", wait_until="networkidle")
