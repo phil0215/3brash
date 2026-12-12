@@ -72,6 +72,27 @@
 
   function formCfg() { return MODE === "read" ? READ : FORM; }
 
+  /* 列表要显示"这题写了什么"，但正文是按题分文件存的，索引里拿不到。
+     保存时顺手算一句摘要塞进索引，最多 48 字，省得列表去挨个读正文。 */
+  function peekOf(d) {
+    var c0 = (d && d.cards && d.cards[0]) || {};
+    var t = c0.text || {};
+    var keys = ["point", "answer", "cod", "wrong", "improve", "reasonOther", "trans"];
+    for (var i = 0; i < keys.length; i++) {
+      var v = String(t[keys[i]] || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+      if (v) return v.length > 48 ? v.slice(0, 48) + "\u2026" : v;
+    }
+    var rs = (c0.reasons || []).map(function (x) {
+      var k = String(x).indexOf("\u00b7");
+      return k > 0 ? String(x).slice(k + 1) : String(x);
+    }).filter(Boolean);
+    if (rs.length) return "死因 " + rs.slice(0, 3).join("、");
+    var im = c0.images || {};
+    if ((im.draft || []).length || (im.blank || []).length) return "贴了题图";
+    return "";
+  }
+  window.CUOTI_PEEK = peekOf;
+
   function defaultState() {
     var cfg = formCfg();
     return {
