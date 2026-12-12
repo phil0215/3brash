@@ -268,7 +268,7 @@
     var lo = layoutOf("math");
 
     return '<section class="sheet" data-card="' + cid + '">' + delBtn +
-      '<div class="doc-head">' + head + "</div>" +
+      (window.DOC_HEAD_HTML ? window.DOC_HEAD_HTML(card) : '<div class="doc-head">' + head + "</div>") +
       '<div class="cols">' +
       '<div class="col left">' + colHTML(lo.left, B, "math") + "</div>" +
       '<div class="col right">' + colHTML(lo.right, B, "math") + "</div>" +
