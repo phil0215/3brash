@@ -217,9 +217,11 @@
     var snip = query ? snippetOf(it) : previewOf(it);
     /* 左边已经有那张题图了，第三行再写"贴了题图"等于废话 */
     if (!query && it.thumb && snip === "贴了题图") snip = "";
+    /* 没图的卡也得占住那张纸的位置：否则有的行左边有图、有的没有，
+       标题一个从 349 起、一个从 294 起，一列字歪成锯齿。 */
     var th = it.thumb
       ? '<img class="mthumb" src="' + esc(it.thumb) + '" alt="" loading="lazy" decoding="async">'
-      : "";
+      : '<span class="mthumb mthumb-blank" aria-hidden="true"></span>';
     return '<div class="mitem" tabindex="0" role="link" data-open="' + esc(it.id) + '"' +
       ' aria-label="打开 ' + esc(it.title || "未命名") + '">' +
       th +
