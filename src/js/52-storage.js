@@ -159,7 +159,7 @@
       try { o = JSON.parse(text); } catch (e) {}
       var src = o && o.lib && o.lib.items ? o.lib : (o && o.items ? o : null);
       if (!src || !src.items || !src.items.length) {
-        alert("这个文件里没有错题。\n选的是「错题本备份-日期.json」吗？");
+        say("这个文件里没有错题。\n选的是「错题本备份-日期.json」吗？");
         return;
       }
       var have = {};
@@ -221,10 +221,10 @@
         if (czAdd) extra2.push("错因库");
         if (gridAdd) extra2.push("错因表");
         if (trAdd) extra2.push("回收站 " + trAdd + " 条");
-        alert(msg + (extra2.length ? "。" + extra2.join("、") + "也一起恢复了。" : "。"));
+        say(msg + (extra2.length ? "。" + extra2.join("、") + "也一起恢复了。" : "。"));
       });
     }).catch(function () {
-      alert("这个文件读不开。\n是不是选了被压过的 .gz 但浏览器不支持解压？换成 Chrome 内核的浏览器试试。");
+      say("这个文件读不开。\n是不是选了被压过的 .gz 但浏览器不支持解压？换成 Chrome 内核的浏览器试试。");
     });
   }
 
