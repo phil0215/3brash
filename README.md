@@ -57,19 +57,79 @@ python3 -m http.server 8433 --directory site
 
 改源码用 `python3 build.py` 打包，产物在 `site/`。
 
-## 结构
+## 源码怎么放
+
+不再是三个大文件。`src/` 下面按职责拆开了，`build.py` 按文件名排序拼回去，再压一次。
 
 ```
-index.html      入口
-app.js          全部逻辑，约 9000 行，原生 JS
-styles.css      样式
-config.js       考点库、死因、文案
-print.css       A4 导出
-build.py        esbuild 打包
-site/           构建产物
+src/
+  html/
+    01-head.html        文档头、meta、内联的版本检查与路由前缀
+    02-home.html        首页：左边文件夹栏 + 右边错题列表
+    03-editor.html      编辑器：左竖栏（首页/功能/操作）+ 纸张
+    04-panels.html      各种面板：放大写、新建、错题列表、错因库、仓库、回收站、关于
+    05-tail.html        脚本引用
+
+  js/                   50 个片段，顺序就是文件名前缀
+    00-header.js        主 IIFE 的开头与总说明
+    10-core-utils.js    小工具函数
+    11-rich-text.js     富文本清洗、只留自己的节点
+    12-caret.js         光标操作
+    13-math-atoms.js    数学原子（根号、分数这类）
+    14-input-rewrite.js 输入时把 sqrt 变根号
+    15-state.js         卡片状态、默认值
+    16-account.js       本机账户
+    17-idb.js           IndexedDB 封装
+    18-library.js       错题仓库（多份、增删改）
+    19-history.js       历史版本与撤回
+    20-trash.js         回收站，10 天自动清
+    21-panel-lock.js    面板打开时锁滚动
+    22-image.js         图片处理
+    23-lightbox.js      看大图
+    24-crop.js          裁切
+    25-sheet-build.js   一张卡的整体装配
+    26-doc-head.js      表头：来源/年月份/卷型/单元
+    27-layout.js        每栏放什么、多大
+    28-read-card.js     阅读卡
+    29-big-canvas.js    放大写
+    30-solution-ink.js  解法手写
+    31-export.js        导出
+    32-pdf.js           自己写的 PDF 生成，不弹打印
+    33-toolbar.js       工具条
+    34-events.js        全局事件
+    35-drag-layout.js   拖拽换位置、拉高矮
+    36-resume.js        继续上次的草稿
+    37-router.js        地址路由 /home /math /reading
+    38-mode.js          数学 / 阅读切换
+    39-look.js          模板、字体、字号
+    40-theme.js         深浅色、页面底色
+    41-settings.js      设置面板
+    42-undo.js          撤回 / 历史
+    43-desmos.js        Desmos 分屏
+    44-png.js           出图：单页 PNG、长图
+    45-import.js        截图/PDF 导入
+    46-feedback.js      反馈
+    47-cause-panel.js   错因库入口
+    48-causes.js        死因 6 项
+    49-matrix.js        错因矩阵：卷子 × 错因
+    50-read-standard.js 阅读标准
+    51-account-stub.js  账户占位
+    52-storage.js       容量、备份文件
+    53-boot.js          启动（主 IIFE 收尾）
+    60-causes-v2.js     错因库 v2：真卷子 × 六大类
+    61-points.js        考点联想（275 条中英）
+    62-home2.js         首页 v2：文件夹 + 列表
+    63-rail.js          编辑页左侧竖栏
+    64-about.js         关于 / 条款 / 隐私
+
+  css/                  51 个片段，同样按前缀排序
+    01-base ... 36-settings-window   基础、纸张、卡片、底栏、各面板
+    40-...-47           历年迭代的覆盖层，按顺序叠
+    48-...-53           考点下拉、新建面板、首页 v2、竖栏、错因列表、朴素化
+    54-math-layout.css  数学卡版式
 ```
 
-没有框架，没有 npm 依赖，没有构建工具链。
+改完不用管顺序，`python3 build.py` 会拼好、压缩、生成三个入口。
 
 ## 许可
 
