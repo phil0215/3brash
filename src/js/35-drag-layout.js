@@ -216,24 +216,42 @@
   });
 
 
-/* 自己的确认框：返回 Promise，回车/点确定是 true，Esc/点取消是 false。
-   原生 confirm 长得跟系统窗口一样，一弹就把整套界面打断了。 */
-function ask(msg){
+/* 自己的对话框：一个框管三件事 —— 问一句（ask）、说一句（say）、要一段字（askText）。
+   原生的 confirm / alert / prompt 一弹就是系统窗口，整套界面都被打断。 */
+function dialog(opts){
   return new Promise(function(resolve){
     var m = document.getElementById("askMask");
     var t = document.getElementById("askTxt");
     var yes = document.getElementById("askYes");
     var no = document.getElementById("askNo");
-    if (!m || !t || !yes || !no) { resolve(window.confirm(msg)); return; }
-    t.textContent = String(msg);
+    var inp = document.getElementById("askIn");
+    if (!m || !t || !yes || !no || !inp) {
+      if (opts.input) resolve(window.prompt(opts.msg, opts.value || ""));
+      else if (opts.cancel) resolve(window.confirm(opts.msg));
+      else { window.alert(opts.msg); resolve(true); }
+      return;
+    }
+    var hasInput = !!opts.input;
+    t.textContent = String(opts.msg == null ? "" : opts.msg);
+    inp.hidden = !hasInput;
+    if (hasInput) {
+      inp.value = opts.value == null ? "" : String(opts.value);
+      inp.placeholder = opts.placeholder || "";
+    }
+    no.hidden = !opts.cancel;
+    yes.textContent = opts.okText || "确定";
+    no.textContent = opts.cancelText || "取消";
     m.hidden = false;
-    /* 弹确认的时候后面不许跟着滚，跟面板一个规矩 */
     var hadLock = document.body.classList.contains("no-scroll");
     document.body.classList.add("no-scroll");
     var done = false;
     function close(v){
       if (done) return; done = true;
       m.hidden = true;
+      inp.hidden = true;
+      no.hidden = false;
+      yes.textContent = "确定";
+      no.textContent = "取消";
       if (!hadLock) document.body.classList.remove("no-scroll");
       yes.removeEventListener("click", onYes);
       no.removeEventListener("click", onNo);
@@ -241,18 +259,27 @@ function ask(msg){
       document.removeEventListener("keydown", onKey, true);
       resolve(v);
     }
-    function onYes(){ close(true); }
-    function onNo(){ close(false); }
-    function onMask(e){ if (e.target === m) close(false); }
+    function onYes(){
+      if (hasInput) close(inp.value);
+      else close(true);
+    }
+    function onNo(){ close(hasInput ? null : false); }
+    function onMask(e){ if (e.target === m) close(hasInput ? null : false); }
     function onKey(e){
-      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(false); }
-      else if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); close(true); }
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(hasInput ? null : false); }
+      else if (e.key === "Enter" && !hasInput) { e.preventDefault(); e.stopPropagation(); close(true); }
     }
     yes.addEventListener("click", onYes);
     no.addEventListener("click", onNo);
     m.addEventListener("click", onMask);
     document.addEventListener("keydown", onKey, true);
-    setTimeout(function(){ try { yes.focus(); } catch(e){} }, 30);
+    setTimeout(function(){
+      try { (hasInput ? inp : yes).focus(); } catch(e){}
+    }, 30);
   });
 }
+
+function ask(msg){ return dialog({ msg: msg, cancel: true }); }
+function say(msg){ return dialog({ msg: msg, cancel: false, okText: "知道了" }); }
+function askText(msg, val, ph){ return dialog({ msg: msg, cancel: true, input: true, value: val, placeholder: ph }); }
 
