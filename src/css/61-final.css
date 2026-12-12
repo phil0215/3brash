@@ -1,0 +1,141 @@
+/* ===================================================================
+   61 · 收尾层：只放比前面所有分片更晚、更硬的决定
+   =================================================================== */
+
+/* ---------- 1. 编辑页竖栏：功能摊开，不再是一个「功能」按钮 ---------- */
+#rail .setbtn{display:none !important}
+
+#rail .rail-fn{
+  display:flex; align-items:center; justify-content:space-between;
+  width:100%; height:36px; padding:0 10px; margin:0;
+  border:1px solid transparent; border-radius:9px;
+  background:transparent; color:#3b342b;
+  font:inherit; font-size:13.5px; cursor:pointer;
+  transition:background .12s ease, border-color .12s ease;
+}
+#rail .rail-fn:hover{background:rgba(0,0,0,.075)}
+#rail .rail-fn .rf-t{letter-spacing:.01em}
+#rail .rail-fn .rf-a{width:14px; height:14px; opacity:0; color:#a89e8c; transition:opacity .12s ease}
+#rail .rail-fn:hover .rf-a{opacity:1}
+#rail .rail-fn.on{background:#fff; border-color:#e6e0d4; font-weight:600; color:#1f1f1f}
+#rail .rail-fn.on .rf-a{opacity:1; color:#1f1f1f}
+
+/* ---------- 2. 功能浮层：从竖栏那一项旁边长出来 ---------- */
+#lookPanel.pop{
+  position:fixed !important;
+  left:184px; top:64px;
+  right:auto !important; bottom:auto !important;
+  transform:none !important;
+  width:372px !important;
+  max-width:calc(100vw - 200px) !important;
+  max-height:calc(100vh - 28px) !important;
+  overflow-y:auto;
+  margin:0;
+  border-radius:14px;
+  border:1px solid #e7e2d7 !important;
+  box-shadow:0 18px 48px rgba(30,25,15,.14), 0 2px 6px rgba(30,25,15,.06) !important;
+  animation:lookIn .13s ease-out both;
+}
+@keyframes lookIn{
+  from{opacity:0; transform:translateX(-6px)}
+  to{opacity:1; transform:none}
+}
+#lookPanel.pop .p-tabs{display:none}
+#lookPanel.pop .p-head{padding-bottom:6px}
+
+/* ---------- 3. 草稿 / 空题：截图是扁的，格子别撑一屏 ---------- */
+body:not(.mode-read) .c-draft .slot:not(.has),
+body:not(.mode-read) .c-blank .slot:not(.has){
+  flex:0 0 auto;
+  min-height:0;
+  height:104px;
+  padding:0 12px;
+  border-radius:10px;
+}
+body:not(.mode-read) .c-draft .slot:not(.has) .slot-empty,
+body:not(.mode-read) .c-blank .slot:not(.has) .slot-empty{
+  font-size:12.5px;
+  line-height:1.5;
+  display:flex; align-items:center; gap:6px;
+}
+body:not(.mode-read) .c-draft .slot.has,
+body:not(.mode-read) .c-blank .slot.has{
+  flex:0 0 auto;
+  min-height:0;
+}
+body:not(.mode-read) .c-draft .slot.has .thumbs,
+body:not(.mode-read) .c-blank .slot.has .thumbs{
+  max-height:320px;
+  overflow:hidden;
+}
+body:not(.mode-read) .c-draft .slot.has .thumb img,
+body:not(.mode-read) .c-blank .slot.has .thumb img{
+  max-height:316px;
+  width:100%;
+  object-fit:contain;
+  display:block;
+}
+
+/* 空槽里那个「+」只留一个，别跟贴图提示打架 */
+body:not(.mode-read) .c-draft .slot:not(.has) .slot-plus,
+body:not(.mode-read) .c-blank .slot:not(.has) .slot-plus{display:none}
+
+/* 空卡不要拖一条空白尾巴：内容多高就多高 */
+body:not(.mode-read) .c-draft > .c-b,
+body:not(.mode-read) .c-blank > .c-b{flex:0 0 auto; padding-bottom:12px}
+body:not(.mode-read) .c-draft .slot:not(.has),
+body:not(.mode-read) .c-blank .slot:not(.has){height:92px}
+
+/* 竖栏底部：保存跟其它条目一样是安静的，只有导出是实心 */
+#rail .bar .btn.save{background:transparent !important; border-color:transparent !important; color:#3b342b !important}
+#rail .bar .btn.save:hover{background:rgba(0,0,0,.075) !important}
+
+/* 深色：新摊开的三项也得跟着亮，不然黑底上找不到 */
+html[data-theme="dark"] #rail .rail-fn{color:#e7e2d9}
+html[data-theme="dark"] #rail .rail-fn:hover{background:#1d1d1d}
+html[data-theme="dark"] #rail .rail-fn.on{background:#232323; border-color:#333; color:#fff}
+html[data-theme="dark"] #rail .rail-fn .rf-a{color:#7a7368}
+html[data-theme="dark"] #rail .rail-fn.on .rf-a{color:#e7e2d9}
+html[data-theme="dark"] #rail .bar .btn{border-color:transparent !important}
+html[data-theme="dark"] #lookPanel.pop{border-color:#2c2c2c !important; background:#1b1b1b !important;
+  box-shadow:0 18px 48px rgba(0,0,0,.55) !important}
+
+/* 搜索结果里的命中标记 */
+.mitem mark{background:#ffe9a8; color:inherit; border-radius:3px; padding:0 1px}
+html[data-theme="dark"] .mitem mark{background:#6b5a1f; color:#fff}
+.mitem .msnip{display:block; margin-top:4px; font-size:11.5px; color:#8a8378;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:640px}
+html[data-theme="dark"] .mitem .msnip{color:#8a857c}
+
+/* 窄屏：竖栏缩成一条，别把纸挤到看不见 */
+@media screen and (max-width:820px){
+  body:not(.at-home) #stage{padding-left:62px}
+  body:not(.at-home) #stage > .rail{width:62px; padding:10px 6px}
+  #rail .rail-fn{justify-content:center; padding:0; height:34px}
+  #rail .rail-fn .rf-t{font-size:12px; letter-spacing:0}
+  #rail .rail-fn .rf-a{display:none}
+  #rail .backbtn{justify-content:center; padding:0; font-size:0}
+  #rail .backbtn .back-ico{width:18px; height:18px}
+  #rail .bar .btn{font-size:11px !important; padding:0 4px !important; justify-content:center !important}
+  body:not(.at-home) .topbar{left:62px !important}
+  #lookPanel.pop{left:68px !important; width:calc(100vw - 78px) !important; max-width:none !important}
+  body:not(.at-home) .sheet{max-width:calc(100vw - 62px - 16px)}
+}
+
+@media screen and (max-width:560px){
+  /* 题目那一行在手机上会互相压，允许换行，别叠字 */
+  .doc-head{flex-wrap:wrap; gap:8px 12px; align-items:center}
+  .doc-head .dh-lab, .doc-head label{white-space:nowrap}
+  /* 竖栏里的「张数」小方块和单位在窄屏藏掉，它本来就伸到纸上了 */
+  #rail .bar .addgrp .count, #rail .bar .addgrp .countunit{display:none !important}
+}
+
+@media screen and (max-width:560px){
+  /* 手机上「题目 / 年数 / 月份 / 卷型」排两列，不要再挤成一行 */
+  .sheet .doc-head{display:grid !important; grid-template-columns:1fr 1fr; gap:8px 10px;
+    align-items:center; font-size:13.5px}
+  .sheet .doc-head .doc-f{min-width:0; gap:6px}
+  .sheet .doc-head .doc-f > .doc-sel, .sheet .doc-head .doc-sel{
+    min-width:0 !important; width:auto !important; flex:1 1 auto}
+  .sheet .doc-head > :first-child{grid-column:1 / -1}
+}
