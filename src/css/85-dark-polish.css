@@ -1,0 +1,36 @@
+/* ===================================================================
+   深色下几处"亮得刺眼"和"暗得看不见"的地方。
+
+   滑块那根轨道原来是 #e8e2d6（浅色米白），浅色界面里刚好，
+   到深色面板上就是一根白线横穿整个面板，比标题还抢。
+   搜索框的提示字在深色底下掉到 3:1 以下，等于没有提示。
+   分页标签的选中项和面板底色只差两个色阶，看不出哪个是选中的。
+   =================================================================== */
+
+html[data-theme="dark"] .p-tabs button.on{
+  background:#3a352b; border-color:#544c3c; color:#f6f0e4;
+}
+html[data-theme="dark"] .p-tabs button:hover{background:#2e2a23; color:#d8cfc0}
+
+html[data-theme="dark"] .rng::-webkit-slider-runnable-track{
+  background:rgba(255,255,255,.18);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.05);
+}
+html[data-theme="dark"] .rng::-moz-range-track{background:rgba(255,255,255,.18)}
+html[data-theme="dark"] .rng::-webkit-slider-thumb{
+  background:#f0e9dd; border-color:#8d7f63;
+  box-shadow:0 1px 3px rgba(0,0,0,.5);
+}
+html[data-theme="dark"] .rng::-moz-range-thumb{background:#f0e9dd; border-color:#8d7f63}
+
+html[data-theme="dark"] .side-search input::placeholder{color:rgba(233,226,214,.46)}
+html[data-theme="dark"] .side-search input{background:#1d1913; border-color:#332d24}
+
+/* 列表里那句"打开 →"在深色下原来是 #b06a4a，压在 #141210 上不够亮，
+   看久了会以为它是禁用状态 */
+html[data-theme="dark"] .mopen{color:#d08f6b}
+html[data-theme="dark"] .mopen:hover{background:rgba(255,255,255,.09)}
+
+/* 空态提示在深色下按浅色墨色写死了，会比背景还暗 */
+html[data-theme="dark"] .m2-empty b{color:#e6ddcd}
+html[data-theme="dark"] .m2-empty span{color:#9a8f7d}
