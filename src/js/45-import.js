@@ -142,7 +142,7 @@
       closeImport();
       toast("图放进「" + (MODE === "read" ? "原题" : "空题") + "」格了 · 多余的点图右下角「裁」切掉", 5200);
     }).catch(function () {
-      alert("图没读出来，换一张截图再试");
+      say("图没读出来，换一张截图再试");
     }).then(function () {
       if (importDrop) importDrop.classList.remove("busy");
     });
@@ -346,7 +346,7 @@
         importPDF(new File([raw], z.name || "笔记.pdf", { type: "application/pdf" }));
       });
     }).catch(function (e) {
-      alert("这个 .ntb 没拆开：" + (e && e.message ? e.message : e));
+      say("这个 .ntb 没拆开：" + (e && e.message ? e.message : e));
     });
   }
 
@@ -992,12 +992,12 @@
     return c;
   }
 
-  function importPDF(file) {
+  function importPDF(file, force) {
     if (!file) return;
-    if (file.size > 100 * 1024 * 1024) {
+    if (!force && file.size > 100 * 1024 * 1024) {
       var mb = Math.round(file.size / 1048576);
-      var go = confirm("这份 PDF 有 " + mb + "MB，浏览器一边读一边转图会慢，扫描件更慢。\n只导页范围里的那几页，继续？");
-      if (!go) return;
+      return ask("这份 PDF 有 " + mb + "MB，浏览器一边读一边转图会慢，扫描件更慢。\n只导页范围里的那几页，继续？")
+        .then(function (ok) { if (ok) return importPDF(file, true); });
     }
     if (importDrop) importDrop.classList.add("busy");
     var made = [];
@@ -1224,7 +1224,7 @@
       toast(msg, 4200);
     }).catch(function (e) {
       try { console.error("IMPORT_FAIL", e && e.stack || e); } catch (x) {}
-      alert("这个 PDF 没读出来：" + (e && e.message ? e.message : e) + "\n可以改小页码范围再试，或者先用截图导。");
+      say("这个 PDF 没读出来：" + (e && e.message ? e.message : e) + "\n可以改小页码范围再试，或者先用截图导。");
     }).then(function () {
       if (doc && doc.destroy) { try { doc.destroy(); } catch (e) {} }
       if (importDrop) importDrop.classList.remove("busy");
