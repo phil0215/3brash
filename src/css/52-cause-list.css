@@ -36,3 +36,6 @@
 #causePanel .cd-note{max-width:640px}
 #causePanel .cause-detail{padding-left:34px !important}
 
+
+/* 备注一题一框，写多了得能拉高，别卡在 2 行里 */
+.cd-note{resize:vertical; min-height:46px}
