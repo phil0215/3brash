@@ -41,10 +41,17 @@ css_parts = cat(SRC + "src/css/", ".css", BUILD + "styles.css")
 config_parts = cat(SRC + "src/config/", ".js", BUILD + "config.js")
 print_parts = cat(SRC + "src/print/", ".css", BUILD + "print.css")
 
-minify(BUILD + "app.js", "app.min.js", "js")
-minify(BUILD + "config.js", "config.min.js", "js")
-minify(BUILD + "styles.css", "styles.min.css", "css")
-minify(BUILD + "print.css", "print.min.css", "css")
+os.makedirs(OUT + "assets", exist_ok=True)
+
+# 产物统一进 assets/，根目录只留 index / 404 / version 三样
+minify(BUILD + "app.js", "assets/app.min.js", "js")
+minify(BUILD + "styles.css", "assets/styles.min.css", "css")
+minify(BUILD + "print.css", "assets/print.min.css", "css")
+
+# 配置拆成三份：考点库三百多条，改一条不用重新下载整包
+CONFIG_PARTS = [("00-points", "points"), ("10-form", "form"), ("20-read", "read")]
+for src_name, out_name in CONFIG_PARTS:
+    minify(SRC + "src/config/" + src_name + ".js", "assets/config." + out_name + ".min.js", "js")
 
 # 页面也拆成几段拼起来
 html = ""
@@ -55,8 +62,11 @@ if os.path.isdir(hd):
 else:
     html = open(SRC + "index.html", encoding="utf-8").read()
 
-html = html.replace('src="app.js', 'src="app.min.js').replace('src="config.js', 'src="config.min.js')
-html = html.replace('href="styles.css', 'href="styles.min.css').replace('href="print.css', 'href="print.min.css')
+html = html.replace('src="app.js', 'src="assets/app.min.js')
+html = html.replace('href="styles.css', 'href="assets/styles.min.css')
+html = html.replace('href="print.css', 'href="assets/print.min.css')
+for _n in ("points", "form", "read"):
+    html = html.replace('src="config.%s.js' % _n, 'src="assets/config.%s.min.js' % _n)
 
 # ?v= 以前是手写在模板里的（CSS 一份、JS 一份，各自冻结在某个版本），
 # 升版只改 BUILD 不改它 → 老访客从浏览器缓存里拿旧 CSS / 旧 app.min.js，
@@ -68,10 +78,8 @@ else:
     raise SystemExit("01-head.html 里找不到 var BUILD")
 
 def fix(h, page):
-    h = h.replace('href="styles.min.css', 'href="../styles.min.css')
-    h = h.replace('href="print.min.css', 'href="../print.min.css')
-    h = h.replace('src="config.min.js', 'src="../config.min.js')
-    h = h.replace('src="app.min.js', 'src="../app.min.js')
+    h = h.replace('href="assets/', 'href="../assets/')
+    h = h.replace('src="assets/', 'src="../assets/')
     h = h.replace('<link rel="canonical" href="%s/">' % BASE,
                   '<link rel="canonical" href="%s/%s">' % (BASE, page))
     return h
@@ -83,12 +91,13 @@ for p in PAGES:
     os.makedirs(d, exist_ok=True)
     open(d + "index.html", "w", encoding="utf-8").write(fix(html, p))
 
-for f in os.listdir(SRC):
-    if f in ("site", "build", "src", "build.py", "push.py", "index.html") or f.endswith(".py"):
-        continue
-    src = SRC + f
-    if os.path.isfile(src):
-        shutil.copy2(src, OUT + f)
+# 只搬运行时真的要的两个大件；其余中间产物不再往站点根目录扔
+for f in ("pdf.min.js", "pdf.worker.min.js"):
+    if os.path.isfile(SRC + f):
+        shutil.copy2(SRC + f, OUT + "assets/" + f)
+
+# 版本号留在根：页面靠 /version.json 判断有没有新版
+shutil.copy2(SRC + "version.json", OUT + "version.json")
 
 open(OUT + "404.html", "w", encoding="utf-8").write(
     '<!doctype html><meta charset="utf-8"><title>没有这个页面</title>'
