@@ -207,10 +207,10 @@
       out += '<div class="lib-row trash-row' + (trashSel[x.id] ? " sel" : "") + '">' +
         '<label class="tr-ck"><input type="checkbox" data-trck="' + esc(x.id) + '"' +
         (trashSel[x.id] ? " checked" : "") + '></label>' +
-        '<div class="lib-item stat">' +
+        '<button class="lib-item stat tr-open" type="button" data-trview="' + esc(x.id) + '">' +
         '<span class="lib-nm">' + esc(x.title || "未命名") + '</span>' +
         '<span class="lib-sub">' + (x.mode === "read" ? "阅读" : "数学") + " · " +
-        (x.pc || 0) + ' 张 · 还剩 ' + left + ' 天</span></div>' +
+        (x.pc || 0) + ' 张 · 还剩 ' + left + ' 天</span></button>' +
         '<button class="tr-btn" type="button" data-trrestore="' + esc(x.id) + '">恢复</button>' +
         '<button class="lib-del" type="button" data-trdel="' + esc(x.id) + '" aria-label="彻底删除">×</button>' +
         "</div>";
@@ -269,3 +269,99 @@
 
   /* 面板互斥：之前几个面板各开各的，点仓库再点设置会两层遮罩叠一起，
      整页糊成一片，Escape 也只关得掉一层。这里统一在打开前把别的一律收起。 */
+
+  /* ---------------- 回收站预览：删之前先看清楚，别靠记忆 ---------------- */
+  var trPrev = document.getElementById("trPreview");
+  var trPrevBody = document.getElementById("trPrevBody");
+  var trPrevTitle = document.getElementById("trPrevTitle");
+  var trPrevMeta = document.getElementById("trPrevMeta");
+  var trPrevAct = document.getElementById("trPrevRestore");
+  var trPrevDel = document.getElementById("trPrevDel");
+  var trPrevId = null;
+
+  function trPrevClose() {
+    if (!trPrev) return;
+    trPrev.hidden = true;
+    trPrevId = null;
+    var m = document.getElementById("trPrevMask");
+    if (m) m.hidden = true;
+    if (libPanel) libPanel.hidden = false;
+  }
+
+  function trCardHtml(c, mode) {
+    var out = '<div class="tp-card">';
+    var d = c.doc || {};
+    var bits = [];
+    if (d.paper) bits.push(d.paper);
+    if (d.year) bits.push(d.year + " 年");
+    if (d.month) bits.push(d.month + " 月");
+    if (d.point) bits.push(d.point);
+    out += '<div class="tp-head">' + esc(bits.join(" · ") || "—") + "</div>";
+
+    var imgs = c.images || {};
+    var keep = mode === "read" ? ["board", "blank", "solution"] : ["draft", "blank", "solution", "solution2"];
+    var th = "";
+    keep.forEach(function (k) {
+      (imgs[k] || []).forEach(function (src) {
+        th += '<img src="' + src + '" alt="">';
+      });
+    });
+    if (th) out += '<div class="tp-imgs">' + th + "</div>";
+
+    var t = c.text || {};
+    var labels = mode === "read"
+      ? { cod: "COD", improve: "改进", trans: "考点翻译", right: "正确选项", wrongopt: "错误选项", vocab: "生词" }
+      : { point: "考点", answer: "答案", wrong: "怎么错", improve: "如何改进", solution: "解法一", solution2: "解法二" };
+    Object.keys(labels).forEach(function (k) {
+      var v = plainOf(t[k] || "").trim();
+      if (!v) return;
+      out += '<div class="tp-row"><b>' + labels[k] + "</b><span>" + esc(v) + "</span></div>";
+    });
+    return out + "</div>";
+  }
+
+  function openTrPrev(id) {
+    if (!trPrev) return;
+    var meta = (lib.trash || []).filter(function (x) { return x.id === id; })[0];
+    if (!meta) return;
+    trPrevId = id;
+    trPrevTitle.textContent = meta.title || "未命名";
+    trPrevMeta.textContent = (meta.mode === "read" ? "阅读" : "数学") + " · " +
+      (meta.pc || 0) + " 张 · 删除于 " + fmtDay(meta.deletedAt);
+    trPrevBody.innerHTML = '<div class="tp-load">正在读取…</div>';
+    if (libPanel) libPanel.hidden = true;      /* 预览盖在回收站上面，一层就够 */
+    trPrev.hidden = false;
+    var m = document.getElementById("trPrevMask");
+    if (m) m.hidden = false;
+    kvGet(trashKey(id)).then(function (data) {
+      if (!trPrevId) return;
+      if (!data || !data.cards || !data.cards.length) {
+        trPrevBody.innerHTML = '<div class="tp-load">这条的数据已经不在了，只能丢掉了。</div>';
+        return;
+      }
+      trPrevBody.innerHTML = data.cards.map(function (c) { return trCardHtml(c, meta.mode); }).join("");
+    }).catch(function () {
+      trPrevBody.innerHTML = '<div class="tp-load">读取失败。</div>';
+    });
+  }
+
+  if (trPrev) {
+    trPrev.addEventListener("click", function (e) { e.stopPropagation(); });
+    var tpc = document.getElementById("trPrevClose");
+    if (tpc) tpc.addEventListener("click", trPrevClose);
+    var tpm = document.getElementById("trPrevMask");
+    if (tpm) tpm.addEventListener("click", trPrevClose);
+    if (trPrevAct) trPrevAct.addEventListener("click", function () {
+      if (!trPrevId) return;
+      var id = trPrevId;
+      trPrevClose();
+      trashRestore(id);
+    });
+    if (trPrevDel) trPrevDel.addEventListener("click", function () {
+      if (!trPrevId) return;
+      var id = trPrevId;
+      trPrevClose();
+      trashDelForever(id);
+    });
+  }
+
