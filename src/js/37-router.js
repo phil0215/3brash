@@ -32,9 +32,32 @@
   function viewName() { return MODE === "read" ? "reading" : "math"; }
 
   /* 当前编辑的是哪道题，地址栏跟着走，刷新/换设备回来还是这一道 */
+  /* 地址栏跟着「眼前这张」走，而不是跟着 MODE 走。
+     踩过的坑：在编辑页打完字 400ms 内点回首页，防抖的保存才落地，
+     persist() 里调到这里时人已经在首页了，URL 却被改成 /math，
+     于是地址写 math、画面是首页，非得刷新才回去。所以先问一句现在到底在哪。 */
   function syncUrl() {
-    try { history.replaceState({ v: viewName(), id: CURID }, "", routePath(viewName(), CURID)); } catch (e) {}
+    try {
+      if (document.body.classList.contains("at-home")) {
+        history.replaceState({ v: "home" }, "", routePath("home"));
+        return;
+      }
+      history.replaceState({ v: viewName(), id: CURID }, "", routePath(viewName(), CURID));
+    } catch (e) {}
   }
+
+  /* 兜底对账：地址和画面只要对不上，就照地址来（地址是唯一事实）。
+     切回标签页、从缓存恢复页面时查一次，够用了，不做定时轮询。 */
+  function reconcile() {
+    if (document.documentElement.className.indexOf("routing") >= 0) return;
+    var r = routeNow();
+    var atHome = document.body.classList.contains("at-home");
+    var wantHome = r.v === "home" || !r.v;
+    if (wantHome === atHome) return;
+    applyRoute(r);
+  }
+  window.addEventListener("focus", reconcile);
+  window.addEventListener("pageshow", function (e) { if (e.persisted) reconcile(); });
 
   function enterModeFresh(m) {
     hideMbar();
