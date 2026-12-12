@@ -248,13 +248,13 @@ body.mode-read .col.left{flex:0 0 54% !important}
    画面上一半是空框。草稿改成按内容高（260 的图区），
    空题继续吸收剩余——它本来就是"多贴一张"的余量。 */
 body:not(.mode-read) .c-draft{flex:0 0 auto !important}
-.c-draft .slot{flex:0 0 auto !important; height:260px !important}
+.c-draft .slot{flex:0 0 auto !important}   /* 高度交给 61-final，别再写死 */
 
 /* 上一条把草稿定高之后，"空题"用 flex:1 把省下的空间全吃掉了，
    自己变成 409 高一整块空图区——比原来更难看。
    空题也按内容定高，多出来的空间留给纸的下沿，不要塞进一张空卡。 */
 body:not(.mode-read) .c-blank{flex:0 0 auto !important}
-.c-blank .slot{flex:0 0 auto !important; height:240px !important}
+.c-blank .slot{flex:0 0 auto !important}   /* 同上 */
 
 /* 左栏比右栏矮 130，底部露一截空白，横线全错位。
    多的这 130 不给空图区（那就变成大空框），给「怎么做错的」——
