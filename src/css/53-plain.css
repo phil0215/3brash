@@ -97,7 +97,7 @@ body{background:var(--pl-page); background-image:none; color:var(--pl-ink)}
 
 /* 纸：更平的影子，不玩光 */
 .sheet{box-shadow:0 1px 2px rgba(0,0,0,.04), 0 6px 20px rgba(0,0,0,.035)}
-html[data-theme="dark"] .sheet{box-shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.5); outline:1px solid rgba(255,255,255,.07)}
+html[data-theme="dark"] .sheet{box-shadow:0 1px 2px rgba(0,0,0,.45), 0 12px 34px rgba(0,0,0,.5); outline:1px solid rgba(255,255,255,.15)}
 
 /* 卡片：纸里永远是白底细边，深色也不改（纸是白的） */
 .card, .pane, .blk, .c{background:#fff; border-color:#ececec}
