@@ -20,7 +20,8 @@
           resolve({
             bytes: new Uint8Array(fr.result),
             cw: canvas.width,
-            ch: canvas.height
+            ch: canvas.height,
+            lines: canvas._lines || []
           });
         };
         fr.onerror = function () { reject(new Error("出图失败")); };
@@ -30,32 +31,81 @@
   }
 
   /* 最小 PDF：每页一张整页 JPEG（A4 竖版） */
-  function pdfBlob(jpegs, wPt) {
+  /* 文字层：STSong-Light 是 PDF 里预定义的简体中文字体（不嵌字，靠阅读器自带），
+     用来给图片盖一层看不见的字，复制、搜索、朗读才有内容。
+     不嵌字体是因为嵌一套中文字库动辄几 MB，比整页图还大。 */
+  function hex16(str) {
+    var out = "";
+    for (var i = 0; i < str.length; i++) {
+      var c = str.charCodeAt(i);
+      if (c === 0) continue;
+      if (c >= 0xD800 && c <= 0xDBFF) { i++; continue; }   /* 生僻字/emoji 直接跳过，别把流写坏 */
+      out += ("0000" + c.toString(16)).slice(-4);
+    }
+    return out;
+  }
+
+  function textStream(lines, wPt, hPt, W) {
+    if (!lines || !lines.length) return "";
+    var k = wPt / W;
+    var out = ["BT", "3 Tr"];
+    for (var i = 0; i < lines.length; i++) {
+      var L = lines[i];
+      var hx = hex16(L.t);
+      if (!hx) continue;
+      var size = Math.max(1, L.s * k);
+      var bx = L.x * k;
+      var by = hPt - (L.y + L.s * 0.82) * k;
+      out.push("/F1 " + size.toFixed(2) + " Tf");
+      out.push("1 0 0 1 " + bx.toFixed(2) + " " + by.toFixed(2) + " Tm");
+      out.push("<" + hx + "> Tj");
+    }
+    out.push("ET");
+    return out.join("\n") + "\n";
+  }
+
+  function pdfBlob(items, wPt) {
     var enc = new TextEncoder();
     var parts = [], len = 0, offsets = [];
     function put(str) { var b = enc.encode(str); parts.push(b); len += b.length; }
     function putBytes(u8) { parts.push(u8); len += u8.length; }
 
     put("%PDF-1.4\n");
-    var n = jpegs.length, i, kids = [];
-    for (i = 0; i < n; i++) kids.push(String(3 + i * 3) + " 0 R");
+    var n = items.length, i, kids = [];
+    var FIRST = 6;                       /* 1~5 是目录、页树和字体 */
+    for (i = 0; i < n; i++) kids.push(String(FIRST + i * 3) + " 0 R");
 
     offsets[1] = len; put("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
     offsets[2] = len;
     put("2 0 obj\n<< /Type /Pages /Kids [" + kids.join(" ") + "] /Count " + n + " >>\nendobj\n");
 
+    offsets[3] = len;
+    put("3 0 obj\n<< /Type /Font /Subtype /Type0 /BaseFont /STSong-Light /Encoding /UniGB-UCS2-H " +
+        "/DescendantFonts [4 0 R] >>\nendobj\n");
+    offsets[4] = len;
+    put("4 0 obj\n<< /Type /Font /Subtype /CIDFontType0 /BaseFont /STSong-Light " +
+        "/CIDSystemInfo << /Registry (Adobe) /Ordering (GB1) /Supplement 2 >> " +
+        "/FontDescriptor 5 0 R /DW 1000 >>\nendobj\n");
+    offsets[5] = len;
+    put("5 0 obj\n<< /Type /FontDescriptor /FontName /STSong-Light /Flags 6 " +
+        "/FontBBox [-25 -254 1000 880] /ItalicAngle 0 /Ascent 880 /Descent -120 " +
+        "/CapHeight 880 /StemV 93 >>\nendobj\n");
+
     for (i = 0; i < n; i++) {
-      var j = jpegs[i];
-      var pObj = 3 + i * 3, cObj = pObj + 1, iObj = pObj + 2;
-      var hPt = (wPt * j.ch / j.cw).toFixed(2);
-      var cs = "q\n" + wPt + " 0 0 " + hPt + " 0 0 cm\n/Im0 Do\nQ\n";
+      var j = items[i];
+      var pObj = FIRST + i * 3, cObj = pObj + 1, iObj = pObj + 2;
+      var hPt = wPt * j.ch / j.cw;
+      var body = "q\n" + wPt + " 0 0 " + hPt.toFixed(2) + " 0 0 cm\n/Im0 Do\nQ\n" +
+                 textStream(j.lines, wPt, hPt, (typeof EXPORT_W !== "undefined" ? EXPORT_W : 794));
+      var cs = body;
 
       offsets[pObj] = len;
-      put(pObj + " 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + wPt + " " + hPt +
-          "] /Resources << /XObject << /Im0 " + iObj + " 0 R >> >> /Contents " + cObj + " 0 R >>\nendobj\n");
+      put(pObj + " 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + wPt + " " + hPt.toFixed(2) +
+          "] /Resources << /XObject << /Im0 " + iObj + " 0 R >> /Font << /F1 3 0 R >> >> " +
+          "/Contents " + cObj + " 0 R >>\nendobj\n");
 
       offsets[cObj] = len;
-      put(cObj + " 0 obj\n<< /Length " + cs.length + " >>\nstream\n" + cs + "endstream\nendobj\n");
+      put(cObj + " 0 obj\n<< /Length " + enc.encode(cs).length + " >>\nstream\n" + cs + "endstream\nendobj\n");
 
       offsets[iObj] = len;
       put(iObj + " 0 obj\n<< /Type /XObject /Subtype /Image /Width " + j.cw + " /Height " + j.ch +
@@ -65,7 +115,7 @@
       put("\nendstream\nendobj\n");
     }
 
-    var count = 3 + n * 3, xref = len;
+    var count = FIRST + n * 3, xref = len;
     var x = "xref\n0 " + count + "\n0000000000 65535 f \n";
     for (i = 1; i < count; i++) x += ("0000000000" + offsets[i]).slice(-10) + " 00000 n \n";
     put(x);
