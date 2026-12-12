@@ -1,11 +1,24 @@
 /* ===================================================================
    收尾那层：把还留着的玻璃、毛边、焦点和滚动条统一成一套
    =================================================================== */
+/* 顶栏原来是「完全透明」，本意是让纸透上去、显得干净。
+   但真滚动起来，卡片是从标题和「‹ 首页」的字缝里穿过去的，像贴了张浮纸片。
+   改成跟页面同色的薄底：不抢戏，但滚到哪儿都读得清 */
 .topbar{
-  background:transparent !important;
-  -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
-  border-bottom-color:transparent !important;
+  background:rgba(250,250,250,.90) !important;
+  -webkit-backdrop-filter:saturate(1.1) blur(10px) !important;
+          backdrop-filter:saturate(1.1) blur(10px) !important;
+  border-bottom:1px solid transparent !important;
   box-shadow:none !important;
+}
+body.scrolled .topbar{
+  background:rgba(250,250,250,.985) !important;
+  border-bottom-color:rgba(0,0,0,.05) !important;
+}
+html[data-theme="dark"] .topbar{background:rgba(20,20,22,.88) !important}
+html[data-theme="dark"] body.scrolled .topbar{
+  background:rgba(20,20,22,.985) !important;
+  border-bottom-color:rgba(255,255,255,.07) !important;
 }
 
 /* 键盘走查时能看见自己在哪 */
@@ -98,3 +111,12 @@ html[data-theme="dark"] #stage > .rail #stdBtn:hover{background:#1d1d1d !importa
 html[data-theme="dark"] #stage > .rail #backBtn{
   border:0 !important; box-shadow:none !important; background:transparent !important;
 }
+
+/* 顶栏是浮在页面上方的圆角条，它头顶还有 20px 的缝，
+   滚动时从那条缝里能看见卡片边——补一条同色的窄条盖住 */
+body:not(.at-home)::before{
+  content:"";
+  position:fixed; left:0; right:0; top:0; height:22px;
+  background:#fafafa; z-index:150; pointer-events:none;
+}
+html[data-theme="dark"] body:not(.at-home)::before{background:#141416}
