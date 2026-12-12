@@ -25,7 +25,7 @@
   var ROOT = rootPath().replace(/\/$/, "");
   window.__ROOT = ROOT;
 
-  var BUILD = "2026121333";
+  var BUILD = "2026121334";
   window.__BUILD = BUILD;
 
   try {
@@ -666,7 +666,7 @@ window.__PRINT_CSS = (function () {
   <div class="p-sec">
     <div class="drop" id="importDrop" tabindex="0" role="button" aria-label="选择错题截图">
       <b>拖图片 / PDF / .ntb 笔记包进来，或者点这里选</b>
-      <span>图片按整页进「空题」格，多出来的点图右下角「裁」拖掉。PDF 会照着草稿、正确解法、空题、COD、考点翻译这些标题自动分格，认不出就整页放进来。</span>
+      <span>图片会整页放进「空题」，多出来的点一下图、右下角「裁」掉。PDF 按草稿、解法、空题这些标题自动分格，认不出就整页放。</span>
       <em>也可以直接 Ctrl+V 粘贴截图</em>
     </div>
     <input type="file" id="importFile" accept="image/*,application/pdf,.ntb" multiple hidden>
