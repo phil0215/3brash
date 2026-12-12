@@ -1,0 +1,99 @@
+/* ===================================================================
+   编辑页左侧竖栏
+   =================================================================== */
+body:not(.at-home) #stage{padding-left:176px}
+#stage > .rail{display:none}
+body:not(.at-home) #stage > .rail{position:fixed; left:0; top:0; bottom:0; width:176px; z-index:150;
+  display:flex;
+  display:flex; flex-direction:column; padding:14px 12px 14px;
+  background:#fafafa; border-right:1px solid rgba(0,0,0,.14)}
+.rail-top{display:flex; flex-direction:column; gap:6px; flex:0 0 auto}
+.rail-mid{margin-top:52px; display:flex; flex-direction:column; gap:6px; flex:0 0 auto}
+.rail-sp{flex:1 1 auto; min-height:24px}
+.rail-ops{flex:0 0 auto; display:flex; flex-direction:column; gap:6px}
+
+/* 首页按钮：竖栏最上面，横条在不在都在左上角 */
+body:not(.at-home) .topbar .backbtn, #rail .backbtn{
+  position:static !important; width:100%; justify-content:flex-start;
+  height:38px; border-radius:10px; box-shadow:none; border:1px solid transparent;
+  background:transparent; color:#3b342b; font-size:13.5px; padding:0 10px; gap:4px;
+}
+#rail .backbtn:hover{background:rgba(0,0,0,.08)}
+#rail .backbtn .back-ico{width:17px; height:17px}
+
+/* 功能按钮 */
+#rail .setbtn{position:static !important; width:100%; justify-content:flex-start;
+  height:38px; border-radius:10px; border:1px solid transparent; background:transparent;
+  box-shadow:none; padding:0 10px; gap:8px; color:#3b342b; font-size:13.5px}
+#rail .setbtn:hover{background:rgba(0,0,0,.08)}
+#rail .stdbtn{position:static !important; width:100%; height:34px; border-radius:10px;
+  background:transparent; border:1px solid rgba(0,0,0,.18); font-size:12.5px}
+
+/* 顶栏只剩标题，横条本身淡掉 */
+body:not(.at-home) .topbar{
+  left:176px !important; right:0 !important; width:auto !important;
+  transform:none !important; max-width:none !important;
+  height:52px; background:transparent !important; border:0 !important;
+  box-shadow:none !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important;
+  justify-content:center;
+}
+body:not(.at-home) .topbar .titlewrap{flex:0 1 auto}
+.topbar .title-input{text-align:center}
+
+/* 工具条搬进竖栏，竖着排 */
+#rail .bar{
+  position:static !important; left:auto !important; right:auto !important; bottom:auto !important; top:auto !important;
+  transform:none !important; width:100% !important; max-width:none !important; min-width:0 !important;
+  margin:0 !important; padding:0 !important; background:transparent !important; border:0 !important;
+  box-shadow:none !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important;
+  display:flex !important; flex-direction:column !important; align-items:stretch !important; gap:5px !important;
+}
+#rail .bar .btn{
+  width:100%; height:36px; justify-content:flex-start; padding:0 10px;
+  font-size:12.8px; border-radius:10px; box-shadow:none;
+}
+#rail .bar .btn.ghost{background:transparent}
+#rail .bar .btn.ghost:hover{background:rgba(0,0,0,.09)}
+#rail .bar .addgrp{display:flex; align-items:center; gap:4px}
+#rail .bar .addgrp .btn{flex:1 1 auto; width:auto}
+#rail .bar .count{width:34px; height:28px; font-size:12px}
+#rail .bar .countunit{font-size:11.5px; color:#a99a84}
+#rail .bar .btn.primary{background:#1f1f1f; color:#ffffff; justify-content:center}
+#rail .bar .btn.save{justify-content:flex-start}
+#rail .bar .expwrap{width:100%}
+#rail .bar .expwrap .btn{width:100%}
+#rail .bar .menu{left:100%; right:auto; bottom:0; top:auto; margin-left:8px; width:230px}
+
+@media screen and (max-width:820px){
+  body:not(.at-home) #stage{padding-left:76px}
+  #stage > .rail{width:76px; padding:12px 8px}
+  #rail .bar .btn{justify-content:center; padding:0 4px; font-size:11px}
+  #rail .bar .btn .t{display:none}
+  body:not(.at-home) .topbar{left:76px !important}
+}
+
+/* 竖栏里的操作按钮：一列干净的条目，只有导出是实心 */
+#rail .bar .btn{
+  display:flex !important; align-items:center !important; text-align:left !important;
+  width:100% !important; height:34px !important; justify-content:flex-start !important;
+  padding:0 10px !important; margin:0 !important; font-size:13px !important; font-weight:400 !important;
+  border-radius:9px !important; border:1px solid transparent !important; background:transparent !important;
+  color:#3b342b !important; box-shadow:none !important; letter-spacing:0 !important;
+}
+#rail .bar .btn::before, #rail .bar .btn::after{display:none !important}
+#rail .bar .btn:hover{background:rgba(0,0,0,.09) !important}
+#rail .bar .btn.save{background:rgba(255,255,255,.75) !important; border-color:rgba(0,0,0,.22) !important}
+#rail .bar .btn.save:hover{background:#fff !important}
+#rail .bar .btn.primary{background:#1f1f1f !important; color:#ffffff !important;
+  justify-content:center !important; border-color:transparent !important}
+#rail .bar .btn.primary:hover{background:#3d352a !important}
+#rail .bar .addgrp{justify-content:flex-start !important; background:transparent !important; border:0 !important; padding:0 !important;
+  box-shadow:none !important; display:flex !important; align-items:center !important; gap:6px !important}
+#rail .bar .addgrp .btn{flex:0 0 auto !important; width:auto !important; padding-right:8px !important}
+#rail .bar .count{width:38px !important; height:30px !important; font-size:12px !important;
+  border-radius:8px !important; border:1px solid rgba(0,0,0,.24) !important;
+  background:rgba(255,255,255,.8) !important; text-align:center !important; box-shadow:none !important}
+#rail .bar .countunit{font-size:11.5px !important; color:#a99a84 !important}
+#rail .bar .expwrap{width:100% !important; display:block !important}
+#rail .bar .expwrap .btn{width:100% !important}
+
