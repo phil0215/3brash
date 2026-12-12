@@ -101,6 +101,12 @@ async def main():
         ok("手机竖栏瘦到 52", rail_w <= 56, rail_w)
         slot_h = await pg.evaluate("()=>Math.round(document.querySelector('.slot').getBoundingClientRect().height)")
         ok("手机空槽不超过 130", slot_h <= 130, slot_h)
+        two = await pg.evaluate("""()=>{const it=document.querySelector('.mitem');
+            if(!it) return true;
+            const i=it.querySelector('.mmain > i'), s=it.querySelector('.msnip');
+            if(!i||!s) return true;
+            return Math.abs(i.getBoundingClientRect().top - s.getBoundingClientRect().top) < 6;}""")
+        ok("手机列表第二行合成一行", two)
         await pg.click("#rail .bar .expwrap .btn")
         await pg.wait_for_timeout(400)
         mvis = await pg.evaluate("""()=>{const m=document.querySelector('#rail .bar .menu');const r=m.getBoundingClientRect();
@@ -160,6 +166,7 @@ async def main():
         ok("手机错因库能走到明细", step == "detail", step)
         w = await pg.evaluate("()=>Math.round(document.querySelector('#causePanel .cd-item').getBoundingClientRect().width)")
         ok("手机明细占满宽度", w > 300, w)
+        ok("手机明细有卷名面包屑", "2025年12月亚洲A卷" in await pg.inner_text("#causeDetail"))
         await pg.click("#causeBack")
         await pg.wait_for_timeout(350)
         ok("返回是退一步不是退出", await pg.evaluate("()=>!document.getElementById('causePanel').hidden"))
