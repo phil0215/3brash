@@ -25,7 +25,7 @@
   var ROOT = rootPath().replace(/\/$/, "");
   window.__ROOT = ROOT;
 
-  var BUILD = "2026121334";
+  var BUILD = "2026121335";
   window.__BUILD = BUILD;
 
   try {
@@ -163,6 +163,10 @@ window.__PRINT_CSS = (function () {
     <div class="m2-head">
       <h2 id="m2Title">数学</h2>
       <span id="m2Count"></span>
+      <button class="m2-new" id="m2New" type="button" title="新建一道（Ctrl+N）">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg>
+        <span>新建</span>
+      </button>
     </div>
     <div class="m2-body" id="m2Body"></div>
   </main>
@@ -460,6 +464,14 @@ window.__PRINT_CSS = (function () {
       <button class="p-btn" id="histBtn" type="button">历史版本</button>
     </div>
     <div class="p-tip" id="undoTip">删题、清空都能撤回来，电脑上按 Ctrl+Z 也行。</div>
+  </div>
+
+  <div class="p-sec lk" data-lktab="ops">
+    <div class="p-label">这一页</div>
+    <div class="sync-row">
+      <button class="p-btn" id="opsClear" type="button">清空这道题</button>
+    </div>
+    <div class="p-tip">手机上底栏太挤，清空挪到这里：一样会先问一句，清完还能撤回。</div>
   </div>
 
   <div class="p-sec lk" data-lktab="ops">
