@@ -87,13 +87,32 @@ body:not(.at-home) .topbar .titlewrap{flex:0 1 auto}
 #rail .bar .btn.primary{background:#1f1f1f !important; color:#ffffff !important;
   justify-content:center !important; border-color:transparent !important}
 #rail .bar .btn.primary:hover{background:#3d352a !important}
+/* 152 宽的竖栏里，一行塞不下「＋ 添加」+ 数字框 + 「张」，
+   flex:0 0 auto 会把按钮压到 46px，"添加"两个字竖着叠。
+   桌面改成两行：上面一整行是按钮，下面一行是张数。 */
 #rail .bar .addgrp{justify-content:flex-start !important; background:transparent !important; border:0 !important; padding:0 !important;
-  box-shadow:none !important; display:flex !important; align-items:center !important; gap:6px !important}
-#rail .bar .addgrp .btn{flex:0 0 auto !important; width:auto !important; padding-right:8px !important}
+  box-shadow:none !important; display:grid !important; grid-template-columns:1fr auto !important;
+  align-items:center !important; gap:6px !important; min-width:0 !important}
+#rail .bar .addgrp .btn{grid-column:1 / -1 !important; flex:0 0 auto !important; width:100% !important;
+  padding:0 10px !important; white-space:nowrap !important; justify-content:center !important}
+#rail .bar .addgrp .count{grid-column:1; width:100% !important; max-width:62px !important; min-width:0 !important; justify-self:start !important}
+/* 按钮变宽后 svg 被拉成 100px 大加号，钉死图标尺寸 */
+#rail .bar .addgrp .btn svg{width:14px !important; height:14px !important; flex:0 0 14px !important}
+#rail .bar .addgrp .btn{display:flex !important; align-items:center !important; gap:6px !important}
 #rail .bar .count{width:38px !important; height:30px !important; font-size:12px !important;
   border-radius:8px !important; border:1px solid rgba(0,0,0,.24) !important;
   background:rgba(255,255,255,.8) !important; text-align:center !important; box-shadow:none !important}
 #rail .bar .countunit{font-size:11.5px !important; color:#a99a84 !important}
 #rail .bar .expwrap{width:100% !important; display:block !important}
 #rail .bar .expwrap .btn{width:100% !important}
+
+/* 手机底部是横条，加号、张数、张 一行摆开更省高 */
+@media screen and (max-width:620px){
+  #rail .bar .addgrp{
+    display:flex !important; grid-template-columns:none !important; gap:6px !important; align-items:center !important;
+  }
+  #rail .bar .addgrp .btn{grid-column:auto !important; width:auto !important; flex:0 0 auto !important;
+    padding:0 10px !important; white-space:nowrap !important}
+  #rail .bar .addgrp .count{grid-column:auto !important; width:38px !important}
+}
 
