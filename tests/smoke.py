@@ -205,6 +205,24 @@ async def main():
         await pg.wait_for_timeout(300)
         cp = await pg.evaluate("()=>window.__cp")
         ok("错因库能一键复制", cp.startswith("# 错因库"))
+        # 加卷子：手机上不能弹 prompt（各家内置浏览器会直接吞掉）
+        # 排行模式下左列是藏起来的，先退出来重新进一次
+        await pg.reload(wait_until="networkidle"); await pg.wait_for_timeout(900)
+        await pg.evaluate("()=>window.openCausePanel(true)"); await pg.wait_for_timeout(500)
+        await pg.click("#cpAdd")
+        await pg.wait_for_timeout(350)
+        ok("加卷子是原地输入框", await pg.locator("#cpNew").count() == 1)
+        await pg.fill("#cpNew", "2026年3月国际A卷")
+        await pg.keyboard.press("Enter")
+        await pg.wait_for_timeout(500)
+        left = await pg.inner_text("#causePapers")
+        ok("新卷子进得了左列", "2026年3月国际A卷" in left)
+        await pg.click("#cpAdd"); await pg.wait_for_timeout(300)
+        await pg.fill("#cpNew", "2026年3月国际A卷")
+        await pg.keyboard.press("Enter"); await pg.wait_for_timeout(400)
+        left2 = await pg.inner_text("#causePapers")
+        ok("同一套加两次不会重复", left2.count("2026年3月国际A卷") == 1)
+
         await ctx.close()
 
         # 深色：纸是白的，纸里的字必须是深的
