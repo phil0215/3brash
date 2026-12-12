@@ -8,9 +8,11 @@ body.at-home:has(.m2-empty:not([hidden])) #newBtn.fabplus{
 }
 /* 空态整块往上提一点：原来垂直居中在 900 高里，离标题太远，
    看着像两个不相干的页面拼在一起。 */
-body.at-home .m2-empty{transform:translateY(-9vh)}
+/* 空态块原来靠 transform 往上拽，屏幕一变高就漂；
+   直接给顶部留白，让它在屏幕三分之一偏下的位置站住。 */
+body.at-home .m2-empty{transform:none; padding-top:32vh}
 @media screen and (max-width:620px){
-  body.at-home .m2-empty{transform:translateY(-4vh)}
+  body.at-home .m2-empty{padding-top:34vh}
 }
 
 /* 错因库里"还没记过错因 / 上面搜「…」这样的卷名"这些说明字太淡
