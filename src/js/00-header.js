@@ -16,7 +16,7 @@
       setTimeout(function () { location.reload(); }, 1200);
     } else {
       setTimeout(function () {
-        alert("有个配置文件没加载下来（网络抖动），刷新一下就好。");
+        say("有个配置文件没加载下来（网络抖动），刷新一下就好。");
       }, 300);
     }
     return;
