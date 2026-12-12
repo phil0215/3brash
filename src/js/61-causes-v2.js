@@ -153,13 +153,47 @@
     try { localStorage.setItem(LASTK, JSON.stringify(m)); } catch (e) {}
   }
 
+  /* 搜卷子时按空格分词，"2024 3 亚洲" 这种乱序也能搜到；命中的字眼标出来。 */
+  function qWords(q) { return String(q || "").split(/\s+/).filter(Boolean); }
+  function hitName(s, q) {
+    var ws = qWords(q);
+    if (!ws.length) return true;
+    for (var i = 0; i < ws.length; i++) if (s.indexOf(ws[i]) < 0) return false;
+    return true;
+  }
+  function markName(name, q) {
+    if (!q) return esc2(name);
+    var ws = qWords(q).filter(function (w) { return name.indexOf(w) >= 0; });
+    if (!ws.length) return esc2(name);
+    /* 逐字打命中标记，连着的命中字合并成一段 <mark>，多个词都能标上 */
+    var hit = [], i, k;
+    for (i = 0; i < name.length; i++) hit[i] = false;
+    ws.forEach(function (w) {
+      var at = 0;
+      while ((at = name.indexOf(w, at)) >= 0) {
+        for (k = at; k < at + w.length; k++) hit[k] = true;
+        at += w.length;
+      }
+    });
+    var out = "", seg = "", on = hit[0];
+    for (i = 0; i <= name.length; i++) {
+      if (i === name.length || hit[i] !== on) {
+        out += on ? '<mark class="cp-mark">' + esc2(seg) + "</mark>" : esc2(seg);
+        seg = "";
+        if (i < name.length) on = hit[i];
+      }
+      if (i < name.length) seg += name[i];
+    }
+    return out;
+  }
+
   function renderPapers() {
     var qi = document.getElementById("cpQ");
     var q = (qi && qi.value || "").trim();
     /* 目录里有六十多套卷子，但错因库是"我记过什么"，不是"卷子大全"：
        平常只列记过的，想加新的就在搜索框里打两个字 */
     var all = customPapers().concat(SAT_PAPERS).concat(usedPapers());
-    var list = q ? all.filter(function (s) { return s.indexOf(q) >= 0; }) : usedPapers();
+    var list = q ? all.filter(function (s) { return hitName(s, q); }) : usedPapers();
     if (!list.length) {
       elPapers.innerHTML = '<div class="cc-empty">' +
         (q ? '没搜到「' + esc2(q) + '」<br><span>换个词，或者点最下面的「＋ 加一套卷子」自己写</span>'
@@ -168,6 +202,7 @@
       return;
     }
     var html = "", lastY = "", recent = [];
+    if (q) html += '<div class="cp-hit">' + list.length + " 套</div>";
     if (!q) {
       var lm = lastMap();
       /* 只取"用过且排得进前三"的卷子；下面主列表要跳过它们，否则同一套卷子出现两遍。 */
@@ -193,7 +228,7 @@
       if (y !== lastY) { html += '<div class="cp-year">' + esc2(y === "自己加的" ? y : y + " 年") + "</div>"; lastY = y; }
       var key = "p:" + name, n = paperTimes(key);
       html += '<button class="cp-item' + (key === curPaper ? " on" : "") + '" data-paper="' + esc2(key) + '" type="button">' +
-        "<b>" + esc2(name) + "</b>" + (n ? "<i>" + n + " 题</i>" : "") + "</button>";
+        "<b>" + markName(name, q) + "</b>" + (n ? "<i>" + n + " 题</i>" : "") + "</button>";
     });
     elPapers.innerHTML = html;
   }
