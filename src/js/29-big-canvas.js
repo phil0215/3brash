@@ -350,7 +350,7 @@
     var rlo = layoutOf("read");
 
     return '<section class="sheet sheet-read" data-card="' + cid + '">' + delBtn +
-      '<div class="doc-head">' + headEdit(card) + "</div>" +
+      (window.DOC_HEAD_HTML ? window.DOC_HEAD_HTML(card) : '<div class="doc-head">' + headEdit(card) + "</div>") +
       '<div class="cols">' +
       '<div class="col left">' + colHTML(rlo.left, RB, "read") + "</div>" +
       '<div class="col right">' + colHTML(rlo.right, RB, "read") + "</div>" +
