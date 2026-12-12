@@ -215,7 +215,8 @@
   function itemHtml(it, f) {
     var n = it.pc || (it.data && it.data.cards ? it.data.cards.length : 0);
     var snip = query ? snippetOf(it) : previewOf(it);
-    return '<div class="mitem" data-open="' + esc(it.id) + '">' +
+    return '<div class="mitem" tabindex="0" role="link" data-open="' + esc(it.id) + '"' +
+      ' aria-label="打开 ' + esc(it.title || "未命名") + '">' +
       '<span class="mfolder"><span class="fdot" style="background:' + esc(f.color || "#c98a63") + '"></span></span>' +
       '<div class="mmain"><b>' + hl(it.title || "未命名") + '</b>' +
       '<i>' + day(it.updated) + (n ? " · " + n + " 道" : "") + (query ? " · " + hl(f.name) : "") + '</i>' +
