@@ -247,7 +247,6 @@ html[data-theme="dark"] #rail .backbtn:hover,html[data-theme="dark"] #rail .setb
 html[data-theme="dark"] #rail .bar .btn:hover{background:rgba(255,255,255,.07) !important}
 html[data-theme="dark"] #rail .bar .btn.save{background:#241f18 !important; border-color:#3a332a !important}
 html[data-theme="dark"] #rail .bar .btn.primary{background:#e9e2d6 !important; color:#1a1613 !important}
-html[data-theme="dark"] .doc-sync{background:#241f18 !important; color:#b5ab98 !important}
 html[data-theme="dark"] .side-txt,html[data-theme="dark"] .side-ico{color:#b5ab98 !important}
 html[data-theme="dark"] .side-foot *{color:#9a9080}
 html[data-theme="dark"] .m2-head span{color:#8b8172 !important}
@@ -300,3 +299,28 @@ html[data-theme="dark"] .fm-i:hover{background:rgba(255,255,255,.08) !important}
 html[data-theme="dark"] .fm-lab{color:#7d7466 !important}
 html[data-theme="dark"] .fm-c.on{box-shadow:0 0 0 2px #1e1a15, 0 0 0 3px #6b6154 !important}
 html[data-theme="dark"] .fold-more:hover{background:rgba(255,255,255,.1) !important; color:#e9e2d6 !important}
+
+/* 竖栏按钮：图标和字水平对齐（原来 ＋ 是文本字符，跟别处的 SVG 不是一个字形） */
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:6px}
+.btn svg{width:15px; height:15px; flex:0 0 auto}
+
+/* 文件夹「⋯」菜单：贴着侧栏右内侧开，别骑在分界线上 */
+@media screen and (min-width:821px){
+  .fold-menu{width:172px; min-width:172px}
+}
+
+/* 手机：62px 竖栏里「Desmos」四个字母顶到边，字号得跟着栏缩 */
+@media screen and (max-width:640px){
+  #stage > .rail{font-size:12px}
+  #rail .rail-fn{font-size:12.5px; letter-spacing:0; padding:9px 4px}
+  #rail .rail-fn .rf-a{display:none}
+  #rail .bar .btn{font-size:12px; padding:9px 6px}
+  #rail .backbtn{font-size:12.5px}
+}
+#rail .backbtn{white-space:nowrap}
+@media screen and (max-width:640px){
+  #rail .backbtn{padding:8px 2px; gap:2px; font-size:12.5px}
+  #rail .bar .btn{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%}
+}
+html[data-theme="dark"] .title-input::placeholder{color:rgba(233,226,214,.34)}
+html[data-theme="dark"] .title-input{background:rgba(28,28,30,.78); color:#ece6db}
