@@ -100,3 +100,17 @@ html[data-theme="dark"] #rail .rail-acts .top-act:hover{background:rgba(255,255,
     border-radius:0 14px 14px 0 !important;
   }
 }
+
+/* 阅读模式下那颗「标准」不能跟着一起藏掉——
+   它是评分标准的唯一入口，手机上藏了就等于没有。
+   只藏「排版 / 操作」这两页的入口。 */
+@media screen and (max-width:620px){
+  body.mode-read #rail .rail-mid .rail-fn.rail-fn-std{
+    display:flex !important; justify-content:center !important;
+    height:36px !important; padding:0 !important;
+    border:1px solid rgba(0,0,0,.14); border-radius:9px; margin-top:6px;
+  }
+  html[data-theme="dark"] body.mode-read #rail .rail-mid .rail-fn.rail-fn-std{
+    border-color:rgba(255,255,255,.16);
+  }
+}
