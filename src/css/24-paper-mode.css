@@ -1,0 +1,51 @@
+/* ---------------- 草稿纸（直接在上面写） ---------------- */
+
+.c.is-paper .c-h{flex-wrap:wrap; gap:6px}
+.paper-box{
+  position:relative;
+  min-height:300px;
+  background:#fff;
+  border:1px solid var(--card-line, #e6dcc6);
+  border-radius:8px;
+  overflow:hidden;
+  background-image:repeating-linear-gradient(
+    to bottom,
+    transparent 0 27px,
+    rgba(96,124,168,.16) 27px 28px
+  );
+  background-position:0 6px;
+}
+.paper-box .ink-layer{
+  display:block; position:absolute; inset:0;
+  width:100%; height:100%;
+  pointer-events:auto; cursor:crosshair; touch-action:none;
+  border-radius:8px;
+}
+.c-draft .seg-mini,.c-board .seg-mini{margin-left:auto}
+.c.is-paper .ink-tools{display:inline-flex; margin-left:auto}
+/* 自定义纸色 */
+.custom-color{position:absolute; width:1px; height:1px; opacity:0; pointer-events:none}
+.tpl-custom .tpl-sw{position:relative}
+.tpl-custom .tpl-sw::after{
+  content:""; position:absolute; inset:0;
+  background:conic-gradient(#f66,#fc6,#6c6,#6cf,#96c,#f66);
+  opacity:.55; border-radius:inherit;
+}
+
+/* 在首页时，编辑界面的悬浮控件一律不露面（它们层级比首页高，不藏会浮在首页上） */
+body.at-home .setbtn,
+body.at-home .stdbtn,
+body.at-home .backbtn,
+body.at-home .bar,
+body.at-home #stage > .doc,
+body.at-home #print-root{display:none !important}
+
+/* 首页上把面板打开时，让首页退到面板底下；面板一关就回来 */
+body.panel-open .home{z-index:90}
+
+/* 纯 CSS 兜底：JS 没跑到（脚本挂了/网络慢）时，首页也别露出编辑界面的按钮 */
+body:has(#home:not([hidden])) .setbtn,
+body:has(#home:not([hidden])) .backbtn,
+body:has(#home:not([hidden])) .stdbtn,
+body:has(#home:not([hidden])) .bar{display:none !important}
+
