@@ -77,17 +77,31 @@
   /* 套卷 = 真的 SAT 真题卷（年月 + 地区 + A/B），不是错题本的名字 */
   var SAT_PAPERS = (function () {
     var out = [], months = [12, 11, 10, 9, 8, 6, 5, 3];
+    var regions = ["美国", "国际", "亚洲", "北美"];
     for (var y = 2026; y >= 2023; y--) {
       for (var i = 0; i < months.length; i++) {
-        for (var r = 0; r < 2; r++) {
+        for (var r = 0; r < regions.length; r++) {
           for (var f = 0; f < 2; f++) {
-            out.push(y + "年" + months[i] + "月" + (r ? "国际" : "美国") + (f ? "B卷" : "A卷"));
+            out.push(y + "年" + months[i] + "月" + regions[r] + (f ? "B卷" : "A卷"));
           }
         }
       }
     }
     return out;
   })();
+
+  /* 记过错因的卷子（按最近打开时间倒序，没时间的按名字排） */
+  function usedPapers() {
+    var lm = lastMap();
+    return Object.keys(book)
+      .filter(function (k) { return k.indexOf("p:") === 0; })
+      .map(function (k) { return k.slice(2); })
+      .filter(function (n) { return !!n; })
+      .sort(function (a, b) {
+        var d = (lm[b] || 0) - (lm[a] || 0);
+        return d !== 0 ? d : a < b ? 1 : -1;
+      });
+  }
 
   function customPapers() {
     try { return JSON.parse(localStorage.getItem("cuoti:papers:v1") || "[]") || []; } catch (e) { return []; }
@@ -126,17 +140,54 @@
     if (dirty) save();
   }
 
+  /* 最近打开过哪几套卷子。错因库里 60 多套卷子按年份排，常用的却总在下面，
+     记一下时间戳，顶上单独给三行 */
+  var LASTK = "cuoti:paper-last:v1";
+  function lastMap() {
+    try { return JSON.parse(localStorage.getItem(LASTK) || "{}") || {}; } catch (e) { return {}; }
+  }
+  function touchPaper(name) {
+    if (!name) return;
+    var m = lastMap();
+    m[name] = Date.now();
+    try { localStorage.setItem(LASTK, JSON.stringify(m)); } catch (e) {}
+  }
+
   function renderPapers() {
     var qi = document.getElementById("cpQ");
     var q = (qi && qi.value || "").trim();
-    var list = customPapers().concat(SAT_PAPERS);
-    if (q) list = list.filter(function (s) { return s.indexOf(q) >= 0; });
+    /* 目录里有六十多套卷子，但错因库是"我记过什么"，不是"卷子大全"：
+       平常只列记过的，想加新的就在搜索框里打两个字 */
+    var all = customPapers().concat(SAT_PAPERS).concat(usedPapers());
+    var list = q ? all.filter(function (s) { return s.indexOf(q) >= 0; }) : usedPapers();
     if (!list.length) {
-      elPapers.innerHTML = '<div class="cc-empty">没搜到这套卷子<br><span>点下面的「＋ 加一套卷子」自己写</span></div>';
+      elPapers.innerHTML = '<div class="cc-empty">' +
+        (q ? '没搜到「' + esc2(q) + '」<br><span>换个词，或者点最下面的「＋ 加一套卷子」自己写</span>'
+           : '还没有记过错因<br><span>在上面搜「2025年12月亚洲A卷」这样的卷名，选中就能开始记</span>') +
+        '</div>';
       return;
     }
-    var html = "", lastY = "";
+    var html = "", lastY = "", recent = [];
+    if (!q) {
+      var lm = lastMap();
+      /* 只取"用过且排得进前三"的卷子；下面主列表要跳过它们，否则同一套卷子出现两遍。 */
+      recent = Object.keys(lm)
+        .filter(function (n) { return list.indexOf(n) >= 0 && lm[n]; })
+        .sort(function (a, b) { return (lm[b] || 0) - (lm[a] || 0); })
+        .slice(0, 3);
+      if (recent.length) {
+        html += '<div class="cp-year">最近打开</div>';
+        recent.forEach(function (n) {
+          var key = "p:" + n, cnt = paperTimes(key);
+          html += '<button class="cp-item cp-recent' + (key === curPaper ? " on" : "") +
+            '" data-paper="' + esc2(key) + '" type="button"><b>' + esc2(n) + '</b>' +
+            (cnt ? "<i>" + cnt + " 题</i>" : "") + "</button>";
+        });
+        html += '<div class="cp-sep"></div>';
+      }
+    }
     list.forEach(function (name) {
+      if (recent.indexOf(name) >= 0) return;
       var m = /(\d{4})年/.exec(name);
       var y = m ? m[1] : "自己加的";
       if (y !== lastY) { html += '<div class="cp-year">' + esc2(y === "自己加的" ? y : y + " 年") + "</div>"; lastY = y; }
@@ -147,9 +198,24 @@
     elPapers.innerHTML = html;
   }
 
+  /* 手机上中列、明细列看不到左列，得让人知道自己在哪套卷子里；
+     桌面上三栏并排，左列已经高亮，这条就藏起来。 */
+  function crumb() {
+    var n = String(curPaper || "").replace(/^p:/, "");
+    return n ? '<div class="cc-crumb">' + esc2(n) + '</div>' : "";
+  }
+
   function renderCats() {
-    if (!curPaper) { elCats.innerHTML = '<div class="cc-empty">先选一套卷子</div>'; return; }
-    elCats.innerHTML = TREE.map(function (c) {
+    /* 没选卷子时别只写一句"先选一套"：把六类灰着列出来，
+       人一眼就知道这里能记什么，也知道该往左点 */
+    if (!curPaper) {
+      elCats.innerHTML = TREE.map(function (c) {
+        return '<button class="cc-item off" type="button" disabled>' +
+          '<span>' + esc2(c.k) + '</span></button>';
+      }).join("");
+      return;
+    }
+    elCats.innerHTML = crumb() + TREE.map(function (c) {
       var n = catCount(curPaper, c.k);
       return '<button class="cc-item' + (c.k === curCat ? " on" : "") + '" data-cat="' + esc2(c.k) + '" type="button">' +
         '<span>' + esc2(c.k) + '</span>' + (n ? '<b>' + n + '</b>' : '') + '</button>';
@@ -207,7 +273,7 @@
     if (!curPaper || !curCat) return renderOverview();
     var cat = TREE.filter(function (c) { return c.k === curCat; })[0];
     var b = bag(curPaper);
-    var html = '<div class="cd-head"><b>' + esc2(cat.k) + '</b><span>勾上犯了哪几条，填错了几题，再一条条写当时怎么回事</span></div>';
+    var html = crumb() + '<div class="cd-head"><b>' + esc2(cat.k) + '</b><span>勾上犯了哪几条，填错了几题，再一条条写当时怎么回事</span></div>';
     cat.subs.forEach(function (g) {
       html += '<div class="cd-group"><div class="cd-g">' + esc2(g.g) + '</div>';
       g.items.forEach(function (item) {
@@ -253,7 +319,18 @@
     elDetail.innerHTML = html;
   }
 
-  function openCause() {
+  /* 手机上三栏塞不进 390：改成"套卷 → 错因 → 明细"一步一步走，
+     面板上标个 data-step，CSS 只显示当前那一栏 */
+  function isPhone() { return window.matchMedia("(max-width:700px)").matches; }
+  function setStep(v) {
+    panel.setAttribute("data-step", v);
+    var bk = document.getElementById("causeBack");
+    if (bk) bk.textContent = isPhone() && v !== "paper" ? "\u2039 返回" : "\u2039 首页";
+  }
+  function stepOf() { return panel.getAttribute("data-step") || "paper"; }
+
+  /* 从首页点进来永远从"选卷子"这一屏开始；面板内部返回时才保留上次的进度。 */
+  function openCause(fromHome) {
     load();
     migrateOld();
     ranking = false;
@@ -262,6 +339,7 @@
     document.body.classList.add("no-scroll");
     elTitle.textContent = "错因库";
     renderPapers(); renderCats(); renderDetail();
+    setStep(fromHome === true ? "paper" : (curPaper ? (curCat ? "detail" : "cat") : "paper"));
   }
   function closeCause() {
     panel.hidden = true;
@@ -272,9 +350,12 @@
     var t = e.target.closest("[data-paper]");
     if (!t) return;
     curPaper = t.getAttribute("data-paper");
+    touchPaper(String(curPaper).replace(/^p:/, ""));
+    bag(curPaper);   /* 先建个空袋：不然刚选中的卷子在左列立刻"消失" */
     curCat = null; ranking = false;
     panel.classList.remove("ranking");
     renderPapers(); renderCats(); renderDetail();
+    if (isPhone()) setStep("cat");
   });
   elCats.addEventListener("click", function (e) {
     var t = e.target.closest("[data-cat]");
@@ -282,12 +363,14 @@
     curCat = t.getAttribute("data-cat");
     ranking = false;
     renderCats(); renderDetail();
+    if (isPhone()) setStep("detail");
   });
   elDetail.addEventListener("click", function (e) {
     if (e.target.closest("[data-rank]")) {
       ranking = true;
       panel.classList.add("ranking");
       renderDetail();
+      if (isPhone()) setStep("detail");
       return;
     }
     var box = e.target.closest(".cd-box");
@@ -326,8 +409,12 @@
     }
   });
 
-  var cpQ = document.getElementById("cpQ");
-  if (cpQ) cpQ.addEventListener("input", function () { renderPapers(); });
+  /* 搜索框用委托监听：这个面板的 DOM 在别处被整块重画过，
+     直接绑在节点上的监听会跟着旧节点一起失效。 */
+  document.addEventListener("input", function (e) {
+    var t = e.target;
+    if (t && t.id === "cpQ") renderPapers();
+  }, true);
   var cpAdd = document.getElementById("cpAdd");
   if (cpAdd) cpAdd.addEventListener("click", function () {
     var name = window.prompt("哪一套卷子？写成 2026年3月国际A卷 这样", "");
@@ -336,7 +423,17 @@
     curPaper = "p:" + String(name).trim();
     renderPapers(); renderCats(); renderDetail();
   });
-  document.getElementById("causeBack").addEventListener("click", function () { closeCause(); });
+  document.getElementById("causeBack").addEventListener("click", function (e) {
+    var st = stepOf();
+    if (isPhone() && st !== "paper") {
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (st === "detail") { curCat = null; ranking = false; panel.classList.remove("ranking");
+        renderCats(); renderDetail(); setStep(curPaper ? "cat" : "paper"); }
+      else { curPaper = null; curCat = null; renderPapers(); renderCats(); renderDetail(); setStep("paper"); }
+      return;
+    }
+    closeCause();
+  }, true);
   document.getElementById("causeClose").addEventListener("click", function () { closeCause(); });
   document.getElementById("causeRank").addEventListener("click", function () {
     ranking = !ranking;
