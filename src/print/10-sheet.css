@@ -375,3 +375,12 @@
 .doc .c-h > .t-green{color:#2c2620 !important}
 .doc .c-h > .t-red{color:#9b3a33 !important}
 .doc .c-h > .t-note{color:#6f6759 !important}
+
+/* 出图时输入框顶出了卡片右缘：宽度 100% 加上边框和内边距，
+   在那个容器里没有 box-sizing:border-box 兜着，右侧被裁掉一截。
+   导出的纸是给别人看的，这条不能靠屏幕上的样式碰运气。 */
+.doc .sheet, .doc .sheet *{box-sizing:border-box}
+.doc .sheet input, .doc .sheet textarea{
+  width:100% !important; max-width:100% !important;
+  margin-left:0 !important; margin-right:0 !important;
+}
