@@ -1,0 +1,51 @@
+/* ===================================================================
+   数学卡换版式：草稿/空题压扁，死因+怎么错收小，解法吃满右边
+   =================================================================== */
+body:not(.mode-read) .col.left{flex:0 0 46%}
+
+body:not(.mode-read) .c-draft, body:not(.mode-read) .c-blank{flex:0 0 auto}
+body:not(.mode-read) .c-draft > .c-b, body:not(.mode-read) .c-blank > .c-b{flex:0 0 auto}
+body:not(.mode-read) .c-draft .slot, body:not(.mode-read) .c-blank .slot{flex:0 0 auto; min-height:0; height:118px}
+body:not(.mode-read) .c-draft.is-paper .paper-box{height:240px}
+
+body:not(.mode-read) .c-reason, body:not(.mode-read) .c-wrong{flex:0 0 auto}
+body:not(.mode-read) .c-wrong .mf{min-height:86px}
+body:not(.mode-read) .c-reason .cz2{gap:6px}
+
+body:not(.mode-read) .c-improve{flex:1 1 auto; display:flex; flex-direction:column; min-height:0}
+body:not(.mode-read) .c-improve > .c-b{flex:1 1 auto; display:flex; flex-direction:column; min-height:0}
+body:not(.mode-read) .c-improve .mf{flex:1 1 auto; min-height:96px}
+
+/* 右栏：考点、答案原样，解法把剩下的高度全吃掉 */
+body:not(.mode-read) .col.right .c-sol{flex:1 1 auto; display:flex; flex-direction:column; min-height:0}
+body:not(.mode-read) .col.right .c-sol > .c-b{flex:1 1 auto; min-height:0}
+body:not(.mode-read) .c-sol .c-b.sol-duo{display:flex !important; flex-direction:row !important; align-items:stretch !important}
+body:not(.mode-read) .col.right .c-sol .sol-duo{flex:1 1 auto; min-height:0}
+body:not(.mode-read) .col.right .c-sol .sol-pane{display:flex; flex-direction:column; min-height:0; height:auto}
+body:not(.mode-read) .col.right .c-sol .sol-pane .pane-body{flex:1 1 auto !important; min-height:0 !important}
+body:not(.mode-read) .col.right .c-sol .sol-pane .pane-body .mf,
+body:not(.mode-read) .col.right .c-sol .sol-pane .pane-body .mf-fill{flex:1 1 auto; height:100%; min-height:0}
+body:not(.mode-read) .col.right .c-sol .pane-body{flex:1 1 auto; display:flex; flex-direction:column; min-height:0}
+body:not(.mode-read) .col.right .c-sol .pane-text{flex:1 1 auto; display:flex; flex-direction:column; min-height:0}
+body:not(.mode-read) .col.right .c-sol .pane-text .mf{flex:1 1 auto; min-height:240px}
+body:not(.mode-read) .col.right .c-sol .pane-image .slot{min-height:240px}
+
+/* 侧栏底部那行版权 */
+.side-copy{flex:0 0 auto; width:100%; text-align:left; background:transparent; border:0;
+  padding:6px 10px 10px; font-size:10.5px; color:#b0b0b0; cursor:pointer; letter-spacing:.02em}
+.side-copy:hover{color:#6f6f6f}
+
+/* 关于面板 */
+.about-panel .fp-head{white-space:nowrap}
+.ab-body{flex:1 1 auto; overflow-y:auto; padding:34px 44px 80px; max-width:none}
+.ab-brand{font-size:22px; font-weight:700; letter-spacing:.02em; color:#1f1f1f}
+.ab-sub{font-size:12.5px; color:#9a9a9a; margin:4px 0 26px}
+.ab-body h4{font-size:13px; font-weight:700; color:#1f1f1f; margin:26px 0 8px}
+.ab-body p,.ab-body li{font-size:13.5px; line-height:1.85; color:#444; max-width:660px}
+.ab-body ul{margin:6px 0 0; padding-left:18px}
+.ab-body li{margin:4px 0}
+.ab-foot{margin-top:34px; font-size:11.5px; color:#aaa}
+.ab-body{padding-left:max(44px, calc(50% - 400px)) !important; padding-right:max(44px, calc(50% - 400px)) !important}
+
+/* 路由判定完之前藏住首页，别闪一下 */
+html.routing #home{display:none !important}
