@@ -95,6 +95,8 @@
       var j = items[i];
       var pObj = FIRST + i * 3, cObj = pObj + 1, iObj = pObj + 2;
       var hPt = wPt * j.ch / j.cw;
+      /* 纸跟着内容走：内容多高纸就多高，不留半页空白（用户明确讨厌空铺整页）。
+         代价是纸高不是标准 A4，打印时靠阅读器"适应纸张"。 */
       var body = "q\n" + wPt + " 0 0 " + hPt.toFixed(2) + " 0 0 cm\n/Im0 Do\nQ\n" +
                  textStream(j.lines, wPt, hPt, (typeof EXPORT_W !== "undefined" ? EXPORT_W : 794));
       var cs = body;
@@ -234,7 +236,7 @@
     var url = URL.createObjectURL(blob);
     showSaveSheet({
       title: "PDF 已生成",
-      sub: pages + " 页 · A4 宽 · " + name,
+      sub: pages + " 页 · " + name,
       files: [new File([blob], name, { type: "application/pdf" })],
       urls: [url],
       hint: "在新页面里点「分享」→「存储到文件」"
