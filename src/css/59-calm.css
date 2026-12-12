@@ -1,0 +1,100 @@
+/* ===================================================================
+   收尾那层：把还留着的玻璃、毛边、焦点和滚动条统一成一套
+   =================================================================== */
+.topbar{
+  background:transparent !important;
+  -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+  border-bottom-color:transparent !important;
+  box-shadow:none !important;
+}
+
+/* 键盘走查时能看见自己在哪 */
+:focus{outline:none}
+:focus-visible{outline:2px solid #1f1f1f; outline-offset:2px; border-radius:4px}
+.ask-yes:focus-visible,.p-btn.primary:focus-visible{outline-offset:3px}
+
+/* 滚动条：细一点，别抢戏 */
+*::-webkit-scrollbar{width:10px; height:10px}
+*::-webkit-scrollbar-thumb{
+  background:#d9d9d9; border-radius:8px;
+  border:3px solid transparent; background-clip:content-box;
+}
+*::-webkit-scrollbar-thumb:hover{background:#c2c2c2; background-clip:content-box; border:3px solid transparent}
+*::-webkit-scrollbar-track{background:transparent}
+*::-webkit-scrollbar-corner{background:transparent}
+html[data-theme="dark"] *::-webkit-scrollbar-thumb{background:#3a3a3e; background-clip:content-box}
+
+/* 出错时那条提示 */
+.guard-tip{
+  position:fixed; left:50%; top:14px; transform:translateX(-50%);
+  z-index:2000; display:flex; align-items:center; gap:14px;
+  max-width:min(560px, calc(100vw - 32px));
+  padding:11px 12px 11px 16px;
+  background:#1f1f1f; color:#f2f2f2;
+  border-radius:12px; font-size:13px; line-height:1.6;
+  box-shadow:0 10px 30px rgba(0,0,0,.22);
+}
+.guard-tip button{
+  flex:0 0 auto; border:0; border-radius:8px; padding:5px 11px;
+  background:rgba(255,255,255,.14); color:#fff; font:inherit; font-size:12.5px; cursor:pointer;
+}
+.guard-tip button:hover{background:rgba(255,255,255,.24)}
+
+/* 深色模式下纸永远是白的 —— 纸里的输入框、解法区不许跟着变黑，
+   之前只盖了方框和选项，输入框整条黑底黑字，根本看不见写的是什么 */
+html[data-theme="dark"] .sheet input,
+html[data-theme="dark"] .sheet textarea,
+html[data-theme="dark"] .sheet select{
+  background:#fff !important; color:#1f1f1f !important; border-color:#e6e0d4 !important;
+}
+html[data-theme="dark"] .sheet input::placeholder,
+html[data-theme="dark"] .sheet textarea::placeholder{color:#b6ada0 !important}
+html[data-theme="dark"] .sheet .c-b,
+html[data-theme="dark"] .sheet .slot-empty,
+html[data-theme="dark"] .sheet .pane-body,
+html[data-theme="dark"] .sheet .pane-text,
+html[data-theme="dark"] .sheet .thumbs{background:#fff !important; color:#1f1f1f !important}
+html[data-theme="dark"] .sheet .c-h{color:#3a352d !important}
+html[data-theme="dark"] .sheet .c-h i,
+html[data-theme="dark"] .sheet .c-h span{color:#8a8377 !important}
+
+/* 填空区（.mf）和笔迹工具条，深色下也回到纸上那种浅色 */
+html[data-theme="dark"] .sheet .mf{background:#fff !important; color:#1f1f1f !important}
+html[data-theme="dark"] .sheet .mf:empty::before{color:#b6ada0}
+html[data-theme="dark"] .sheet .ink-tools{background:rgba(255,255,255,.97) !important; color:#4a4336 !important; border-color:#e6dcc9 !important}
+html[data-theme="dark"] .sheet .cd-ink{background:#fff !important; color:#4a4336 !important; border-color:#e6dcc9 !important}
+html[data-theme="dark"] .sheet .cd-ink.on{background:#1f1f1f !important; color:#fff !important; border-color:#1f1f1f !important}
+html[data-theme="dark"] .sheet .ink-done{background:#1f1f1f !important; color:#fff !important; border-color:#1f1f1f !important}
+html[data-theme="dark"] .sheet .ink-btn{background:#fbf7ee !important; color:#4a4336 !important; border-color:#e4dac6 !important}
+
+/* 深色模式左边那条栏不能还是白的，一条白一条黑像两半拼的 */
+html[data-theme="dark"] #stage > .rail{
+  background:#141414 !important; border-right-color:#242424 !important;
+}
+html[data-theme="dark"] #stage > .rail #backBtn,
+html[data-theme="dark"] #stage > .rail .rail-mid .btn,
+html[data-theme="dark"] #stage > .rail .bar .btn.ghost,
+html[data-theme="dark"] #stage > .rail .countunit,
+html[data-theme="dark"] #stage > .rail .count{
+  color:#cfcabf !important; border-color:#2c2c2c !important; background:transparent !important;
+}
+html[data-theme="dark"] #stage > .rail .bar .btn.ghost:hover,
+html[data-theme="dark"] #stage > .rail #backBtn:hover{background:#1d1d1d !important; color:#fff !important}
+html[data-theme="dark"] #stage > .rail .bar .btn.save{
+  background:#1d1d1d !important; color:#e8e3d9 !important; border-color:#2c2c2c !important;
+}
+html[data-theme="dark"] #stage > .rail .bar .btn.primary{
+  background:#e8e3d9 !important; color:#151515 !important; border-color:#e8e3d9 !important;
+}
+html[data-theme="dark"] #stage > .rail .count{background:#1a1a1a !important; color:#e6e1d8 !important}
+
+html[data-theme="dark"] #stage > .rail #setBtn,
+html[data-theme="dark"] #stage > .rail #stdBtn{
+  color:#cfcabf !important; background:transparent !important;
+  border-color:transparent !important; box-shadow:none !important;
+}
+html[data-theme="dark"] #stage > .rail #setBtn:hover,
+html[data-theme="dark"] #stage > .rail #stdBtn:hover{background:#1d1d1d !important; color:#fff !important}
+html[data-theme="dark"] #stage > .rail #backBtn{
+  border:0 !important; box-shadow:none !important; background:transparent !important;
+}
