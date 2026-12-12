@@ -1,0 +1,74 @@
+/* ===================================================================
+   编辑页竖栏：176 → 88。
+
+   一棵柱子占了屏宽的八分之一，里面全是靠左对齐的中文——剩下的右半边
+   一直是空的。Notability / GoodNotes 的工具栏都不会比这更宽。
+
+   88 宽放不下"图标 + 文字"并排，所以整条变成纵向一列，字降到 11.5，
+   全部居中。名字都没删，只是不再横着铺开。
+   =================================================================== */
+
+/* 只在宽屏换 88；手机上本来就是 52 的瘦栏，不能跟着改。 */
+@media screen and (min-width:821px){
+  body:not(.at-home) #stage{padding-left:88px}
+  body:not(.at-home) #stage > .rail{
+    width:88px; padding:10px 7px 10px; gap:0;
+  }
+  body:not(.at-home) .topbar{left:88px !important}
+  .sheet{max-width:calc(100vw - 88px - 56px)}
+  @media screen and (max-width:900px){ .sheet{max-width:calc(100vw - 88px - 28px)} }
+
+  /* 顶部返回 */
+  #rail .backbtn{height:32px; padding:0 7px; gap:3px; font-size:11.5px; border-radius:8px}
+  #rail .backbtn .back-ico{width:15px; height:15px}
+
+  /* 三段：外观 / 排版 / 操作 */
+  body:not(.at-home) #stage > .rail .rail-mid{margin-top:12px; padding-top:8px}
+  #stage > .rail .rail-fn{
+    height:30px; font-size:11.5px; border-radius:7px; width:100%;
+    justify-content:center !important; text-align:center; padding:0 4px;
+  }
+  #rail .rail-fn.on::before{width:2px; left:-3px}
+
+  /* 回收站 / 设置 两颗 */
+  #rail .rail-acts{gap:5px}
+  #rail .rail-acts .btn{width:30px; height:30px; border-radius:8px}
+  #rail .rail-ops{padding-bottom:6px}
+
+  /* 底部一排：全部 73 宽、纵向。
+     51-rail / 08-menus / 35-slot-size / 61-final 里都写过 .bar .btn 和 .count
+     的高度，光靠后置压不住，这里用 #stage > .rail 前缀锁死。 */
+  #stage > .rail .bar{display:flex !important; flex-direction:column !important; gap:3px !important; width:100% !important; padding:0 !important}
+  #stage > .rail .bar .btn{width:100% !important; height:28px !important; min-height:28px !important; font-size:11.5px !important; justify-content:center !important; padding:0 4px !important; border-radius:7px !important; margin:0 !important; flex:0 0 auto !important}
+
+  #stage > .rail .bar .addgrp{position:relative; display:flex !important; flex-direction:column !important; gap:3px !important; align-items:stretch !important; width:100% !important}
+  #stage > .rail .bar .addgrp .btn{
+    width:100% !important; flex:0 0 auto !important; height:28px !important; min-height:28px !important;
+    justify-content:center !important; padding:0 !important; font-size:11.5px !important;
+  }
+  #stage > .rail .bar .addgrp .btn svg{width:13px; height:13px; margin-right:5px; flex:0 0 auto}
+
+  /* 「1 张」：73 宽刚好把单位收进框里 */
+  #stage > .rail .bar .count{
+    width:74px !important; max-width:74px !important; flex:0 0 74px !important; height:26px !important; min-height:26px !important; margin:0 !important;
+    padding:0 16px 0 0 !important; text-align:center !important; box-sizing:border-box !important;
+    font-size:12px !important; border-radius:7px !important; flex:0 0 auto !important;
+  }
+  #stage > .rail .bar .countunit{
+    position:absolute; right:6px; bottom:5px;
+    font-size:9.5px; line-height:1; color:#a89a86; pointer-events:none;
+  }
+  html[data-theme="dark"] #stage > .rail .bar .countunit{color:#8a8172}
+
+  /* 导入 / Desmos 在 73 里并排只剩各 34，改上下两行 */
+  #stage > .rail .bar .bar-tools{display:flex !important; flex-direction:column !important; gap:3px !important; width:100% !important}
+  #stage > .rail .bar .bar-tools .btn{width:100% !important; flex:0 0 auto !important; height:28px !important; font-size:11.5px !important}
+
+  /* 保存 / 导出 */
+  #stage > .rail .bar .bar-sep{margin:3px 3px 1px !important}
+  #stage > .rail .bar #saveBtn{height:30px !important; min-height:30px !important; border-radius:8px !important; font-size:12px !important; margin-top:0 !important}
+  #stage > .rail .bar .expwrap{width:100% !important; margin:0 !important; padding:0 !important}
+  #stage > .rail .bar .expwrap .btn{width:100% !important; height:30px !important; min-height:30px !important; border-radius:8px !important; font-size:12px !important; padding:0 !important}
+
+  html[data-theme="dark"] #stage > .rail .bar .count{background:#221e18 !important; border-color:rgba(255,255,255,.14) !important; color:#efe7d8 !important}
+}
