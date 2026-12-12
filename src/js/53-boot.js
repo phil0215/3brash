@@ -113,14 +113,36 @@
     lockBody(false);
     newEntry(m);                       /* 直接进编辑页 */
     if (state) {
-      state.paper = paper;
+      /* 面板上挑过卷子就按结构化那份走，没挑就照手写那行字 */
+      var D = window.NP_DOC;
+      if (D && D.srcType) {
+        state.srcType = D.srcType;
+        state.year = D.year || "";
+        state.month = D.month || "";
+        state.paper = D.paper || "";
+        state.unitNo = D.unitNo || "";
+        state.topic = D.topic || "";
+        state.skill = D.skill || "";
+        state.level = D.level || "";
+      } else {
+        state.paper = paper;
+      }
       state.paperColor = color;
+      /* 新卡是照 state 拍的一份快照，拍完得把刚设的这身信息补回去 */
+      try {
+        if (state.cards && state.cards[0] && window.DOC_META) {
+          state.cards[0].doc = window.DOC_META.docOf(state);
+        }
+      } catch (e0) {}
     }
+    window.NP_DOC = null;
     if (titleInput) {
       titleInput.value = name;
       try { titleInput.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {}
     }
     try { persist(); } catch (e) {}
+    /* 表头是照 state 画的，改完得重画一遍，不然新卡顶上还是空的 */
+    try { if (typeof renderAll === "function") renderAll(); } catch (eR) {}
     try {
       var cf = localStorage.getItem("cuoti:cur-folder") || m;
       var ent = entryOf(CURID);
@@ -171,7 +193,7 @@
     document.addEventListener("mousedown", function (ev) {
       if (newPanel.hidden) return;
       if (newPanel.contains(ev.target)) return;
-      if (ev.target.closest && ev.target.closest("#newBtn")) return;
+      if (ev.target.closest && (ev.target.closest("#newBtn") || ev.target.closest(".pp-pop"))) return;
       closeNew();
     }, true);
   }
