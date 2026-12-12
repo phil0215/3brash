@@ -197,7 +197,7 @@ html[data-theme="dark"] .fitem{color:#cdc4b4}
 html[data-theme="dark"] .fitem:hover,html[data-theme="dark"] .side-row:hover,
 html[data-theme="dark"] .side-add:hover,html[data-theme="dark"] .side-ico:hover,
 html[data-theme="dark"] .side-txt:hover{background:var(--dk-hover)}
-html[data-theme="dark"] .fitem.on{background:rgba(232,169,127,.13); color:#e8a97f}
+html[data-theme="dark"] .fitem.on{background:rgba(255,255,255,.07); color:#f0efe9}
 html[data-theme="dark"] .side-row{color:var(--dk-fg2)}
 html[data-theme="dark"] .side-row i{color:var(--dk-muted)}
 html[data-theme="dark"] .side-row i.has,html[data-theme="dark"] .side-add:hover,
@@ -236,7 +236,7 @@ html[data-theme="dark"] .side-words b{color:#e9e2d6 !important}
 html[data-theme="dark"] .side-words i,html[data-theme="dark"] .side-lab,html[data-theme="dark"] .fitem i{color:#8b8172 !important}
 html[data-theme="dark"] .fitem{color:#cdc4b4 !important}
 html[data-theme="dark"] .fitem:hover{background:rgba(255,255,255,.06) !important}
-html[data-theme="dark"] .fitem.on{background:rgba(232,169,127,.13) !important; color:#e8a97f !important}
+html[data-theme="dark"] .fitem.on{background:rgba(255,255,255,.07) !important; color:#f0efe9 !important}
 html[data-theme="dark"] .side-row{color:#b5ab98 !important}
 html[data-theme="dark"] .side-row:hover,html[data-theme="dark"] .side-add:hover,
 html[data-theme="dark"] .side-ico:hover,html[data-theme="dark"] .side-txt:hover{background:rgba(255,255,255,.06) !important}
@@ -466,3 +466,15 @@ body:not(.mode-read) .col.left > .c-improve .mf{flex:1 1 auto}
   body:not(.at-home){padding-bottom:20px}
   #pages{padding-bottom:20px}
 }
+
+/* 遮罩统一：原来是一层暖褐色再加一点毛玻璃，整屏糊成一片，很「AI 味」。
+   改成中性的淡淡一层黑——像纸被压暗，不像被磨砂玻璃盖住 */
+[class$="-mask"], .mask{
+  background:rgba(0,0,0,.24) !important;
+  -webkit-backdrop-filter:none !important;
+          backdrop-filter:none !important;
+}
+html[data-theme="dark"] [class$="-mask"], html[data-theme="dark"] .mask{background:rgba(0,0,0,.48) !important}
+
+/* 面板一开，右下角那个黑色「＋」还在边上露半个圆，像没关干净 */
+body.panel-open .home-fab{display:none !important}
