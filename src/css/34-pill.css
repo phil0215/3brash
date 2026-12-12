@@ -1,0 +1,70 @@
+/* ===== 卡片顶上那排「题目 / 年数 / 月份 / 卷型」：从下拉下划线改成胶囊 =====
+   只在屏幕上有底色，打印还是原来的纯文字（print.css 那边不动） */
+@media screen{
+  .doc-head{
+    gap:8px; align-items:center; flex-wrap:wrap;
+    margin-bottom:16px; padding-bottom:14px;
+    border-bottom:1px dashed rgba(120,100,60,.18);
+    font-size:13px;
+  }
+  .doc-head .doc-f{
+    display:inline-flex; align-items:center; gap:6px;
+    height:34px; padding:0 11px;
+    background:#fbf7ee; border:1px solid #eae0cd; border-radius:8px;
+    transition:border-color .12s ease, background .12s ease;
+  }
+  .doc-head .doc-f:hover{border-color:#d9cbb0; background:#fdfaf3}
+  .doc-head .doc-f:focus-within{border-color:#c9a97a; background:#fff}
+  .doc-head .doc-k{font-size:12px; font-weight:500; color:#8b8172; letter-spacing:.02em}
+  .doc-head .doc-sel{
+    border:0; background-color:transparent; color:#1f1f1f;
+    font-size:14px; font-weight:600; padding:0 15px 0 1px;
+    background-position:calc(100% - 6px) 56%, calc(100% - 2px) 56%;
+  }
+  .doc-head .doc-v{
+    border-bottom:0; padding:0; min-width:0;
+    font-size:14px; font-weight:600; color:#1f1f1f;
+  }
+  body.split-narrow .doc-head{gap:6px}
+}
+/* 深色下这张纸还是白的，所以表头胶囊不跟着变黑 */
+
+/* 仓库面板跟错因库一个规格：标题一行、页签一行、空状态同一套 */
+.lib-panel{width:min(1080px,96vw)}
+.lib-panel .lib-head{padding:12px 18px 8px; align-items:center}
+.lib-panel .cz-tabs{margin:0; padding:0 18px 10px; background:transparent; top:auto}
+.lib-panel .lib-list{padding:0 18px 18px; max-height:none}
+.lib-panel .cz-empty{padding:34px 10px 30px}
+.lib-panel .lib-head .lib-x{margin-left:auto}
+
+/* 面板开着的时候，底下的提示条别浮在面板上挡内容 */
+body:has(.panel:not([hidden])) .toast{z-index:120}
+/* 手机上四个胶囊两两均分，别一宽一窄 */
+@media screen and (max-width:720px){
+  .doc-head{gap:6px}
+  .doc-head .doc-f{flex:0 0 calc(50% - 3px); min-width:0; justify-content:space-between}
+  .doc-head .doc-sel{min-width:0; max-width:none}
+  .doc-head .doc-v{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+}
+
+/* 答案格原来是「标签在左、框在右」的一条，跟别的格子两种结构，看着像拼的。
+   现在统一成「标题在上、框在下」，八个格子一个模子。 */
+.c-answer{display:block; padding:10px 12px 12px}
+.c-answer .c-h{margin:0 0 7px; color:var(--blue)}
+.c-answer .c-b{flex:none; min-width:0}
+.c-answer .mf{min-height:0}
+
+/* 顶上那块原来是三个各自毛玻璃的浮件，卡片滚上去从缝里穿过去，看着脏。
+   给它们垫一条同底色的整条，滚过去就干净了。 */
+#stage::before{
+  content:""; position:fixed; left:0; right:0; top:0; height:66px; z-index:66;
+  background:var(--bg, #faf8f3);
+  border-bottom:1px solid rgba(120,100,60,.07);
+  pointer-events:none;
+}
+html[data-theme="dark"] #stage::before{background:var(--bg, #141416); border-bottom-color:rgba(255,255,255,.06)}
+body:has(#home:not([hidden])) #stage::before{display:none}
+@media screen and (max-width:820px){
+  #stage::before{height:56px}
+}
+
