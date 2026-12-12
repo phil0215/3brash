@@ -2,7 +2,10 @@
   /* 功能面板分三页：外观 / 排版 / 操作。原来八段一路排下来，得滚半屏才看得见字体 */
   function lookTab(v) {
     var tabs = document.getElementById("lkTabs");
-    if (!tabs || !v) return;
+    if (!tabs) return;
+    /* 只要三页里的一页；传进来的值不认识就退回"外观"，
+       否则 data-lktab 变成别的词，三块全被 display:none 吃掉，面板开出来是空的 */
+    if (v !== "look" && v !== "layout" && v !== "ops") v = "look";
     lookPanel.setAttribute("data-lktab", v);
     Array.prototype.forEach.call(tabs.querySelectorAll("button[data-lktab]"), function (b) {
       var on = b.getAttribute("data-lktab") === v;
