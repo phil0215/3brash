@@ -29,6 +29,7 @@
   width:372px !important;
   max-width:calc(100vw - 200px) !important;
   max-height:calc(100vh - 28px) !important;
+  max-height:calc(100dvh - 28px) !important;
   overflow-y:auto;
   margin:0;
   border-radius:14px;
@@ -144,7 +145,9 @@ html[data-theme="dark"] .mitem .msnip{color:#8a857c}
 #lookPanel.pop .p-sec:last-child{padding-bottom:14px}
 
 /* ---------- 回收站预览 ---------- */
-.trprev-panel{width:min(760px, calc(100vw - 40px)) !important; max-height:min(760px, calc(100vh - 60px)) !important;
+.trprev-panel{width:min(760px, calc(100vw - 40px)) !important;
+  max-height:min(760px, calc(100vh - 60px)) !important;
+  max-height:min(760px, calc(100dvh - 60px)) !important;
   display:flex; flex-direction:column}
 .trprev-meta{padding:0 22px 10px; font-size:12.5px; color:#9a9a9a; flex:0 0 auto}
 .trprev-body{flex:1 1 auto; overflow-y:auto; padding:0 22px 12px}
@@ -290,6 +293,7 @@ html[data-theme="dark"] .new-panel .np-right{background:#1b1712 !important}
 html[data-theme="dark"] .new-panel .np-left{background:#1b1712 !important; border-right-color:rgba(255,255,255,.08) !important}
 /* 面板高度跟着内容走：原来死钉 740，底下空出一大片 */
 .panel.full-panel.new-panel{height:auto !important; max-height:min(700px,calc(100vh - 48px)) !important}
+.panel.full-panel.new-panel{height:auto !important; max-height:min(700px,calc(100dvh - 48px)) !important}
 html[data-theme="dark"] .new-panel .fp-head{background:#1b1712 !important; border-bottom-color:rgba(255,255,255,.08) !important}
 html[data-theme="dark"] .new-panel .fp-head h3{color:#e9e2d6 !important}
 html[data-theme="dark"] .new-panel .fp-x{color:#8b8172 !important}
