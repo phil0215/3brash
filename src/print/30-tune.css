@@ -1,0 +1,188 @@
+/* ---------- 数学：解法两块（打字 + 贴图） ---------- */
+.doc .sol-stack{display:flex; flex-direction:column; gap:2mm}
+.doc .sol-stack .imgs{position:static; display:flex; padding:1mm 0}
+.doc .sol-stack .imgs img{max-height:58mm; max-width:100%}
+
+/* ---------- 分式 ---------- */
+.doc .frac{
+  display:inline-flex; flex-direction:column; justify-content:center;
+  vertical-align:middle; text-align:center; margin:0 .16em; line-height:.55;
+  font-size:.95em;
+}
+.doc .frac > .num{padding:0 .2em .1em}
+.doc .frac > .den{border-top:0.3mm solid currentColor; padding:.1em .2em 0}
+
+
+/* ---------- 数学：解法两栏 ---------- */
+.doc .sol-duo-print{display:flex; gap:4mm; align-items:flex-start}
+.doc .sol-duo-print .sol-cell{flex:1 1 0; min-width:0}
+.doc .sol-duo-print .sol-cell + .sol-cell{border-left:0.3mm solid #e3d6bc; padding-left:4mm}
+
+
+/* ---------- 导出：两栏都被平均撑满，页底不留一条空白 ---------- */
+.doc.fit .sheet{height:100%; display:flex; flex-direction:column}
+.doc.fit .cols{flex:1 1 auto; align-items:stretch}
+.doc.fit .col{min-height:0; display:flex; flex-direction:column; justify-content:flex-start}
+.doc.fit .col .c{flex:0 0 auto; display:flex; flex-direction:column; min-height:0}
+.doc.fit .col .c-draft,
+.doc.fit .col .c-blank,
+.doc.fit .col .c-sol{flex:0 0 auto}
+.doc.fit .col .c:last-child:not(.c-draft):not(.c-blank){flex:1 1 auto}
+.doc.fit .col .c > .c-b{flex:1; min-height:0}
+.doc.fit .col .c-b:has(.imgs){display:flex; align-items:flex-start; justify-content:flex-start}
+.doc.fit .col .c-answer{flex-direction:row; align-items:center; gap:3mm}
+.doc.fit .col .c-answer > .val-box{flex:1 1 auto; min-width:0}
+.doc.fit .col .c-sol .c-b > .sol-duo-print{flex:1; align-items:stretch}
+.doc.fit .sol-duo-print .sol-cell{display:flex; flex-direction:column; justify-content:center; height:100%}
+.doc.fit .sol-duo-print .sol-cell > *{width:100%; max-width:100%}
+
+/* 阅读：右栏六格平均撑满 */
+.doc.fit.doc-read .col.right .c{flex:1 1 auto; display:flex; flex-direction:column}
+.doc.fit.doc-read .col.right .c > .c-b{flex:1; display:flex; flex-direction:column}
+.doc.fit.doc-read .col.right .c .val-box{flex:1}
+
+/* ---------- 数学：死因那格别挤成一团 ---------- */
+.doc .col.right .c-reason > .c-b{display:block}
+.doc .c-reason .checks{grid-template-columns:1fr 1fr; gap:1.2mm 3mm}
+.doc .c-reason .ck{font-size:8pt; line-height:1.25; white-space:nowrap}
+.doc .c-reason .other{margin-top:1.4mm; font-size:8.5pt}
+
+/* 答案框要撑开整行 */
+.doc.natural .col.right .c-answer .val-box{flex:1 1 auto; min-width:0}
+
+/* 阅读：右栏六格平均撑满（只认右栏，别把左边贴图卡拉高） */
+
+/* 手写笔迹叠在解法上 */
+
+.doc .sol-cell .ink-img{
+  position:absolute; left:0; top:50%; width:100%; height:auto;
+  max-height:96%; transform:translateY(-50%);
+  object-fit:contain; object-position:center center;
+  pointer-events:none;
+}
+.doc .sol-cell.ink-host{position:relative; min-height:43mm; min-width:0; justify-content:flex-start}
+.doc .sol-cell.ink-host .val-box{flex:0 0 auto; align-self:stretch; width:auto; box-sizing:border-box; overflow:hidden}
+
+/* ---------- 整页导出：右列让「解法」吃掉剩余高度，答案永远贴底 ---------- */
+.doc:not(.natural) .sheet{height:274mm}
+.doc:not(.natural) .cols{align-items:stretch; min-height:0}
+.doc:not(.natural) .col{min-height:0}
+.doc:not(.natural) .col.right .c.c-sol{flex:1 1 0; min-height:40mm}
+.doc:not(.natural) .col.right .c.c-answer{flex:0 0 auto; margin-top:auto}
+
+/* 图片靠上、输入框撑满，别在格子里吊在中间 */
+.doc:not(.natural) .c-b:has(.imgs){display:flex; align-items:flex-start; justify-content:flex-start}
+.doc:not(.natural) .imgs{position:static; align-items:flex-start; justify-content:center; width:100%}
+.doc:not(.natural) .c-sol .c-b{display:flex; flex-direction:column}
+.doc:not(.natural) .c-sol .sol-duo-print{flex:1; align-items:stretch; display:flex}
+.doc:not(.natural) .c-sol .sol-cell{display:flex; flex-direction:column}
+.doc:not(.natural) .c-sol .sol-cell > .val-box,
+.doc:not(.natural) .c-sol .sol-stack{flex:1; min-height:0}
+
+/* 考点是单行值，撑满整条，空的时候也是一条待填的线，不是个小方块 */
+.doc .c-point .c-b{display:block}
+.doc .c-point .val-box{width:100%; min-height:8.5mm}
+
+/* 图片槽上的手写：导出时叠在图上 */
+.doc .imgs{position:relative}
+.doc .imgs.pens{display:block}
+.doc .imgs.pens img{width:100%; height:auto; max-height:none}
+.doc .imgs.pens img + img{margin-top:2mm}
+.doc .imgs .ink-img{
+  position:absolute; inset:0; width:100%; height:100%;
+  object-fit:fill; pointer-events:none;
+  background:transparent; border:0; border-radius:0;
+}
+
+/* 草稿纸上的手写，导出时整块按比例放进去 */
+.doc .paper-print{position:relative; width:100%; height:100%; min-height:38mm; display:flex; align-items:flex-start; justify-content:center; border:0.3mm solid #e0ddd5; border-radius:2mm; overflow:hidden; background-color:#fff; background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 6.4mm,#e6e3da 6.4mm,#e6e3da 6.6mm); background-position:0 1.6mm}
+.doc .paper-print img{display:block; width:100%; height:auto; max-width:100%; max-height:none}
+
+/* 屏幕上标题是墨色 + 小色点，纸上也得这么印，不然导出跟看到的不一样 */
+.doc .c-h > .t-orange,
+.doc .c-h > .t-red,
+.doc .c-h > .t-purple,
+.doc .c-h > .t-blue,
+.doc .c-h > .t-green{
+  color:#1c1a16;
+  font-weight:700;
+  display:inline-flex;
+  align-items:center;
+}
+.doc .c-h > .t-orange::before,
+.doc .c-h > .t-red::before,
+.doc .c-h > .t-purple::before,
+.doc .c-h > .t-blue::before,
+.doc .c-h > .t-green::before{
+  content:"";
+  flex:0 0 auto;
+  width:1.8mm; height:1.8mm;
+  border-radius:.5mm;
+  margin-right:1.6mm;
+}
+/* 小色点也跟屏幕统一：暖灰一枚，只有死因/错误选项是红的 */
+.doc .c-h > .t-orange::before,
+.doc .c-h > .t-purple::before,
+.doc .c-h > .t-blue::before,
+.doc .c-h > .t-green::before{background:#c0b29a}
+.doc .c-h > .t-red::before{background:#c86058}
+
+.doc .c-h > .t-ink{color:#1c1a16; font-weight:700; display:inline-flex; align-items:center}
+.doc .c-h > .t-ink::before{
+  content:""; flex:0 0 auto; width:1.8mm; height:1.8mm; border-radius:.5mm;
+  margin-right:1.6mm; background:#8a8378;
+}
+
+
+/* ============================================================
+   按屏幕比例出纸。
+   以前左列的空题、右列的「如何改进 / COD / 翻译…」都被 flex:1 拿去分
+   A4 的剩余高度，于是同一块内容在屏幕上矮、在纸上高，纸还常常写不满。
+   这里把每个块的高度按屏幕上的比例定死（mm），纸高跟着内容走，
+   导出就是屏幕上看到的那张纸，不再是一张被拉长的 A4。
+   ============================================================ */
+.doc .sheet{min-height:0}
+
+/* 数学 */
+.doc .col.left .c-draft{flex:0 0 auto; height:52mm; overflow:hidden}
+.doc .col.left .c-blank{flex:0 0 auto; height:50mm; overflow:hidden}
+.doc .col.left .c-wrong{flex:0 0 auto}
+.doc .col.right .c-point{flex:0 0 auto}
+.doc .col.right .c-reason{flex:0 0 auto}
+.doc .col.right .c-answer{flex:0 0 auto}
+
+/* 两块共用的：解法、改进 */
+.doc .col.left .c-sol,
+.doc .col.right .c-sol{flex:0 0 auto; height:48mm; overflow:hidden}
+.doc .col.right .c-improve{flex:0 0 auto; height:22mm; overflow:hidden}
+
+/* 阅读右侧那几条 */
+.doc .col.right .c-cod,
+.doc .col.right .c-trans,
+.doc .col.right .c-right,
+.doc .col.right .c-wrongopt,
+.doc .col.right .c-vocab{flex:0 0 auto; height:20mm; overflow:hidden}
+
+/* 阅读左侧：原题更高一点 */
+.doc .col.left .c-board{flex:0 0 auto; height:60mm; overflow:hidden}
+
+/* 真正的病根在这两条：.sheet 被写死 274mm，「解法」被 flex:1 拿去分剩余高度，
+   所以不管内容多少，纸永远是整张 A4、块永远被拉长。 */
+.doc:not(.natural) .sheet{height:auto; min-height:0}
+/* 左列贴了长条错题图时，右列不该在下面留一大片白。
+   解法块改成"至少 48mm，有多余高度就自己长"，两边齐平。 */
+.doc:not(.natural) .col.right .c.c-sol{flex:1 1 auto; height:auto; min-height:48mm; overflow:hidden}
+
+/* 纸变矮之后，贴的图按原比例缩在框中间，四周一圈白。
+   单图就当封面用，铺满框、顶部对齐，跟屏幕上看到的一样。 */
+.doc .imgs:not(.multi) img{
+  width:100%; height:auto; max-height:none;
+  object-fit:contain; object-position:top center;
+  border-radius:1mm;
+}
+
+/* 错题图是竖的，塞进固定的矮框里要么裁掉大半、要么缩成一条。
+   纸上的空题框改成跟图走：宽度铺满，高度随图，题目完整可见。 */
+.doc:not(.natural) .col.left .c-blank{height:auto !important; min-height:50mm; overflow:visible}
+.doc:not(.natural) .col.left .c-blank > .c-b{min-height:0}
+
