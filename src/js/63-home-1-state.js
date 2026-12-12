@@ -106,6 +106,7 @@
   }
 
   function renderMain() {
+    document.body.classList.toggle("home-query", !!query);
     var folders = loadFolders();
     var f = folders.filter(function (x) { return x.id === cur; })[0] || folders[0];
     if (!f) return;
@@ -198,9 +199,19 @@
     return f ? f.name : "";
   }
 
+  /* 不搜索时也给一行"这题写了什么"：保存时算好的 peek 优先，
+     没 peek（老数据）就退回题源，别让第二行空着。 */
+  function previewOf(it) {
+    if (it.peek) return it.peek;
+    if (window.CUOTI_PEEK && it.data) {
+      try { var p = window.CUOTI_PEEK(it.data); if (p) return p; } catch (e) {}
+    }
+    return it.tag || "";
+  }
+
   function itemHtml(it, f) {
     var n = it.pc || (it.data && it.data.cards ? it.data.cards.length : 0);
-    var snip = query ? snippetOf(it) : "";
+    var snip = query ? snippetOf(it) : previewOf(it);
     return '<div class="mitem" data-open="' + esc(it.id) + '">' +
       '<span class="mfolder"><span class="fdot" style="background:' + esc(f.color || "#c98a63") + '"></span></span>' +
       '<div class="mmain"><b>' + hl(it.title || "未命名") + '</b>' +
