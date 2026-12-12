@@ -20,3 +20,19 @@ html[data-theme="dark"] .mitem:hover .mthumb{border-color:rgba(255,255,255,.26)}
   .mitem{align-items:flex-start}
   .mitem .mmain b{line-height:1.35}
 }
+
+/* ------------------------------------------------------------------
+   ------------------------------------------------------------------ */
+.mthumb-blank{
+  background-color:#fff;
+  background-image:repeating-linear-gradient(to bottom,
+    rgba(31,31,31,.075) 0 1px, transparent 1px 8px);
+  background-size:calc(100% - 18px) 22px;
+  background-position:center 11px;
+  background-repeat:no-repeat;
+}
+html[data-theme="dark"] .mthumb-blank{
+  background-color:#1c1a16;
+  background-image:repeating-linear-gradient(to bottom,
+    rgba(255,255,255,.10) 0 1px, transparent 1px 8px);
+}
