@@ -158,7 +158,7 @@
     var t = ev.target;
     if (!t || !t.closest) return;
     var el;
-    if ((el = t.closest("#newBtn"))) { openNew(MODE); return; }
+    if ((el = t.closest("#newBtn"))) { openNew(window.HOME2_MODE ? window.HOME2_MODE() : MODE); return; }
     if ((el = t.closest("[data-open-list]"))) { openList(el.getAttribute("data-open-list")); return; }
     if ((el = t.closest("#listBack"))) { closeList(); return; }
     if ((el = t.closest("#listNew"))) { closeList(); openNew(listMode); return; }
