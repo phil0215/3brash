@@ -717,3 +717,7 @@ html[data-theme="dark"] .fm-none span{color:#7d7466}
 .panel.full-panel{max-width:none !important; width:100vw !important; left:0 !important; right:0 !important}
 /* 整屏面板开着的时候，首页那颗「＋」必须让位 */
 body:has(.panel.full-panel:not([hidden])) .fabplus{display:none !important}
+
+/* 卡片底边那道小灰杠：本意是「按住能拖高矮」，但看着像断掉的滚动条，
+   尤其是贴了图之后正好压在图片下沿。功能还在（指针落在底边能拖），只把这道杠去掉。 */
+.c::after{content:none !important}
