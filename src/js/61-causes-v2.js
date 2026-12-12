@@ -513,6 +513,19 @@
     renderCats(); renderDetail();
     if (isPhone()) setStep("detail");
   });
+  /* 手机上点备注框，键盘一弹就把框整个盖住。
+     聚焦时先把它滚到屏幕中间偏上，留出键盘的位置。 */
+  document.addEventListener("focusin", function (e) {
+    var t = e.target;
+    if (!t || !t.classList || !t.classList.contains("cd-note")) return;
+    if (!isPhone()) return;
+    setTimeout(function () {
+      try { t.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (err) {
+        try { t.scrollIntoView(); } catch (e2) {}
+      }
+    }, 220);
+  });
+
   elDetail.addEventListener("click", function (e) {
     if (e.target.closest("[data-export]")) { exportCause(); return; }
     if (e.target.closest("[data-copy]")) { copyCause(); return; }
