@@ -259,7 +259,7 @@
       })
       .catch(function (e) {
         busy(false);
-        alert("出图失败了：" + (e && e.message ? e.message : e) + "\n刷新一下页面再试，或者改用「PDF」导出。");
+        say("出图失败了：" + (e && e.message ? e.message : e) + "\n刷新一下页面再试，或者改用「PDF」导出。");
       });
   }
 
@@ -330,7 +330,7 @@
       })
       .catch(function (e) {
         busy(false);
-        alert("出图失败了：" + (e && e.message ? e.message : e) + "\n刷新一下页面再试，或者改用「PDF」导出。");
+        say("出图失败了：" + (e && e.message ? e.message : e) + "\n刷新一下页面再试，或者改用「PDF」导出。");
       });
   }
 
