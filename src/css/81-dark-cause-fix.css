@@ -1,0 +1,35 @@
+/* ===================================================================
+   深色下的错因库。
+   浅色里三栏靠 1px 的暖灰竖线分开，深色下这条线还是 rgba(0,0,0,.13)，
+   等于没画——三栏糊成一整块，只剩文字位置在暗示"这里分了三列"。
+   另外"＋ 加一套卷子"是虚线框，深色底下几乎看不见，像文字悬在那儿。
+   =================================================================== */
+html[data-theme="dark"] .cause-col{
+  border-right-color:rgba(255,255,255,.10) !important;
+  background:#141310 !important;
+}
+html[data-theme="dark"] .cause-panel{background:#141310 !important}
+html[data-theme="dark"] .cause-panel .cc-t{color:#8b8375 !important}
+html[data-theme="dark"] .cc-empty{color:#a29a8c !important}
+html[data-theme="dark"] .cc-empty span{color:#8f8779 !important}
+html[data-theme="dark"] .cc-item{color:#cfc7b8 !important}
+html[data-theme="dark"] .cc-item.off,
+html[data-theme="dark"] .cc-item[disabled]{color:#8b8375 !important; opacity:1 !important}
+html[data-theme="dark"] .cc-item:hover{background:rgba(255,255,255,.06) !important}
+html[data-theme="dark"] #cpAdd{
+  border-color:rgba(255,255,255,.22) !important; color:#d6cec0 !important;
+  background:transparent !important;
+}
+html[data-theme="dark"] #cpAdd:hover{background:rgba(255,255,255,.06) !important}
+html[data-theme="dark"] #cpQ{
+  background:#1c1a16 !important; border-color:rgba(255,255,255,.16) !important; color:#ece5d8 !important;
+}
+html[data-theme="dark"] #cpQ::placeholder{color:#8b8375 !important}
+html[data-theme="dark"] .cp-item{color:#d6cec0 !important}
+html[data-theme="dark"] .cp-item i{color:#8f8779 !important}
+html[data-theme="dark"] .cp-item.on{background:#2a2419 !important}
+html[data-theme="dark"] .cd-item{background:#1a1916 !important; border-color:#2c2a24 !important}
+html[data-theme="dark"] .cd-item.on{background:#221f19 !important; border-color:#3a352b !important}
+html[data-theme="dark"] .cd-name{color:#ece5d8 !important}
+html[data-theme="dark"] .cd-note{background:#1c1a16 !important; border-color:#2e2b25 !important; color:#ece5d8 !important}
+html[data-theme="dark"] .cd-n{background:#1c1a16 !important; border-color:#2e2b25 !important; color:#ece5d8 !important}
