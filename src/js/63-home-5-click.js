@@ -1,13 +1,26 @@
   /* 首页点击代理：侧栏、列表、上次打开（拆分自原文件，顺序由文件名决定，别改名） */
   /* ---------- 点击 ---------- */
+  /* 「⋯」必须在 pointerdown 就开：改成 click 的话，
+     手指/鼠标按下的那一下会先把行内改名框 blur 掉，blur 里 renderAll()
+     把整排重画，等 click 冒上来时节点已经是新的（旧的被拆了），
+     于是第一次点「⋯」永远没反应 —— 以前就是这个毛病。 */
+  if (scroller) scroller.addEventListener("pointerdown", function (e) {
+    var more = e.target.closest("[data-more]");
+    if (!more) return;
+    e.preventDefault();
+    e.stopPropagation();
+    var mid = more.getAttribute("data-more");
+    if (MENU && !MENU.hidden && menuFor === mid) closeMenu();
+    else openMenu(mid, more);
+  });
+
   if (scroller) scroller.addEventListener("click", function (e) {
     var more = e.target.closest("[data-more]");
     if (more) {
       e.preventDefault();
       e.stopPropagation();
       var mid = more.getAttribute("data-more");
-      if (MENU && !MENU.hidden && menuFor === mid) closeMenu();
-      else openMenu(mid, more);
+      if (!MENU || MENU.hidden) openMenu(mid, more);
       return;
     }
     var t = e.target.closest("[data-folder]");
