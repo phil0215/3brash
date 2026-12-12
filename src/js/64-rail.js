@@ -65,6 +65,25 @@
 
   /* 回收站和设置以前是直接 hidden 掉的：编辑页里想清个回收站，
      得先退回首页。现在挂到竖栏底下（工具条上面），手机上也一样够得着。 */
+  /* 手机只露第一颗，它代表的是整个「功能」面板，不能还叫「外观」 */
+  (function funcLabel() {
+    var mq = window.matchMedia ? window.matchMedia("(max-width:620px)") : null;
+    function tune() {
+      var b = mid && mid.querySelector(".rail-fn");
+      if (!b) return;
+      var t = b.querySelector(".rf-t");
+      if (!t) return;
+      var phone = mq ? mq.matches : false;
+      t.textContent = phone ? "功能" : "外观";
+      b.setAttribute("aria-label", phone ? "外观、排版、操作" : "外观");
+    }
+    tune();
+    if (mq) {
+      if (mq.addEventListener) mq.addEventListener("change", tune);
+      else if (mq.addListener) mq.addListener(tune);
+    }
+  })();
+
   var acts = document.getElementById("topActs");
   if (acts && ops) {
     acts.hidden = false;
