@@ -1,0 +1,83 @@
+/* ================= 错因矩阵 ================= */
+.cz-body{background:inherit}
+.cz-tabs{
+  display:flex; gap:6px; position:sticky; top:0; z-index:6; background:inherit;
+  margin:0 -18px; padding:8px 18px 9px; flex:0 0 auto;
+}
+.cz-tabs button{
+  font:inherit; font-size:13px; padding:6px 14px; border-radius:8px; cursor:pointer;
+  border:1px solid rgba(150,130,100,.28); background:transparent; color:#6f6a61;
+  transition:background .15s ease, color .15s ease, border-color .15s ease;
+}
+.cz-tabs button.on{background:#3f3b34; border-color:#1f1f1f; color:#fff}
+.czg{border-top:1px solid #eee9dd}
+.czg:first-of-type{border-top:0}
+.czg summary{
+  display:flex; align-items:center; gap:10px; padding:9px 0; cursor:pointer; list-style:none;
+}
+.czg summary::-webkit-details-marker{display:none}
+.czg summary::before{
+  content:""; width:0; height:0; flex:0 0 auto;
+  border-left:5px solid #b6ad9c; border-top:4px solid transparent; border-bottom:4px solid transparent;
+  transition:transform .15s ease;
+}
+.czg[open] summary::before{transform:rotate(90deg)}
+.czg-n{flex:0 0 auto; max-width:52%; font-size:13px; color:#1f1f1f; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.czg-bar{flex:1 1 auto; height:6px; border-radius:6px; background:#f2ece0; overflow:hidden}
+.czg-bar i{display:block; height:100%; border-radius:6px; background:#cfa78c}
+.czg-v{flex:0 0 auto; width:2.2em; text-align:right; font-size:13px; color:#4a4336; font-variant-numeric:tabular-nums}
+.czg-d{padding:0 0 8px 15px}
+.czg-r{display:flex; justify-content:space-between; gap:10px; padding:4px 0; font-size:12px; color:#6f6a61}
+.czg-r b{color:#4a4336; font-variant-numeric:tabular-nums}
+.czg-r.czg-src{color:#8b8172}
+.czg-pick{
+  display:flex; gap:8px; padding:0 0 10px; align-items:center;
+  position:sticky; top:47px; z-index:5; background:inherit;
+  margin:0 -18px; padding:8px 18px 10px;
+}
+.czg-pick select{
+  flex:1 1 auto; min-width:0; font:inherit; font-size:13px; padding:8px 10px; border-radius:8px;
+  border:1px solid rgba(150,130,100,.3); background:#fff; color:var(--ui-fg);
+}
+.czg-btn{
+  flex:0 0 auto; font:inherit; font-size:13px; padding:8px 11px; border-radius:8px; cursor:pointer;
+  border:1px solid rgba(150,130,100,.3); background:#ffffff; color:#4a4336;
+}
+.czg-btn.ghost{color:#8b8172}
+.czg-h{display:grid; grid-template-columns:minmax(0,1fr) 56px 56px; gap:6px; padding:7px 0 5px; font-size:11px; color:#8b8172}
+.czg-h span:not(:first-child){text-align:center}
+.czg-gt{padding:9px 0 3px; font-size:12px; color:#1f1f1f; letter-spacing:.04em}
+.czg-line{display:grid; grid-template-columns:minmax(0,1fr) 56px 56px; gap:6px; align-items:center; padding:2px 0}
+.czg-name{min-width:0; font-size:13px; color:#4a4336; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.czg-line input{
+  width:100%; height:34px; text-align:center; font:inherit; font-size:13px; border-radius:8px;
+  border:1px solid rgba(150,130,100,.28); background:#fff; color:var(--ui-fg);
+  font-variant-numeric:tabular-nums; -moz-appearance:textfield;
+}
+.czg-line input::-webkit-outer-spin-button,
+.czg-line input::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
+.czg-line input:focus{outline:none; border-color:rgba(150,130,100,.6); background:#ffffff}
+.czg-tip{font-size:12px; color:#8b8172; padding:10px 0 2px; line-height:1.6}
+
+html[data-theme="dark"] .cz-tabs button{border-color:#1f1f1f; color:#8b8172}
+html[data-theme="dark"] .cz-tabs button.on{background:#e8e6e1; border-color:#e8e6e1; color:#1f1f1f}
+html[data-theme="dark"] .czg{border-color:#1f1f1f}
+html[data-theme="dark"] .czg-n,html[data-theme="dark"] .czg-gt{color:#d8d4cb}
+html[data-theme="dark"] .czg-bar{background:#232327}
+html[data-theme="dark"] .czg-bar i{background:#8a6a58}
+html[data-theme="dark"] .czg-v,html[data-theme="dark"] .czg-r b{color:#a09a8e}
+html[data-theme="dark"] .czg-r{color:#6f6a61}
+html[data-theme="dark"] .czg-pick select,html[data-theme="dark"] .czg-btn,html[data-theme="dark"] .czg-line input{
+  background:#16161a; border-color:#1f1f1f; color:#e4e1da;
+}
+html[data-theme="dark"] .czg-line input:focus{background:#1c1c21; border-color:#4a4336}
+html[data-theme="dark"] .czg-tip{color:#6f6a61}
+
+@media (max-width:560px){
+  .czg-pick{flex-wrap:wrap}
+  .czg-pick select{flex:1 1 100%}
+  .czg-pick .czg-btn{flex:1 1 0; text-align:center; justify-content:center}
+  .czg-gt{padding:10px 0 4px}
+  .czg-line{padding:2.5px 0}
+}
+
