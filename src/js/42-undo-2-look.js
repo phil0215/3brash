@@ -26,6 +26,10 @@
   /* 浮层贴着竖栏里那一项长出来：高度量完再收进视口，别半截跑屏幕外面 */
   function placeLook(anchor) {
     if (!anchor) return;
+    /* 外部（控制台、测试脚本）传选择器字符串进来过，别让整条链路
+       因为一个 "addgrp" 就 getBoundingClientRect 报错。 */
+    if (typeof anchor === "string") anchor = document.querySelector(anchor);
+    if (!anchor || typeof anchor.getBoundingClientRect !== "function") return;
     var r = anchor.getBoundingClientRect();
     lookPanel.style.left = Math.max(184, Math.round(r.right + 10)) + "px";
     lookPanel.style.top = "0px";
