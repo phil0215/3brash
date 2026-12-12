@@ -1,0 +1,23 @@
+/* ===================================================================
+   侧栏与列表：行内改名的输入框、手机上的列表行
+   ==================================================================== */
+
+/* 行内改名：浏览器默认那圈黑框太跳，改成一条细下划线，跟侧栏一个语气 */
+.side .fname-edit, .fname-edit{
+  flex:1 1 auto; min-width:0;
+  border:0 !important; border-bottom:1px solid rgba(120,105,80,.45) !important;
+  background:transparent !important; box-shadow:none !important;
+  border-radius:0 !important; outline:none !important;
+  font:inherit; font-size:13px; color:inherit; padding:0 1px 1px;
+  height:auto !important;
+}
+.side .fitem.on .fname-edit{border-bottom-color:rgba(120,105,80,.7) !important}
+html[data-theme="dark"] .fname-edit{border-bottom-color:rgba(255,255,255,.4) !important; color:#efe7d9}
+
+/* 手机上「打开 →」纯占地方：整行都能点，标题被挤成「2025 年 12 月 亚洲 A 卷…」 */
+@media screen and (max-width:620px){
+  .mopen{display:none !important}
+  .mitem{padding:12px 10px !important; gap:9px !important}
+  .mitem + .mitem{margin-top:0}
+  .mmain b{font-size:14px; line-height:1.45}
+}
