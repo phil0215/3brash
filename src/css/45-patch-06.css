@@ -1,3 +1,7 @@
+/* ==MAIN==
+   [主样式] 按钮圆角变量、滚动条、面板尺寸、底栏间距都在这里。
+   整块删掉页面会直接崩（全屏面板会全部挂在屏幕上）。改之前先跑 tests/smoke.py。
+   ========== */
   .sr:has(.sw),
   .sr:has(.sr-v){
     display:grid; grid-template-columns:minmax(0,1fr) auto;
