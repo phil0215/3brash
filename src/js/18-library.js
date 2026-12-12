@@ -13,7 +13,9 @@
   function metaOf(e) {
     return {
       id: e.id, mode: e.mode, title: e.title || "", updated: e.updated || 0,
-      tag: e.tag || "", pc: e.pc || 0
+      tag: e.tag || "", pc: e.pc || 0,
+      /* 少了这一行，刷新之后题就不在文件夹里了（索引里没存归属） */
+      folder: e.folder || ""
     };
   }
 
@@ -266,3 +268,6 @@ window.addEventListener("beforeunload", function (e) {
     e.returnValue = "";
   } catch (err) {}
 });
+
+  /* 首页移动 / 删文件夹之后要让索引落盘，这里给外面一个入口 */
+  window.CUOTI_SAVE = function () { try { saveLib(true); } catch (e) {} };
