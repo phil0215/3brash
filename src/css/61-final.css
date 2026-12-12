@@ -554,3 +554,166 @@ body.panel-open .home-fab{display:none !important}
 @media screen and (max-width:620px){
   .home2:not(.folded) .fabplus{display:none !important}
 }
+
+/* ============================================================
+   窄屏的顺序：草稿 → 空题 → 考点 → 答案 → 解法 → 死因 → 怎么错 → 改进
+   原来两栏在手机上只是「上下摞」，解法被挤到最末尾，写解题过程要划过整页。
+   两栏是两个 div，没法用 order 排；让 .col 变成 display:contents，
+   卡片就直接成了 .cols 这一格栅格的孩子，order 才管得着。
+   ============================================================ */
+@media screen and (max-width:640px){
+  .sheet .cols{display:grid !important; grid-template-columns:1fr !important; gap:14px !important}
+  .sheet .col{display:contents !important}
+  .sheet .c-draft{order:1}
+  .sheet .c-blank{order:2}
+  .sheet .c-point{order:3}
+  .sheet .c-answer{order:4}
+  .sheet .c-sol{order:5}
+  .sheet .c-reason{order:6}
+  .sheet .c-wrong{order:7}
+  .sheet .c-improve{order:8}
+}
+
+
+/* ============================================================
+   贴图之后「草稿 / 空题 / 原题」塌成一条横线
+   原因：35-slot-size.css 把 .slot.has 设成 absolute inset:0，格子自己没了高度，
+   .c-b 只剩内边距那么高（实测 12px），图被裁成一条亮线，点也没法看。
+   改回参与布局：格子给一个能看清的矮高度，图在格子里按比例缩满。
+   ============================================================ */
+@media screen{
+  .c-draft .slot.has, .c-blank .slot.has, .c-board .slot.has,
+  .c-sol .pane .slot.has{
+    position:relative !important; inset:auto !important;
+    display:flex !important; align-items:center; justify-content:center;
+    flex:1 1 auto; min-height:184px; padding:8px;
+    border:1px solid rgba(120,105,80,.13); border-radius:8px;
+    background:#fff; overflow:hidden;
+  }
+  .c-draft .slot.has .thumbs, .c-blank .slot.has .thumbs, .c-board .slot.has .thumbs,
+  .c-sol .pane .slot.has .thumbs{
+    position:relative !important; inset:auto !important;
+    width:100%; height:auto; flex:1 1 auto; min-height:0;
+    display:flex; align-items:center; justify-content:center; gap:8px; padding:0;
+  }
+  .c-draft .slot.has .thumb, .c-blank .slot.has .thumb, .c-board .slot.has .thumb,
+  .c-sol .pane .slot.has .thumb{height:auto; max-height:100%; flex:0 1 auto; max-width:100%}
+  .c-draft .slot.has .thumb img, .c-blank .slot.has .thumb img,
+  .c-board .slot.has .thumb img, .c-sol .pane .slot.has .thumb img{
+    width:auto; height:auto; max-width:100%; max-height:100%; object-fit:contain;
+    border:0; border-radius:6px;
+  }
+  /* 多图并排时每张分一半，别一张吃掉整格 */
+  .slot.has .thumbs:has(.thumb + .thumb) .thumb{flex:1 1 0; min-width:0}
+  .slot.has .thumbs:has(.thumb + .thumb) .thumb img{width:100%; height:auto}
+}
+
+/* 有图的时候卡片不能再钉死成「扁」——图需要一块能看清的地方，
+   卡片跟着格子长高；没图时还是原来那个扁高度，不动。 */
+@media screen{
+  body:not(.mode-read) .col.left > .c-draft:has(.slot.has),
+  body:not(.mode-read) .col.left > .c-blank:has(.slot.has),
+  .c-draft:has(.slot.has), .c-blank:has(.slot.has), .c-board:has(.slot.has){
+    min-height:0 !important; height:auto !important;
+  }
+  .c-draft:has(.slot.has) > .c-b,
+  .c-blank:has(.slot.has) > .c-b,
+  .c-board:has(.slot.has) > .c-b{overflow:visible; min-height:0}
+}
+
+/* 66px 那条压扁规则比上面这层更具体，贴了图还是会被裁，这里显式顶回去 */
+@media screen{
+  body:not(.mode-read) .col.left > .c-draft .slot.has,
+  body:not(.mode-read) .col.left > .c-blank .slot.has{min-height:184px !important}
+}
+
+/* 贴了图之后角落那几颗小按钮：别压住题目正文，也别被卡片边缘切掉 */
+@media screen{
+  .slot.has .thumb{overflow:visible}
+  .slot.has .thumb-crop{
+    right:10px; bottom:10px; width:24px; height:24px; line-height:24px;
+    border-radius:9px; z-index:4; font-size:12px;
+    background:rgba(30,26,20,.6); backdrop-filter:blur(4px);
+  }
+  .slot.has .thumb-del{
+    top:10px; left:10px; width:24px; height:24px; border-radius:9px; z-index:4;
+    background:rgba(255,255,255,.94); border:1px solid rgba(120,105,80,.18);
+    color:#5c5346; box-shadow:0 2px 8px rgba(40,30,18,.12);
+    opacity:0; transition:opacity .14s ease;
+  }
+  .slot.has .thumb:hover .thumb-del, .slot.has .thumb-del:focus-visible{opacity:1}
+  /* 触屏没有 hover：小按钮常显，但压到半透明，看得见又不挡字 */
+  @media (hover:none){
+    .slot.has .thumb-del{opacity:.82}
+  }
+}
+
+/* 新建面板：卷子下面那行小字，解释「挑卷子」里有什么，别让人自己猜 */
+.np-hint{
+  margin:6px 0 0; font-size:11.5px; line-height:1.6; color:#8b8172;
+}
+html[data-theme="dark"] .np-hint{color:#8b8172}
+
+/* ============================================================
+   手机上的「新建错题」：左右两栏被后面的 .new-panel .np-body{display:flex}
+   一路顶掉，390 宽屏上右栏只剩 50px，「错题名」竖成一列字。
+   这里把面板改成上下摞，模板 / 纸色在上，名字 / 卷子在下。
+   ============================================================ */
+@media screen and (max-width:720px){
+  .new-panel .np-body{display:block !important; overflow-y:auto !important; padding:0 !important}
+  .new-panel .np-left{
+    flex:none !important; width:auto !important; overflow:visible !important;
+    border-right:0 !important; border-bottom:1px solid rgba(0,0,0,.09) !important;
+    padding:16px 16px 14px !important;
+  }
+  .new-panel .np-right{flex:none !important; width:auto !important; padding:14px 16px 18px !important; overflow:visible !important}
+  .new-panel .np-right .np-in{max-width:none !important}
+  .new-panel .np-left .np-lab:not(:first-child){margin-top:16px}
+  .new-panel .ntpl{flex:1 1 0; min-width:0}
+  .new-panel .np-tip{font-size:11.5px; line-height:1.6; margin-top:12px}
+  .new-panel .fp-foot{padding:10px 16px !important}
+  .new-panel .fp-foot .p-btn{min-width:88px !important; padding:0 16px !important}
+  .np-doc{margin-top:8px !important; padding:8px 10px 6px !important}
+  .np-doc .pp-row > span{flex:0 0 26px; font-size:11px}
+  .np-hint{font-size:11px !important}
+}
+
+/* 行内改名：浏览器默认那圈黑框太跳，改成一条细下划线，跟侧栏一个语气 */
+.side .fname-edit, .fname-edit{
+  flex:1 1 auto; min-width:0;
+  border:0 !important; border-bottom:1px solid rgba(120,105,80,.45) !important;
+  background:transparent !important; box-shadow:none !important;
+  border-radius:0 !important; outline:none !important;
+  font:inherit; font-size:13px; color:inherit; padding:0 1px 1px;
+  height:auto !important;
+}
+.side .fitem.on .fname-edit{border-bottom-color:rgba(120,105,80,.7) !important}
+html[data-theme="dark"] .fname-edit{border-bottom-color:rgba(255,255,255,.4) !important; color:#efe7d9}
+
+/* 手机上「打开 →」纯占地方：整行都能点，标题被挤成「2025 年 12 月 亚洲 A 卷…」 */
+@media screen and (max-width:620px){
+  .mopen{display:none !important}
+  .mitem{padding:12px 10px !important; gap:9px !important}
+  .mitem + .mitem{margin-top:0}
+  .mmain b{font-size:14px; line-height:1.45}
+}
+
+/* 深色下顶栏标题：textarea 用的是浅色墨色，落在深色顶栏上就是"看不见标题" */
+html[data-theme="dark"] #titleInput,
+html[data-theme="dark"] .titleWrap textarea{color:#f0e9dd !important; caret-color:#f0e9dd}
+html[data-theme="dark"] #titleInput::placeholder{color:#8b8172 !important}
+html[data-theme="dark"] .titleWrap .untitled{color:#8b8172 !important}
+
+/* 「移到」里没别的文件夹时的说明，别让菜单只剩一条红线 */
+.fm-none{padding:8px 10px 10px; font-size:12.5px; color:#8b8172; line-height:1.6}
+.fm-none span{font-size:11.5px; color:#a9a294}
+html[data-theme="dark"] .fm-none{color:#a09a8e}
+html[data-theme="dark"] .fm-none span{color:#7d7466}
+
+/* ============================================================
+   整屏面板没盖到边：.panel 的 max-width:calc(100vw - 36px) 没被清掉，
+   右边永久留 36px 缝，缝里露出首页的「＋」和背景 —— 面板看着像破了个口。
+   ============================================================ */
+.panel.full-panel{max-width:none !important; width:100vw !important; left:0 !important; right:0 !important}
+/* 整屏面板开着的时候，首页那颗「＋」必须让位 */
+body:has(.panel.full-panel:not([hidden])) .fabplus{display:none !important}
