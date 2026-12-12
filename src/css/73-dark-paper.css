@@ -77,3 +77,10 @@ html[data-theme="dark"] .sheet .c-h > .t-note{color:#6f6759}
 @media screen and (max-width:700px){
   #causePanel .rk-main > .rk-bar{width:100%; align-self:stretch; margin-top:3px}
 }
+
+/* 手机上头部已经写着"错因排行"，正文再顶一个大标题纯属占地方。
+   只留那句"所有套卷加起来，共 N 次"。 */
+@media (max-width:700px){
+  #causePanel.ranking .cd-head{margin-top:2px}
+  #causePanel.ranking .cd-head > b{display:none}
+}
