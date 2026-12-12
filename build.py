@@ -5,7 +5,7 @@
 按文件名排序拼接（所以前缀数字就是顺序）。改哪块就开哪个文件，
 不用再在一个九千行的文件里翻。
 """
-import os, shutil, subprocess
+import os, re, shutil, subprocess
 
 SRC = os.path.dirname(os.path.abspath(__file__)) + "/"
 OUT = SRC + "site/"
@@ -38,10 +38,13 @@ os.makedirs(BUILD, exist_ok=True)
 js_parts = cat(SRC + "src/js/", ".js", BUILD + "app.js")
 css_parts = cat(SRC + "src/css/", ".css", BUILD + "styles.css")
 
+config_parts = cat(SRC + "src/config/", ".js", BUILD + "config.js")
+print_parts = cat(SRC + "src/print/", ".css", BUILD + "print.css")
+
 minify(BUILD + "app.js", "app.min.js", "js")
-minify(SRC + "config.js", "config.min.js", "js")
+minify(BUILD + "config.js", "config.min.js", "js")
 minify(BUILD + "styles.css", "styles.min.css", "css")
-minify(SRC + "print.css", "print.min.css", "css")
+minify(BUILD + "print.css", "print.min.css", "css")
 
 # 页面也拆成几段拼起来
 html = ""
@@ -54,6 +57,15 @@ else:
 
 html = html.replace('src="app.js', 'src="app.min.js').replace('src="config.js', 'src="config.min.js')
 html = html.replace('href="styles.css', 'href="styles.min.css').replace('href="print.css', 'href="print.min.css')
+
+# ?v= 以前是手写在模板里的（CSS 一份、JS 一份，各自冻结在某个版本），
+# 升版只改 BUILD 不改它 → 老访客从浏览器缓存里拿旧 CSS / 旧 app.min.js，
+# 看起来就像"改了没生效"。这里统一拿 BUILD 覆盖，以后只改一处。
+_bm = re.search(r'var BUILD\s*=\s*"([^"]+)"', html)
+if _bm:
+    html = re.sub(r'\?v=\d+', "?v=" + _bm.group(1), html)
+else:
+    raise SystemExit("01-head.html 里找不到 var BUILD")
 
 def fix(h, page):
     h = h.replace('href="styles.min.css', 'href="../styles.min.css')
@@ -83,4 +95,4 @@ open(OUT + "404.html", "w", encoding="utf-8").write(
     '<script>location.replace("/home")</script>'
 )
 
-print("built: %d js + %d css → site/  (%s)" % (len(js_parts), len(css_parts), ", ".join(PAGES)))
+print("built: %d js + %d css + %d config + %d print → site/  (%s)" % (len(js_parts), len(css_parts), len(config_parts), len(print_parts), ", ".join(PAGES)))
