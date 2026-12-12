@@ -1,6 +1,7 @@
 /* ===================================================================
-   编辑页改成左侧一条竖栏：首页在最上，中间隔开是功能，下半部分是操作
-   —— 直接把原来的按钮搬过来，点击逻辑一行不用改
+   编辑页左侧一条竖栏：首页在最上，中间隔开是功能，下半部分是操作
+   —— 功能不再是「一个按钮 + 一个挡屏的面板」，三项直接摊在竖栏里，
+      点哪个就在它旁边长出一小块，纸不会被盖住
    =================================================================== */
 (function () {
   var rail = document.getElementById("rail");
@@ -13,14 +14,57 @@
   if (back && top) top.appendChild(back);
 
   var fn = document.getElementById("setBtn");
+  if (fn) fn.hidden = true;            /* 老的单入口不要了，三项直接摊开 */
+
+  var PANEL = document.getElementById("lookPanel");
+
+  function syncOn(which) {
+    if (!mid) return;
+    Array.prototype.forEach.call(mid.querySelectorAll(".rail-fn"), function (b) {
+      b.classList.toggle("on", !!which && b.getAttribute("data-railfn") === which);
+    });
+  }
+
+  if (mid) {
+    mid.innerHTML = "";
+    [["look", "外观"], ["layout", "排版"], ["ops", "操作"]].forEach(function (p) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "rail-fn";
+      b.setAttribute("data-railfn", p[0]);
+      b.innerHTML = '<span class="rf-t">' + p[1] + "</span>" +
+        '<svg class="rf-a" viewBox="0 0 24 24" aria-hidden="true">' +
+        '<path d="M9.5 6.5 15 12l-5.5 5.5" fill="none" stroke="currentColor" ' +
+        'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      b.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var open = PANEL && !PANEL.hidden;
+        var same = open && PANEL.getAttribute("data-lktab") === p[0];
+        if (same) {
+          if (window.CUOTI_LOOK_CLOSE) window.CUOTI_LOOK_CLOSE();
+          syncOn(null);
+          return;
+        }
+        if (window.CUOTI_LOOK) window.CUOTI_LOOK(p[0], b);
+        syncOn(p[0]);
+      });
+      mid.appendChild(b);
+    });
+  }
+
   var std = document.getElementById("stdBtn");
-  if (fn && mid) mid.appendChild(fn);
   if (std && mid) mid.appendChild(std);
 
   var acts = document.getElementById("topActs");
-  if (acts) acts.hidden = true;           /* 回收站、设置这两个不要了 */
+  if (acts) acts.hidden = true;        /* 回收站、设置这两个不要了 */
 
   var bar = document.querySelector(".bar");
   if (bar && ops) ops.appendChild(bar);
-})();
 
+  /* 面板从别处关掉（Esc、点外面、跳转）时，竖栏的高亮也得跟着落下来 */
+  document.addEventListener("click", function (e) {
+    if (!PANEL) return;
+    if (PANEL.hidden) { syncOn(null); return; }
+    if (!e.target.closest || !e.target.closest("#lookPanel")) syncOn(null);
+  });
+})();
