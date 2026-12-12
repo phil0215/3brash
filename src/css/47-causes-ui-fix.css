@@ -1,0 +1,37 @@
+.rk-list{display:flex; flex-direction:column; gap:8px; max-width:760px}
+.rk-row{display:flex; align-items:center; gap:12px; padding:11px 14px; background:#fffdfa;
+  border:1px solid #eee5d6; border-radius:12px}
+.rk-no{width:20px; font-size:12px; color:#b3a48d; text-align:right}
+.rk-main{flex:1; min-width:0}
+.rk-main b{font-size:13.5px; color:#1f1f1f}
+.rk-main i{font-style:normal; font-size:11.5px; color:#a99a84; margin-left:8px}
+.rk-bar{height:5px; border-radius:3px; margin-top:7px; background:#f2eadd; overflow:hidden}
+.rk-bar span{display:block; height:100%; border-radius:3px; background:#c98a63}
+.rk-n{font-size:13px; font-weight:600; color:#b06a4a}
+
+@media screen and (max-width:900px){
+  .cause-col{width:150px}
+  .cause-cats{width:130px}
+  .cause-detail{padding:16px 14px 30px}
+}
+
+/* 错因库顶栏跟列表页一样：标题别竖排、"排行"别拉成整条 */
+.cause-panel .fp-head{display:flex; align-items:center; gap:12px; height:58px;
+  padding:0 20px 0 16px; border-bottom:1px solid rgba(0,0,0,.14); flex:0 0 auto}
+.cause-panel .fp-head h3{white-space:nowrap; flex:0 0 auto; font-size:15.5px}
+.cause-panel .fp-back{white-space:nowrap; flex:0 0 auto; height:30px; padding:0 12px; font-size:12.5px}
+.cause-panel .fp-head .p-btn{flex:0 0 auto !important; width:auto !important; height:32px; min-width:0; padding:0 16px; font-size:12.5px}
+.cause-panel .cd-empty{padding:26vh 20px 0; text-align:center}
+
+/* 数字框的小箭头挤在圆角里，去掉 */
+.cause-panel .cd-n::-webkit-outer-spin-button,
+.cause-panel .cd-n::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
+.cause-panel .cd-n{-moz-appearance:textfield}
+.cause-panel .cd-item{max-width:860px}
+.cause-panel .cd-group{max-width:860px}
+
+/* 排行时把左边两列收起来，整屏看榜 */
+.cause-panel.ranking .cause-col{display:none}
+.cause-panel.ranking .cause-detail{max-width:none}
+.cause-panel.ranking .rk-list{max-width:920px}
+
