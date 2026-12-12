@@ -101,9 +101,16 @@
         if (key === "srcType") {
           /* 换个题目类型，字段个数会变（真题四个、专训两个），
              只重画这一张的表头，别整页重建——不然滚动位置和焦点全丢 */
+          if (window.DOC_OPEN_NOW) window.DOC_OPEN_NOW();
           var sec = sel.closest(".sheet");
           var hd = sec && sec.querySelector(".doc-head");
-          if (hd) hd.innerHTML = headEdit(card);
+          if (hd) {
+            if (window.DOC_HEAD_HTML) {
+              var box = document.createElement("div");
+              box.innerHTML = window.DOC_HEAD_HTML(card);
+              if (box.firstChild) hd.replaceWith(box.firstChild);
+            } else { hd.innerHTML = headEdit(card); }
+          }
         }
       }
       return;
@@ -112,7 +119,7 @@
     /* 没有归属的（老数据兜底）还是写全局 */
     state[key] = sel.value;
     save();
-    if (key === "srcType") renderAll();
+    if (key === "srcType") { if (window.DOC_OPEN_NOW) window.DOC_OPEN_NOW(); renderAll(); }
   });
 
   pages.addEventListener("click", async function (e) {
