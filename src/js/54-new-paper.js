@@ -1,18 +1,18 @@
 /* ===================================================================
-   新建面板里的「卷子」：点右边那个箭头挑
+   新建面板里的「卷子」：直接摊在输入框下面，勾完就写回输入框
    —— 题目 / 年数 / 月份 / 卷型，跟编辑页顶栏那排一模一样
-   —— 选完直接落到 state 上，创建出来的卡就是这套卷
+   —— 以前是个藏在右侧小箭头里的浮层，很多人根本不知道能挑
    =================================================================== */
 (function () {
   var inp = document.getElementById("newPaper");
-  var btn = document.getElementById("newPaperPick");
-  if (!inp || !btn) return;
+  var box = document.getElementById("newDoc");
+  if (!inp || !box) return;
 
   var M = window.DOC_META || null;
   if (!M) return;
 
-  var POP = null;
   var DOC = blank();
+  var MANUAL = false;
 
   function blank() {
     return { srcType: "real", year: "", month: "", paper: "", unitNo: "", topic: "", skill: "", level: "" };
@@ -62,13 +62,16 @@
   }
 
   function render() {
-    if (!POP) return;
+    if (!box) return;
     var list = types();
     if (!list.some(function (o) { return o.k === DOC.srcType; })) DOC.srcType = "real";
 
+    /* 手写过就按手写的那行字算，面板只是留着方便再挑一次 */
+    box.classList.toggle("manual", MANUAL);
+
     var h = '<div class="pp-row"><span>题目</span><div class="pp-btns">' +
       list.map(function (o) {
-        return '<button type="button" class="pp-c' + (o.k === DOC.srcType ? " on" : "") +
+        return '<button type="button" class="pp-c' + (o.k === DOC.srcType && !MANUAL ? " on" : "") +
           '" data-k="srcType" data-v="' + o.k + '">' + o.t + "</button>";
       }).join("") + "</div></div>";
 
@@ -90,79 +93,51 @@
         sel("level", M.READ_LEVELS, DOC.level, "", "难度") + "</div></div>";
     }
 
-    h += '<div class="pp-foot"><b>' + label() + "</b>" +
-      '<button type="button" class="pp-ok"' + (ready() ? "" : " disabled") + ">用这套</button></div>";
-    POP.innerHTML = h;
+    h += '<div class="pp-foot"><b>' + (MANUAL ? "按手写的这行字" : label()) + "</b>" +
+      '<button type="button" class="pp-clear">清空</button></div>';
+    box.innerHTML = h;
   }
 
-  function open() {
-    if (!POP) {
-      POP = document.createElement("div");
-      POP.className = "pp-pop";
-      POP.addEventListener("mousedown", function (e) { e.stopPropagation(); });
-      POP.addEventListener("click", function (e) {
-        var c = e.target.closest("[data-k]");
-        if (c) {
-          DOC.srcType = c.getAttribute("data-v");
-          render();
-          return;
-        }
-        if (e.target.closest(".pp-ok")) commit();
-      });
-      POP.addEventListener("change", function (e) {
-        var s = e.target.closest("[data-sel]");
-        if (!s) return;
-        DOC[s.getAttribute("data-sel")] = s.value;
-        render();
-      });
-      document.body.appendChild(POP);
+  /* 勾完立刻写回输入框，不用再点一次「用这套」 */
+  function sync() {
+    if (MANUAL) return;
+    inp.value = ready() ? label() : "";
+    window.NP_DOC = ready() ? { srcType: DOC.srcType, year: DOC.year, month: DOC.month, paper: DOC.paper,
+      unitNo: DOC.unitNo, topic: DOC.topic, skill: DOC.skill, level: DOC.level } : null;
+  }
+
+  box.addEventListener("click", function (e) {
+    var c = e.target.closest("[data-k]");
+    if (c) {
+      DOC.srcType = c.getAttribute("data-v");
+      MANUAL = false;
+      render(); sync();
+      return;
     }
-    render();
-    POP.hidden = false;
-    var r = inp.getBoundingClientRect();
-    var w = Math.max(r.width, 340);
-    var h = POP.offsetHeight || 200;
-    var left = Math.min(r.left, window.innerWidth - w - 12);
-    var top = r.bottom + 6;
-    if (top + h > window.innerHeight - 12) top = Math.max(12, r.top - h - 6);
-    POP.style.left = Math.max(12, left) + "px";
-    POP.style.top = top + "px";
-    POP.style.width = w + "px";
-  }
-
-  function close() { if (POP) POP.hidden = true; }
-  function commit() {
-    if (!ready()) return;
-    inp.value = label();
-    window.NP_DOC = { srcType: DOC.srcType, year: DOC.year, month: DOC.month, paper: DOC.paper,
-      unitNo: DOC.unitNo, topic: DOC.topic, skill: DOC.skill, level: DOC.level };
-    close();
-  }
-
-  btn.addEventListener("click", function (e) {
-    e.preventDefault();
-    e.stopPropagation();
-    if (POP && !POP.hidden) close(); else open();
+    if (e.target.closest(".pp-clear")) {
+      DOC = blank(); MANUAL = false; inp.value = ""; window.NP_DOC = null;
+      render();
+    }
+  });
+  box.addEventListener("change", function (e) {
+    var s = e.target.closest("[data-sel]");
+    if (!s) return;
+    DOC[s.getAttribute("data-sel")] = s.value;
+    MANUAL = false;
+    render(); sync();
   });
 
-  /* 自己手打就把结构化那份丢掉，回到「就按这行字」 */
+  /* 手打：结构化那份就作废，回到「就按这行字」 */
   inp.addEventListener("input", function () {
-    if (inp.value.trim() === "") window.NP_DOC = null;
+    MANUAL = !!inp.value.trim();
+    window.NP_DOC = null;
+    render();
   });
-
-  document.addEventListener("mousedown", function (e) {
-    if (!POP || POP.hidden) return;
-    if (e.target === inp || POP.contains(e.target) || e.target.closest("#newPaperPick")) return;
-    close();
-  }, true);
-  window.addEventListener("resize", close);
-  document.addEventListener("scroll", close, true);
 
   /* 切数学 / 阅读，选项跟着换 */
   document.addEventListener("click", function (e) {
     if (!e.target.closest || !e.target.closest("#npTplRow .ntpl")) return;
-    if (!POP || POP.hidden) return;
-    DOC = blank();
+    DOC = blank(); MANUAL = false; window.NP_DOC = null; inp.value = "";
     render();
   }, true);
 
@@ -170,7 +145,11 @@
   document.addEventListener("click", function (e) {
     if (!e.target.closest) return;
     if (!e.target.closest("#newBtn") && !e.target.closest("#listNew")) return;
-    close();
-    setTimeout(function () { DOC = blank(); window.NP_DOC = null; }, 30);
+    setTimeout(function () {
+      DOC = blank(); MANUAL = false; window.NP_DOC = null;
+      render();
+    }, 30);
   }, true);
+
+  render();
 })();
