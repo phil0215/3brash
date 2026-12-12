@@ -35,20 +35,31 @@
 }
 .bar .expwrap .btn.primary:active{opacity:.8}
 
-html[data-theme="dark"] #rail .bar .btn.save, html[data-theme="dark"] .bar .btn.save{
+/* 深色这几条必须写成 #stage > .rail 的形式：59-calm.css 里就是
+   `#stage > .rail .bar .btn.save`（权重高一级）把保存刷成 #1d1d1d，
+   只写 #rail 压不过去，白改。 */
+html[data-theme="dark"] #stage > .rail .bar .btn.save,
+html[data-theme="dark"] #rail .bar .btn.save,
+html[data-theme="dark"] .bar .btn.save{
   background:#f0e9dd !important; color:#1f1f1f !important; border-color:#f0e9dd !important;
 }
-html[data-theme="dark"] #rail .bar .btn.save:hover, html[data-theme="dark"] .bar .btn.save:hover{
+html[data-theme="dark"] #stage > .rail .bar .btn.save:hover,
+html[data-theme="dark"] #rail .bar .btn.save:hover,
+html[data-theme="dark"] .bar .btn.save:hover{
   background:#fff !important; border-color:#fff !important; color:#1f1f1f !important;
 }
-html[data-theme="dark"] #rail .bar .btn.save.done, html[data-theme="dark"] .bar .btn.save.done{
+html[data-theme="dark"] #stage > .rail .bar .btn.save.done,
+html[data-theme="dark"] #rail .bar .btn.save.done,
+html[data-theme="dark"] .bar .btn.save.done{
   background:#f0e9dd !important; border-color:rgba(96,160,120,.8) !important; color:#204a34 !important;
 }
+html[data-theme="dark"] #stage > .rail .bar .expwrap .btn.primary,
 html[data-theme="dark"] #rail .bar .expwrap .btn.primary,
 html[data-theme="dark"] .bar .expwrap .btn.primary{
   background:transparent !important; color:#e4dbc9 !important;
   border:1px solid rgba(255,255,255,.24) !important;
 }
+html[data-theme="dark"] #stage > .rail .bar .expwrap .btn.primary:hover,
 html[data-theme="dark"] #rail .bar .expwrap .btn.primary:hover,
 html[data-theme="dark"] .bar .expwrap .btn.primary:hover{
   background:rgba(255,255,255,.08) !important; border-color:rgba(255,255,255,.34) !important;
