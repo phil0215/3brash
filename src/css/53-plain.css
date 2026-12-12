@@ -1,80 +1,136 @@
 /* ===================================================================
    朴素化：白底、没有渐变、没有点阵，走 Notability 那种素净
+   —— 这一层原来是六七十个 !important 硬写死的浅色，
+      导致深色怎么补都补不进去（选择器打架）。现在全部走变量，
+      浅色/深色只换变量值，不再靠 !important 互相压。
    =================================================================== */
 :root{
-  --ui-bg:#fafafa;
+  --pl-page:#fafafa;
+  --pl-surf:#ffffff;
+  --pl-side:#fbfbfb;
+  --pl-line:#ececec;
+  --pl-line-soft:#f0f0f0;
+  --pl-ink:#1f1f1f;
+  --pl-ink-2:#4a4a4a;
+  --pl-mut:#8c8c8c;
+  --pl-mut-2:#a8a8a8;
+  --pl-hover:#f4f4f4;
+  --pl-on:#f0f0f0;
+  --pl-on-ink:#111111;
+  --pl-mark:#1f1f1f;
+  --pl-mark-ink:#ffffff;
+  --pl-fill:#f5f5f5;
+  --pl-fill-line:#e4e4e4;
+
+  --ui-bg:var(--pl-page);
   --paper:#ffffff;
   --card:#ffffff;
-  --card-line:#ececec;
+  --card-line:var(--pl-line);
   --slot:#ffffff;
   --slot-line:#e7e7e7;
   --field:#ffffff;
   --field-line:#e7e7e7;
-  --note:#8c8c8c;
+  --note:var(--pl-mut);
   --fabbar:rgba(255,255,255,.96);
   --fabbar-line:#e8e8e8;
   --bar:rgba(255,255,255,.94);
 }
 html[data-theme="dark"]{
-  --ui-bg:#141414;
-  --paper:#1b1b1b;
-  --card:#1f1f1f;
-  --card-line:#2e2e2e;
-  --slot:#1f1f1f;
-  --slot-line:#333;
-  --field:#1f1f1f;
-  --field-line:#333;
-  --bar:rgba(20,20,20,.94);
+  --pl-page:#141210;
+  --pl-surf:#15120e;
+  --pl-side:#181510;
+  --pl-line:rgba(255,255,255,.09);
+  --pl-line-soft:rgba(255,255,255,.06);
+  --pl-ink:#e9e2d6;
+  --pl-ink-2:#b5ab98;
+  --pl-mut:#8b8172;
+  --pl-mut-2:#7d7466;
+  --pl-hover:rgba(255,255,255,.06);
+  --pl-on:rgba(232,169,127,.13);
+  --pl-on-ink:#e8a97f;
+  --pl-mark:#e9e2d6;
+  --pl-mark-ink:#1a1613;
+  --pl-fill:#221d16;
+  --pl-fill-line:#3a332a;
+
+  --ui-bg:var(--pl-page);
+  --paper:#ffffff;
+  --card:#ffffff;
+  --card-line:#e7e7e7;
+  --slot:#ffffff;
+  --slot-line:#e7e7e7;
+  --field:#ffffff;
+  --field-line:#e7e7e7;
+  --bar:rgba(20,18,16,.94);
+  --fabbar:rgba(26,24,21,.96);
+  --fabbar-line:rgba(255,255,255,.12);
 }
 
-body{background:#fafafa !important; background-image:none !important}
-html[data-theme="dark"] body{background:#141414 !important}
+body{background:var(--pl-page); background-image:none; color:var(--pl-ink)}
 
-/* 旧首页 / 新首页：整片白 */
-.home{background:#fafafa !important; background-image:none !important}
-.home2{background:#ffffff !important}
-.main2{background:#ffffff !important}
-.side{background:#fbfbfb !important; border-right:1px solid #ececec !important}
-.side-mark{background:#1f1f1f !important; box-shadow:none !important}
-.side-words b{color:#1f1f1f}
-.side-words i{color:#9a9a9a}
-.side-lab{color:#a8a8a8; letter-spacing:.1em}
-.fitem{color:#2b2b2b}
-.fitem:hover{background:#f4f4f4}
-.fitem.on{background:#f0f0f0; color:#111; font-weight:600}
-.fitem i{color:#a8a8a8}
-.side-row{color:#4a4a4a}
-.side-row:hover{background:#f4f4f4}
-.side-row i{color:#a8a8a8}
-.side-add{color:#8c8c8c}
-.side-add:hover{background:#f4f4f4; color:#1f1f1f}
-.side-foot{border-top-color:#ececec !important}
+/* 旧首页 / 新首页 */
+.home,.home2,.main2{background:var(--pl-surf); background-image:none}
+.side{background:var(--pl-side); border-right:1px solid var(--pl-line)}
+.side-mark{background:var(--pl-mark); color:var(--pl-mark-ink); box-shadow:none}
+.side-words b{color:var(--pl-ink)}
+.side-words i{color:var(--pl-mut)}
+.side-lab{color:var(--pl-mut-2); letter-spacing:.1em}
+.fitem{color:var(--pl-ink-2)}
+.fitem:hover{background:var(--pl-hover)}
+.fitem.on{background:var(--pl-on); color:var(--pl-on-ink); font-weight:600}
+.fitem i{color:var(--pl-mut-2)}
+.side-row{color:var(--pl-ink-2)}
+.side-row:hover{background:var(--pl-hover)}
+.side-row i{color:var(--pl-mut-2)}
+.side-add{color:var(--pl-mut)}
+.side-add:hover{background:var(--pl-hover); color:var(--pl-ink)}
+.side-foot{border-top-color:var(--pl-line)}
 .side-gap{height:26px}
+.side-ico,.side-txt{color:var(--pl-ink-2)}
 
-/* 编辑页竖栏也白 */
-#stage > .rail{background:#fbfbfb !important; border-right:1px solid #ececec !important}
-#rail .backbtn:hover, #rail .setbtn:hover{background:#f0f0f0 !important}
-#rail .bar .btn:hover{background:#f4f4f4 !important}
-#rail .bar .btn.save{background:#fff !important; border-color:#e4e4e4 !important}
-#rail .bar .btn.primary{background:#1f1f1f !important}
+/* 编辑页竖栏 */
+#stage > .rail{background:var(--pl-side); border-right:1px solid var(--pl-line)}
+#rail .backbtn:hover, #rail .setbtn:hover{background:var(--pl-hover)}
+#rail .bar .btn:hover{background:var(--pl-hover)}
+#rail .bar .btn.save{background:var(--pl-surf); border-color:var(--pl-fill-line); color:var(--pl-ink)}
+#rail .bar .btn.primary{background:var(--pl-mark); color:var(--pl-mark-ink)}
 
 /* 纸：更平的影子，不玩光 */
-.sheet{box-shadow:0 1px 2px rgba(0,0,0,.04), 0 6px 20px rgba(0,0,0,.035) !important}
+.sheet{box-shadow:0 1px 2px rgba(0,0,0,.04), 0 6px 20px rgba(0,0,0,.035)}
+html[data-theme="dark"] .sheet{box-shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.5); outline:1px solid rgba(255,255,255,.07)}
 
-/* 卡片：白底细边，不要米黄 */
-.card, .pane, .blk, .c{background:#fff !important; border-color:#ececec !important}
+/* 卡片：纸里永远是白底细边，深色也不改（纸是白的） */
+.card, .pane, .blk, .c{background:#fff; border-color:#ececec}
 
-/* 不管选哪个皮肤，首页都白到底：没有渐变、没有点阵 */
-.home{background:#fafafa !important; background-image:none !important}
-.tile{background:#ffffff !important; border-color:#ebebeb !important; box-shadow:0 1px 2px rgba(0,0,0,.03) !important}
-.tile:hover{border-color:#dcdcdc !important; box-shadow:0 2px 8px rgba(0,0,0,.05) !important}
-.tile::after, .tile::before{display:none !important}
-.home-mark{box-shadow:none !important}
+.tile{background:var(--pl-surf); border-color:var(--pl-line); box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.tile:hover{border-color:#dcdcdc; box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.tile::after, .tile::before{display:none}
+.home-mark{box-shadow:none; background:var(--pl-mark); color:var(--pl-mark-ink)}
+
 /* 编辑页里那几块暖色也压成灰白 */
-.allbtn, .all-btn, .bar .allbtn{background:#f5f5f5 !important; color:#3a3a3a !important}
-.sheet{background:#ffffff}
-.doc-sync{background:#f5f5f5 !important; color:#3a3a3a !important; border-color:transparent !important}
-.doc-sync:hover{background:#ececec !important}
-.m2-empty, .m2-empty b{color:#9a9a9a !important}
-.m2-empty b{color:#6f6f6f !important}
+.allbtn, .all-btn, .bar .allbtn{background:#f5f5f5; color:#3a3a3a} /* 在纸里，永远浅色 */
+.sheet{background:#fff}
+.doc-sync{background:#f5f5f5; color:#3a3a3a; border-color:transparent} /* 同上，纸里不跟深色 */
+.doc-sync:hover{background:#ececec}
 
+.m2-empty, .m2-empty b{color:var(--pl-mut)}
+.m2-empty b{color:var(--pl-ink-2)}
+.m2-empty-btn{background:var(--pl-surf); border-color:var(--pl-line); color:var(--pl-ink); box-shadow:none}
+.m2-empty-btn:hover{background:var(--pl-hover)}
+.m2-head h2{color:var(--pl-ink)}
+.m2-head span{color:var(--pl-mut)}
+.mmain b{color:var(--pl-ink)}
+.mmain i{color:var(--pl-mut)}
+.mitem:hover{background:var(--pl-hover)}
+.mitem+.mitem{border-top-color:var(--pl-line)}
+.mopen{color:#b06a4a}
+.mdel{color:var(--pl-mut-2)}
+.side-search input{background:var(--pl-surf); border-color:var(--pl-line); color:var(--pl-ink)}
+.side-open{background:var(--pl-surf); border-color:var(--pl-line); color:var(--pl-ink-2)}
+
+/* 深色里那几个小件 */
+html[data-theme="dark"] .mitem mark{background:rgba(232,169,127,.22); color:#f0c9a6}
+html[data-theme="dark"] .fabplus{background:var(--pl-mark); color:var(--pl-mark-ink)}
+html[data-theme="dark"] .fabplus:hover{background:#fff}
+html[data-theme="dark"] .side-search input::placeholder{color:#6f6759}
+html[data-theme="dark"] .fold-more:hover{background:rgba(255,255,255,.1); color:var(--pl-ink)}
