@@ -115,6 +115,7 @@
       var hits = items.filter(function (it) {
         var hay = [it.title || "", (it.data && it.data.paper) || "", folderName(folders, folderOf(it))].join(" ");
         if (hay.toLowerCase().indexOf(q) >= 0) return true;
+        if (fuzzy(hay.toLowerCase(), q)) return true;
         var cards = (it.data && it.data.cards) || [];
         for (var i = 0; i < cards.length; i++) {
           var d = cards[i].doc || {};
@@ -153,6 +154,42 @@
     elBody.innerHTML = items.map(function (it) { return itemHtml(it, f); }).join("");
   }
 
+  /* 搜索：先按原样子串找，找不到再按「字母依次出现」兜一层，
+     手快打漏一个字母也能捞回来；命中处标黄，命中的是正文就带一行上下文 */
+  function fuzzy(hay, q) {
+    var i = 0;
+    for (var k = 0; k < hay.length && i < q.length; k++) if (hay.charAt(k) === q.charAt(i)) i++;
+    return i === q.length;
+  }
+
+  function escRe(t) { return String(t).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+
+  function hl(t) {
+    var txt = esc(t);
+    if (!query) return txt;
+    try {
+      return txt.replace(new RegExp(escRe(esc(query)), "gi"), function (m) { return "<mark>" + m + "</mark>"; });
+    } catch (e) { return txt; }
+  }
+
+  function snippetOf(it) {
+    if (!query) return "";
+    var q = query.toLowerCase();
+    var cards = (it.data && it.data.cards) || [];
+    for (var i = 0; i < cards.length; i++) {
+      var t = cards[i].text || {};
+      for (var k in t) {
+        var v = String(t[k] || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+        var at = v.toLowerCase().indexOf(q);
+        if (at >= 0) {
+          var a = Math.max(0, at - 24), b = Math.min(v.length, at + q.length + 34);
+          return (a > 0 ? "…" : "") + v.slice(a, b) + (b < v.length ? "…" : "");
+        }
+      }
+    }
+    return "";
+  }
+
   function folderName(folders, id) {
     var f = folders.filter(function (x) { return x.id === id; })[0];
     return f ? f.name : "";
@@ -160,10 +197,13 @@
 
   function itemHtml(it, f) {
     var n = it.pc || (it.data && it.data.cards ? it.data.cards.length : 0);
+    var snip = query ? snippetOf(it) : "";
     return '<div class="mitem" data-open="' + esc(it.id) + '">' +
       '<span class="mfolder"><span class="fdot" style="background:' + esc(f.color || "#c98a63") + '"></span></span>' +
-      '<div class="mmain"><b>' + esc(it.title || "未命名") + '</b>' +
-      '<i>' + day(it.updated) + (n ? " · " + n + " 道" : "") + (query ? " · " + esc(f.name) : "") + '</i></div>' +
+      '<div class="mmain"><b>' + hl(it.title || "未命名") + '</b>' +
+      '<i>' + day(it.updated) + (n ? " · " + n + " 道" : "") + (query ? " · " + hl(f.name) : "") + '</i>' +
+      (snip ? '<span class="msnip">' + hl(snip) + '</span>' : '') +
+      '</div>' +
       '<button class="mopen" data-open="' + esc(it.id) + '" type="button">打开 →</button>' +
       '<button class="mdel" data-del="' + esc(it.id) + '" type="button" aria-label="删除">×</button>' +
       '</div>';
@@ -211,7 +251,9 @@
     MENU.hidden = false;
     var r = anchor.getBoundingClientRect();
     var w = MENU.offsetWidth || 168, h = MENU.offsetHeight || 96;
-    var left = Math.min(r.right - w, window.innerWidth - w - 10);
+    /* 优先长在「⋯」右边，别压住侧栏里的文件夹名 */
+    var left = r.right + 6;
+    if (left + w > window.innerWidth - 10) left = Math.max(10, r.left - w - 6);
     var top = r.bottom + 4;
     if (top + h > window.innerHeight - 10) top = Math.max(10, r.top - h - 4);
     MENU.style.left = Math.max(10, left) + "px";
@@ -354,5 +396,7 @@
   try { if (localStorage.getItem(FOLD) === "1") setFold(true); } catch (e) {}
 
   window.HOME2_REFRESH = renderAll;
+  /* 从哪个文件夹点「新建」，就建哪种：阅读文件夹里建出来的是阅读错题 */
+  window.HOME2_MODE = function () { return cur === "read" ? "read" : "math"; };
   window.setTimeout(renderAll, 300);
 })();
