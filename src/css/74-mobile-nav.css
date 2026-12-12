@@ -69,3 +69,34 @@ html[data-theme="dark"] #rail .rail-acts{border-top-color:rgba(255,255,255,.1)}
 #rail .rail-acts .top-act:hover{background:rgba(0,0,0,.07) !important; color:#3b342b}
 html[data-theme="dark"] #rail .rail-acts .top-act{color:#b6ab99}
 html[data-theme="dark"] #rail .rail-acts .top-act:hover{background:rgba(255,255,255,.07) !important; color:#e9e2d6}
+
+/* ------------------------------------------------------------------
+   手机上竖栏再瘦一轮：外观/排版/操作 三个入口收成一颗。
+   面板里本来就有这三页的切换标签，外面没必要三颗各自站一行——
+   52px 宽的栏里，首屏可见入口从 6 个降到 4 个（返回 / 功能 / 回收站 / 设置）。
+   ------------------------------------------------------------------ */
+@media screen and (max-width:620px){
+  #rail .rail-mid{margin-top:8px !important}
+  #rail .rail-mid .rail-fn:not(:first-child){display:none !important}
+  #rail .rail-mid .rail-fn:first-child{
+    justify-content:center !important; padding:0 !important;
+    height:36px !important;
+    border:1px solid rgba(0,0,0,.14); border-radius:9px;
+  }
+  #rail .rail-mid .rail-fn:first-child .rf-a{display:none}
+  html[data-theme="dark"] #rail .rail-mid .rail-fn:first-child{border-color:rgba(255,255,255,.16)}
+}
+
+/* 手机上「功能」面板：贴着竖栏右缘、从顶栏下沿往下长，
+   别浮在纸中间还留 16px 缝——那样看着像两块不相干的东西。 */
+@media screen and (max-width:620px){
+  #lookPanel.pop{
+    left:52px !important;
+    width:calc(100vw - 52px) !important;
+    top:70px !important;   /* 顶栏标题在 26 上下，别盖住它 */
+    bottom:auto !important;
+    transform:none !important;
+    max-height:calc(100dvh - 78px) !important;
+    border-radius:0 14px 14px 0 !important;
+  }
+}
