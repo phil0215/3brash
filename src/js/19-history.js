@@ -1,0 +1,175 @@
+  /* ---------------- 历史版本 & 撤回 ---------------- */
+
+  var HIST_MAX = 8;
+  var HIST_GAP = 45 * 1000;   /* 自动保存 45 秒内合成一份；手动点保存每次都留 */
+
+  function histKey(id) { return "hist:" + id; }
+
+  /* 给某道题留一份快照；force=true 无视时间间隔 */
+  function snapNow(id, label, force) {
+    if (!id || !state) return Promise.resolve();
+    var json;
+    try { json = JSON.stringify(state); } catch (e) { return Promise.resolve(); }
+    return kvGet(histKey(id)).then(function (arr) {
+      arr = Array.isArray(arr) ? arr.slice() : [];
+      var t = Date.now();
+      if (!force && arr[0] && t - arr[0].t < HIST_GAP) return;
+      if (arr[0] && arr[0].j === json) return;
+      arr.unshift({ t: t, label: label || "", j: json, pc: (state.cards || []).length });
+      if (arr.length > HIST_MAX) arr.length = HIST_MAX;
+      return kvSet(histKey(id), arr);
+    }).catch(function () {});
+  }
+
+  function snapList(id) {
+    if (!id) return Promise.resolve([]);
+    return kvGet(histKey(id)).then(function (a) { return Array.isArray(a) ? a : []; }).catch(function () { return []; });
+  }
+
+  /* 撤回栈：只记"会让人后悔"的动作，编辑本身靠历史版本 */
+  var UNDO = [];
+  function undoPush(x) {
+    UNDO.push(x);
+    if (UNDO.length > 20) UNDO.shift();
+    syncUndoUI();
+  }
+  function syncUndoUI() {
+    var b = document.getElementById("undoBtn"), tip = document.getElementById("undoTip");
+    var top = UNDO[UNDO.length - 1];
+    if (b) b.classList.toggle("has", !!top);
+    if (tip) {
+      tip.textContent = top
+        ? "上一步：" + top.text + "（点撤回就能还原）"
+        : "删题、清空都能撤回来，电脑上按 Ctrl+Z 也行。";
+    }
+  }
+
+  function undoLast() {
+    var x = UNDO.pop();
+    if (!x) { toast("没有可以撤回的操作"); return; }
+    syncUndoUI();
+    if (x.kind === "del") {
+      lib.items.splice(Math.min(x.index, lib.items.length), 0, x.item);
+      if (x.data) kvSet(itemKey(x.item.id), x.data).catch(function () {});
+      lib.trash = (lib.trash || []).filter(function (t) { return t.id !== x.item.id; });
+      kvDel(trashKey(x.item.id)).catch(function () {});
+      saveLib(true);
+      renderLib();
+      toast("已撤回，题目回来了");
+      return;
+    }
+    if (x.kind === "clear") {
+      state = normalizeData(x.data, MODE);
+      if (!CURID) CURID = x.id || null;
+      persist();
+      renderAll();
+      toast("已撤回，内容回来了");
+      return;
+    }
+    if (x.kind === "add") {
+      var k = Math.min(x.n || 1, state.cards.length - 1);
+      if (k > 0) {
+        state.cards.splice(state.cards.length - k, k);
+        renderAll();
+        save();
+        snapNow(CURID, "撤回加卡", true);
+        toast("已撤回，删掉刚加的 " + k + " 张");
+      }
+      return;
+    }
+    if (x.kind === "hist") {
+      var id = x.id || CURID;
+      if (id) {
+        var e = entryOf(id);
+        if (e) {
+          e.data = normalizeData(x.data, e.mode);
+          e.updated = Date.now();
+          queueItem(id);
+          saveLib();
+        }
+      }
+      state = normalizeData(x.data, MODE);
+      persist();
+      renderAll();
+      toast("已回到恢复之前的样子");
+    }
+  }
+
+  function persist() {
+    if (!state) return;
+    var e = curEntry();
+    if (!e) {
+      if (!hasContent(state) && !dirty) return;   /* 一张白纸就别占仓库了 */
+      CURID = uid();
+      e = { id: CURID, mode: MODE, title: "", updated: Date.now(), data: state };
+      lib.items.unshift(e);
+    }
+    e.data = state;
+    e.mode = MODE;
+    e.updated = Date.now();
+    e.tag = libHead(state);
+    e.pc = state.cards ? state.cards.length : 0;
+    queueItem(e.id);
+    saveLib();
+    syncUrl();
+    updateCzCount();
+    snapNow(e.id, "保存");
+  }
+
+  function newEntry(m, silent) {
+    if (m !== "read") m = "math";
+    MODE = m;
+    try { localStorage.setItem(MODE_STORE, m); } catch (e) {}
+    memStates = { math: null, read: null };
+    applyModeChrome();
+    state = defaultState();
+    dirty = false;
+    /* 只在内存里起一张新纸，不写进仓库：真正落过字（或图、笔迹）才由 persist() 建档，
+       否则点一下数学就多一个空文件，仓库和回收站里全是「未命名」。 */
+    CURID = uid();
+    setTitleUI(true);
+    renderAll();
+    document.body.classList.remove("at-home");
+    if (homeEl) homeEl.hidden = true;
+    if (!silent) go(m === "read" ? "reading" : "math", CURID);
+    autoDesmos();
+    window.scrollTo(0, 0);
+  }
+
+  function openEntry(id, silent) {
+    var e = entryOf(id);
+    if (!e) return;
+    MODE = e.mode === "read" ? "read" : "math";
+    try { localStorage.setItem(MODE_STORE, MODE); } catch (ev) {}
+    memStates = { math: null, read: null };
+    CURID = id;
+    try {
+      localStorage.setItem("cuoti:last-open", JSON.stringify({ id: id, title: e.title || "未命名", mode: MODE }));
+    } catch (ev2) {}
+    applyModeChrome();
+    closeLib();
+    document.body.classList.remove("at-home");
+    if (homeEl) homeEl.hidden = true;
+    if (!silent) go(MODE === "read" ? "reading" : "math", CURID);
+
+    var paint = function () {
+      if (CURID !== id) return;          /* 中途又点了别的题，这次的结果丢掉 */
+      e.data = normalizeData(e.data, e.mode);
+      state = e.data;
+      e.data = state;
+      setTitleUI(true);
+      renderAll();
+      autoDesmos();
+      window.scrollTo(0, 0);
+    };
+
+    if (e.data) { paint(); return; }
+    /* 还没读过：只取这一道（几十到几百 KB），不再把整库解压一遍 */
+    state = null;
+    kvGet(itemKey(id)).then(function (d) {
+      e.data = normalizeData(d, e.mode);
+    }).catch(function () {
+      e.data = defaultState();
+    }).then(paint);
+  }
+
