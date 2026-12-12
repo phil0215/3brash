@@ -195,7 +195,7 @@
     kvSet(idxKey(), ix).catch(function (e) {
       if (!warnedQuota) {
         warnedQuota = true;
-        alert("本机存储写不进去了，新的内容可能没保存。\n先在设置里「备份到文件」，再删掉几道旧的。");
+        say("本机存储写不进去了，新的内容可能没保存。\n先在设置里「备份到文件」，再删掉几道旧的。");
       }
     });
   }
