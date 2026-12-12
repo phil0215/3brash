@@ -151,7 +151,7 @@
     elCount.textContent = items.length ? items.length + " 份" : "";
     if (!items.length) {
       elBody.innerHTML = '<div class="m2-empty"><b>这里还空着</b>' +
-        '<span>点一下就开始，模板会帮你把格子摆好</span>' +
+        '<span>点右下角的 ＋ 新建一道，模板会帮你把格子摆好</span>' +
         '<button class="m2-empty-btn" type="button" data-empty-new>' +
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">' +
           '<path d="M12 5.5v13M5.5 12h13"/></svg><span>新建一道</span></button></div>';
