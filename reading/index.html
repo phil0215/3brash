@@ -25,7 +25,7 @@
   var ROOT = rootPath().replace(/\/$/, "");
   window.__ROOT = ROOT;
 
-  var BUILD = "2026121305";
+  var BUILD = "2026121306";
   window.__BUILD = BUILD;
 
   try {
@@ -96,8 +96,8 @@
   } catch (e) {}
 })();
 </script>
-<link rel="stylesheet" href="../styles.min.css?v=2026121305">
-<link rel="stylesheet" href="../print.min.css?v=2026121305">
+<link rel="stylesheet" href="../styles.min.css?v=2026121306">
+<link rel="stylesheet" href="../print.min.css?v=2026121306">
 <script>
 /* 路由把地址改成 /cuoti/math（没有尾斜杠）后，相对路径会往上多跳一级，
    所以这里在 head 就把导出样式的绝对地址记下来，导出时用这个 */
@@ -114,6 +114,13 @@ window.__PRINT_CSS = (function () {
     <div class="side-brand">
       <span class="side-mark">错</span>
       <div class="side-words"><b>错题本</b><i>一道题，一页纸</i></div>
+      <button class="side-fold" id="sideFold" type="button" aria-label="收起侧栏" title="收起">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 7l-5 5 5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+
+    <div class="side-search">
+      <input id="homeSearch" type="search" placeholder="搜错题" autocomplete="off" aria-label="搜索错题">
     </div>
 
     <div class="side-scroll">
@@ -147,6 +154,10 @@ window.__PRINT_CSS = (function () {
     </div>
     <button class="side-copy" id="aboutBtn" type="button">© 2026 XiaoLi Studio · 条款 · 隐私</button>
   </aside>
+
+  <button class="side-open" id="sideOpen" type="button" aria-label="展开侧栏" title="展开">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+  </button>
 
   <main class="main2">
     <div class="m2-head">
