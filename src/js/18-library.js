@@ -157,7 +157,7 @@
       saveLib(true);
       if (typeof renderHomeStats === "function") { try { renderHomeStats(); } catch (er) {} }
       if (typeof renderLib === "function" && libPanel && !libPanel.hidden) { try { renderLib(); } catch (er) {} }
-      if (typeof toast === "function") toast("清掉了 " + gone + " 个空文件", 4200);
+      if (typeof toast === "function") toast("清掉了 " + gone + " 道空错题（没写东西的不进回收站）", 4200);
     }).catch(function () {});
   }
 
