@@ -1,0 +1,60 @@
+/* ================= 顶部控件：毛玻璃 =================
+   往下滚的时候，卡片从这些按钮底下穿过去，按钮像华为那种半透明玻璃，
+   背后的内容透上来再虚化；不滚动时更轻，几乎和页面融在一起。 */
+.backbtn,
+.setbtn,
+.title-input,
+.stdbtn{
+  background:rgba(255,255,255,.42);
+  border:1px solid rgba(255,255,255,.62);
+  -webkit-backdrop-filter:blur(22px) saturate(1.75);
+  backdrop-filter:blur(22px) saturate(1.75);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.72), 0 1px 2px rgba(30,25,15,.05);
+  transition:background .22s ease, box-shadow .22s ease, border-color .22s ease, backdrop-filter .22s ease;
+}
+.backbtn:hover,
+.setbtn:hover,
+.stdbtn:hover{border-color:rgba(128,128,128,.36)}
+
+/* 滚下去以后玻璃更"实"一点，字压得住卡片 */
+body.scrolled .backbtn,
+body.scrolled .setbtn,
+body.scrolled .title-input,
+body.scrolled .stdbtn{
+  background:rgba(255,255,255,.70);
+  border-color:rgba(255,255,255,.88);
+  -webkit-backdrop-filter:blur(30px) saturate(2);
+  backdrop-filter:blur(30px) saturate(2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85), 0 6px 20px rgba(30,25,15,.10), 0 1px 2px rgba(30,25,15,.05);
+}
+
+/* 面板开着时按钮本来就该实一点 */
+.setbtn[aria-expanded="true"]{
+  background:rgba(255,255,255,.94);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 8px 24px rgba(30,25,15,.12);
+}
+.title-input:focus{background:rgba(255,255,255,.94)}
+
+/* 跟随系统（用户没强制选浅色时生效） */
+@media (prefers-color-scheme: dark){
+  html:not([data-theme="light"]) #stage::before{background:linear-gradient(to bottom, var(--ui-bg) 0%, var(--ui-bg) 20%, rgba(0,0,0,0) 100%);}
+  html:not([data-theme="light"]) .backbtn, html:not([data-theme="light"]) .setbtn, html:not([data-theme="light"]) .title-input, html:not([data-theme="light"]) .stdbtn{background:rgba(28,28,30,.44);
+    border-color:rgba(255,255,255,.15);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 1px 2px rgba(0,0,0,.3);}
+  html:not([data-theme="light"]) body.scrolled .backbtn, html:not([data-theme="light"]) body.scrolled .setbtn, html:not([data-theme="light"]) body.scrolled .title-input, html:not([data-theme="light"]) body.scrolled .stdbtn{background:rgba(28,28,30,.72);
+    border-color:rgba(255,255,255,.2);}
+  html:not([data-theme="light"]) .setbtn[aria-expanded="true"], html:not([data-theme="light"]) .title-input:focus{background:rgba(32,32,34,.96)}
+}
+/* 用户手动选了深色 */
+html[data-theme="dark"] #stage::before{background:linear-gradient(to bottom, var(--ui-bg) 0%, var(--ui-bg) 20%, rgba(0,0,0,0) 100%);}
+html[data-theme="dark"] .backbtn, html[data-theme="dark"] .setbtn, html[data-theme="dark"] .title-input, html[data-theme="dark"] .stdbtn{background:rgba(28,28,30,.44);
+    border-color:rgba(255,255,255,.15);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 1px 2px rgba(0,0,0,.3);}
+html[data-theme="dark"] body.scrolled .backbtn, html[data-theme="dark"] body.scrolled .setbtn, html[data-theme="dark"] body.scrolled .title-input, html[data-theme="dark"] body.scrolled .stdbtn{background:rgba(28,28,30,.72);
+    border-color:rgba(255,255,255,.2);}
+html[data-theme="dark"] .setbtn[aria-expanded="true"], html[data-theme="dark"] .title-input:focus{background:rgba(32,32,34,.96)}
+
+
+
+/*THEME:DONE*/
+
