@@ -378,3 +378,35 @@ html[data-theme="dark"] .fm-i.on{color:#e8a97f}
 @media screen and (max-width:560px){
   .side-copy{font-size:10px; line-height:1.5; padding-left:2px}
 }
+
+/* 图标统一成 SVG 之后补尺寸 */
+.thumb-del svg{width:11px; height:11px}
+.thumb-crop svg{width:13px; height:13px; display:block; margin:0 auto}
+.fp-x{display:grid; place-items:center}
+.fp-x svg{width:16px; height:16px}
+
+/* 阅读「标准」并进竖栏后按同一套样式来 */
+#railMid .rail-fn-std{width:100%; text-align:left; justify-content:flex-start;
+  border:0; background:transparent; border-radius:9px; color:inherit}
+#railMid .rail-fn-std:hover{background:var(--pl-hover, rgba(0,0,0,.06))}
+#railMid .rail-fn-std[hidden]{display:none}
+
+/* 手机：卷子的题目 / 年数 / 月份 / 卷型 原来换三行，改成一条横滑 */
+@media screen and (max-width:560px){
+  .doc-head{display:flex !important; flex-wrap:nowrap !important; overflow-x:auto; gap:6px;
+    padding:8px 10px !important; scrollbar-width:none}
+  .doc-head::-webkit-scrollbar{display:none}
+  .doc-head > *{flex:0 0 auto}
+  .doc-head .allbtn, .doc-head .doc-sync{display:none}
+}
+
+/* 上面那条单行规则被 .sheet .doc-head 的 grid !important 压住了，这里同权重改回来 */
+@media screen and (max-width:560px){
+  .sheet .doc-head{display:flex !important; flex-wrap:nowrap !important;
+    grid-template-columns:none !important; overflow-x:auto; gap:6px !important;
+    padding:8px 10px !important; scrollbar-width:none}
+  .sheet .doc-head::-webkit-scrollbar{display:none}
+  .sheet .doc-head > *{flex:0 0 auto !important; width:auto !important; grid-column:auto !important}
+  .sheet .doc-head > :first-child{grid-column:auto !important}
+  .sheet .doc-head .doc-sync{display:none}
+}
