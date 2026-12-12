@@ -410,3 +410,59 @@ html[data-theme="dark"] .fm-i.on{color:#e8a97f}
   .sheet .doc-head > :first-child{grid-column:auto !important}
   .sheet .doc-head .doc-sync{display:none}
 }
+
+/* 滚动提示：边缘渐隐，说明「这边还有」。JS 只加类，样式全在这 */
+.doc-head.sh-l, .p-tabs.sh-l,
+.doc-head.sh-r, .p-tabs.sh-r{--sh-a:0px; --sh-b:0px}
+.doc-head.sh-l, .p-tabs.sh-l{--sh-a:26px}
+.doc-head.sh-r, .p-tabs.sh-r{--sh-b:26px}
+.doc-head, .p-tabs{
+  -webkit-mask-image:linear-gradient(to right, transparent 0, #000 var(--sh-a, 0px), #000 calc(100% - var(--sh-b, 0px)), transparent 100%);
+          mask-image:linear-gradient(to right, transparent 0, #000 var(--sh-a, 0px), #000 calc(100% - var(--sh-b, 0px)), transparent 100%);
+}
+.side-scroll.sh-t, .side-scroll.sh-b{--sh-t:0px; --sh-b2:0px}
+.side-scroll.sh-t{--sh-t:22px}
+.side-scroll.sh-b{--sh-b2:26px}
+.side-scroll{
+  -webkit-mask-image:linear-gradient(to bottom, transparent 0, #000 var(--sh-t, 0px), #000 calc(100% - var(--sh-b2, 0px)), transparent 100%);
+          mask-image:linear-gradient(to bottom, transparent 0, #000 var(--sh-t, 0px), #000 calc(100% - var(--sh-b2, 0px)), transparent 100%);
+}
+
+/* 左栏前两格（草稿 / 空题）压扁：截图本来就是一窄条，占半屏没道理，
+   省下来的高度全给右边的解法 */
+body:not(.mode-read) .col.left > .c-draft,
+body:not(.mode-read) .col.left > .c-blank{flex:0 0 auto !important; min-height:0 !important}
+body:not(.mode-read) .col.left > .c-draft .slot,
+body:not(.mode-read) .col.left > .c-blank .slot{min-height:66px}
+/* 卡头那行字和两个小按钮挤一挤，整张卡再矮十来个像素 */
+body:not(.mode-read) .col.left > .c-draft > .c-h,
+body:not(.mode-read) .col.left > .c-blank > .c-h{padding-bottom:6px}
+body:not(.mode-read) .col.left > .c-draft,
+body:not(.mode-read) .col.left > .c-blank{padding-top:14px; padding-bottom:14px}
+body:not(.mode-read) .col.left > .c-draft > .c-b,
+body:not(.mode-read) .col.left > .c-blank > .c-b{min-height:0}
+/* 死因：两列排，行距收紧 */
+body:not(.mode-read) .col.left > .c-reason .cz-wrap{gap:2px 16px}
+/* 最后一格吃掉剩下的高度，左栏底下不留一块白 */
+body:not(.mode-read) .col.left > .c-improve{flex:1 1 auto}
+body:not(.mode-read) .col.left > .c-improve .mf{flex:1 1 auto}
+
+/* 纸下面那段空白：原来 128 内边距 + 末页 108 外边距，滚到底能看到二百多像素的灰 */
+#pages{padding-bottom:96px}
+#pages > .sheet:last-child{margin-bottom:0}
+/* 只有一页的时候别在角上标个「1」，像掉了个字 */
+#pages > .sheet:only-child::after{content:none}
+@media screen and (max-width:560px){#pages{padding-bottom:104px}}
+
+/* 解法要的是「越长越好」：左栏压扁以后纸会跟着变矮，
+   解法会被一起压短，所以给它一个下限，纸的高度由右边说了算 */
+@media screen and (min-width:821px){
+  body:not(.mode-read) .col.right > .c-sol{min-height:560px}
+}
+
+/* 底部那条 112 的留白是给当年的底部工具条留的，工具条早搬到左边竖栏了，
+   现在滚到底会多出一大片空白纸下的灰，收掉 */
+@media screen and (min-width:821px){
+  body:not(.at-home){padding-bottom:20px}
+  #pages{padding-bottom:20px}
+}
