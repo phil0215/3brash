@@ -645,13 +645,50 @@
   window.CUOTI_EXPORT_CAUSE = exportCause;
   window.CUOTI_COPY_CAUSE = copyCause;
 
+  /* 原来点"加一套卷子"会弹 window.prompt。
+     手机上 prompt 一堆坑：微信/各家内置浏览器会直接屏蔽，返回 null，
+     点下去像没反应；输入框也没法联想、没法校验。
+     改成原地长出一行输入框，回车就加，Esc 就撤。 */
   var cpAdd = document.getElementById("cpAdd");
   if (cpAdd) cpAdd.addEventListener("click", function () {
-    var name = window.prompt("哪一套卷子？写成 2026年3月国际A卷 这样", "");
-    if (!name) return;
-    addPaper(name);
-    curPaper = "p:" + String(name).trim();
-    renderPapers(); renderCats(); renderDetail();
+    if (document.getElementById("cpNew")) {
+      document.getElementById("cpNew").focus();
+      return;
+    }
+    var wrap = document.createElement("div");
+    wrap.className = "cp-new";
+    wrap.innerHTML = '<input id="cpNew" type="text" maxlength="40" ' +
+      'placeholder="2026年3月国际A卷" aria-label="新卷子的名字">' +
+      '<button class="cp-new-ok" type="button" aria-label="加上">✓</button>' +
+      '<button class="cp-new-x" type="button" aria-label="取消">×</button>';
+    cpAdd.parentNode.insertBefore(wrap, cpAdd);
+    cpAdd.hidden = true;
+    var inp = document.getElementById("cpNew");
+    inp.focus();
+
+    function shut() { wrap.remove(); cpAdd.hidden = false; }
+    function commit() {
+      var name = String(inp.value || "").replace(/\s+/g, " ").trim();
+      var known = SAT_PAPERS.concat(customPapers()).concat(usedPapers());
+      var dup = known.indexOf(name) >= 0;
+      shut();
+      if (!name) { renderPapers(); return; }
+      addPaper(name);
+      curPaper = "p:" + name;
+      ranking = false;
+      if (panel) panel.classList.remove("ranking");
+      renderPapers(); renderCats(); renderDetail();
+      if (window.CUOTI_TOAST) window.CUOTI_TOAST(dup ? "这套本来就在列表里，直接用了" : "加好了：" + name);
+    }
+    inp.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); commit(); }
+      else if (e.key === "Escape") { e.preventDefault(); shut(); renderPapers(); }
+      e.stopPropagation();
+    });
+    wrap.querySelector(".cp-new-ok").addEventListener("click", commit);
+    wrap.querySelector(".cp-new-x").addEventListener("click", function () {
+      shut(); renderPapers();
+    });
   });
   document.getElementById("causeBack").addEventListener("click", function (e) {
     var st = stepOf();
