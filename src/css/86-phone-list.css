@@ -27,5 +27,6 @@
   .mitem{padding:12px 0 !important} /* 64-side-menu 里那条 12px 10px 带了 !important */
   .mitem .mmore{width:28px; height:28px; margin-right:-2px}
   /* 空态整块跟着内容区居中，别按整屏居中，不然偏到右边去 */
-  .m2-empty{padding:0 6px}
+  /* 只给左右留点缝：shorthand 会把 22vh 的顶部留白一起清掉，整块贴到标题下面 */
+  .m2-empty{padding-left:6px; padding-right:6px}
 }
