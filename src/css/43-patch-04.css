@@ -1,0 +1,700 @@
+  .sheet .slot:not(.has):hover{transform:translateY(-1px)}
+}
+
+/* 尊重系统"减少动态效果" */
+@media (prefers-reduced-motion: reduce){
+  .panel:not([hidden]), .lib-mask, .fb-mask, #setMask{animation:none}
+  .sheet .c, .btn, .p-btn, .doc-sync, .seg-mini > button, .fab, .opt, .tr-a, .sheet .slot{transition:none}
+}
+
+/* ============================================================
+   消掉"补丁感"
+   原来白纸上贴 8 块米黄卡片（#ffffff），黄块里又套白输入框，
+   一层套一层，看着像拼装的。现在卡片压到近白，只靠一条细线分区。
+   ============================================================ */
+:root{
+  --card:#fbf9f5;
+  --card-line:#eae4d8;
+  --slot:#fdfdfb;
+  --slot-line:#ded5c6;
+  --field:#ffffff;
+  --field-line:#e9e2d6;
+}
+html[data-theme="dark"]{
+  --card:#211d18;
+  --card-line:rgba(255,255,255,.075);
+}
+
+/* 顶栏原来是通栏透明，几个按钮各飘各的，像网页后台。
+   收成一条跟纸同宽的浮条，左右和纸对齐，整块才像"一个应用"。 */
+.topbar{
+  left:50%; right:auto;
+  transform:translateX(-50%);
+  width:min(1140px, calc(100vw - 24px));
+  height:54px; margin-top:10px; padding:0 8px;
+  border-radius:16px;
+  background:rgba(255,252,246,.78);
+  -webkit-backdrop-filter:blur(22px) saturate(1.7);
+  backdrop-filter:blur(22px) saturate(1.7);
+  border:1px solid rgba(140,118,86,.14);
+  box-shadow:0 8px 26px -18px rgba(60,45,20,.32);
+}
+html[data-theme="dark"] .topbar{
+  background:rgba(34,30,25,.8);
+  border-color:rgba(255,255,255,.08);
+  box-shadow:0 10px 30px -18px rgba(0,0,0,.8);
+}
+@media screen and (max-width:720px){
+  .topbar{width:calc(100vw - 16px); height:50px; margin-top:8px; border-radius:14px}
+}
+
+/* 底部工具条原来浮在纸上，滚动到底会压住最后一张卡的下沿（"如何改进"那块被切掉）。
+   给纸留出底部空间，并把工具条做成贴着纸下沿的操作栏，不再是悬空的玻璃岛。 */
+.sheet{margin-bottom:108px}
+.bar{
+  max-width:1140px;
+  left:50%; right:auto; transform:translateX(-50%);
+  background:rgba(252,249,243,.95);
+  border:1px solid rgba(140,118,86,.13);
+  border-bottom:0;
+  border-radius:18px 18px 0 0;
+  box-shadow:0 -10px 30px -22px rgba(60,45,20,.42);
+  padding:11px 16px calc(11px + env(safe-area-inset-bottom));
+  justify-content:flex-end;
+}
+html[data-theme="dark"] .bar{
+  background:rgba(32,28,23,.96);
+  border-color:rgba(255,255,255,.08);
+}
+@media screen and (max-width:720px){
+  .bar{width:100vw; transform:none; left:0; border-radius:16px 16px 0 0}
+  .sheet{margin-bottom:96px}
+}
+
+/* 六张卡的标题原来是六种颜色（橙/蓝/红/绿/紫/黑），一屏看过去像调色盘，
+   这也是"零散"的一大来源。标题统一墨色，颜色只留给需要辨认的状态。 */
+.sheet .c-h > span[class^="t-"]{color:#1f1f1f}
+html[data-theme="dark"] .sheet .c-h > span[class^="t-"]{color:#1f1f1f}
+
+/* 同一排卡头，草稿那块 16px、其余 13px，一大一小更显零散。全部钉死一个字号。 */
+.sheet .c-h > span[class^="t-"],
+.sheet .c-h > .t-orange,
+.sheet .c-h > .t-blue,
+.sheet .c-h > .t-red,
+.sheet .c-h > .t-green,
+.sheet .c-h > .t-purple,
+.sheet .c-h > .t-ink{
+  font-size:14px; font-weight:600; letter-spacing:.01em; line-height:1.4;
+}
+.sheet .c-h > .t-note{font-size:12px; font-weight:400}
+
+/* 深色模式下纸里那几处浅色元素（空槽的加号、点击上传提示）在白纸上几乎看不见 */
+html[data-theme="dark"] .sheet .slot-empty{color:#a09a8e}
+html[data-theme="dark"] .sheet .slot-plus{color:#b6ac9a; border-color:#ddd4c5}
+html[data-theme="dark"] .sheet .slot{background:#fdfdfb; border-color:#e4dccd}
+html[data-theme="dark"] .sheet .slot:hover{background:#fbf8f2; border-color:#cfc4b0}
+.sheet .slot-plus{color:#b9ad99}
+html[data-theme="dark"] .sheet .slot-plus{color:#b9ad99; opacity:1}
+
+/* ---------- 手机端三个硬伤 ---------- */
+@media screen and (max-width:720px){
+  /* 1. 首页是 position:fixed 的全屏层，内容比屏幕高时根本滚不动，
+        底下的仓库、错因库、设置三颗按钮永远看不到。 */
+  .home{
+    align-items:flex-start;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    overscroll-behavior:contain;
+  }
+  .home-wrap{padding-top:4px}
+
+  /* 2. 解法两条并排在 390px 宽下每边只剩 150px，"打字 / 贴图"被挤成竖排。 */
+  .sol-duo{flex-direction:column}
+  .sol-pane{flex:1 1 auto}
+  .sol-pane:first-child{padding-right:0; padding-bottom:11px}
+  .sol-pane + .sol-pane{
+    border-left:0; border-top:1px solid #ece7dd;
+    padding-left:0; padding-top:11px;
+  }
+  .pane-seg{flex-wrap:nowrap}
+
+  /* 3. 贴底那条按钮会盖住最后一行，给纸多留一点 */
+  .sheet{margin-bottom:120px}
+}
+@media screen and (max-width:720px){
+  .home{padding-bottom:96px}
+  /* 说明文字一行放不下时截断，别把整行撑成两行把标题挤歪 */
+  .libbar-d{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .libbar-body{min-width:0}
+}
+
+/* 胶囊按钮不许换行（"打字"被挤成上下两个字，就是不换行没设） */
+.seg-mini button{white-space:nowrap}
+.pane-seg{flex-wrap:nowrap}
+
+/* 上面那条 .sol-duo 被 .c-sol.sol-split .c-b 的 flex-direction:row 压住，
+   特异性不够。这里用同级特异性把它掰回竖排。 */
+@media screen and (max-width:720px){
+  .c-sol.sol-split .c-b.sol-duo{flex-direction:column; gap:0}
+  .sol-duo .sol-pane{flex:1 1 auto}
+  .sol-duo .sol-pane:first-child{padding-right:0; padding-bottom:12px}
+  .sol-duo .sol-pane + .sol-pane{
+    border-left:0; border-top:1px solid #ece7dd;
+    padding-left:0; padding-top:12px;
+  }
+}
+@media screen and (max-width:720px){
+  /* 两栏堆叠后各自 230px 起步，整张"解法"卡将近 800px，手机上一屏半都是空的 */
+  .c-sol .pane .mf, .c-sol .pane .slot{min-height:150px}
+  .sol-duo .pane-body{min-height:150px}
+}
+
+/* 设置左侧那五个符号（◍ ◐ ✎ ▤ ⓘ）字重、基线、大小全不一样，
+   是五种字体里凑出来的字符，摆一排就是"零散"。换成一整套同规格的细线图标。 */
+.set-nav-i > i{display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; margin-right:7px; flex:0 0 auto; opacity:.85}
+.set-nav-i > i svg{width:16px; height:16px; display:block}
+.set-nav-i.on > i{opacity:1}
+
+/* ---------- 排版底座 ---------- */
+/* 数字全部等宽：卡片计数、页码、年份这些一改数字就左右跳，很廉价 */
+body{font-variant-numeric:tabular-nums; -webkit-font-feature-settings:"tnum" 1}
+/* 表单控件不写死字体，浏览器会给它塞一个系统默认（常常是等宽的），和正文对不上 */
+input, textarea, select, button{font-family:inherit; letter-spacing:inherit}
+html[data-theme="dark"] input, html[data-theme="dark"] textarea{color-scheme:dark}
+
+/* 窄屏那三个贴底按钮比视口宽了 10px，会把整页顶出横向滚动 */
+.home-fab{box-sizing:border-box; max-width:100vw}
+@media screen and (max-width:720px){
+  .home-fab{overflow:hidden; padding-left:0; padding-right:0}
+}
+
+/* 首页两张大卡右侧那两片斜着叠的"纸"，模糊、半透明、没对齐，
+   除了增加噪点什么也没干。去掉，卡面只留图标、标题、说明、底栏。 */
+.tile-art{display:none}
+
+/* ---------- 留白节奏 ----------
+   卡片内边距 12/14、卡间距 10，内外几乎一样，整页糊成一片。
+   把"里面"撑开、"外面"收一点，块与块才分得开。 */
+.sheet .c{padding:17px 18px 18px}
+.sheet .c-h{padding-bottom:9px; margin-bottom:12px}
+.sheet .col{gap:13px}
+.sheet .cols{gap:22px}
+.col > .c + .c{margin-top:0}
+
+/* 左列常比右列长，"答案"收尾时右边会空一大块，纸的下半截看着被掏空。
+   两列拉齐，把多出来的高度给"如何改进"（它本来就是该放开写的），答案贴底。 */
+.sheet .cols{align-items:stretch}
+.sheet .col.left, .sheet .col.right{min-height:0}
+.sheet .col.right > .c-improve{
+  flex:1 1 auto; display:flex; flex-direction:column; min-height:0;
+}
+.sheet .col.right > .c-improve .val-box, 
+.sheet .col.right > .c-improve textarea{
+  flex:1 1 auto; min-height:78px;
+}
+/* 草稿格原来撑到将近 300px 高，压一点，让左右两侧长度接近 */
+.c-draft .slot{min-height:236px}
+
+/* "解法"卡里两块写字区只有 150px 高，下面空出一大截，卡片像是没填满。
+   让卡片变成竖向 flex，写字区把剩下的高度吃掉。 */
+.sheet .c-sol{display:flex; flex-direction:column}
+.sheet .c-sol > .c-b{flex:1 1 auto; min-height:0}
+.sheet .c-sol .sol-duo{flex:1 1 auto; min-height:0}
+.sheet .c-sol .sol-pane .pane-body{flex:1 1 auto; min-height:130px}
+
+/* 全站都是暖白纸、墨字、琥珀点睛，"导出"却是一块纯黑，
+   色温对不上，在一排按钮里最扎眼。换成深墨棕，同一个家族里。 */
+.bar .btn.primary{
+  background:#33291d;
+  color:#fbf6ec;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10), 0 4px 14px -8px rgba(51,41,29,.6);
+}
+.bar .btn.primary:hover{background:#3e3223}
+html[data-theme="dark"] .bar .btn.primary{
+  background:#f2ece0; color:#1f1f1f;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6);
+}
+
+/* 空槽那句"点击上传 / 拖进来 / Ctrl+V 粘贴"偏淡，扫描出来 3.6 左右，提一档 */
+.sheet .slot-empty, .c-draft .slot-empty, .c-blank .slot-empty{color:#877b66}
+html[data-theme="dark"] .sheet .slot-empty{color:#877b66}
+
+/* 顶栏中间那个标题是整份错题的名字，却是全页最淡的一处：
+   14px、灰色、边框 22% 透明，第一眼根本认不出那是个能改的框。 */
+.title-input{
+  color:#1f1f1f;
+  border-color:rgba(140,118,86,.26);
+  background:rgba(255,255,255,.82);
+}
+.title-input::placeholder{color:#7d7466; font-weight:500}
+.title-input:hover{border-color:rgba(140,118,86,.4); background:#fff}
+.title-input:focus{background:#fff; box-shadow:0 0 0 3px rgba(184,140,74,.16)}
+html[data-theme="dark"] .title-input{
+  color:#f2ece0;
+  border-color:rgba(255,255,255,.16);
+  background:rgba(36,32,26,.9);
+}
+html[data-theme="dark"] .title-input::placeholder{color:#8d8578}
+
+/* ---------- 少一条线 ----------
+   每张卡都是"边框 + 底色 + 卡头下横线"三层，八张卡就是二十四条线，
+   整页看着像八个独立小程序拼起来的。
+   去掉卡片的边框，让块面只靠底色差和一点点阴影分开；
+   卡头下面那条线也淡到几乎看不见，只留一道分隔的呼吸。 */
+.sheet .c{
+  border-color:transparent;
+  box-shadow:0 1px 2px rgba(58,46,26,.035);
+}
+.sheet .c:hover{border-color:transparent}
+.sheet .c-h{border-bottom-color:rgba(120,100,70,.07)}
+
+/* 上面那版"只留底色不留边框"试过了，块面立刻糊成一片米色，反而更脏，撤回。
+   卡头横线保留变淡的那一下。 */
+.sheet .c{
+  border-color:var(--card-line);
+  box-shadow:
+    0 1px 2px rgba(58,46,26,.04),
+    0 10px 24px -20px rgba(58,46,26,.5);
+}
+
+/* ---------- 多张的时候 ---------- */
+/* 每张纸都挂着 108px 的下边距（本来只是为了让最后一张躲开底部工具条），
+   结果五张纸之间空出五道 108px 的大沟，看着根本不像"一页一页"。 */
+.sheet{margin-bottom:24px}
+.sheet:last-child{margin-bottom:108px}
+
+/* 纸一多就分不清谁是谁，右下角标个序号 */
+#pages{counter-reset:sheetpg}
+.sheet{counter-increment:sheetpg; position:relative}
+@media screen{
+  .sheet::after{
+    content:counter(sheetpg);
+    position:absolute; right:20px; bottom:9px;
+    font-size:11px; line-height:1; color:#b3a998;
+    font-variant-numeric:tabular-nums;
+    pointer-events:none;
+  }
+}
+/* 序号原来放右下角，正好被底部工具条盖住。挪到左下，工具条够不到那儿。 */
+@media screen{
+  .sheet::after{right:auto; left:20px; bottom:10px; color:#a89e8c}
+}
+
+/* ---------- 图片在格子里 ----------
+   原来槽高是钉死的，图片用 object-fit:fill 硬塞：
+   横图只占了一半宽、右边大片空白，竖图被压成 133px 宽的一条，
+   两道题图都看不清。改成按宽度铺满、高度跟着图走。 */
+.sheet .slot.has{
+  height:auto; min-height:0;
+  padding:0; border-color:transparent; background:transparent;
+}
+.sheet .slot.has .thumbs{display:block; width:100%}
+.sheet .slot.has .thumbs img,
+.sheet .slot.has .thumb{
+  display:block; width:100%; height:auto; max-height:none;
+  object-fit:contain; border-radius:10px;
+}
+.sheet .slot.has .slot-empty{display:none}
+
+/* 有图的格子是绝对定位铺满整块的，图必须靠 object-fit 决定怎么落进去：
+   fill 会硬拉变形，cover 会裁掉题目的边。题图一个字都不能少，用 contain。 */
+.sheet .slot.has{background:#fffdf9}
+.sheet .slot.has .thumbs{display:flex; align-items:center; justify-content:center; width:100%; height:100%}
+.sheet .slot.has .thumbs img,
+.sheet .slot.has .thumb{
+  width:100%; height:100%; max-height:100%;
+  object-fit:contain; object-position:center; border-radius:8px;
+}
+
+/* 修正：上一段把 img 写成 width/height 100%，但真实结构是 .thumb 包着 img，
+   那样会把题图硬撑变形。这里改回"按原比例缩到容器里"。 */
+.sheet .slot.has .thumbs{
+  position:absolute; inset:0; width:auto; height:auto;
+  display:flex; align-items:center; justify-content:center; gap:8px; padding:2px;
+}
+.sheet .slot.has .thumb{
+  position:relative; flex:0 1 auto; width:auto; max-width:100%; height:auto;
+  display:flex; align-items:center; justify-content:center;
+}
+.sheet .slot.has .thumb img,
+.sheet .slot.has .thumbs > img{
+  width:auto; height:auto; max-width:100%; max-height:100%;
+  object-fit:contain; object-position:center;
+  border-radius:8px;
+}
+
+/* 第三次调这段，前面把 .thumb 的 height 从 100% 改成 auto，导致
+   img 的 max-height:100% 没有参照物，竖图直接顶穿卡片盖住下面那张。
+   这里把高度参照重新钉回容器。 */
+.sheet .slot.has .thumb{
+  position:relative; flex:0 1 auto; width:auto; max-width:100%;
+  height:100%; min-height:0;
+  display:flex; align-items:center; justify-content:center;
+}
+.sheet .slot.has .thumb img,
+.sheet .slot.has .thumbs > img{
+  width:auto; height:auto;
+  max-width:100%; max-height:100%;
+  object-fit:contain; object-position:center;
+  border-radius:8px;
+}
+
+/* ---------- 解法两块拼回一整张 ----------
+   原来两块之间是「右内边距 12 + 一条竖线 + 左内边距 12」，加起来二十几像素的沟，
+   两边的图各自还带四个角的圆角，看着就像一张图被人从中间劈开。
+   现在中间不留缝、不留线，靠向内的两个角磨平，拼起来是一整块。 */
+.sheet .sol-duo .sol-pane:first-child{padding-right:0}
+.sheet .sol-duo .sol-pane + .sol-pane{border-left:0; padding-left:0}
+.sheet .sol-duo .sol-pane .pane-seg{padding-bottom:7px}
+.sheet .sol-duo .sol-pane:first-child .pane-body{border-radius:10px 0 0 10px; overflow:hidden}
+.sheet .sol-duo .sol-pane + .sol-pane .pane-body{border-radius:0 10px 10px 0; overflow:hidden}
+.sheet .sol-duo .sol-pane .thumb img,
+.sheet .sol-duo .sol-pane .slot.has{border-radius:8px 0 0 8px}
+.sheet .sol-duo .sol-pane + .sol-pane .thumb img,
+.sheet .sol-duo .sol-pane + .sol-pane .slot.has{border-radius:0 8px 8px 0}
+
+/* 写字/贴图那块给高一点，一屏能多写两行 */
+.sheet .c-sol .sol-pane .pane-body{min-height:210px}
+
+/* 两张图的宽高比不一样，用 contain 各缩各的，左右必然留白，怎么调都像两张。
+   解法这一格改成"按宽度铺满、高度跟着图走"：图都从左边贴到右边，
+   拼起来才是一整条；卡片高度也随图长高，正好是"解法地方长一些"。 */
+.sheet .c-sol .sol-pane .slot.has{
+  position:relative; inset:auto;
+  height:auto; min-height:0; flex:1 1 auto;
+}
+.sheet .c-sol .sol-pane .slot.has .thumbs{
+  position:relative; inset:auto; width:100%; height:auto;
+  display:block; padding:0;
+}
+.sheet .c-sol .sol-pane .slot.has .thumb{
+  width:100%; max-width:100%; height:auto; display:block;
+}
+.sheet .c-sol .sol-pane .slot.has .thumb img,
+.sheet .c-sol .sol-pane .slot.has .thumbs > img{
+  width:100%; height:auto; max-height:none;
+  object-fit:cover; object-position:top center;
+  display:block;
+}
+.sheet .c-sol .sol-duo{align-items:flex-start}
+
+/* ---------- 顶栏：真·液态玻璃 ----------
+   之前是 rgba(255,252,246,.78)——带黄的白，在浅灰背景上显出一层米色膜，很脏。
+   现在压成近乎无色的透明玻璃：靠模糊把底下的东西糊开，
+   再补一道顶上高光和一圈亮边，做出玻璃边缘的厚度。 */
+.topbar{
+  background:rgba(255,255,255,.34);
+  -webkit-backdrop-filter:blur(26px) saturate(190%) brightness(1.06);
+  backdrop-filter:blur(26px) saturate(190%) brightness(1.06);
+  border:1px solid rgba(255,255,255,.62);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.85),
+    inset 0 -1px 0 rgba(255,255,255,.30),
+    0 10px 30px -20px rgba(50,40,25,.30);
+}
+html[data-theme="dark"] .topbar{
+  background:rgba(38,36,33,.36);
+  border-color:rgba(255,255,255,.10);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.10),
+    0 12px 34px -20px rgba(0,0,0,.8);
+}
+/* 里面的几个按钮原来是实心浅黄块，跟玻璃叠在一起更黄，一起透下去 */
+.topbar .backbtn, .topbar .setbtn, .topbar .stdbtn, .topbar .top-act{
+  background:transparent;
+  border-color:transparent;
+  box-shadow:none;
+}
+.topbar .backbtn:hover, .topbar .setbtn:hover, .topbar .stdbtn:hover, .topbar .top-act:hover{
+  background:rgba(255,255,255,.55);
+  border-color:rgba(255,255,255,.7);
+}
+html[data-theme="dark"] .topbar .backbtn:hover,
+html[data-theme="dark"] .topbar .setbtn:hover,
+html[data-theme="dark"] .topbar .stdbtn:hover,
+html[data-theme="dark"] .topbar .top-act:hover{
+  background:rgba(255,255,255,.10);
+  border-color:rgba(255,255,255,.14);
+}
+/* 标题输入框也跟着透明，只留一条细边，不再是一块白药片 */
+.topbar .title-input{
+  background:rgba(255,255,255,.30);
+  border-color:rgba(255,255,255,.55);
+}
+.topbar .title-input:hover{background:rgba(255,255,255,.55)}
+.topbar .title-input:focus{background:rgba(255,255,255,.72)}
+html[data-theme="dark"] .topbar .title-input{
+  background:rgba(255,255,255,.06);
+  border-color:rgba(255,255,255,.12);
+}
+
+/* 顶栏还是太宽了，1440 的屏上几乎横贯整屏，不像一条"贴着内容"的玻璃。
+   收窄到 860，两侧露出背景，玻璃的边才看得出来。 */
+.topbar{
+  width:min(860px, calc(100vw - 24px));
+  background:linear-gradient(180deg, rgba(255,255,255,.40), rgba(255,255,255,.26));
+  -webkit-backdrop-filter:blur(30px) saturate(200%) brightness(1.08);
+  backdrop-filter:blur(30px) saturate(200%) brightness(1.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.9),
+    inset 0 -1px 0 rgba(255,255,255,.25),
+    0 14px 40px -26px rgba(50,40,25,.35);
+}
+html[data-theme="dark"] .topbar{
+  background:linear-gradient(180deg, rgba(46,44,40,.42), rgba(32,30,27,.34));
+}
+@media screen and (max-width:900px){
+  .topbar{width:calc(100vw - 20px)}
+}
+
+/* 一页之隔：纸里最后一块下面压着 84px 内边距，纸与纸之间又是 24px，
+   两段叠起来快 110px，翻页感太散。收紧到"一眼能分出两张纸"就够了。 */
+.sheet{padding-bottom:14px; margin-bottom:16px}
+.sheet:last-child{padding-bottom:0; margin-bottom:104px}
+
+/* 上一轮只拼了"贴图"那半边，打字模式的输入框还是两个各自带圆角的独立框，
+   一样看着像劈开的。这里把 .mf-fill 也并成一条。 */
+.sheet .c-sol .pane-body .mf-fill{
+  border-radius:0;
+  border-right-width:0;
+}
+.sheet .c-sol .sol-pane:first-child .pane-body .mf-fill{
+  border-radius:10px 0 0 10px;
+}
+.sheet .c-sol .sol-pane:last-child .pane-body .mf-fill{
+  border-radius:0 10px 10px 0;
+  border-right-width:1px;
+}
+/* 拼完之后中间还剩第二个框的左边框，1px 淡线横穿整条，还是"劈开"的错觉 */
+.sheet .c-sol .sol-pane:last-child .pane-body .mf-fill{border-left-width:0}
+
+/* ---------- 回收站面板：左边一条线不对齐 ----------
+   面板自己 padding 是 0，靠每个子块各自让边：
+   标题 20、列表 20，可 .lib-tip 一点不让（文字直接怼到面板边缘），
+   .tr-bar 只让了 2px，那条分隔线横穿得几乎顶满两侧。
+   结果就是标题整齐、下面两行却往外飘，看着"刚好不恰到好处"。
+   这里把这三块拉回同一条竖线。 */
+.lib-panel .lib-tip{padding:0 20px; margin:0 0 14px}
+.lib-panel .tr-bar{padding:0 20px 14px; margin:0 0 2px}
+.lib-panel .lib-tabs{padding:0 20px; margin:0 0 14px}
+/* 行内那个删除 × 原来贴着行的右边缘，跟上面的按钮不在一条线上 */
+.lib-panel .lib-list{padding:0 20px 20px}
+@media screen and (max-width:620px){
+  .lib-panel .lib-head{padding:14px 14px 8px}
+  .lib-panel .lib-tabs{padding:0 14px}
+  .lib-panel .lib-tip{padding:0 14px}
+  .lib-panel .tr-bar{padding:0 14px 12px}
+  .lib-panel .lib-list{padding:0 14px 14px}
+}
+/* 上一条我给 .lib-tabs 也塞了 padding，但页签本来就用 margin 让的边，
+   两下叠加变成 40，仓库视图那两个 tab 会往里缩一格。收回成只用 margin。 */
+.lib-panel .lib-tabs{padding:0; margin:0 20px 14px}
+@media screen and (max-width:620px){
+  .lib-panel .lib-tabs{margin:0 14px 12px}
+}
+
+/* 阅读的题型名很长（Central idea and details），原生 select 会按最长项撑宽，
+   一条表头里就它一个特别肥，把后面的「难度」挤到中间去。
+   限个宽，长名字在框里截断，点开还是完整的。 */
+.doc-f .doc-sel[data-pick="skill"]{max-width:200px}
+@media screen and (max-width:820px){
+  .doc-f .doc-sel[data-pick="skill"]{max-width:150px}
+}
+
+/* ---------- 去掉"鼠标一放上去就浮起来" ----------
+   卡片 hover 时有 translateY(-1.5px) + 阴影加深，空槽、首页大卡、
+   功能菜单里的跳转按钮、顶栏图标、悬浮按钮也都各有一套 -1px ~ -3px。
+   鼠标在页面上挪，脚底下一路有东西往上顶，读题的时候很烦。
+   这里把位移全部清掉，只留颜色变化——颜色变化看得出来，但不会动。 */
+/* 卡片的静态阴影抽成变量，hover 时原样引用——不然一 hover 就少一层外光，
+   看着像整块往下陷了一格，比浮起来还怪 */
+.sheet .c{--c-shadow:0 1px 2px rgba(58,46,26,.04), 0 10px 24px -20px rgba(58,46,26,.5)}
+@media (hover:hover){
+  .sheet .c:hover{
+    transform:none;
+    box-shadow:var(--c-shadow);
+  }
+  .sheet .slot:not(.has):hover{transform:none}
+  .tile:hover{transform:none}
+  .tile:hover .tile-art,
+  .tile:hover .tile-art.alt{transform:none; rotate:none}
+  .jump:hover{transform:none}
+  .top-act:hover{transform:none}
+  .fab:hover{transform:none}
+  .skin-sw:hover{transform:none}
+  .libbar:hover{transform:none}
+}
+/* 卡片不要再为位移和阴影做过渡，hover 之间来回扫不会有一丝抖动 */
+.sheet .c{transition:background .16s ease, border-color .16s ease}
+.sheet .slot{transition:background .16s ease, border-color .16s ease}
+
+/* 首页那张大卡 hover 时也是阴影加深 + 插画上翘 + 箭头右移，一套组合拳。
+   同样钉回静态：只留边框一点色差，说明"这个能点"，别的都不动。 */
+@media (hover:hover){
+  .tile:hover{
+    transform:none;
+    box-shadow:0 1px 2px rgba(60,45,20,.05), 0 14px 30px rgba(60,45,20,.05), inset 0 1px 0 rgba(255,255,255,.75);
+  }
+  .tile:hover .tile-art,
+  .tile:hover .tile-art.alt{transform:none; opacity:1}
+  .tile:hover .tile-go i{transform:none}
+}
+/* 手写那三颗颜色点，hover 会放大 12%（17px 的圆突然跳到 19px），
+   在笔尖旁边一闪一闪的，也一起去掉，改成描一圈细边表示选中感 */
+.cd:hover{transform:none; box-shadow:0 0 0 2px rgba(255,255,255,.9), 0 0 0 3px rgba(120,100,70,.28)}
+
+/* ---------- 反馈面板：尺寸和边距 ----------
+   原来只有宽度没有高度，textarea 是 min-height:140 还能手动拉，
+   一拉就把面板顶出屏幕，按钮被推到看不见的地方。
+   现在钉成 660×600 的固定盒子，中间那块自己滚，按钮永远在右下角。 */
+.panel.fb-panel{
+  width:min(660px, calc(100vw - 40px));
+  height:min(600px, 86vh);
+  display:flex; flex-direction:column; overflow:hidden;
+  padding:0;
+}
+.fb-panel .fb-head{padding:22px 26px 0; margin:0}
+.fb-panel .fb-kinds{padding:0 26px; margin:18px 0 14px}
+.fb-panel .fb-ta{
+  flex:1 1 auto; min-height:0; width:auto;
+  margin:0 26px; resize:none;
+  padding:14px 16px; font-size:14px; line-height:1.75;
+}
+.fb-panel .fb-foot{
+  display:flex; align-items:center; justify-content:space-between; gap:16px;
+  padding:12px 26px 0; margin:0;
+}
+.fb-count{flex:0 0 auto; font-size:12px; color:var(--ui-muted); font-variant-numeric:tabular-nums}
+.fb-count.over{color:#b3261e}
+.fb-panel .fb-acts{padding:14px 26px 22px; margin:0; gap:10px}
+.fb-panel .fb-acts .btn{min-width:84px}
+@media screen and (max-width:620px){
+  .fb-panel .fb-head{padding:18px 18px 0}
+  .fb-panel .fb-kinds{padding:0 18px; margin:14px 0 12px}
+  .fb-panel .fb-ta{margin:0 18px}
+  .fb-panel .fb-foot{padding:10px 18px 0}
+  .fb-panel .fb-acts{padding:12px 18px 18px}
+}
+.fb-hookbar{
+  display:flex; gap:8px; align-items:center;
+  padding:10px 26px 0;
+}
+.fb-hookbar[hidden]{display:none}
+.fb-hookin{
+  flex:1 1 auto; min-width:0;
+  height:34px; padding:0 12px;
+  border:1px solid rgba(150,130,100,.28); border-radius:9px;
+  background:#ffffff; color:var(--ui-fg);
+  font:inherit; font-size:12.5px;
+}
+.fb-hookin:focus{outline:none; border-color:rgba(184,140,74,.55)}
+@media screen and (max-width:620px){
+  .fb-hookbar{padding:10px 18px 0}
+}
+
+/* 反馈面板要小一号：所有 panel 都被上面那条 !important 统一成 880 了，
+   这里用同权重的 !important 把它掰回 620，宽度别跟着仓库/设置一起走。
+   高度也不再钉死 600——原来那个高盒子留出七百多像素的空白输入区，
+   在 660 字的小纸条上写东西，看着像在填一张申请表。 */
+@media screen and (min-width:721px){
+  .panel.fb-panel{width:min(620px, calc(100vw - 40px)) !important}
+}
+.panel.fb-panel{height:auto; max-height:min(620px, 88vh)}
+.fb-panel .fb-ta{
+  flex:0 0 auto;
+  min-height:190px; max-height:300px;
+  overflow:auto;
+}
+
+/* ===================================================================
+   首页：内容那么点，却能滑
+   .home 是 fixed inset:0 的覆盖层，但它底下那份编辑页还在文档流里，
+   整页高度被撑到 1364（900 的屏），于是滚动条一直挂着。
+   滚的时候 .home 是 fixed 不动，底下那份就从上沿/下沿露出来一点，
+   右侧那 15px 是浏览器默认滚动条，颜色跟不上，看着就是一条白边。
+   修法：首页在的时候，根和 body 都不许滚；要滚只滚 .home 自己。
+   =================================================================== */
+html:has(#home:not([hidden])),
+body:has(#home:not([hidden])){overflow:hidden;height:100%}
+
+.home{
+  /* 内容比屏矮时居中，比屏高时从顶部开始排——center 会把上面裁掉、还滚不到 */
+  align-items:stretch;
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+  /* 背景挪到伪元素上：它不跟内容一起重绘，平板上滚起来才不卡 */
+  background:transparent;
+  isolation:isolate;
+}
+.home::before{
+  content:"";
+  position:absolute; inset:0; z-index:-1;
+  pointer-events:none;
+  background:
+    radial-gradient(120% 78% at 6% -12%, var(--skin-bg1) 0%, rgba(255,253,247,0) 58%),
+    radial-gradient(84% 66% at 102% 112%, var(--skin-bg2) 0%, rgba(245,233,214,0) 60%),
+    radial-gradient(var(--skin-dot) 1px, rgba(0,0,0,0) 1.2px) 0 0 / 24px 24px,
+    var(--ui-bg);
+}
+.home-wrap{margin:auto}
+
+/* 真要滚的时候，滚动条本身也别跳出来抢背景色 */
+.home{scrollbar-width:thin; scrollbar-color:rgba(150,135,105,.28) transparent}
+.home::-webkit-scrollbar{width:10px;height:10px}
+.home::-webkit-scrollbar-track{background:transparent}
+.home::-webkit-scrollbar-thumb{
+  background:rgba(150,135,105,.28);
+  border-radius:8px;
+  border:3px solid transparent;
+  background-clip:padding-box;
+}
+.home::-webkit-scrollbar-thumb:hover{background:rgba(150,135,105,.45);background-clip:padding-box}
+
+/* 那条 15px 的"白边"就是它：html 常驻了滚动条槽（scrollbar-gutter:stable），
+   槽里什么都不画，露出的是浏览器默认底色。页面一浅，右边缘就挂一条白。
+   两件事：给根元素铺上同一块底色；首页根本不需要滚动条槽，直接还回去。 */
+html{background:var(--ui-bg)}
+html:has(#home:not([hidden])){scrollbar-gutter:auto}
+html[data-theme="dark"]{background:var(--ui-bg)}
+
+/* ===================================================================
+   平板上的底部工具条
+   它是一条 fixed + left:50% + transform 的元素，宽度是"缩到内容宽"，
+   于是 768 的屏上它只有 458 宽，七个按钮硬挤在里面：
+   「＋添加」被压成竖着两行，「导入」也竖过来，看着像乱码。
+   中屏让它铺到两边，再把按钮间距和字号收一档。
+   =================================================================== */
+@media screen and (max-width:900px){
+  .bar{
+    width:calc(100vw - 24px);
+    max-width:none;
+    gap:6px;
+    padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+  }
+  .bar .btn{padding:10px 12px; font-size:13px}
+  .bar .addgrp .btn{padding:10px 12px}
+}
+@media screen and (max-width:720px){
+  .bar{width:100vw}
+}
+
+/* ===================================================================
+   手机上的两处老毛病
+   1) 底部工具条：flex-wrap 之后第一行只剩「＋添加」「清空」贴在右边，
+      左边空出两百多像素，第二行「保存 / 导出」又自己缩在右边一坨。
+      改成按份数分：第一行 添加(2) + 清空(1)，第二行 保存 + 导出 对半分。
+   2) 顶栏把标题藏了（<=560 直接 display:none），手机上根本改不了标题名。
+      收一收两边按钮的间距，把标题放回去。
+   =================================================================== */
+@media screen and (max-width:560px){
+  .bar{
+    flex-wrap:wrap;
+    justify-content:flex-start;
+    gap:8px;
+    padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+  }
+  .bar::after{content:none}
+  .bar > *{flex:1 1 0; min-width:0}
+  .bar .addgrp{flex:2 1 0}
+  .bar #saveBtn{order:90}
