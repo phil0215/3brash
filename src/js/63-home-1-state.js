@@ -215,6 +215,8 @@
   function itemHtml(it, f) {
     var n = it.pc || (it.data && it.data.cards ? it.data.cards.length : 0);
     var snip = query ? snippetOf(it) : previewOf(it);
+    /* 左边已经有那张题图了，第三行再写"贴了题图"等于废话 */
+    if (!query && it.thumb && snip === "贴了题图") snip = "";
     var th = it.thumb
       ? '<img class="mthumb" src="' + esc(it.thumb) + '" alt="" loading="lazy" decoding="async">'
       : "";
