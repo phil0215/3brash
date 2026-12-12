@@ -1,0 +1,11 @@
+/* 触屏上点完一行，那块 :hover 灰底会一直黏在那儿，看着像"选中了但没反应"。
+   纯触屏（没有真 hover 能力）时把这些灰底关掉；选中态 .on 不受影响。 */
+@media (hover: none), (pointer: coarse) {
+  .cp-item:not(.on):hover,
+  .cc-item:not(.on):hover,
+  .cd-item:not(.on):hover,
+  .mitem:hover,
+  .fitem:hover {
+    background: transparent !important;
+  }
+}
