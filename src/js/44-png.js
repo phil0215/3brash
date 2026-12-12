@@ -234,6 +234,7 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { el.hidden = true; }, ms || 2800);
   }
+  window.CUOTI_TOAST = toast;
 
   /* 导出是一串异步活儿，共用同一个 print-root：跑着的时候再点一次会把正在出的那张弄丢，
      所以用一个标志位挡住重入（busy 是所有导出流程唯一的总开关） */
