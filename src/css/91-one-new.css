@@ -1,0 +1,22 @@
+/* ===================================================================
+   一屏只留一个"新建"。
+
+   标题行右边那颗「＋ 新建」和右下角的圆钮做的是同一件事，两个入口并排
+   摆着，新用户得先选一个——这不是选择，是噪音。圆钮留下：它固定不动、
+   任何一屏都在同一个位置，不需要先找到标题行。
+
+   HTML 里那颗已经删了；这里只留一条兜底，防止别处再把它拼回来。
+   =================================================================== */
+#m2New, .m2-head .m2-new{display:none !important}
+
+/* 空态也交给那颗圆钮：中间那个带字的方按钮撤掉，两个入口只剩一个，
+   而且从空态到有卡片，新建的位置、形状、颜色都不跳。
+   61-final 里"侧栏展开就藏 FAB"的老规则在这里要让位，否则空态一个都没有。 */
+body.at-home:has(.m2-empty:not([hidden])) .m2-empty-btn{display:none !important}
+body.at-home:has(.m2-empty:not([hidden])) #newBtn.fabplus{display:flex !important}
+/* 中间那块原来在 32vh 处，底下带着按钮；按钮撤了就把留白收到 36vh，
+   让"这里还空着"落在大约屏幕中间偏上，不至于顶着标题。 */
+body.at-home .m2-empty{padding-top:36vh}
+@media screen and (max-width:620px){
+  body.at-home .m2-empty{padding-top:34vh}
+}
