@@ -46,8 +46,8 @@ html[data-theme="dark"]{
   --pl-mut:#8b8172;
   --pl-mut-2:#7d7466;
   --pl-hover:rgba(255,255,255,.06);
-  --pl-on:rgba(232,169,127,.13);
-  --pl-on-ink:#e8a97f;
+  --pl-on:rgba(255,255,255,.07);
+  --pl-on-ink:#f0efe9;
   --pl-mark:#e9e2d6;
   --pl-mark-ink:#1a1613;
   --pl-fill:#221d16;
