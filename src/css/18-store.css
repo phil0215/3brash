@@ -1,0 +1,16 @@
+/* 存储占用条 / 新版本提示条（原来的账户样式已删，这里只剩这些） */
+
+.sync-in{width:100%; flex:1 1 100%}
+.sync-row{display:flex; gap:8px; margin-top:8px}
+.store-bar{height:6px; margin:10px 0 2px; border-radius:24px; background:#eee7d9; overflow:hidden}
+.store-bar i{display:block; width:0; height:100%; border-radius:24px; background:var(--green); transition:width .35s ease}
+.store-bar i.warn{background:var(--red)}
+.sync-row .p-btn{flex:1}
+.upd-bar{position:fixed; right:18px; top:66px; z-index:400;
+  display:flex; align-items:center; gap:10px; padding:9px 10px 9px 16px; border-radius:24px;
+  background:#1a1a1a; color:#f3f1ec; font-size:13px; box-shadow:0 8px 26px rgba(0,0,0,.22)}
+.upd-bar button{font:inherit; border:0; cursor:pointer; border-radius:24px}
+.upd-bar #updGo{background:#f0ead9; color:#1f1f1f; padding:6px 14px; font-weight:500}
+.upd-bar #updX{background:transparent; color:#6f6a61; padding:4px 8px; font-size:16px; line-height:1}
+@media (max-width:560px){.upd-bar{left:50%; right:auto; top:auto; bottom:136px; transform:translateX(-50%); font-size:12px}}
+
