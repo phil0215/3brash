@@ -1,0 +1,143 @@
+/* ===================================================================
+   错因库 v2 的深色：三栏原来全写死 #fff + #1f1f1f，
+   一开深色就变成"白左右、黑中间"，右边总览标题直接糊进背景。
+   =================================================================== */
+html[data-theme="dark"] #causePanel{background:#141210; color:#e9e2d6}
+html[data-theme="dark"] #causePanel .fp-head{
+  background:rgba(20,18,16,.92); border-bottom-color:rgba(255,255,255,.08);
+}
+html[data-theme="dark"] #causePanel .fp-head h3{color:#e9e2d6}
+html[data-theme="dark"] #causePanel .cause-col{
+  background:#171512; border-right-color:rgba(255,255,255,.08);
+}
+html[data-theme="dark"] #causePanel .cause-col .cc-t{color:#9b9384}
+html[data-theme="dark"] #causePanel .cc-empty{color:#8b8272}
+html[data-theme="dark"] #causePanel .cc-empty span{color:#756d5f}
+html[data-theme="dark"] #causePanel .cp-year{color:#8b8272}
+html[data-theme="dark"] #causePanel .cp-search input{
+  background:#141210; border-color:rgba(255,255,255,.14); color:#e9e2d6;
+}
+html[data-theme="dark"] #causePanel .cp-add{
+  color:#b7ab98; border-color:rgba(255,255,255,.18);
+}
+html[data-theme="dark"] #causePanel .cp-add:hover{background:rgba(255,255,255,.06); color:#f0c9a6}
+
+html[data-theme="dark"] #causePanel .cp-item b{color:#e9e2d6}
+html[data-theme="dark"] #causePanel .cp-item i{color:#c3a98a}
+html[data-theme="dark"] #causePanel .cp-item:hover{background:rgba(255,255,255,.06)}
+html[data-theme="dark"] #causePanel .cp-item.on{
+  background:rgba(201,138,99,.16); box-shadow:inset 2px 0 0 #c98a63;
+}
+html[data-theme="dark"] #causePanel .cp-item.on b{color:#f3d8bf}
+
+html[data-theme="dark"] #causePanel .cc-item{color:#dcd4c6}
+html[data-theme="dark"] #causePanel .cc-item:hover{background:rgba(255,255,255,.06)}
+html[data-theme="dark"] #causePanel .cc-item.on{
+  background:rgba(201,138,99,.16); color:#f0c9a6; box-shadow:inset 2px 0 0 #c98a63;
+}
+html[data-theme="dark"] #causePanel .cc-item b{
+  background:rgba(201,138,99,.2); color:#f0c9a6;
+}
+
+html[data-theme="dark"] #causePanel .cd-head b,
+html[data-theme="dark"] #causePanel .cd-name,
+html[data-theme="dark"] #causePanel .rk-main b,
+html[data-theme="dark"] #causePanel .co-main b{color:#eee7da}
+html[data-theme="dark"] #causePanel .cd-head span,
+html[data-theme="dark"] #causePanel .cd-g,
+html[data-theme="dark"] #causePanel .rk-main i,
+html[data-theme="dark"] #causePanel .rk-no,
+html[data-theme="dark"] #causePanel .rk-n,
+html[data-theme="dark"] #causePanel .co-main i,
+html[data-theme="dark"] #causePanel .co-no,
+html[data-theme="dark"] #causePanel .co-n{color:#9b9384}
+html[data-theme="dark"] #causePanel .cd-item{
+  background:#1a1712; border-color:rgba(255,255,255,.1);
+}
+html[data-theme="dark"] #causePanel .cd-item.on{
+  background:#221d16; border-color:rgba(201,138,99,.4);
+}
+html[data-theme="dark"] #causePanel .cd-box{
+  background:#141210; border-color:#4a4336; color:#e0b48c;
+}
+html[data-theme="dark"] #causePanel .cd-item.on .cd-box{
+  background:#c98a63; border-color:#c98a63; color:#1a1712;
+}
+html[data-theme="dark"] #causePanel .cd-fill label{color:#9b9384}
+html[data-theme="dark"] #causePanel .cd-n,
+html[data-theme="dark"] #causePanel .cd-note{
+  background:#141210; border-color:rgba(255,255,255,.14); color:#e9e2d6;
+}
+html[data-theme="dark"] #causePanel .rk-bar,
+html[data-theme="dark"] #causePanel .co-bar{background:rgba(255,255,255,.08)}
+html[data-theme="dark"] #causePanel .co-row{border-top-color:rgba(255,255,255,.08)}
+html[data-theme="dark"] #causePanel .co-more{color:#e0b48c}
+html[data-theme="dark"] #causePanel .co-steps li b{color:#eee7da}
+html[data-theme="dark"] #causePanel .co-steps li span{color:#9b9384}
+html[data-theme="dark"] #causePanel .co-steps li::before{border-color:rgba(255,255,255,.2); color:#9b9384}
+
+/* 卷名和"3 题"挤成两行、右边还被切掉：一行放，题数不换行 */
+#causePanel .cp-item{flex-direction:row !important; align-items:center !important; gap:8px !important}
+#causePanel .cp-item b{flex:1 1 auto; min-width:0}
+#causePanel .cp-item i{flex:0 0 auto; white-space:nowrap}
+
+/* 未选卷子时的灰态大类 */
+#causePanel .cc-item.off{opacity:.42; cursor:default; color:#5f584c}
+#causePanel .cc-item.off:hover{background:transparent}
+html[data-theme="dark"] #causePanel .cc-item.off{color:#a49a89}
+
+/* ---------------- 手机：三栏 → 一步一屏 ---------------- */
+@media screen and (max-width:700px){
+  /* 这个面板被别的规则把 bottom 算成了 "视口高 - 58"，整块只剩一条标题栏；
+     手机上要它老老实实铺满 */
+  #causePanel.panel.full-panel{
+    top:0 !important; bottom:0 !important; left:0 !important; right:0 !important;
+    height:auto !important; max-height:none !important;
+  }
+  #causePanel .cause-body{position:relative; display:block !important; overflow:hidden; min-height:0}
+  #causePanel .cause-col,
+  #causePanel .cause-detail{
+    position:absolute; inset:0; width:100% !important; max-width:none !important;
+    border-right:0 !important; overflow-y:auto;
+    padding:0 0 calc(30px + env(safe-area-inset-bottom)) !important;
+    background:transparent;
+  }
+  #causePanel .cause-cats, #causePanel .cause-detail{display:none}
+  #causePanel[data-step="cat"] .cause-papers{display:none}
+  #causePanel[data-step="cat"] .cause-cats{display:block}
+  #causePanel[data-step="detail"] .cause-papers,
+  #causePanel[data-step="detail"] .cause-cats{display:none}
+  #causePanel[data-step="detail"] .cause-detail{display:block; padding:14px 16px 60px !important}
+
+  /* 一屏一栏之后，行要够高才好点 */
+  #causePanel .cp-item{padding:14px 16px !important}
+  #causePanel .cc-item{padding:14px 16px !important; font-size:14px !important}
+  #causePanel .cp-search{padding:0 16px 8px !important}
+  #causePanel .cc-t{padding:14px 16px 6px !important}
+  /* 明细里的编号大一点，别像脚注 */
+  #causePanel .cd-head b{font-size:17px !important}
+  #causePanel .cd-item{padding:12px 14px 12px 46px !important}
+}
+
+/* 手机上的面包屑：提醒"你正在哪套卷子里记东西" */
+.cc-crumb{display:none}
+@media screen and (max-width:700px){
+  #causePanel .cc-crumb{
+    display:block; padding:2px 16px 10px; font-size:12px; line-height:1.4;
+    color:#8a8072; letter-spacing:.2px;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  html[data-theme="dark"] #causePanel .cc-crumb{color:#9a9184}
+}
+
+/* 备注框右下角那个拖拽小柄在手机上像根多出来的竖线，去掉 */
+#causePanel textarea{resize:none !important}
+
+@media screen and (max-width:700px){
+  /* 一屏只放一件事：卷名当标题就够了，"错因"两个字纯占地方 */
+  #causePanel .cause-cats > .cc-t{display:none !important}
+  /* 六类之间给一条极淡的分隔，读起来是列表而不是一堆文字 */
+  #causePanel .cause-cats .cc-item{border-bottom:1px solid rgba(0,0,0,.055); border-radius:0}
+  #causePanel .cause-cats .cc-item:last-child{border-bottom:0}
+  html[data-theme="dark"] #causePanel .cause-cats .cc-item{border-bottom-color:rgba(255,255,255,.07)}
+}
