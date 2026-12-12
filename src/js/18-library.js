@@ -14,6 +14,9 @@
     return {
       id: e.id, mode: e.mode, title: e.title || "", updated: e.updated || 0,
       tag: e.tag || "", pc: e.pc || 0,
+      /* 页面关得快时 persist 可能没跑到，索引里的 peek 还是旧的；
+         手上正好有正文就现算一份 */
+      peek: e.peek || (e.data && window.CUOTI_PEEK ? window.CUOTI_PEEK(e.data) : ""),
       /* 少了这一行，刷新之后题就不在文件夹里了（索引里没存归属） */
       folder: e.folder || ""
     };
@@ -217,14 +220,22 @@
       _itT = null;
       var e = entryOf(_itId);
       if (!e || !e.data) return;
+      e.peek = window.CUOTI_PEEK ? window.CUOTI_PEEK(e.data) : e.peek;
+      e.tag = typeof libHead === "function" ? libHead(e.data) : e.tag;
       kvSet(itemKey(e.id), e.data).catch(function () {});
+      /* 索引里那句摘要也得跟着更新，不然首页永远显示上一次的样子 */
+      saveLib();
     }, 420);
   }
 
   function flushItem() {
     if (_itT) { clearTimeout(_itT); _itT = null; }
     var e = _itId ? entryOf(_itId) : null;
-    if (e && e.data) kvSet(itemKey(e.id), e.data).catch(function () {});
+    if (e && e.data) {
+      e.peek = window.CUOTI_PEEK ? window.CUOTI_PEEK(e.data) : e.peek;
+      e.tag = typeof libHead === "function" ? libHead(e.data) : e.tag;
+      kvSet(itemKey(e.id), e.data).catch(function () {});
+    }
   }
 
   function flushLib() {
