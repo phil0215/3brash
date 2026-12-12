@@ -1,0 +1,25 @@
+/* ===================================================================
+   深色下的左侧竖栏。
+   浅色里那套按钮是"透明底 + 悬停才有一层灰"，但深色主题下有几条老规则
+   把它们刷成了白底浅框——整条栏看着像 90 年代的工具栏。这里在最后
+   统一兜一次：底透明、字浅灰、只有「导出」是实心反白。
+   =================================================================== */
+html[data-theme="dark"] #rail .bar .btn{
+  background:transparent !important; border-color:transparent !important;
+  color:#d7d1c5 !important; box-shadow:none !important;
+}
+html[data-theme="dark"] #rail .bar .btn:hover{background:rgba(255,255,255,.075) !important; color:#fff !important}
+html[data-theme="dark"] #rail .bar .btn svg{color:#b9b1a3 !important}
+html[data-theme="dark"] #rail .bar .btn.save{
+  background:#231e18 !important; border-color:#3a332a !important; color:#e8e3d9 !important;
+}
+html[data-theme="dark"] #rail .bar .btn.save:hover{background:#2c261e !important}
+html[data-theme="dark"] #rail .bar .btn.primary{
+  background:#e9e2d6 !important; border-color:#e9e2d6 !important; color:#151515 !important;
+}
+html[data-theme="dark"] #rail .bar .btn.primary:hover{background:#f4eee3 !important}
+html[data-theme="dark"] #rail .count{
+  background:#1a1a1a !important; border-color:#3a332a !important; color:#ece6da !important;
+}
+html[data-theme="dark"] #rail .countunit{color:#8d8478 !important}
+html[data-theme="dark"] #rail .bar .addgrp{background:transparent !important; border:0 !important}
