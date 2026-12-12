@@ -223,7 +223,7 @@
       })
       .catch(function (e) {
         busy(false);
-        alert("PDF 没生成出来：" + (e && e.message ? e.message : e) + "\n刷新一下再试，或者先用「单张图片」。");
+        say("PDF 没生成出来：" + (e && e.message ? e.message : e) + "\n刷新一下再试，或者先用「单张图片」。");
       });
   }
 
