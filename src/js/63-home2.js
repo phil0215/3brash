@@ -22,6 +22,7 @@
 
   var cur = "math";
   try { cur = localStorage.getItem(CKEY) || "math"; } catch (e) {}
+  var query = "";
 
   function rawExtra() {
     var a = [];
@@ -107,25 +108,65 @@
     var folders = loadFolders();
     var f = folders.filter(function (x) { return x.id === cur; })[0] || folders[0];
     if (!f) return;
+    var items = allItems();
+
+    if (query) {
+      var q = query.toLowerCase();
+      var hits = items.filter(function (it) {
+        var hay = [it.title || "", (it.data && it.data.paper) || "", folderName(folders, folderOf(it))].join(" ");
+        if (hay.toLowerCase().indexOf(q) >= 0) return true;
+        var cards = (it.data && it.data.cards) || [];
+        for (var i = 0; i < cards.length; i++) {
+          var d = cards[i].doc || {};
+          var t = [d.point, d.paper, d.year, d.month].join(" ") + " " + JSON.stringify(cards[i].text || {});
+          if (String(t).toLowerCase().indexOf(q) >= 0) return true;
+        }
+        return false;
+      }).sort(function (a, b) { return (b.updated || 0) - (a.updated || 0); });
+
+      elTitle.textContent = "搜索";
+      elTitle.style.setProperty("--fc", "#9a9a9a");
+      elCount.textContent = hits.length ? hits.length + " 条" : "";
+      if (!hits.length) {
+        elBody.innerHTML = '<div class="m2-empty"><b>没搜到「' + esc(query) + '」</b>' +
+          '<span>换个词试试，或者清掉搜素框回到文件夹</span></div>';
+        return;
+      }
+      elBody.innerHTML = hits.map(function (it) {
+        var ff = folders.filter(function (x) { return x.id === folderOf(it); })[0] || f;
+        return itemHtml(it, ff);
+      }).join("");
+      return;
+    }
+
     elTitle.textContent = f.name;
     elTitle.style.setProperty("--fc", f.color || "#c98a63");
-    var items = allItems().filter(function (it) { return folderOf(it) === f.id; })
+    items = items.filter(function (it) { return folderOf(it) === f.id; })
       .sort(function (a, b) { return (b.updated || 0) - (a.updated || 0); });
     elCount.textContent = items.length ? items.length + " 份" : "";
     if (!items.length) {
-      elBody.innerHTML = '<div class="m2-empty"><b>这里还空着</b><span>右下角的加号，选个模板就开始了</span></div>';
+      elBody.innerHTML = '<div class="m2-empty"><b>这里还空着</b>' +
+        '<span>点一下就开始，模板会帮你把格子摆好</span>' +
+        '<button class="m2-empty-btn" type="button" data-empty-new>＋ 新建一道</button></div>';
       return;
     }
-    elBody.innerHTML = items.map(function (it) {
-      var n = it.pc || (it.data && it.data.cards ? it.data.cards.length : 0);
-      return '<div class="mitem" data-open="' + esc(it.id) + '">' +
-        '<span class="mfolder"><span class="fdot" style="background:' + esc(f.color || "#c98a63") + '"></span></span>' +
-        '<div class="mmain"><b>' + esc(it.title || "未命名") + '</b>' +
-        '<i>' + day(it.updated) + (n ? " · " + n + " 道" : "") + '</i></div>' +
-        '<button class="mopen" data-open="' + esc(it.id) + '" type="button">打开 →</button>' +
-        '<button class="mdel" data-del="' + esc(it.id) + '" type="button" aria-label="删除">×</button>' +
-        '</div>';
-    }).join("");
+    elBody.innerHTML = items.map(function (it) { return itemHtml(it, f); }).join("");
+  }
+
+  function folderName(folders, id) {
+    var f = folders.filter(function (x) { return x.id === id; })[0];
+    return f ? f.name : "";
+  }
+
+  function itemHtml(it, f) {
+    var n = it.pc || (it.data && it.data.cards ? it.data.cards.length : 0);
+    return '<div class="mitem" data-open="' + esc(it.id) + '">' +
+      '<span class="mfolder"><span class="fdot" style="background:' + esc(f.color || "#c98a63") + '"></span></span>' +
+      '<div class="mmain"><b>' + esc(it.title || "未命名") + '</b>' +
+      '<i>' + day(it.updated) + (n ? " · " + n + " 道" : "") + (query ? " · " + esc(f.name) : "") + '</i></div>' +
+      '<button class="mopen" data-open="' + esc(it.id) + '" type="button">打开 →</button>' +
+      '<button class="mdel" data-del="' + esc(it.id) + '" type="button" aria-label="删除">×</button>' +
+      '</div>';
   }
 
   var editingId = null, sig = "";
@@ -275,6 +316,42 @@
     var ns = sigOf();
     if (ns !== sig) renderAll();
   }, 500);
+
+  /* ---------- 搜错题 ---------- */
+  var searchEl = document.getElementById("homeSearch");
+  if (searchEl) {
+    searchEl.addEventListener("input", function () {
+      query = (searchEl.value || "").trim();
+      if (query) { renderMain(); } else { renderMain(); }
+    });
+    searchEl.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        searchEl.value = ""; query = ""; renderMain(); searchEl.blur();
+      }
+      e.stopPropagation();
+    });
+  }
+
+  elBody.addEventListener("click", function (e) {
+    if (e.target.closest("[data-empty-new]")) {
+      var nb = document.getElementById("newBtn");
+      if (nb) nb.click();
+    }
+  });
+
+  /* ---------- 收起 / 展开侧栏 ---------- */
+  var FOLD = "cuoti:side-folded";
+  function setFold(on) {
+    var home = document.getElementById("home");
+    if (!home) return;
+    home.classList.toggle("folded", !!on);
+    try { localStorage.setItem(FOLD, on ? "1" : "0"); } catch (e) {}
+  }
+  var foldBtn = document.getElementById("sideFold");
+  var openBtn = document.getElementById("sideOpen");
+  if (foldBtn) foldBtn.addEventListener("click", function () { setFold(true); });
+  if (openBtn) openBtn.addEventListener("click", function () { setFold(false); });
+  try { if (localStorage.getItem(FOLD) === "1") setFold(true); } catch (e) {}
 
   window.HOME2_REFRESH = renderAll;
   window.setTimeout(renderAll, 300);
