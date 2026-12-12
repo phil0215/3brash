@@ -12,6 +12,11 @@
 /* 地址：/cuoti/home /cuoti/math /cuoti/reading，带 ?id= 直接打开某一道
    老的 ?v=xxx 链接照样能用，打开后悄悄把尾巴去掉 */
 (function () {
+  /* 路由没跑完之前先别把首页糊上来：/math 打开时闪一下首页再跳，最容易让人觉得"卡住了" */
+  document.documentElement.className += " routing";
+  setTimeout(function () {
+    document.documentElement.className = document.documentElement.className.replace(/\s*routing\b/, "");
+  }, 3000);
   function rootPath() {
     var p = location.pathname;
     if (/\/(home|math|reading)\/?$/.test(p)) return p.replace(/\/(home|math|reading)\/?$/, "/");
@@ -20,7 +25,7 @@
   var ROOT = rootPath().replace(/\/$/, "");
   window.__ROOT = ROOT;
 
-  var BUILD = "2026121301";
+  var BUILD = "2026121302";
   window.__BUILD = BUILD;
 
   try {
@@ -91,8 +96,8 @@
   } catch (e) {}
 })();
 </script>
-<link rel="stylesheet" href="styles.min.css?v=2026121301">
-<link rel="stylesheet" href="print.min.css?v=2026121301">
+<link rel="stylesheet" href="styles.min.css?v=2026121302">
+<link rel="stylesheet" href="print.min.css?v=2026121302">
 <script>
 /* 路由把地址改成 /cuoti/math（没有尾斜杠）后，相对路径会往上多跳一级，
    所以这里在 head 就把导出样式的绝对地址记下来，导出时用这个 */
