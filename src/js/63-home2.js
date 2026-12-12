@@ -78,7 +78,8 @@
       '<span class="fdot" style="background:' + esc(f.color || "#c98a63") + '"></span>' +
       '<span class="fname">' + esc(f.name) + '</span>' +
       '<i>' + (n || "") + '</i>' +
-      '<span class="fold-more" data-more="' + esc(f.id) + '" role="button" aria-label="更多">⋯</span>' +
+      '<span class="fold-more" data-more="' + esc(f.id) + '" role="button" aria-label="更多">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6.4" cy="12" r="2.35"/><circle cx="12" cy="12" r="2.35"/><circle cx="17.6" cy="12" r="2.35"/></svg></span>' +
       '</button>';
   }
 
