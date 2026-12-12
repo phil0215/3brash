@@ -1,6 +1,17 @@
   /* 竖栏入口与取色器委托（拆分自原文件，顺序由文件名决定，别改名） */
   /* 给竖栏用的入口：点哪一项，就在哪一项旁边开那一页 */
   window.CUOTI_LOOK = function (tab, anchor) { openPanel(true, tab, anchor); };
+
+  /* 面板里的「清空这道题」只是把点击转给底栏那颗：
+     手机上它被收进面板了，但逻辑只留一份，别两处各写一遍。 */
+  (function () {
+    var b = document.getElementById("opsClear");
+    if (!b) return;
+    b.addEventListener("click", function () {
+      var c = document.getElementById("clearBtn");
+      if (c) c.click();
+    });
+  })();
   window.CUOTI_LOOK_CLOSE = function () { openPanel(false); };
   window.CUOTI_LOOK_OPEN = function () { return !lookPanel.hidden; };
 
