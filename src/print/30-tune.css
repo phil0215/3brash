@@ -186,3 +186,24 @@
 .doc:not(.natural) .col.left .c-blank{height:auto !important; min-height:50mm; overflow:visible}
 .doc:not(.natural) .col.left .c-blank > .c-b{min-height:0}
 
+
+/* ============================================================
+   导出的解法：两栏并排时，长句子会把左边那格撑出格子、压在分隔线上，
+   还会跑到纸外面（实测 20 句解法就糊成一片）。
+   打印版改成上下两段，每段吃满宽；文字允许任意断行，宁可换行不许溢出。
+   ============================================================ */
+.doc .sol-duo-print{display:block !important}
+.doc .sol-duo-print .sol-cell{
+  display:block !important; width:100% !important; min-width:0 !important;
+  flex:none !important; border-left:0 !important; padding-left:0 !important;
+  height:auto !important; justify-content:flex-start !important;
+}
+.doc .sol-duo-print .sol-cell + .sol-cell{
+  border-top:0.3mm solid #e3d6bc; margin-top:2mm; padding-top:2mm;
+}
+.doc .sol-duo-print .sol-cell .val-box,
+.doc .sol-cell .val-box{
+  display:block !important; width:100% !important; max-width:100% !important;
+  overflow-wrap:anywhere !important; word-break:break-word !important;
+  overflow:hidden !important;
+}
