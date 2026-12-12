@@ -115,7 +115,7 @@
       var del = document.createElement("button");
       del.type = "button";
       del.className = "thumb-del";
-      del.textContent = "\u00d7";
+      del.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
       del.setAttribute("aria-label", "删除这张图");
       del.setAttribute("data-card", card.id);
       del.setAttribute("data-slot", parts[1]);
@@ -124,7 +124,8 @@
       var cropBtn = document.createElement("button");
       cropBtn.type = "button";
       cropBtn.className = "thumb-crop";
-      cropBtn.textContent = "裁";
+      cropBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+        '<path d="M6 3v13a2 2 0 0 0 2 2h13M3 6h13a2 2 0 0 1 2 2v13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       cropBtn.title = "裁掉多余的部分";
       cropBtn.setAttribute("aria-label", "裁切这张图");
       cropBtn.addEventListener("click", function (ev) {
