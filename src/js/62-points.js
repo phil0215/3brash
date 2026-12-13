@@ -113,7 +113,11 @@
 
   document.addEventListener("input", function (e) {
     var t = e.target;
-    if (t && t.matches && t.matches('input[data-text$=":point"]')) show(t);
+    if (!(t && t.matches && t.matches('input[data-text$=":point"]'))) return;
+    /* FORM.points 是数学的 326 条考点。阅读本的「考点」是题型（Inference 之类），
+       在这里弹数学选项等于把人往错的方向带，干脆不弹。 */
+    if (typeof MODE !== "undefined" && MODE === "read") { if (POP) POP.hidden = true; return; }
+    show(t);
   }, true);
 
   document.addEventListener("keydown", function (e) {
