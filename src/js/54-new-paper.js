@@ -61,9 +61,21 @@
     return h + "</select>";
   }
 
+  function hint() {
+    var el = document.getElementById("newPaperHint");
+    if (!el) return;
+    el.textContent = mode() === "read"
+      ? "阅读：训练按题型 + 难度；真题模考按「年 / 月 / 卷型」；语法没有子项。"
+      : "数学：真题模考按「年 / 月 / 卷型」，专训题按 Topic，TD 按单元。";
+    /* 错题名的例子也跟着换：阅读不该举「M1 函数」 */
+    var t = document.getElementById("newTitle");
+    if (t) t.placeholder = mode() === "read" ? "比如 亚太 A 卷 M1 词汇" : "比如 亚太 A 卷 M1 函数";
+  }
+
   function render() {
     if (!box) return;
     var list = types();
+    hint();
     if (!list.some(function (o) { return o.k === DOC.srcType; })) DOC.srcType = "real";
 
     /* 手写过就按手写的那行字算，面板只是留着方便再挑一次 */
@@ -134,12 +146,15 @@
     render();
   });
 
-  /* 切数学 / 阅读，选项跟着换 */
+  /* 切数学 / 阅读，选项跟着换。
+     这里原来是捕获阶段（第三个参数 true），在 53-boot 把 .on 挪过去之前就
+     重画了，读到的还是上一个模板 —— 于是选阅读显示数学的题型，选数学显示
+     阅读的题型，正好反着。改成冒泡，再等一拍，让 .on 先落定。 */
   document.addEventListener("click", function (e) {
     if (!e.target.closest || !e.target.closest("#npTplRow .ntpl")) return;
     DOC = blank(); MANUAL = false; window.NP_DOC = null; inp.value = "";
-    render();
-  }, true);
+    setTimeout(function () { render(); sync(); }, 0);
+  });
 
   /* 每次打开新建面板，从干净的一份开始 */
   document.addEventListener("click", function (e) {
