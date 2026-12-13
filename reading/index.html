@@ -25,7 +25,7 @@
   var ROOT = rootPath().replace(/\/$/, "");
   window.__ROOT = ROOT;
 
-  var BUILD = "2026121404";
+  var BUILD = "2026121405";
   window.__BUILD = BUILD;
 
   try {
@@ -110,8 +110,8 @@
   } catch (e) {}
 })();
 </script>
-<link rel="stylesheet" href="../assets/styles.min.css?v=2026121404">
-<link rel="stylesheet" href="../assets/print.min.css?v=2026121404">
+<link rel="stylesheet" href="../assets/styles.min.css?v=2026121405">
+<link rel="stylesheet" href="../assets/print.min.css?v=2026121405">
 <script>
 /* 路由把地址改成 /cuoti/math（没有尾斜杠）后，相对路径会往上多跳一级，
    所以这里在 head 就把导出样式的绝对地址记下来，导出时用这个 */
@@ -346,6 +346,17 @@ window.__PRINT_CSS = (function () {
         <button class="nclr c-mint" data-clr="mint" type="button" aria-label="薄荷"></button>
         <button class="nclr c-sky" data-clr="sky" type="button" aria-label="天蓝"></button>
         <button class="nclr c-rose" data-clr="rose" type="button" aria-label="浅粉"></button>
+      </div>
+      <div class="np-lab">封面</div>
+      <div class="ncover-row" id="npCoverRow">
+        <button class="ncover on" data-cover="paper" type="button" aria-label="米白"></button>
+        <button class="ncover" data-cover="ink" type="button" aria-label="墨黑"></button>
+        <button class="ncover" data-cover="clay" type="button" aria-label="陶土"></button>
+        <button class="ncover" data-cover="indigo" type="button" aria-label="靛青"></button>
+        <button class="ncover" data-cover="olive" type="button" aria-label="橄榄"></button>
+        <button class="ncover" data-cover="sand" type="button" aria-label="沙色"></button>
+        <button class="ncover" data-cover="slate" type="button" aria-label="石板"></button>
+        <button class="ncover" data-cover="rose" type="button" aria-label="灰粉"></button>
       </div>
       <p class="np-tip">模板只决定格子怎么摆，建好之后在左边「外观 / 排版」里随时能换，不用重新建。</p>
     </div>
@@ -844,10 +855,10 @@ window.__PRINT_CSS = (function () {
 
 <input type="file" id="fileInput" accept="image/*" multiple hidden>
 
-<script src="../assets/config.points.min.js?v=2026121404" onerror="window.__cfgFail()"></script>
-<script src="../assets/config.form.min.js?v=2026121404" onerror="window.__cfgFail()"></script>
-<script src="../assets/config.read.min.js?v=2026121404" onerror="window.__cfgFail()"></script>
-<script id="appjs" src="../assets/app.min.js?v=2026121404" onerror="window.__appFail()"></script>
+<script src="../assets/config.points.min.js?v=2026121405" onerror="window.__cfgFail()"></script>
+<script src="../assets/config.form.min.js?v=2026121405" onerror="window.__cfgFail()"></script>
+<script src="../assets/config.read.min.js?v=2026121405" onerror="window.__cfgFail()"></script>
+<script id="appjs" src="../assets/app.min.js?v=2026121405" onerror="window.__appFail()"></script>
 <script>
 /* 三个 config 都到位了，把重载计数清掉，下次真坏了还能再救一次 */
 try {
