@@ -284,6 +284,16 @@ async def main():
         ok("阅读模板没有 TD", ("TD" not in read_types) and ("训练" in read_types), read_types)
         hint = await pg.evaluate("()=>document.getElementById('newPaperHint').textContent")
         ok("切阅读后说明文字跟着换", "阅读：" in hint, hint[:30])
+
+        # 阅读卡里不该混进数学的词（这轮修的是「草稿纸」「TD」这类）
+        await pg.fill("#newTitle", "阅读词检查")
+        await pg.click("#newOk")
+        await pg.wait_for_timeout(1600)
+        heads = await pg.evaluate("()=>[...document.querySelectorAll('.c-h')].map(e=>e.textContent.replace(/\\s+/g,'')).join('|')")
+        ok("阅读卡上没有「草稿纸」", "草稿纸" not in heads, heads[:60])
+        ok("阅读卡上没有 TD 分组", "TD" not in heads, heads[:60])
+        body_txt = await pg.evaluate("()=>document.body.innerText")
+        ok("阅读页不出现 Desmos", "Desmos" not in body_txt, "")
         await ctx.close()
 
         # ---------- 6. 导出 PDF ----------
