@@ -72,3 +72,8 @@
 
   html[data-theme="dark"] #stage > .rail .bar .count{background:#221e18 !important; border-color:rgba(255,255,255,.14) !important; color:#efe7d8 !important}
 }
+
+  /* 阅读本没有 Desmos。06-bar 里那条 body.mode-read .bar-desmos 特异性不够，
+     被 #rail .bar .btn 的 display:flex 盖掉了，按钮一直留在阅读页上。 */
+  body.mode-read #rail .bar .bar-desmos,
+  body.mode-read #stage > .rail .bar .bar-desmos{display:none !important}
