@@ -1,0 +1,35 @@
+/* ===================================================================
+   深色下的竖栏底部。
+
+   竖栏本身是 #1a1613，"保存"原来是 #1d1d1d 的黑块——黑底上再放黑块，
+   边界全靠白字撑着，看起来像一段没装好的东西。
+   深色界面里主按钮的正确做法是反白：米白底 + 深字，跟纸一个颜色。
+
+   "1 张"那颗输入框的边也是 #14% 白，在深底上几乎看不见，提到 22%。
+   =================================================================== */
+html[data-theme="dark"] #stage > .rail .bar #saveBtn,
+html[data-theme="dark"] #rail .bar #saveBtn{
+  background:#e9e2d6 !important;
+  color:#171310 !important;
+  border-color:#e9e2d6 !important;
+  box-shadow:none !important;
+}
+html[data-theme="dark"] #stage > .rail .bar #saveBtn:hover,
+html[data-theme="dark"] #rail .bar #saveBtn:hover{
+  background:#fffdf7 !important;
+  border-color:#fffdf7 !important;
+}
+
+html[data-theme="dark"] #stage > .rail .bar .count,
+html[data-theme="dark"] #rail .bar .count{
+  background:#211d17 !important;
+  border-color:rgba(255,255,255,.22) !important;
+  color:#efe7d8 !important;
+}
+
+/* 导出还是描边，但边要看得见 */
+html[data-theme="dark"] #stage > .rail .bar .expwrap .btn,
+html[data-theme="dark"] #rail .bar .expwrap .btn{
+  border-color:rgba(255,255,255,.26) !important;
+  color:#efe7d8 !important;
+}
