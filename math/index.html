@@ -25,7 +25,7 @@
   var ROOT = rootPath().replace(/\/$/, "");
   window.__ROOT = ROOT;
 
-  var BUILD = "2026121360";
+  var BUILD = "2026121361";
   window.__BUILD = BUILD;
 
   try {
@@ -110,8 +110,8 @@
   } catch (e) {}
 })();
 </script>
-<link rel="stylesheet" href="../assets/styles.min.css?v=2026121360">
-<link rel="stylesheet" href="../assets/print.min.css?v=2026121360">
+<link rel="stylesheet" href="../assets/styles.min.css?v=2026121361">
+<link rel="stylesheet" href="../assets/print.min.css?v=2026121361">
 <script>
 /* 路由把地址改成 /cuoti/math（没有尾斜杠）后，相对路径会往上多跳一级，
    所以这里在 head 就把导出样式的绝对地址记下来，导出时用这个 */
@@ -647,7 +647,7 @@ window.__PRINT_CSS = (function () {
             <div class="sr-c"><button class="p-btn sr-btn" id="clearCache" type="button">清理缓存</button></div>
           </div>
           <div class="sr">
-            <div class="sr-t"><b>备份到文件</b><span>把错题、手写、错因库打包成一个文件，放网盘或拷到另一台设备。</span></div>
+            <div class="sr-t"><b>备份到文件</b><span id="bkTip">把错题、手写、错因库打包成一个文件，放网盘或拷到另一台设备。</span></div>
             <div class="sr-c"><button class="p-btn sr-btn" id="bkUp" type="button">开始备份</button></div>
           </div>
           <div class="sr">
@@ -814,10 +814,10 @@ window.__PRINT_CSS = (function () {
 
 <input type="file" id="fileInput" accept="image/*" multiple hidden>
 
-<script src="../assets/config.points.min.js?v=2026121360" onerror="window.__cfgFail()"></script>
-<script src="../assets/config.form.min.js?v=2026121360" onerror="window.__cfgFail()"></script>
-<script src="../assets/config.read.min.js?v=2026121360" onerror="window.__cfgFail()"></script>
-<script id="appjs" src="../assets/app.min.js?v=2026121360" onerror="window.__appFail()"></script>
+<script src="../assets/config.points.min.js?v=2026121361" onerror="window.__cfgFail()"></script>
+<script src="../assets/config.form.min.js?v=2026121361" onerror="window.__cfgFail()"></script>
+<script src="../assets/config.read.min.js?v=2026121361" onerror="window.__cfgFail()"></script>
+<script id="appjs" src="../assets/app.min.js?v=2026121361" onerror="window.__appFail()"></script>
 <script>
 /* 三个 config 都到位了，把重载计数清掉，下次真坏了还能再救一次 */
 try {
