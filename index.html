@@ -25,7 +25,7 @@
   var ROOT = rootPath().replace(/\/$/, "");
   window.__ROOT = ROOT;
 
-  var BUILD = "2026121364";
+  var BUILD = "2026121365";
   window.__BUILD = BUILD;
 
   try {
@@ -110,8 +110,8 @@
   } catch (e) {}
 })();
 </script>
-<link rel="stylesheet" href="assets/styles.min.css?v=2026121364">
-<link rel="stylesheet" href="assets/print.min.css?v=2026121364">
+<link rel="stylesheet" href="assets/styles.min.css?v=2026121365">
+<link rel="stylesheet" href="assets/print.min.css?v=2026121365">
 <script>
 /* 路由把地址改成 /cuoti/math（没有尾斜杠）后，相对路径会往上多跳一级，
    所以这里在 head 就把导出样式的绝对地址记下来，导出时用这个 */
@@ -286,15 +286,16 @@ window.__PRINT_CSS = (function () {
     <button class="fb-kind" data-kind="other" type="button">其他</button>
   </div>
   <textarea class="fb-ta" id="fbText" maxlength="2000" placeholder="具体是哪一页、哪一格？写清楚一点，改起来才快。"></textarea>
-  <p class="fb-foot"><span id="fbTip">提交只复制到剪贴板，不会往任何地方发。</span><span class="fb-count" id="fbCount">0 / 2000</span></p>
+  <p class="fb-foot"><span id="fbTip">点复制，这段字进剪贴板，你自己发给我。</span><span class="fb-count" id="fbCount">0 / 2000</span></p>
   <div class="fb-hookbar" id="fbHookBar" hidden>
     <input class="fb-hookin" id="fbHookIn" type="text" spellcheck="false" placeholder="粘一个接收地址，比如飞书群机器人的 webhook">
     <button class="btn ghost" id="fbHookSave" type="button">保存</button>
   </div>
+  <div class="fb-mine" id="fbMineList" hidden></div>
   <div class="fb-acts">
+    <button class="btn ghost" id="fbMine" type="button">我提过的</button>
     <button class="btn ghost" id="fbHook" type="button">接收地址</button>
-    <button class="btn ghost" id="fbCopy" type="button">复制</button>
-    <button class="btn primary" id="fbSend" type="button">复制后关闭</button>
+    <button class="btn primary" id="fbSend" type="button">复制反馈</button>
   </div>
 </div>
 
@@ -418,7 +419,7 @@ window.__PRINT_CSS = (function () {
     <h4>联系</h4>
     <p>XiaoLi Studio。问题、建议、想加的功能，走左上角「反馈」，或者首页左下角的「反馈」。</p>
 
-    <p class="ab-foot">版本 2026.12 · 数据格式 v1</p>
+    <p class="ab-foot">数据格式 v1</p>
   </div>
 </div>
 
@@ -469,6 +470,7 @@ window.__PRINT_CSS = (function () {
   <div class="cz-sum" id="czSum"></div>
   <div class="cz-body" id="czBody"></div>
   <div class="cz-foot">
+    <button class="p-btn" id="czPull" type="button">从错题卡并进来</button>
     <button class="p-btn" id="czCsv" type="button">导出表格（对齐你的 xlsx）</button>
   </div>
 </div>
@@ -839,10 +841,10 @@ window.__PRINT_CSS = (function () {
 
 <input type="file" id="fileInput" accept="image/*" multiple hidden>
 
-<script src="assets/config.points.min.js?v=2026121364" onerror="window.__cfgFail()"></script>
-<script src="assets/config.form.min.js?v=2026121364" onerror="window.__cfgFail()"></script>
-<script src="assets/config.read.min.js?v=2026121364" onerror="window.__cfgFail()"></script>
-<script id="appjs" src="assets/app.min.js?v=2026121364" onerror="window.__appFail()"></script>
+<script src="assets/config.points.min.js?v=2026121365" onerror="window.__cfgFail()"></script>
+<script src="assets/config.form.min.js?v=2026121365" onerror="window.__cfgFail()"></script>
+<script src="assets/config.read.min.js?v=2026121365" onerror="window.__cfgFail()"></script>
+<script id="appjs" src="assets/app.min.js?v=2026121365" onerror="window.__appFail()"></script>
 <script>
 /* 三个 config 都到位了，把重载计数清掉，下次真坏了还能再救一次 */
 try {
