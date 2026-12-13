@@ -270,6 +270,22 @@ async def main():
         ok("编辑页没报 JS 错", not errs, (errs[:1] or [""])[0])
         await ctx.close()
 
+        # ---------- 5.5 切模板，题型要跟着换 ----------
+        # 这一条是补的：前面 38 条只验「能建卡 / 能存 / 能导出」，
+        # 没有任何一条问过「切到阅读以后列表里还有没有 TD」。
+        ctx, pg, errs = await new_page(b)
+        await pg.evaluate("()=>{const b=document.getElementById('newBtn');if(b)b.click()}")
+        await pg.wait_for_timeout(700)
+        math_types = await pg.evaluate("()=>[...document.querySelectorAll('#newDoc .pp-c')].map(b=>b.textContent.trim())")
+        ok("数学模板有 TD 没有语法", ("TD" in math_types) and ("语法" not in math_types), math_types)
+        await pg.click('#npTplRow .ntpl[data-tpl="read"]')
+        await pg.wait_for_timeout(450)
+        read_types = await pg.evaluate("()=>[...document.querySelectorAll('#newDoc .pp-c')].map(b=>b.textContent.trim())")
+        ok("阅读模板没有 TD", ("TD" not in read_types) and ("训练" in read_types), read_types)
+        hint = await pg.evaluate("()=>document.getElementById('newPaperHint').textContent")
+        ok("切阅读后说明文字跟着换", "阅读：" in hint, hint[:30])
+        await ctx.close()
+
         # ---------- 6. 导出 PDF ----------
         ctx, pg, errs = await new_page(b)
         await make_card(pg, "导出冒烟 2025 年 12 月 亚洲 A 卷")
