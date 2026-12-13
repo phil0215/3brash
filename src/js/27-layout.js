@@ -171,7 +171,7 @@
     }
     return '<span class="seg seg-mini">' +
       '<button type="button" data-draftmode="image" class="on">\u8d34\u56fe</button>' +
-      '<button type="button" data-draftmode="paper" title="\u76f4\u63a5\u5728\u8fd9\u5199\u8349\u7a3f">\u270e \u8349\u7a3f\u7eb8</button>' +
+      '<button type="button" data-draftmode="paper" title="\u76f4\u63a5\u5728\u8fd9\u5199">\u270e ' + (MODE === "read" ? "\u767d\u7eb8" : "\u8349\u7a3f\u7eb8") + '</button>' +
       "</span>";
   }
 
