@@ -728,3 +728,29 @@ if (document.readyState === 'loading') {
   window.addEventListener("popstate", watch);
   window.addEventListener("pageshow", watch);
 })();
+
+/* ── 46e 错因库的空态教程第 2 步写着「三栏：读题、知识、方法」，
+   但右边实际列的是六项（粗心 / 读题 / 知识点 / 思路 / 流程 / 时间）。
+   按教程找"方法"的人找不到 —— 这是文案和界面对不上，不是用户的问题。
+   保留"降低门槛"的意图，把不成立的列举去掉。 */
+(function () {
+  if (window.__zzCzCopy) return;
+  window.__zzCzCopy = 1;
+  var OLD = "\u4E09\u680F\uFF1A\u8BFB\u9898\u3001\u77E5\u8BC6\u3001\u65B9\u6CD5\uFF0C\u627E\u6700\u50CF\u7684\u90A3\u4E2A";
+  var NEW = "\u516D\u4E2A\u91CC\u6311\u6700\u50CF\u7684\uFF0C\u9009\u4E0D\u51C6\u4E5F\u4E0D\u5F71\u54CD";
+  function fix() {
+    var sp = document.querySelectorAll("#causePanel span");
+    for (var i = 0; i < sp.length; i++) {
+      if (sp[i].textContent.trim() === OLD) sp[i].textContent = NEW;
+    }
+  }
+  var n = 0;
+  var tm = setInterval(function () {
+    fix();
+    if (++n > 40) clearInterval(tm);   /* 面板是点开才渲染的，盯 20 秒足够 */
+  }, 500);
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (t && t.id === "czBtn") setTimeout(fix, 120);
+  }, true);
+})();
