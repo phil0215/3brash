@@ -156,7 +156,7 @@ _ICON = (
 )
 open(OUT + "icon.svg", "w", encoding="utf-8").write(_ICON)
 os.makedirs(OUT + "icons", exist_ok=True)
-for _f in ("icon-512.png", "apple-touch-icon.png"):
+for _f in ("icon-512.png", "icon-maskable.png", "apple-touch-icon.png"):
     if os.path.isfile(SRC + "src/icons/" + _f):
         shutil.copy2(SRC + "src/icons/" + _f, OUT + ("icons/" if _f.startswith("icon-") else "") + _f)
 json.dump({
@@ -171,7 +171,7 @@ json.dump({
     "theme_color": "#f5f2ea",
     "icons": [
         {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-        {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+        {"src": "icons/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
         {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml"}
     ]
 }, open(OUT + "manifest.webmanifest", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
