@@ -571,13 +571,41 @@ if (document.readyState === 'loading') {
 (function(){
   if(window.__zzZoomPad) return; window.__zzZoomPad=1;
   setInterval(function(){
-    var s=document.querySelector('.sheet'); if(!s) return;
     var v=parseInt((document.getElementById('zpPct')||{}).textContent||"100",10)||100;
-    var x=s.getBoundingClientRect().x;
-    if(v>100 && x<8){
-      var cur=parseFloat(s.style.marginLeft)||0;      /* 每次放大都会再往左推，得累加，不能覆盖 */
-      s.style.marginLeft=(cur+(8-x))+'px';
+    /* 坑：原来只处理第一张 .sheet —— 加了第二张之后，被裁的是正在看的那张 */
+    var list=document.querySelectorAll('.sheet');
+    for(var i=0;i<list.length;i++){
+      var s=list[i], x=s.getBoundingClientRect().x;
+      if(!x) continue;                       /* 离屏/折叠的那张不量 */
+      if(v>100 && x<8){
+        var cur=parseFloat(s.style.marginLeft)||0;   /* 每放大一档都会再往左推，累加 */
+        s.style.marginLeft=(cur+(8-x))+'px';
+      }
+      else if(v<=100 && s.style.marginLeft) s.style.marginLeft='';
     }
-    else if(v<=100 && s.style.marginLeft) s.style.marginLeft='';
   },600);
+})();
+
+/* ── 26h iPad 没有双指缩放：实测 CDP 捏合 1.6× 后 #zpPct 仍是 100%，页面也没被浏览器缩放。
+      只有右上角 +/− 按钮能改，手写时想放大就得放下笔去点按钮。
+      这里把捏合手势接到这两个按钮上：每 25% 一步，逐步点，不抢单指（单指仍归墨迹/滚动）。 ── */
+(function(){
+  if(window.__zzPinch) return; window.__zzPinch=1;
+  var base=0;
+  function dist(t){var a=t[0],b=t[1];var dx=a.clientX-b.clientX,dy=a.clientY-b.clientY;return Math.sqrt(dx*dx+dy*dy)||1;}
+  document.addEventListener("touchstart",function(e){
+    base=e.touches.length===2?dist(e.touches):0;
+  },{passive:true});
+  document.addEventListener("touchmove",function(e){
+    if(e.touches.length!==2||!base) return;
+    var r=dist(e.touches)/base;
+    if(Math.abs(r-1)<0.18) return;
+    var step=r>1?1:-1;
+    var btn=document.getElementById(step>0?"zpIn":"zpOut");
+    if(!btn) return;
+    try{ e.preventDefault(); }catch(x){}
+    btn.click();                 /* 一次一步，跟着手指走，不会一下跳到 160% */
+    base=dist(e.touches);
+  },{passive:false});
+  document.addEventListener("touchend",function(){base=0;},{passive:true});
 })();
