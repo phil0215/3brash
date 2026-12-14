@@ -99,15 +99,22 @@
 /* 24g 到边界时把箭头压暗（不是隐藏，位置不变，手指不会扑空） */
 #pgFirst[data-zzdim],#pgLast[data-zzdim],#zpOut[data-zzdim],#zpIn[data-zzdim]{opacity:.34}
 
-/* 第 41 轮：卡片右上角那个「⋯」平时 opacity:0，靠悬停才显形（32×32 绝对定位）。
-   iPad 没有悬停 —— 删除入口在触屏上等于隐形。只在粗指针设备上让它常显，
-   桌面端的悬停行为一点不动。 */
+/* 第 41/42 轮：卡片「⋯」入口。
+   线上有两条互相打架的同优先级规则：
+     #m2Body.v-grid .mmore{top:6px;right:6px;26px;白底;8px 圆角;阴影}      ← 先写的
+     #m2Body.v-grid .mmore{left:8px;bottom:50px;32px;黑 16% 圆;opacity:0}  ← 后写的
+   后者只覆盖了共享属性，top/right 留在原地不动 —— 结果这个按钮既不在右上、
+   也不在左下，而是贴着封面的左上角（实测卡内 8,118），黑 16% 压在米色纸上几乎看不见；
+   iPad 上更是 opacity:0，等于没有入口。
+   这里让先写的那套完整生效（右上角、白底细阴影），并把触屏改成常显。 */
+#m2Body.v-grid .mmore{top:6px;right:6px;bottom:auto;left:auto;width:26px;height:26px;
+  background:#ffffffeb;border-radius:8px;color:#b9ad99;box-shadow:0 1px 3px rgba(0,0,0,.12);}
+#m2Body.v-grid .mitem .mmore{opacity:0;}
+#m2Body.v-grid .mitem:hover .mmore,#m2Body.v-grid .mitem:focus-within .mmore{opacity:1;}
+
 @media (pointer:coarse){
-  /* 常显之后它就是一块灰色实心圆压在米色纸面上，太抢眼；改成半透明白片 + 细描边 */
-  .mitem .mmore{opacity:1 !important;background:rgba(255,255,255,.72)!important;
-    border:1px solid rgba(0,0,0,.09)!important;border-radius:50%!important;color:#6b6459!important;
-    box-shadow:none!important;}
-  /* 这个卡片菜单只有两项（改个名字 / 删除这道题），每项 29 高，iPad 上偏窄。
-     只抬这一类菜单的行高，不动别处的菜单。 */
+  /* 触屏没有悬停：入口必须常显 */
+  #m2Body.v-grid .mitem .mmore{opacity:1;}
+  /* 这张卡片菜单每项只有 29 高，iPad 上偏窄 */
   .fold-menu.imenu button{min-height:44px;}
 }
