@@ -771,15 +771,9 @@ if (document.readyState === 'loading') {
       if (sp[i].textContent.trim() === OLD) sp[i].textContent = NEW;
     }
   }
-  var n = 0;
-  var tm = setInterval(function () {
-    fix();
-    if (++n > 40) clearInterval(tm);   /* 面板是点开才渲染的，盯 20 秒足够 */
-  }, 500);
-  document.addEventListener("click", function (e) {
-    var t = e.target;
-    if (t && t.id === "czBtn") setTimeout(fix, 120);
-  }, true);
+  /* 不再自己挂 20 秒轮询：46f 那段有一个观察器盯整个面板，顺手把这里也驱动了。
+     两段原来各挂一个 500ms × 40 的定时器，扫同一块 DOM，纯重复。 */
+  window.__zzCzFix = fix;
 })();
 
 /* ── 46f 错因库中栏那六项是 <button class="cc-item off">，但空态下 opacity .42、
@@ -806,9 +800,26 @@ if (document.readyState === 'loading') {
     }
     if (e.textContent !== HINT) e.textContent = HINT;
   }
-  var n = 0;
-  var tm = setInterval(function () { sync(); if (++n > 40) clearInterval(tm); }, 500);
+  function tick() {
+    if (window.__zzCzFix) { try { window.__zzCzFix(); } catch (e) {} }
+    sync();
+  }
+  var td = 0, mo = null;
+  function attach() {
+    if (mo) return true;
+    var p = document.getElementById("causePanel");
+    if (!p) return false;
+    mo = new MutationObserver(function () { clearTimeout(td); td = setTimeout(tick, 120); });
+    mo.observe(p, { childList: true, subtree: true });
+    tick();
+    return true;
+  }
+  /* 面板是点开才建的：点完连试 6 次（约 2.4 秒），还没出来就放弃 —— 不留永久定时器 */
+  function waitPanel(k) {
+    if (attach() || k > 6) return;
+    setTimeout(function () { waitPanel(k + 1); }, 400);
+  }
   document.addEventListener("click", function (ev) {
-    if (ev.target && ev.target.id === "czBtn") setTimeout(sync, 150);
+    if (ev.target && ev.target.id === "czBtn") setTimeout(function () { waitPanel(0); tick(); }, 120);
   }, true);
 })();
