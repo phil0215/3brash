@@ -489,17 +489,32 @@ function __zzMain(){
 
     var t = 0;
     function nameNow() { return inp.value.trim(); }
+    function applyTitle() {
+      var it = libItem();
+      if (!it) {
+        /* 阅读页是"先编辑、保存时才生成 id"：这时候库里还没有这张卡。
+           名字先寄存，等 id 出现再写 —— 否则标题条上明明写了名字、库里却是空的，
+           刷新一下变回"未命名"，是最坏的一种骗人。 */
+        window.__zzTitlePending = nameNow();
+        return;
+      }
+      window.__zzTitlePending = null;
+      it.title = nameNow();
+      if (typeof window.CUOTI_SAVE === "function") { try { window.CUOTI_SAVE(); } catch (e) {} }
+      var n = nameNow() || "错题卡";
+      document.title = n === "错题卡" ? n : n + " · 错题卡";
+    }
     inp.addEventListener("input", function () {
       clearTimeout(t);
-      t = setTimeout(function () {
-        var it = libItem();
-        if (it) it.title = nameNow();
-        if (typeof window.CUOTI_SAVE === "function") { try { window.CUOTI_SAVE(); } catch (e) {} }
-        var n = nameNow() || "错题卡";
-        document.title = n === "错题卡" ? n : n + " · 错题卡";
-      }, 400);
+      t = setTimeout(applyTitle, 400);
     });
     inp.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); inp.blur(); } });
+    /* 寄存的名字最多等 40 × 600ms，之后不管了 —— 不挂一个永久定时器在页面上 */
+    var pend = 0;
+    var ptm = setInterval(function () {
+      if (window.__zzTitlePending == null || ++pend > 40) { clearInterval(ptm); return; }
+      if (libItem()) { clearInterval(ptm); applyTitle(); }
+    }, 600);
     return true;
   }
 
