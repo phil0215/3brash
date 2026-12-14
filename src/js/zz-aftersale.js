@@ -207,3 +207,61 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind);
   else bind();
 })();
+
+/* ---- 5) 空态示例卡：一张卡都没有时，给一张「建好之后长这样」的样板 ----
+   不点、不跳、不新增入口：只在 .m2-empty 存在且搜索框为空时挂上去，
+   挂在 #m2Body 的兄弟位置，这样三套渲染器谁重绘都不会冲掉它。 */
+(function () {
+  var HTML = '' +
+    '<div class="zz-sample-card" aria-hidden="true">' +
+      '<div class="zz-sample-head"><b>示例 · 函数与导数</b><i>1 道 · 12.14</i></div>' +
+      '<div class="zz-sample-line"><em>题目</em><p>已知 f(x)=x³−3x，求它在 x=2 处的切线方程。</p></div>' +
+      '<div class="zz-sample-line"><em>错因</em><p>求导后代错点，斜率算成了 12。</p></div>' +
+      '<div class="zz-sample-line"><em>正解</em><p>f′(x)=3x²−3，f′(2)=9，f(2)=2 → y=9x−16。</p></div>' +
+    '</div>' +
+    '<p class="zz-sample-tip">建好之后长这样。右下角的加号，开始第一道。</p>';
+
+  function sync() {
+    /* 只认元素在不在：#m2Body 只有首页有，别拿 body 的 class 当条件
+       （本地直开 /home/index.html 时 at-home 不会挂上，兜不住） */
+    var body = document.getElementById("m2Body");
+    if (!body) return;
+    var q = document.getElementById("homeSearch");
+    var searching = !!(q && q.value.trim());
+    var empty = !!body.querySelector(".m2-empty") && !searching;
+    var box = document.getElementById("zzSample");
+
+    if (!empty) {
+      if (box) box.parentNode.removeChild(box);
+      body.classList.remove("zz-emptied");
+      return;
+    }
+    body.classList.add("zz-emptied");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "zzSample";
+      box.className = "zz-sample";
+      box.innerHTML = HTML;
+      body.appendChild(box);
+    }
+  }
+
+  var timer = 0;
+  function later() { clearTimeout(timer); timer = setTimeout(sync, 60); }
+
+  function bind() {
+    var body = document.getElementById("m2Body");
+    if (!body || body.getAttribute("data-zzsample") === "1") { later(); return; }
+    body.setAttribute("data-zzsample", "1");
+    if (window.MutationObserver) new MutationObserver(later).observe(body, { childList: true });
+    var q = document.getElementById("homeSearch");
+    if (q) q.addEventListener("input", later);
+    later();
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind);
+  else bind();
+  window.addEventListener("load", later);
+  /* 首页重绘发生在 300 / 600ms，再兜一次 */
+  setTimeout(later, 350); setTimeout(later, 900); setTimeout(later, 1600);
+})();
