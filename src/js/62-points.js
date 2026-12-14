@@ -40,6 +40,10 @@
       if (words[i] && words[i].indexOf(ql) === 0) return 800 - en.length;
     }
     if (zh && zh.indexOf(q) === 0) return 700 - zh.length;
+    /* 连写也能命中：scalefactor → Scale factor，areasimilar → Area scale factor。
+       空格/斜杠/连字符在两边都抹掉再比，省得用户纠结要不要加空格。 */
+    var flat = en.replace(/[^a-z0-9]/g, ""), qf = ql.replace(/[^a-z0-9]/g, "");
+    if (qf.length >= 3 && flat.indexOf(qf) === 0) return 600 - en.length;
     if (en.indexOf(ql) > 0) return 500 - en.length;
     if (zh && zh.indexOf(q) > 0) return 400 - zh.length;
     return 0;
@@ -57,7 +61,7 @@
       var ea = DB[a[1]].en.toLowerCase(), eb = DB[b[1]].en.toLowerCase();
       return ea < eb ? -1 : (ea > eb ? 1 : 0);
     });
-    return hits.slice(0, 8).map(function (x) { return x[1]; });
+    return hits.slice(0, 24).map(function (x) { return x[1]; });
   }
 
   function hide() {
@@ -79,6 +83,13 @@
         "<b>" + unesc(d.en) + "</b>" + (d.zh ? "<span>" + unesc(d.zh) + "</span>" : "") + "</button>";
     }).join("");
     POP.hidden = false;
+    place(input);
+  }
+
+  /* 只摆位置，不动内容。滚动页面的时候调它，
+     列表里已经滚到第几行不会被重置回顶部。 */
+  function place(input) {
+    if (!POP || POP.hidden || !input) return;
     var r = input.getBoundingClientRect();
     /* 可视区已经很矮（键盘占了一半）时，320 高度的弹层塞不进去，
        先按可用空间压一下，别让它一半在键盘后面 */
@@ -114,7 +125,7 @@
   document.addEventListener("input", function (e) {
     var t = e.target;
     if (!(t && t.matches && t.matches('input[data-text$=":point"]'))) return;
-    /* FORM.points 是数学的 326 条考点。阅读本的「考点」是题型（Inference 之类），
+    /* FORM.points 是数学的 349 条考点。阅读本的「考点」是题型（Inference 之类），
        在这里弹数学选项等于把人往错的方向带，干脆不弹。 */
     if (typeof MODE !== "undefined" && MODE === "read") { if (POP) POP.hidden = true; return; }
     show(t);
@@ -146,9 +157,22 @@
   /* 键盘弹起/收起会改 visualViewport，跟着重新摆一次位置，别让它卡在键盘后面 */
   if (window.visualViewport) {
     window.visualViewport.addEventListener("resize", function () {
-      if (POP && !POP.hidden && cur) show(cur);
+      if (POP && !POP.hidden && cur) place(cur);
     });
   }
-  document.addEventListener("scroll", hide, true);
+  /* 以前是「任何 scroll 都直接关」。结果在列表里划一下想看下面的知识点，
+     滚动事件冒上来，弹层当场没了 —— 这是最蠢的地方。
+     现在：滚弹层自己 → 不理；滚页面 → 弹层跟着输入框走，只有输入框
+     整个离开可视区了才关。 */
+  document.addEventListener("scroll", function (e) {
+    if (!POP || POP.hidden || !cur) return;
+    if (e.target === POP || (POP.contains && POP.contains(e.target))) return;
+    var r = cur.getBoundingClientRect();
+    var vv = window.visualViewport;
+    var vt = vv ? vv.offsetTop : 0;
+    var vh = vv ? vv.height : window.innerHeight;
+    if (r.bottom < vt + 8 || r.top > vt + vh - 8) { hide(); return; }
+    place(cur);
+  }, true);
 })();
 
