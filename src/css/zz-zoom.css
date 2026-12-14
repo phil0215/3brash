@@ -1,0 +1,14 @@
+/* ============================================================
+   缩放 + 平移的配套样式（71-zoom-page.js）
+   放大到 100% 以上时：按住空格或鼠标中键就能抓着纸拖，
+   光标要跟着变抓手，不然没人知道能拖。
+   ============================================================ */
+
+body.zp-pan,
+body.zp-pan *{ cursor: grab !important }
+
+body.zp-grabbing,
+body.zp-grabbing *{ cursor: grabbing !important }
+
+/* 拖动中别顺手把字选中了 */
+body.zp-grabbing{ -webkit-user-select: none; user-select: none }
