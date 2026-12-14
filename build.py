@@ -5,7 +5,7 @@
 按文件名排序拼接（所以前缀数字就是顺序）。改哪块就开哪个文件，
 不用再在一个九千行的文件里翻。
 """
-import os, re, json, shutil, subprocess
+import os, re, json, shutil, subprocess, sys
 
 SRC = os.path.dirname(os.path.abspath(__file__)) + "/"
 OUT = SRC + "site/"
@@ -177,3 +177,14 @@ json.dump({
 }, open(OUT + "manifest.webmanifest", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 
 print("built: %d js + %d css + %d config + %d print → site/  (%s)" % (len(js_parts), len(css_parts), len(config_parts), len(print_parts), ", ".join(PAGES)))
+
+# 产物补丁：有些修复没法在 src 层表达（譬如 print 样式非阻塞、标签收敛），
+# 打完直接作用于 site/，随产物一起发布，不用每次人工重打。
+_rp = SRC + "tools/repatch.py"
+if os.path.isfile(_rp):
+    import subprocess as _sp
+    _r = _sp.run([sys.executable, _rp, OUT], capture_output=True, text=True)
+    print("--- repatch ---")
+    print((_r.stdout or "").strip() or "(no output)")
+    if _r.returncode != 0:
+        print("repatch exit:", _r.returncode)

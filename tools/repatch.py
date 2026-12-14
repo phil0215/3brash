@@ -16,6 +16,10 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# 可选：第一个非 -- 开头的参数作为根目录（例如 build.py 传入 site/）
+_args = [a for a in sys.argv[1:] if not a.startswith("--")]
+if _args:
+    ROOT = os.path.abspath(_args[0])
 PAGES = ["index.html", "home/index.html", "math/index.html", "reading/index.html"]
 CHECK_ONLY = "--check" in sys.argv
 changes = []
@@ -55,7 +59,10 @@ for page in PAGES:
 
 # ---- 2) manifest / apple-touch-icon ----------------------------------------
 for asset in ("manifest.webmanifest", "icon-512.png", "icon-maskable.png", "apple-touch-icon.png"):
-    if not os.path.exists(os.path.join(ROOT, asset)):
+    if not (
+        os.path.exists(os.path.join(ROOT, asset))
+        or os.path.exists(os.path.join(ROOT, "icons", asset))
+    ):
         problems.append("缺文件: %s（应从 src/icons/ 复制到根目录）" % asset)
 
 for page in PAGES:
