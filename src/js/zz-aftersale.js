@@ -932,3 +932,26 @@ if (document.readyState === 'loading') {
     }).observe(document.body,{childList:true,subtree:true});
   }catch(e){}
 })();
+
+/* ── 未保存的改动，刷新就走光 ──
+   实测：在题面输入「未保存ABCD」→ 返回首页 → 硬载回来 → 内容为空。
+   62 轮我以为"没丢"，那是 bfcache 的假象；真刷新就没了。
+   作者的保存是手动的（#saveBtn），所以这里不擅自做自动草稿 —— 那会覆盖用户的
+   有意放弃。只在真的要走的时候问一句。 */
+(function(){
+  if(window.__zzLeave) return; window.__zzLeave=1;
+  var dirty=false;
+  document.addEventListener("input",function(e){
+    var t=e.target;
+    if(t&&(t.isContentEditable||t.tagName==="INPUT"||t.tagName==="TEXTAREA")) dirty=true;
+  },true);
+  document.addEventListener("click",function(e){
+    var b=e.target&&e.target.closest&&e.target.closest("#saveBtn");
+    if(b) setTimeout(function(){ dirty=false; },600);
+  },true);
+  window.addEventListener("beforeunload",function(e){
+    if(!dirty) return;
+    e.preventDefault(); e.returnValue="";
+    return "";
+  });
+})();
