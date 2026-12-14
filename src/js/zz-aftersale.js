@@ -688,3 +688,43 @@ if (document.readyState === 'loading') {
   },{passive:false});
   document.addEventListener("touchend",function(){base=0;},{passive:true});
 })();
+
+/* ── 46d 搜索没有结果计数：打完字只剩几张卡，用户不知道是"就这些"还是"被筛掉了"。
+   大厂的搜索框下面永远有一行「找到 N 条」。这里补一行，只在有搜索词时出现，
+   不搜索时完全不留占位（高度归零，不推布局）。 */
+(function () {
+  if (window.__zzHitCount) return;
+  window.__zzHitCount = 1;
+  var el = null, t = 0;
+  function box() {
+    if (el && el.isConnected) return el;
+    var ss = document.querySelector(".side-search");
+    if (!ss) return null;
+    el = document.createElement("div");
+    el.className = "zz-hit";
+    el.setAttribute("role", "status");
+    el.setAttribute("aria-live", "polite");
+    ss.parentNode.insertBefore(el, ss.nextSibling);
+    return el;
+  }
+  function count() {
+    var b = box();
+    var inp = document.getElementById("homeSearch");
+    if (!b || !inp) return;
+    var q = (inp.value || "").trim();
+    if (!q) { b.textContent = ""; b.classList.remove("on"); return; }
+    var n = document.querySelectorAll("#home #m2Body .mitem").length;
+    b.textContent = n === 0 ? "没有匹配的错题" : "找到 " + n + " 条";
+    b.classList.add("on");
+  }
+  /* 首页三套渲染链会各自重建卡片，数量不是一次就位 —— 敲完字再连看 1.2 秒 */
+  function watch() {
+    var k = 0;
+    (function tick() { count(); if (++k < 10) setTimeout(tick, 120); })();
+  }
+  document.addEventListener("input", function (e) {
+    if (e.target && e.target.id === "homeSearch") { clearTimeout(t); t = setTimeout(watch, 180); }
+  }, true);
+  window.addEventListener("popstate", watch);
+  window.addEventListener("pageshow", watch);
+})();

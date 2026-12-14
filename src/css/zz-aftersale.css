@@ -149,3 +149,17 @@ html[data-theme=dark] #m2Body.v-grid .pv-k{border-color:rgba(255,255,255,.07);ba
 html[data-theme=dark] #m2Body.v-grid .pv-t{color:#cfc5b2}
 html[data-theme=dark] #m2Body.v-grid .pv-head{border-bottom-color:rgba(255,255,255,.09)}
 html[data-theme=dark] #m2Body.v-grid .pv-chip{background:rgba(255,255,255,.06);color:#c9bfab;border-color:rgba(255,255,255,.08)}
+
+/* 搜索命中数：有词才占位，没词高度为 0 */
+.zz-hit{display:none;font-size:12px;line-height:18px;color:#6f6659;padding:0 2px 4px;letter-spacing:.01em}
+.zz-hit.on{display:block}
+html[data-theme=dark] .zz-hit{color:#b6ab99}
+
+/* 侧栏层级：分区标题 16px 比导航项 12.5px 还大，头重脚轻；项在 iPad 上也偏小。
+   把标题降回"标题"的量级，项提到 13.5 —— 层级反过来，才像侧栏。 */
+.side-scroll > .side-sub{font-size:13px;font-weight:600;letter-spacing:.02em}
+.side-nav .srow,.side-scroll .srow{font-size:13.5px}
+/* 「上次打开」右边那个卡名：11px + 橙棕色，是整条侧栏唯一的强调色，
+   语义上像报错、视觉上抢戏。归到和其他文字同色同量级。 */
+.side-scroll button.srow i.has{font-size:12px;color:#7d7365}
+html[data-theme=dark] .side-scroll button.srow i.has{color:#a99e8b}
