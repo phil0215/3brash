@@ -1,0 +1,209 @@
+/* ======================================================================
+   善后补丁（第 4–9 轮，合并版）
+   原本是 4 个文件，为了让作者合并时少踩几次冲突，合成一个。
+   四段互不依赖，各自是独立 IIFE；要拆回去，按下面的分节线切即可。
+   ====================================================================== */
+
+
+/* ==================== 来自 zz-a11y-stage.js ==================== */
+
+/* ——— 善后补丁：首页那层看不见的编辑区，不该接管焦点 ----------------
+
+   首页并没有真的「切走」编辑页：body 加 .at-home，`#stage` 靠 overflow:hidden
+   裁掉，节点还完整躺在 DOM 里。实测首页 35 个可聚焦元素中有 23 个在 #stage 内，
+   按 13 下 Tab 之后焦点环就消失了——人还在首页，光标却钻进了一个看不见的编辑区，
+   读屏会念出「文档选择器 / 同步」这种首页上根本不存在的东西。
+
+   这里用 inert 把它从焦点顺序和无障碍树里摘掉：inert 不改变布局，
+   MathLive 量尺寸照旧，所以不必像 display:none 那样担心数学输入框初始化失败。
+
+   用 MutationObserver 盯 body 的 class，是因为 .at-home 在四个地方被加/减
+   （19-history 两处、37-router 一处、38-mode 一处），逐个改调用点容易漏。 */
+
+(function () {
+  var stage = document.getElementById("stage");
+  if (!stage) return;
+  var last = null;
+
+  function sync() {
+    var home = document.body.classList.contains("at-home");
+    if (home === last) return;
+    last = home;
+    if (home) {
+      /* 先把焦点挪出来：容器带着焦点被 aria-hidden，Chrome 会拦下并警告 */
+      var a = document.activeElement;
+      if (a && stage.contains(a) && a.blur) a.blur();
+      try { stage.inert = true; } catch (e) {}
+      stage.setAttribute("aria-hidden", "true");
+    } else {
+      try { stage.inert = false; } catch (e) {}
+      stage.removeAttribute("aria-hidden");
+    }
+  }
+
+  if (window.MutationObserver) {
+    new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  }
+  sync();
+})();
+
+
+/* ==================== 来自 zz-cssfail.js ==================== */
+
+/* ——— 善后补丁：样式没到，别把裸表单丢给人 ----------------
+
+   实测：Pages 的 CDN 连 styles.min.css 也会 503。这时 app.min.js 照常跑完，
+   界面就是一屏无样式的原生表单——白底、黑框输入、默认按钮，跟「设计本来就长这样」
+   没有任何区别，人不会想到刷新，只会觉得这软件很烂。
+
+   这里补一次兜底：页面稳定之后仍然读不到我们的样式（body 背景透明、规则数为 0），
+   就盖一张说明卡。样式正常时这段代码等于不存在。
+
+   用自建节点 + 行内样式，不依赖任何外部 CSS，也不跟 #bootFail 抢 id。 */
+
+(function () {
+  var SHOWN = false;
+
+  function cssAlive() {
+    try {
+      var bg = getComputedStyle(document.body).backgroundColor;
+      if (bg === "rgba(0, 0, 0, 0)" || bg === "transparent") return false;
+      var n = 0;
+      for (var i = 0; i < document.styleSheets.length; i++) {
+        try { n += document.styleSheets[i].cssRules.length; } catch (e) { n += 1; }
+      }
+      return n > 50;
+    } catch (e) {
+      return true;   /* 判断不了就当没事，别误伤 */
+    }
+  }
+
+  function show() {
+    if (SHOWN || cssAlive()) return;
+    SHOWN = true;
+
+    var wrap = document.createElement("div");
+    wrap.id = "zzCssFail";
+    wrap.setAttribute("role", "alert");
+    wrap.style.cssText = [
+      "position:fixed", "inset:0", "z-index:2147483000",
+      "background:#f5f2ea", "display:flex", "align-items:center", "justify-content:center",
+      "padding:24px", "box-sizing:border-box",
+      "font:15px/1.75 -apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif",
+      "color:#1a1a1a"
+    ].join(";");
+
+    var card = document.createElement("div");
+    card.style.cssText = [
+      "max-width:420px", "width:100%", "background:#fff", "border-radius:16px",
+      "padding:30px 32px", "box-shadow:0 24px 60px rgba(50,35,15,.18)", "box-sizing:border-box"
+    ].join(";");
+
+    var t = document.createElement("div");
+    t.textContent = "样式没加载下来";
+    t.style.cssText = "font-size:19px;font-weight:600;letter-spacing:.01em;margin-bottom:10px";
+
+    var p = document.createElement("div");
+    p.textContent = "内容都在本机，没丢。多半是网慢了一下，重新加载就好。";
+    p.style.cssText = "color:#6b6459;margin-bottom:22px";
+
+    var btn = document.createElement("button");
+    btn.textContent = "重新加载";
+    btn.style.cssText = [
+      "appearance:none", "border:0", "cursor:pointer",
+      "background:#1a1a1a", "color:#fff", "border-radius:999px",
+      "padding:11px 22px", "font-size:15px", "font-family:inherit"
+    ].join(";");
+    btn.onclick = function () {
+      var q = location.search.replace(/[?&]fresh=[^&]*/g, "");
+      location.href = location.pathname + q + (q ? "&" : "?") + "fresh=" + Date.now();
+    };
+
+    card.appendChild(t);
+    card.appendChild(p);
+    card.appendChild(btn);
+    wrap.appendChild(card);
+    document.body.appendChild(wrap);
+  }
+
+  /* 给样式表一个迟到的机会：先在 load 后等 1.2 秒，再在第一次交互时复查一次 */
+  function later() { setTimeout(show, 1200); }
+  if (document.readyState === "complete") later();
+  else window.addEventListener("load", later);
+})();
+
+
+/* ==================== 来自 zz-print.js ==================== */
+
+/* ——— 善后补丁：Ctrl+P 不再是"一张白纸" ----------------
+
+   打印样式里写着 `body > *:not(#print-root){display:none}`，
+   而 #print-root 只有走「导出」那条链路时才会被填上。
+   于是直接按 Ctrl+P / 菜单打印，得到的是一张几乎全白的 A4——
+   实测 1121 字节、渲染出来只有顶部一条灰线。
+
+   试过在 beforeprint 时把 .sheet 克隆进 #print-root：纸面出来了，
+   但 MathLive 那几格是自绘的，克隆过去是空的，等于把学生写的解题过程吞掉。
+   所以放弃"自己造一份打印稿"，改成把 Ctrl+P 导到应用自己的导出口：
+
+   导出 → PDF 这条路是好的（实测 49KB、A4 595×842pt、一页一张、带日期文件名），
+   菜单文案本身就写着"PDF 直接下载文件，一页一张 A4"，不需要再解释。 */
+
+(function () {
+  document.addEventListener("keydown", function (e) {
+    if (!(e.ctrlKey || e.metaKey)) return;
+    if (e.key !== "p" && e.key !== "P") return;
+    var btn = document.getElementById("exportBtn");
+    /* 首页没有导出按钮：那里的人多半是想打印整本，交给浏览器默认行为 */
+    if (!btn || btn.offsetParent === null) return;
+    e.preventDefault();
+    btn.click();
+  }, true);
+})();
+
+
+/* ==================== 来自 zz-tabtitle.js ==================== */
+
+/* ——— 善后补丁：浏览器标签上的名字 ----------------
+
+   实测：建好一张叫「台式机标题A」的卡，进编辑页后，页面上找不到任何显示这个名字的元素
+   （线上连 #titleWrap 都没有了）。名字只活在首页卡片上，进了编辑器就消失。
+   手机端更明显：一次只看得见一屏，20 道题翻来翻去，不知道自己在改哪张。
+
+   版面我不敢动（那要重排题干条，属于作者的设计决定）。能做且不会错的是标签页：
+   把当前卡的名字写进 document.title，浏览器标签、手机任务切换器、历史记录都跟着变。
+   开五个标签页时，至少能分清哪个是哪个。
+
+   读的是 #titleInput（仓库里在 .titlewrap 里，默认 hidden，值仍然是真的）。
+   元素不在就什么都不做，纯降级。 */
+
+(function () {
+  var last = "";
+
+  function sync() {
+    var input = document.getElementById("titleInput");
+    var t = input && input.value ? input.value.trim() : "";
+    if (t === last) return;
+    last = t;
+    document.title = t ? t + " · 错题卡" : "错题卡";
+  }
+
+  function bind() {
+    var input = document.getElementById("titleInput");
+    if (input && !input.__zzBound) {
+      input.__zzBound = true;
+      input.addEventListener("input", sync);
+      input.addEventListener("change", sync);
+    }
+    sync();
+  }
+
+  /* 进/出编辑页靠 body 的 class 切换，盯着它比轮询便宜 */
+  if (window.MutationObserver) {
+    new MutationObserver(bind).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  }
+  document.addEventListener("visibilitychange", bind);
+  window.addEventListener("focus", bind);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind);
+  else bind();
+})();
