@@ -509,12 +509,39 @@ function __zzMain(){
       t = setTimeout(applyTitle, 400);
     });
     inp.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); inp.blur(); } });
-    /* 寄存的名字最多等 40 × 600ms，之后不管了 —— 不挂一个永久定时器在页面上 */
-    var pend = 0;
-    var ptm = setInterval(function () {
-      if (window.__zzTitlePending == null || ++pend > 40) { clearInterval(ptm); return; }
-      if (libItem()) { clearInterval(ptm); applyTitle(); }
-    }, 600);
+    /* 寄存的名字靠"URL 一变就回填"落地：阅读页保存成功后地址栏才会带上 ?id=，
+       那一刻卡才算真的存在，CUOTI_LIB 也才拿得到它。轮询不可靠（实测有时 3 秒还在空转）。 */
+    if (!window.__zzTitleHook) {
+      window.__zzTitleHook = 1;
+      var flush = function () {
+        if (window.__zzTitlePending == null) return;
+        var it = libItem();
+        if (!it) return;
+        var v = window.__zzTitlePending;
+        window.__zzTitlePending = null;
+        it.title = v;
+        if (typeof window.CUOTI_SAVE === "function") { try { window.CUOTI_SAVE(); } catch (e) {} }
+        var i2 = document.getElementById("titleInput");
+        if (i2 && !i2.value) i2.value = v;
+        var n = v || "错题卡";
+        document.title = n === "错题卡" ? n : n + " · 错题卡";
+      };
+      ["pushState", "replaceState"].forEach(function (fn) {
+        var orig = history[fn];
+        if (typeof orig !== "function") return;
+        history[fn] = function () {
+          var r = orig.apply(this, arguments);
+          setTimeout(flush, 60);
+          return r;
+        };
+      });
+      window.addEventListener("popstate", function () { setTimeout(flush, 60); });
+      var pend = 0;
+      var ptm = setInterval(function () {
+        if (window.__zzTitlePending == null || ++pend > 40) { clearInterval(ptm); return; }
+        if (libItem()) { clearInterval(ptm); flush(); }
+      }, 600);
+    }
     return true;
   }
 
