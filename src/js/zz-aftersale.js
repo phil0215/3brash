@@ -97,7 +97,21 @@ function __zzMain(){
   }
 
   function show() {
-    if (SHOWN || cssAlive()) return;
+    if (SHOWN) return;
+    if (cssAlive()) {
+      /* 样式回来了就把"已经重试过"的标记清掉，下次真坏了还能自动再试一次 */
+      try { sessionStorage.removeItem("zz:cssretry"); } catch (e) {}
+      return;
+    }
+    /* 先自己试一次再问人。Pages 的 503 大多是瞬时抖动，实测这一整轮里
+       有三次页面就是靠刷新救回来的。让用户点一次「重新加载」，不如我先点。 */
+    try {
+      if (!sessionStorage.getItem("zz:cssretry")) {
+        sessionStorage.setItem("zz:cssretry", "1");
+        location.reload();
+        return;
+      }
+    } catch (e) {}
     SHOWN = true;
 
     var wrap = document.createElement("div");
