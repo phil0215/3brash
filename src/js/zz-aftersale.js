@@ -443,7 +443,19 @@ function __zzMain(){
   }
 
   function ensure() {
-    if (document.getElementById("titleWrap")) return false;   /* 本机那份已经有，别动 */
+    /* 标题条只属于编辑页。之前这里只判断"有没有"，不判断"该不该有" —— 首页是 SPA
+       路由，从编辑页退回来时元素不会被移除，于是一个 324 宽的输入框就横在首页顶端
+       （实测 y=-2，底座被切掉一半）。先判断该不该在，不该在就当场清掉。 */
+    /* 这是单页应用：所有容器都写在同一份 HTML 里，只是显隐不同。
+       所以"有没有"全都不算数 —— 首页有 contenteditable（5 个）、有 .sheet（示例卡的纸面）、
+       也有 #m2Body（只是藏起来）。唯一能区分的是 #m2Body 此刻有没有真的占着地方。 */
+    var mb = document.getElementById("m2Body");
+    var onHome = !!(mb && mb.offsetParent !== null && mb.getBoundingClientRect().width > 200);
+    var editing = !onHome;
+    var had = document.getElementById("titleWrap");
+    if (had && !editing) { had.parentNode.removeChild(had); return false; }
+    if (had) return false;   /* 本机那份已经有，别动 */
+    if (!editing) return false;
     /* 手机竖屏不放：390 宽一行标题要挤掉半个工具条，实测纵向还会落到文档 1830px 处（看不见）。
        验收只看 iPad 和电脑，这里直接不插，省得留个看不见的元素。 */
     if (window.innerWidth < 520) return false;
