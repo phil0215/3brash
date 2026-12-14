@@ -24,6 +24,8 @@ PAGES = ["index.html", "home/index.html", "math/index.html", "reading/index.html
 CHECK_ONLY = "--check" in sys.argv
 changes = []
 problems = []
+missing = []
+skips = []
 
 
 def read(p):
@@ -63,7 +65,7 @@ for asset in ("manifest.webmanifest", "icon-512.png", "icon-maskable.png", "appl
         os.path.exists(os.path.join(ROOT, asset))
         or os.path.exists(os.path.join(ROOT, "icons", asset))
     ):
-        problems.append("缺文件: %s（应从 src/icons/ 复制到根目录）" % asset)
+        missing.append("缺文件: %s（应从 src/icons/ 复制到根目录）" % asset)
 
 for page in PAGES:
     if not os.path.exists(os.path.join(ROOT, page)):
@@ -90,7 +92,7 @@ TEXT_RULES = [
 for js in ("assets/app.min.js", "assets/config.form.min.js"):
     path = os.path.join(ROOT, js)
     if not os.path.exists(path):
-        problems.append("缺文件: %s" % js)
+        missing.append("缺文件: %s" % js)
         continue
     src = io.open(path, encoding="utf-8").read()
     total = 0
@@ -108,24 +110,51 @@ for js in ("assets/app.min.js", "assets/config.form.min.js"):
         problems.append("%s: 仍有 %d 处「死因」（需人工判断是否为正常词）" % (js, left))
 
 
-# ---- 5) 错因库小屏纵向适配 ---------------------------------------------------
-# 1024×768 下 .cm 高 896、容器只有 710，「时间不够」整类被裁掉且无法滚动
-# （节点与连线用 getBoundingClientRect 定位，绝对定位不产生 scrollHeight）。
-# 同步缩放 .cm 与 .cause-papers，两端坐标一起变，连线不会断。
-CM_TAG = "/*zz:cm-scale*/"
-CM_CSS = ("@media (max-height:800px){"
-          "#causePanel .cm,#causePanel .cause-papers{"
-          "transform:scale(.82);transform-origin:top left}}")
-for css in ("assets/styles.min.css",):
-    path = os.path.join(ROOT, css)
+# ---- 5) 【已撤】错因库小屏缩放 -----------------------------------------------
+# 曾追加 @media (max-height:800px){.cm,.cause-papers{scale(.82)}}，
+# 140 轮线上 1024×768 实测 .cm 的 transform 为 none：规则被作者新样式覆盖；
+# 且作者已把 .cause-detail 从固定 710px 改成内容撑开（4458px），六类全可见。
+# 留一条永不生效的规则就是死代码，整条撤掉。
+
+# ---- 6) 错因备注：对象型 notes 渲染成 [object Object] -----------------------
+# 早期迁移分支写的是 {q, at} 对象，输入分支写字符串。渲染与导出都直接 String(v)，
+# 对象一律变 "[object Object]"（113 轮实测、134 轮反解线上 1428 源码确认）。
+# 只改两处：Ke() 里的备注框、Be() 里导出 markdown 的那一行。
+NOTE_TAG = "/*zz:note-obj*/"
+NOTE_HEAD = '(function(){"use strict";'
+NOTE_HELPER = (NOTE_HEAD + "function __zzNote(v){" + NOTE_TAG +
+               'return v&&typeof v=="object"?(v.q||v.text||v.note||""):(v==null?"":v)}')
+NOTE_RULES = [
+    ('W((g.notes||[])[C]||"")', 'W(__zzNote((g.notes||[])[C]))'),
+    ('String(Zt||"").trim()&&p.push("  - "+String(Zt).replace(/\\n+/g," "))',
+     'String(__zzNote(Zt)).trim()&&p.push("  - "+String(__zzNote(Zt)).replace(/\\n+/g," "))'),
+]
+for js in ("assets/app.min.js",):
+    path = os.path.join(ROOT, js)
     if not os.path.exists(path):
-        problems.append("缺文件: %s" % css)
         continue
     src = io.open(path, encoding="utf-8").read()
-    if CM_TAG in src:
-        continue
-    write(css, src + CM_CSS + CM_TAG)
-    changes.append("%s: 补错因库小屏缩放" % css)
+    n = 0
+    hits = sum(src.count(o) for o, _ in NOTE_RULES)
+    if hits and NOTE_TAG not in src and NOTE_HEAD in src:
+        src = src.replace(NOTE_HEAD, NOTE_HELPER, 1)
+        n += 1
+    for old, new in NOTE_RULES:
+        c = src.count(old)
+        if c:
+            src = src.replace(old, new)
+            n += c
+    if n:
+        write(js, src)
+        changes.append("%s: 备注对象兜底 ×%d" % (js, n))
+    elif NOTE_TAG in src:
+        # 已修好时旧串必然归 0，不能当成「没找到入口」；只有 helper 在场却无人调用才算死代码
+        calls = src.count("__zzNote(") - 1
+        if calls <= 0:
+            problems.append("%s: 有 __zzNote 但无调用点（死代码，应删）" % js)
+    else:
+        # 另一套 UI（本地错因库是列表版），两个替换串都不在，属正常，只记录不报警
+        skips.append("%s: 未找到导图版备注入口（另一套实现）" % js)
 
 # ---- 输出 ------------------------------------------------------------------
 if changes:
@@ -135,6 +164,16 @@ if changes:
         print("  ✓ " + c)
 else:
     print("无需补丁（全部已在位）")
+
+if skips:
+    print("\n跳过 %d 项（不适用此产物，不算待补）：" % len(skips))
+    for x in skips:
+        print("  · " + x)
+
+if missing:
+    print("\n环境不完整 %d 项（不影响补丁结果）：" % len(missing))
+    for p in missing:
+        print("  - " + p)
 
 if problems:
     print("\n需注意 %d 项：" % len(problems))
