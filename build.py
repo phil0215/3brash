@@ -13,7 +13,18 @@ BUILD = SRC + "build/"
 PAGES = ["home", "math", "reading"]
 BASE = "https://phil0215.github.io/cuoti"
 
-ESBUILD = shutil.which("esbuild") or "/home/user/.npm-global/bin/esbuild"
+def _find_esbuild():
+    """PATH 优先，其次常见全局安装位置；都没有就明确报错，别留一个 /tmp 的软链坑。"""
+    p = shutil.which("esbuild")
+    if p:
+        return p
+    for c in ("/home/user/.npm-global/bin/esbuild", "/usr/local/bin/esbuild",
+              "/opt/homebrew/bin/esbuild", os.path.expanduser("~/.local/bin/esbuild")):
+        if os.path.isfile(c) and os.access(c, os.X_OK):
+            return c
+    raise SystemExit("没找到 esbuild。装一下：npm i -g esbuild（或放进 PATH），再跑本脚本。")
+
+ESBUILD = _find_esbuild()
 
 def cat(dirpath, ext, out):
     if not os.path.isdir(dirpath):

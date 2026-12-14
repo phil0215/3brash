@@ -389,12 +389,23 @@
     /* 顶栏在不同版本里是 flex / 不是 flex 都有，别依赖它：
        直接把标题条固定到返回键右边，位置按返回键的实际矩形算。 */
     wrap.style.cssText = "position:fixed;display:flex;align-items:center;z-index:161;width:280px;";
-    (function place() {
+    function place() {
       var r = back.getBoundingClientRect();
-      wrap.style.left = Math.round(r.right + 8) + "px";
-      wrap.style.top = Math.round(r.top) + "px";
-      wrap.style.height = Math.round(r.height) + "px";
-    })();
+      var vw = window.innerWidth;
+      if (vw < 520) {
+        /* 手机：顶栏本来就放不下（返回键可能连尺寸都没有），落到顶栏下面一整行 */
+        wrap.style.left = "12px";
+        wrap.style.top = Math.round(r.height > 20 ? r.bottom + 8 : 56) + "px";
+        wrap.style.width = (vw - 24) + "px";
+      } else {
+        wrap.style.left = Math.round(r.right + 8) + "px";
+        wrap.style.top = Math.round(r.top) + "px";
+        wrap.style.width = Math.max(160, Math.min(280, vw - r.right - 40)) + "px";
+      }
+      wrap.style.height = Math.round(r.height > 20 ? r.height : 34) + "px";
+    }
+    place();
+    window.addEventListener("resize", place);
     var inp = document.createElement("input");
     inp.className = "title-input";
     inp.id = "titleInput";
