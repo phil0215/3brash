@@ -64,3 +64,9 @@
 
 /* 空态里的「新建一道」是第二个新建入口，与「只留一个入口」冲突：藏掉，只留右下角 ＋ */
 .m2-empty [data-empty-new]{display:none}
+
+/* 手机上的返回键只有 34 高（.topbar 里被压成 34），比 44 的触摸下限矮一截。
+   这一个键在手机上是最常按的，给到 44；桌面维持原样。 */
+@media screen and (max-width: 560px) {
+  .topbar .backbtn { min-height: 44px !important; }
+}
