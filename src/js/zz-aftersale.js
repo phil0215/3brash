@@ -198,6 +198,12 @@
     sync();
   }
 
+(function () {
+    if (document.getElementById("titleInput")) return;
+    var t = "";
+    try { t = (JSON.parse(localStorage.getItem("cuoti:last-open") || "null") || {}).title || ""; } catch (e) {}
+    if (t && document.title.indexOf(t) < 0) document.title = t + " \u00b7 \u9519\u9898\u5361";
+  })();
   /* 进/出编辑页靠 body 的 class 切换，盯着它比轮询便宜 */
   if (window.MutationObserver) {
     new MutationObserver(bind).observe(document.body, { attributes: true, attributeFilter: ["class"] });
