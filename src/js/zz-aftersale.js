@@ -540,23 +540,42 @@ function __zzMain(){
         };
       });
       window.addEventListener("popstate", function () { setTimeout(flush, 60); });
+      /* 这是 flush 的兜底：正路是 pushState/popstate 一变就回填。兜底不必 600ms 一次，
+         半频扫同样 24 秒，够用。 */
       var pend = 0;
       var ptm = setInterval(function () {
-        if (window.__zzTitlePending == null || ++pend > 40) { clearInterval(ptm); return; }
+        if (window.__zzTitlePending == null || ++pend > 20) { clearInterval(ptm); return; }
         if (libItem()) { clearInterval(ptm); flush(); }
-      }, 600);
+      }, 1200);
     }
     return true;
   }
 
   window.CUOTI_TITLE = ensure;
-  var tries = 0;
-  var tm = setInterval(function () {
-    var it = libItem();
-    var ok = ensure();
-    if (ok && it) { var i = document.getElementById("titleInput"); if (i && !i.value) i.value = it.title || ""; }
-    if (ok || ++tries > 25) clearInterval(tm);
-  }, 200);
+  /* 标题条什么时候被插进去，DOM 自己会说 —— 不用每 200ms 问 25 次。
+     原来这里是最外层的一道 setInterval(ensure,200)×25，而 ensure() 里还有两处
+     setTimeout 重试、place() 里还有 10 次 120ms 重试，四层保底叠着谁也不敢删。
+     改成：盯 body 的 childList，出现就试一次；再留 4 次粗兜底（1.5 秒一次，共 6 秒）。 */
+  (function () {
+    if (window.__zzTitleBoot) return;
+    window.__zzTitleBoot = 1;
+    var done = false, mo = null, tries = 0;
+    function once() {
+      if (done) return;
+      var it = libItem();
+      var ok = ensure();
+      if (!ok) return;
+      done = true;
+      if (mo) { mo.disconnect(); mo = null; }
+      var i = document.getElementById("titleInput");
+      if (it && i && !i.value) i.value = it.title || "";
+    }
+    try {
+      mo = new MutationObserver(function () { once(); });
+      mo.observe(document.body, { childList: true, subtree: true });
+    } catch (e) {}
+    for (var k = 0; k < 4; k++) setTimeout(once, 400 + k * 1500);
+  })();
 })();
 
 /* ── 24b 弹层焦点陷阱：导出/导入菜单打开时，Tab 不该跑到背后的页面上 ── */
