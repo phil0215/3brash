@@ -652,8 +652,15 @@ if (document.readyState === 'loading') {
   if(window.__zzDim) return; window.__zzDim=1;
   function dim(id,on){
     var e=document.getElementById(id); if(!e) return;
-    if(on){ e.setAttribute("data-zzdim","1"); e.setAttribute("aria-disabled","true"); }
-    else { e.removeAttribute("data-zzdim"); e.removeAttribute("aria-disabled"); }
+    if(on){
+      e.setAttribute("data-zzdim","1"); e.setAttribute("aria-disabled","true");
+      /* 只让它变灰、还能点，比不禁用更糟：用户以为不能点，点下去又有反应。
+         视觉禁用必须配行为禁用，否则就是骗人。 */
+      e.style.pointerEvents="none";
+    } else {
+      e.removeAttribute("data-zzdim"); e.removeAttribute("aria-disabled");
+      e.style.pointerEvents="";
+    }
   }
   function scan(){
     var no=document.getElementById("pgNo"), pct=document.getElementById("zpPct");
