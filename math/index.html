@@ -25,7 +25,7 @@
   var ROOT = rootPath().replace(/\/$/, "");
   window.__ROOT = ROOT;
 
-  var BUILD = "2026121419";
+  var BUILD = "2026121420";
   window.__BUILD = BUILD;
 
   try {
@@ -110,8 +110,8 @@
   } catch (e) {}
 })();
 </script>
-<link rel="stylesheet" href="../assets/styles.min.css?v=2026121419">
-<link rel="stylesheet" href="../assets/print.min.css?v=2026121419" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../assets/styles.min.css?v=2026121420">
+<link rel="stylesheet" href="../assets/print.min.css?v=2026121420">
 <script>
 /* 路由把地址改成 /cuoti/math（没有尾斜杠）后，相对路径会往上多跳一级，
    所以这里在 head 就把导出样式的绝对地址记下来，导出时用这个 */
@@ -129,7 +129,6 @@ window.__PRINT_CSS = (function () {
     if (el) el.hidden = false;
   }, 4000);
 </script>
-<link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
 </head>
 <body class="at-home">
 <div class="boot-fail" id="bootFail" hidden>
@@ -464,7 +463,8 @@ window.__PRINT_CSS = (function () {
     <button class="lib-tab on" data-lib="read" type="button" role="tab">阅读</button>
     <button class="lib-tab" data-lib="math" type="button" role="tab">数学</button>
   </div>
-  <div class="lib-tip" id="libTip" hidden>删掉的错题先放这儿，10 天后自动清掉</div>
+  <div class="lib-tip" id="libTip" hidden>删掉的错题先放这儿，最多留 30 条，10 天后自动清掉</div>
+  <div class="capbar cap-tr" id="trCap" hidden><div class="capbar-m"><i id="trCapFill"></i></div><div class="capbar-t"><span id="trCapL">0 / 30</span><span id="trCapR">最多留 30 条</span></div></div>
   <div class="tr-bar" id="trBar" hidden>
     <label class="tr-all"><input type="checkbox" id="trSelAll"><span>全选</span></label>
     <span class="tr-num" id="trNum"></span>
@@ -698,7 +698,7 @@ window.__PRINT_CSS = (function () {
         <section class="set-sec" data-setnav="data" hidden>
           <h4 class="set-h">数据与备份</h4>
           <div class="sr sr-store">
-            <div class="sr-t"><b>本机占用</b><span class="sto-num" id="storeState">—</span><span id="storeTip">错题和手写都存在这台设备的浏览器里，一般给几个 G。</span></div>
+            <div class="sr-t"><b>本机占用</b><span class="sto-num" id="storeState">—</span><div class="capbar" id="storeCap" hidden><div class="capbar-m"><i id="storeFill"></i></div><div class="capbar-t"><span id="storeCapL">—</span><span id="storeCapR">—</span></div></div><span id="storeTip">错题和手写都存在这台设备的浏览器里，一般给几个 G。</span></div>
             <div class="sr-c"><button class="p-btn sr-btn" id="clearCache" type="button">清理缓存</button></div>
           </div>
           <div class="sr">
@@ -711,7 +711,7 @@ window.__PRINT_CSS = (function () {
           </div>
           <input type="file" id="bkFile" accept=".json,.gz,application/json,application/gzip" hidden>
           <div class="sr">
-            <div class="sr-t"><b>回收站</b><span>删掉的题先放这儿，10 天内都能找回。</span></div>
+            <div class="sr-t"><b>回收站</b><span>删掉的题先放这儿，最多留 30 条，10 天内都能找回。</span></div>
             <div class="sr-c"><button class="p-btn sr-btn" id="setTrash" type="button">去看看</button></div>
           </div>
         </section>
@@ -869,10 +869,10 @@ window.__PRINT_CSS = (function () {
 
 <input type="file" id="fileInput" accept="image/*" multiple hidden>
 
-<script src="../assets/config.points.min.js?v=2026121419" onerror="window.__cfgFail()"></script>
-<script src="../assets/config.form.min.js?v=2026121419" onerror="window.__cfgFail()"></script>
-<script src="../assets/config.read.min.js?v=2026121419" onerror="window.__cfgFail()"></script>
-<script id="appjs" src="../assets/app.min.js?v=2026121419" onerror="window.__appFail()"></script>
+<script src="../assets/config.points.min.js?v=2026121420" onerror="window.__cfgFail()"></script>
+<script src="../assets/config.form.min.js?v=2026121420" onerror="window.__cfgFail()"></script>
+<script src="../assets/config.read.min.js?v=2026121420" onerror="window.__cfgFail()"></script>
+<script id="appjs" src="../assets/app.min.js?v=2026121420" onerror="window.__appFail()"></script>
 <script>
 /* 三个 config 都到位了，把重载计数清掉，下次真坏了还能再救一次 */
 try {
