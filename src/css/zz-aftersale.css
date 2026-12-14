@@ -38,3 +38,14 @@
   inset: -7px;
   border-radius: 10px;
 }
+
+/* 4. 手机底栏三个图标只有 18–26px 宽，间隔 4px：
+      「导入」和「Desmos」各 18px、中间只隔 4px，手指点下去是掷硬币。
+      统一抬到 44px（Apple HIG 的最小触摸面积），底栏总宽 390 放得下，不换行。 */
+@media (max-width: 520px) {
+  #stage > .rail #importBtn,
+  #stage > .rail #barDesmos,
+  #stage > .rail #clearBtn {
+    min-width: 44px !important;
+  }
+}
