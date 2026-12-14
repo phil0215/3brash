@@ -5,7 +5,7 @@
 按文件名排序拼接（所以前缀数字就是顺序）。改哪块就开哪个文件，
 不用再在一个九千行的文件里翻。
 """
-import os, re, shutil, subprocess
+import os, re, json, shutil, subprocess
 
 SRC = os.path.dirname(os.path.abspath(__file__)) + "/"
 OUT = SRC + "site/"
@@ -80,6 +80,8 @@ else:
 def fix(h, page):
     h = h.replace('href="assets/', 'href="../assets/')
     h = h.replace('src="assets/', 'src="../assets/')
+    # 子页面在 /cuoti/home/ 下面，清单文件要往上跳一级才找得到
+    h = h.replace('href="manifest.webmanifest"', 'href="../manifest.webmanifest"')
     h = h.replace('<link rel="canonical" href="%s/">' % BASE,
                   '<link rel="canonical" href="%s/%s">' % (BASE, page))
     return h
@@ -110,5 +112,30 @@ open(OUT + "404.html", "w", encoding="utf-8").write(
     '<p style="font:15px/1.7 -apple-system,\'HarmonyOS Sans SC\',sans-serif;padding:40px">'
     '这个地址没有东西，<a href="' + _SITE_PATH + '/">回错题卡首页</a>。</p>'
 )
+
+# 清单文件：没有它就"添加到主屏幕"用不了；分享出去也只是一条裸链接。
+# 图标用 SVG（Chrome/Edge 认，Safari 会退化成截图），别再为一张 PNG 卡住流程。
+_ICON = (
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">'
+    '<rect width="512" height="512" rx="112" fill="#f5f2ea"/>'
+    '<rect x="88" y="70" width="336" height="372" rx="20" fill="#fff" '
+    'stroke="#ddd6c6" stroke-width="6"/>'
+    '<text x="256" y="330" font-size="210" font-family="serif" text-anchor="middle" '
+    'fill="#1a1a1a">错</text>'
+    '</svg>'
+)
+open(OUT + "icon.svg", "w", encoding="utf-8").write(_ICON)
+json.dump({
+    "name": "错题卡",
+    "short_name": "错题卡",
+    "description": "一道题一页纸。错题存在本机，打开就能看。",
+    "lang": "zh-CN",
+    "start_url": "./",
+    "scope": "./",
+    "display": "standalone",
+    "background_color": "#f5f2ea",
+    "theme_color": "#f5f2ea",
+    "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]
+}, open(OUT + "manifest.webmanifest", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 
 print("built: %d js + %d css + %d config + %d print → site/  (%s)" % (len(js_parts), len(css_parts), len(config_parts), len(print_parts), ", ".join(PAGES)))

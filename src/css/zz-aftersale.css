@@ -1,0 +1,21 @@
+/* ---------------- 善后补丁（第 4 轮）----------------
+   1. 手机上点输入框会整页放大，而且失焦不缩回。
+      iOS Safari 的规则：控件字号 < 16px 就自动放大。原来 32 个控件全在 12–14px。
+      只在窄屏 + 触摸设备上放大到 16px：iPad（1024/768）和桌面完全不受影响，
+      数学公式的字号由 MathLive 自己算，这里只兜表单控件和可编辑区。
+   2. 页码胶囊压在正文上（已在本文件外部单独出过补丁，这里只留安全的那条）。 */
+
+@media (max-width: 520px) and (pointer: coarse) {
+  input,
+  textarea,
+  select,
+  [contenteditable=""],
+  [contenteditable="true"] {
+    font-size: 16px !important;
+  }
+  /* 16px 之后有些占位文案会撑高，行高跟着收一点，别让格子突然长一截 */
+  input::placeholder,
+  textarea::placeholder {
+    font-size: 15px;
+  }
+}
