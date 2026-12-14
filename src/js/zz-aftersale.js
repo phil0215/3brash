@@ -904,3 +904,31 @@ if (document.readyState === 'loading') {
     if (ev.target && ev.target.id === "czBtn") setTimeout(function () { waitPanel(0); tick(); }, 120);
   }, true);
 })();
+
+/* ── 44 轮就发现、一直没修：全站的格子标题还是「死因」，不是「错因」 ──
+   实测线上 1414：卡片预览的格子里能读到 "草稿死因怎么做错"，
+   编辑页同样。只替换纯文本等于这两个字的节点，不碰用户输入。 */
+(function(){
+  if(window.__zzCauseWord) return; window.__zzCauseWord=1;
+  var MAP={"死因":"错因"};
+  function fix(root){
+    try{
+      var w=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT,null);
+      var n,hit=0;
+      while((n=w.nextNode())){
+        var v=n.nodeValue;
+        if(!v) continue;
+        var t=v.trim();
+        if(MAP[t]){ n.nodeValue=v.replace(t,MAP[t]); hit++; }
+      }
+      return hit;
+    }catch(e){ return 0; }
+  }
+  fix();
+  var td=0;
+  try{
+    new MutationObserver(function(){
+      clearTimeout(td); td=setTimeout(fix,220);
+    }).observe(document.body,{childList:true,subtree:true});
+  }catch(e){}
+})();
