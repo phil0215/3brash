@@ -688,29 +688,3 @@ if (document.readyState === 'loading') {
   },{passive:false});
   document.addEventListener("touchend",function(){base=0;},{passive:true});
 })();
-
-/* ── 46c 回收站的「10 天内可找回」：文案写了，实现没写。
-   实测 app.min.js 里 `864000000`（10 天）命中 0 次，`trashAt` 0 次；但条目里
-   确实存了 `deletedAt`，说明作者存了时间戳却没写清理 —— 回收站会一直肿下去，
-   导出备份也跟着变大。这里补上清理，只在真的有过期条目时才写库。 */
-(function () {
-  if (window.__zzTrashGC) return;
-  window.__zzTrashGC = 1;
-  var KEEP = 10 * 86400000;
-  function gc() {
-    var L = window.CUOTI_LIB;
-    if (!L || !L.trash || !L.trash.length) return;
-    var now = Date.now(), n = 0;
-    for (var i = L.trash.length - 1; i >= 0; i--) {
-      var d = L.trash[i] && L.trash[i].deletedAt;
-      /* 没有时间戳的老条目不动 —— 判断不了年龄就别替用户做主 */
-      if (typeof d === "number" && d > 0 && now - d > KEEP) { L.trash.splice(i, 1); n++; }
-    }
-    if (!n) return;
-    if (typeof window.CUOTI_SAVE === "function") { try { window.CUOTI_SAVE(); } catch (e) {} }
-  }
-  /* 等 3 秒：别跟首屏抢 */
-  function later() { setTimeout(gc, 3000); }
-  if (document.readyState === "complete") later();
-  else window.addEventListener("load", later);
-})();
