@@ -35,7 +35,25 @@ def minify(path, out, kind):
 os.makedirs(OUT, exist_ok=True)
 os.makedirs(BUILD, exist_ok=True)
 
+def warn_dup_globals(parts):
+    """同一个 window.xxx 被两个以上分片赋值时，只有排序最后的那个生效。
+    这种覆盖在编辑器里看不出来，只能在这里喊一声。"""
+    own = {}
+    for p in parts:
+        s = open(SRC + "src/js/" + p, encoding="utf-8").read()
+        for m in re.finditer(r'window\.([A-Za-z_$][\w$]*)\s*=', s):
+            own.setdefault(m.group(1), [])
+            if p not in own[m.group(1)]:
+                own[m.group(1)].append(p)
+    dup = {k: v for k, v in own.items() if len(v) > 1}
+    if dup:
+        print("  ! 同名 window 全局 %d 处（排序靠后的覆盖靠前的）:" % len(dup))
+        for k in sorted(dup):
+            print("    %-18s %s  => 生效: %s" % (k, " / ".join(dup[k]), dup[k][-1]))
+    return len(dup)
+
 js_parts = cat(SRC + "src/js/", ".js", BUILD + "app.js")
+warn_dup_globals(js_parts)
 css_parts = cat(SRC + "src/css/", ".css", BUILD + "styles.css")
 
 config_parts = cat(SRC + "src/config/", ".js", BUILD + "config.js")
