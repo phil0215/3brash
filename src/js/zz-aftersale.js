@@ -485,13 +485,21 @@
       var e=els[i]; if(e.children.length) continue;
       var t=(e.textContent||'').trim();
       if(!t) continue;
-      if(t.indexOf('本机存储写不进去')===0) window.__zzStoreDead=true;
+      if(t.indexOf('本机存储写不进去')===0){ window.__zzStoreDead=true; badge(); }
       else if(t==='已保存' && window.__zzStoreDead){
         e.textContent='没存进去｜本机存储被拒';
         e.style.color='#a4331f';
       }
     }
   }
+  function badge(){
+    if(document.getElementById('zzStoreBadge')) return;
+    try{ sessionStorage.setItem('zz:storedead','1'); }catch(_){}
+    var d=document.createElement('div'); d.id='zzStoreBadge';
+    d.textContent='未保存 · 本机存储不可用';
+    document.body.appendChild(d);
+  }
+  try{ if(sessionStorage.getItem('zz:storedead')) setTimeout(badge,900); }catch(_){}
   var mo=new MutationObserver(function(){ scan(); });
   mo.observe(document.documentElement,{childList:true,subtree:true,characterData:true});
   setTimeout(scan,1200);

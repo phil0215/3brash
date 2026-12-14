@@ -113,4 +113,24 @@ window.__PRINT_CSS = (function () {
   return l ? l.href : "";
 })();
 </script>
+<script>
+/* 启动看门狗：主脚本挂了时，#bootFail 是主脚本自己控制的，永远等不到它 —— 
+   所以这段必须写在 HTML 里、且不依赖任何外部文件。8 秒还没长出首页，就自己报。 */
+(function () {
+  setTimeout(function () {
+    var body = document.getElementById('m2Body');
+    var alive = (body && body.children.length > 0) || document.querySelector('.sheet, .fitem, .card');
+    if (alive) return;
+    var d = document.createElement('div');
+    d.id = 'zzBootWatch';
+    d.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#fff;display:flex;' +
+      'align-items:center;justify-content:center;font:15px/1.8 "HarmonyOS Sans","PingFang SC",sans-serif;color:#1c1a17;text-align:center;padding:24px';
+    d.innerHTML = '<div><div style="font-size:17px;margin-bottom:8px">页面没加载起来</div>' +
+      '<div style="color:#6f6759;font-size:13px">脚本没到，可能是网络或拦截插件。错题都存在本机，不会丢。</div>' +
+      '<button onclick="location.reload()" style="margin-top:16px;padding:9px 18px;border:1px solid #dcd6c8;' +
+      'border-radius:8px;background:#fff;font-size:14px;cursor:pointer">重新加载</button></div>';
+    document.body.appendChild(d);
+  }, 8000);
+})();
+</script>
 </head>
