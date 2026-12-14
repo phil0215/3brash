@@ -99,9 +99,16 @@ for f in ("pdf.min.js", "pdf.worker.min.js"):
 # 版本号留在根：页面靠 /version.json 判断有没有新版
 shutil.copy2(SRC + "version.json", OUT + "version.json")
 
+# 404 必须跳回本项目的 /<repo>/home，不能写死 "/home"：
+# 这是 project site（挂在 /cuoti/ 下），"/home" 会落到域名根目录 → 再 404 一次。
+_SITE_PATH = "/" + BASE.split("/", 3)[3]          # /cuoti
 open(OUT + "404.html", "w", encoding="utf-8").write(
     '<!doctype html><meta charset="utf-8"><title>没有这个页面</title>'
-    '<script>location.replace("/home")</script>'
+    '<meta name="viewport" content="width=device-width,initial-scale=1">'
+    '<script>(function(){var s=location.pathname.split("/").filter(Boolean);'
+    'location.replace((s.length?"/"+s[0]:"")+"/home");})();</script>'
+    '<p style="font:15px/1.7 -apple-system,\'HarmonyOS Sans SC\',sans-serif;padding:40px">'
+    '这个地址没有东西，<a href="' + _SITE_PATH + '/">回错题卡首页</a>。</p>'
 )
 
 print("built: %d js + %d css + %d config + %d print → site/  (%s)" % (len(js_parts), len(css_parts), len(config_parts), len(print_parts), ", ".join(PAGES)))
