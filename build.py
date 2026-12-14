@@ -82,6 +82,7 @@ def fix(h, page):
     h = h.replace('src="assets/', 'src="../assets/')
     # 子页面在 /cuoti/home/ 下面，清单文件要往上跳一级才找得到
     h = h.replace('href="manifest.webmanifest"', 'href="../manifest.webmanifest"')
+    h = h.replace('href="apple-touch-icon.png"', 'href="../apple-touch-icon.png"')
     h = h.replace('<link rel="canonical" href="%s/">' % BASE,
                   '<link rel="canonical" href="%s/%s">' % (BASE, page))
     return h
@@ -125,6 +126,10 @@ _ICON = (
     '</svg>'
 )
 open(OUT + "icon.svg", "w", encoding="utf-8").write(_ICON)
+os.makedirs(OUT + "icons", exist_ok=True)
+for _f in ("icon-512.png", "apple-touch-icon.png"):
+    if os.path.isfile(SRC + "src/icons/" + _f):
+        shutil.copy2(SRC + "src/icons/" + _f, OUT + ("icons/" if _f.startswith("icon-") else "") + _f)
 json.dump({
     "name": "错题卡",
     "short_name": "错题卡",
@@ -135,7 +140,11 @@ json.dump({
     "display": "standalone",
     "background_color": "#f5f2ea",
     "theme_color": "#f5f2ea",
-    "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]
+    "icons": [
+        {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+        {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+        {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml"}
+    ]
 }, open(OUT + "manifest.webmanifest", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 
 print("built: %d js + %d css + %d config + %d print → site/  (%s)" % (len(js_parts), len(css_parts), len(config_parts), len(print_parts), ", ".join(PAGES)))
