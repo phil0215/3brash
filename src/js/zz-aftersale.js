@@ -60,7 +60,8 @@ function __zzMain(){
     var panel = document.getElementById("newPanel");
     if (panel) new MutationObserver(sync).observe(panel, { attributes: true, attributeFilter: ["class", "style"] });
   }
-  setInterval(sync, 600);
+  /* 这里原本还有一个 setInterval(sync,600) —— 但上面已经用两个 MutationObserver
+     盯住了 body 的 class 和 #newPanel 的 class/style，轮询纯属重复，删掉。 */
   sync();
 })();
 
@@ -643,16 +644,22 @@ if (document.readyState === 'loading') {
     }
     if(pct){ var v=parseInt(pct.textContent||"100",10)||100; dim("zpOut",v<=40); dim("zpIn",v>=160); }
   }
-  /* 页码区是后画的：页面就绪时它还不存在，所以别只在开头扫三次 */
-  setInterval(scan,700);
+  /* 页码区是后画的，不能只在开头扫一次。但它变化只来自两件事：点按钮、滚动换页。
+     原来挂 700ms 永久轮询，等于一辈子每 0.7 秒遍历一遍按钮；改成订阅这两个事件。 */
+  var st=0;
+  window.addEventListener("scroll",function(){ clearTimeout(st); st=setTimeout(scan,180); },{passive:true});
   document.addEventListener("click",function(){setTimeout(scan,120);},true);
+  setTimeout(scan,600);
+  /* 兜底：万一有哪条路径既不改页码也不触发滚动/点击（程序化改 DOM），2.5 秒补一次。
+     原来是 0.7 秒，开销 3.5 倍，而人眼根本看不出差别。 */
+  setInterval(scan,2500);
 })();
 
 /* ── 24h 放大后左边缘跑出视口：110% 起纸面左边界在 x=-109，scrollLeft 已经是 0，
       滚不回去，左侧「题目」标签贴着屏幕边被切。补一点外边距把纸面推回来。 ── */
 (function(){
   if(window.__zzZoomPad) return; window.__zzZoomPad=1;
-  setInterval(function(){
+  function pad(){
     var v=parseInt((document.getElementById('zpPct')||{}).textContent||"100",10)||100;
     /* 坑：原来只处理第一张 .sheet —— 加了第二张之后，被裁的是正在看的那张 */
     var list=document.querySelectorAll('.sheet');
@@ -665,7 +672,14 @@ if (document.readyState === 'loading') {
       }
       else if(v<=100 && s.style.marginLeft) s.style.marginLeft='';
     }
-  },600);
+  }
+  /* 档位只由那几个按钮改，不需要每 0.6 秒量一次纸面（量 getBoundingClientRect 会强制重排）。
+     订阅点击 + 首屏补一次，够用。 */
+  document.addEventListener("click",function(){ setTimeout(pad,140); },true);
+  window.addEventListener("resize",function(){ setTimeout(pad,200); });
+  setTimeout(pad,800);
+  /* 同上：档位若被程序化改掉，2.5 秒补一次；量两张纸的 getBoundingClientRect 成本可忽略 */
+  setInterval(pad,2500);
 })();
 
 /* ── 26h iPad 没有双指缩放：实测 CDP 捏合 1.6× 后 #zpPct 仍是 100%，页面也没被浏览器缩放。
