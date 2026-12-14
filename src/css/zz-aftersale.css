@@ -98,3 +98,13 @@
 
 /* 24g 到边界时把箭头压暗（不是隐藏，位置不变，手指不会扑空） */
 #pgFirst[data-zzdim],#pgLast[data-zzdim],#zpOut[data-zzdim],#zpIn[data-zzdim]{opacity:.34}
+
+/* 第 41 轮：卡片右上角那个「⋯」平时 opacity:0，靠悬停才显形（32×32 绝对定位）。
+   iPad 没有悬停 —— 删除入口在触屏上等于隐形。只在粗指针设备上让它常显，
+   桌面端的悬停行为一点不动。 */
+@media (pointer:coarse){
+  .mitem .mmore{opacity:1 !important;}
+  /* 这个卡片菜单只有两项（改个名字 / 删除这道题），每项 29 高，iPad 上偏窄。
+     只抬这一类菜单的行高，不动别处的菜单。 */
+  .fold-menu.imenu button{min-height:44px;}
+}
