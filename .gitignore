@@ -1,0 +1,11 @@
+# 含 token，永不入库
+push.py
+
+# build.py 的中间产物与发布目录（发布走 push.py，不靠 git）
+build/
+site/
+
+# Python / 系统杂物
+__pycache__/
+*.pyc
+.DS_Store
