@@ -103,7 +103,10 @@
    iPad 没有悬停 —— 删除入口在触屏上等于隐形。只在粗指针设备上让它常显，
    桌面端的悬停行为一点不动。 */
 @media (pointer:coarse){
-  .mitem .mmore{opacity:1 !important;}
+  /* 常显之后它就是一块灰色实心圆压在米色纸面上，太抢眼；改成半透明白片 + 细描边 */
+  .mitem .mmore{opacity:1 !important;background:rgba(255,255,255,.72)!important;
+    border:1px solid rgba(0,0,0,.09)!important;border-radius:50%!important;color:#6b6459!important;
+    box-shadow:none!important;}
   /* 这个卡片菜单只有两项（改个名字 / 删除这道题），每项 29 高，iPad 上偏窄。
      只抬这一类菜单的行高，不动别处的菜单。 */
   .fold-menu.imenu button{min-height:44px;}
