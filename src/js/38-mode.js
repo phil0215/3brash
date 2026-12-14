@@ -92,12 +92,10 @@
       saveBtn.textContent = "已保存";
       saveBtn.classList.add("done");
       clearTimeout(saveBtn._t);
-      /* 1.4 秒太短：手点完去看内容，回头看按钮已经变回「保存」，
-         会以为没存上又点一次（每点一次还会多一个快照）。给到 2.4 秒。 */
       saveBtn._t = setTimeout(function () {
         saveBtn.textContent = old;
         saveBtn.classList.remove("done");
-      }, 2400);
+      }, 1400);
     });
   }
 
