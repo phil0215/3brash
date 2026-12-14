@@ -29,7 +29,7 @@ const FORM = {
   labels: {
     draft: ["草稿", "原题、随手推算"],
     point: "考点",
-    reason: "死因",
+    reason: "错因",
     solution: "解法",
     improve: "如何改进",
     answer: "答案",

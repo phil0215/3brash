@@ -164,7 +164,7 @@
       html += "</div></details>";
     });
     if (cc.marks) {
-      html += '<div class="cz-wipe"><button class="p-btn" type="button" data-czwipe="1">清空错题卡上的死因标记</button>' +
+      html += '<div class="cz-wipe"><button class="p-btn" type="button" data-czwipe="1">清空错题卡上的错因标记</button>' +
         '<div class="cz-tip">只清「卡片上勾的那些」，手填的卷子数据一张不动。清完上面的数就归零。</div></div>';
     }
     return html;

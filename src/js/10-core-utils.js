@@ -86,7 +86,7 @@
       var k = String(x).indexOf("\u00b7");
       return k > 0 ? String(x).slice(k + 1) : String(x);
     }).filter(Boolean);
-    if (rs.length) return "死因 " + rs.slice(0, 3).join("、");
+    if (rs.length) return "错因 " + rs.slice(0, 3).join("、");
     var im = c0.images || {};
     if ((im.draft || []).length || (im.blank || []).length) return "贴了题图";
     return "";

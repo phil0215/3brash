@@ -126,7 +126,7 @@
   /* 「说明」页：6 项口径写清楚，不再是可增删的 15 项编辑台 —— 两套库并存才是乱的根源 */
   function editHtml() {
     var h = '<div class="cz-def">';
-    h += '<p class="cz-def-t">数学卡片的「死因」就是下面这 6 项，错因库按同一套统计。只有一套口径，数字才对得上。</p>';
+    h += '<p class="cz-def-t">数学卡片的「错因」就是下面这 6 项，错因库按同一套统计。只有一套口径，数字才对得上。</p>';
     h += '<div class="cz-def-grid">';
     CAUSE6.forEach(function (k) {
       h += '<div class="cz-def-i"><b>' + esc(k) + '</b><span>' + esc(CAUSE_HINT[k] || "") + "</span></div>";

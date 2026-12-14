@@ -106,7 +106,7 @@
       }
 
       if (t.hasAttribute("data-czwipe")) {
-        ask("把每道数学错题卡上勾的「死因」全清掉？\n手填的卷子数据不受影响，清了撤不回来。").then(function (ok) {
+        ask("把每道数学错题卡上勾的「错因」全清掉？\n手填的卷子数据不受影响，清了撤不回来。").then(function (ok) {
         if (!ok) return;
         var wiped = 0;
         mathEntries().forEach(function (en) {

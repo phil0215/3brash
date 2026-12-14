@@ -19,3 +19,22 @@
     font-size: 15px;
   }
 }
+
+/* 3. 小图标按钮的点击区：22–26px 的图标，手一抖就点空。
+      不改视觉尺寸，只在四周补一层透明命中层（::after 属于按钮本身，
+      elementFromPoint 命中的就是按钮，不是"没生效"）。 */
+.fold-more,
+#sideFold,
+#fabSet,
+#fabFeed {
+  position: relative;
+}
+.fold-more::after,
+#sideFold::after,
+#fabSet::after,
+#fabFeed::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 10px;
+}
