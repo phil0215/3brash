@@ -543,3 +543,41 @@ function __zzMain(){
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', __zzMain, { once: true });
 } else { __zzMain(); }
+
+/* ── 24g 到头了要看得出来：单页时首/末页、40% 时缩小、160% 时放大，
+      现在全是"亮着但不干活"的按钮，点了没反应等于骗人。 ── */
+(function(){
+  if(window.__zzDim) return; window.__zzDim=1;
+  function dim(id,on){
+    var e=document.getElementById(id); if(!e) return;
+    if(on){ e.setAttribute("data-zzdim","1"); e.setAttribute("aria-disabled","true"); }
+    else { e.removeAttribute("data-zzdim"); e.removeAttribute("aria-disabled"); }
+  }
+  function scan(){
+    var no=document.getElementById("pgNo"), pct=document.getElementById("zpPct");
+    if(no){
+      var m=(no.textContent||"").match(/(\d+)\s*\/\s*(\d+)/);
+      if(m){ var cur=+m[1], all=+m[2]; dim("pgFirst",cur<=1); dim("pgLast",cur>=all); }
+    }
+    if(pct){ var v=parseInt(pct.textContent||"100",10)||100; dim("zpOut",v<=40); dim("zpIn",v>=160); }
+  }
+  /* 页码区是后画的：页面就绪时它还不存在，所以别只在开头扫三次 */
+  setInterval(scan,700);
+  document.addEventListener("click",function(){setTimeout(scan,120);},true);
+})();
+
+/* ── 24h 放大后左边缘跑出视口：110% 起纸面左边界在 x=-109，scrollLeft 已经是 0，
+      滚不回去，左侧「题目」标签贴着屏幕边被切。补一点外边距把纸面推回来。 ── */
+(function(){
+  if(window.__zzZoomPad) return; window.__zzZoomPad=1;
+  setInterval(function(){
+    var s=document.querySelector('.sheet'); if(!s) return;
+    var v=parseInt((document.getElementById('zpPct')||{}).textContent||"100",10)||100;
+    var x=s.getBoundingClientRect().x;
+    if(v>100 && x<8){
+      var cur=parseFloat(s.style.marginLeft)||0;      /* 每次放大都会再往左推，得累加，不能覆盖 */
+      s.style.marginLeft=(cur+(8-x))+'px';
+    }
+    else if(v<=100 && s.style.marginLeft) s.style.marginLeft='';
+  },600);
+})();
