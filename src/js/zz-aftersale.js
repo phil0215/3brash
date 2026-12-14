@@ -265,3 +265,77 @@
   /* 首页重绘发生在 300 / 600ms，再兜一次 */
   setTimeout(later, 350); setTimeout(later, 900); setTimeout(later, 1600);
 })();
+
+/* ---- 6) 固定区兜底：63-rail 的 renderSide 不写 #sideFixed，谁最后跑决定这块有没有内容。
+   这里补一个「空了才填」，让三个渲染器的先后顺序不再影响结果。
+   行模板与 rail/home2 一致（.fitem + data-folder），点击交给它们已有的委托处理。 */
+(function () {
+  function fill() {
+    var box = document.getElementById("sideFixed");
+    if (!box || box.children.length) return;          /* 别人已填，不插手 */
+    var api = window.HOME2_API;
+    if (!api || typeof api.folders !== "function") return;
+    var fs = [];
+    try { fs = (api.folders() || []).filter(function (f) { return f.builtin; }); } catch (e) { return; }
+    if (!fs.length) return;
+    var items = [];
+    try { items = api.items() || []; } catch (e) {}
+    box.innerHTML = fs.map(function (f) {
+      var n = items.filter(function (it) { return api.folderOf(it) === f.id; }).length;
+      return '<button class="fitem" data-folder="' + String(f.id).replace(/"/g, "&quot;") + '" type="button">' +
+        '<span class="fdot" style="background:' + (f.color || "#c98a63") + '"></span>' +
+        '<span class="fname">' + String(f.name || "").replace(/</g, "&lt;") + '</span>' +
+        '<i>' + (n || "") + '</i>' +
+        '<span class="fold-more" data-more="' + String(f.id).replace(/"/g, "&quot;") + '" role="button" aria-label="更多">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6.4" cy="12" r="2.35"/><circle cx="12" cy="12" r="2.35"/><circle cx="17.6" cy="12" r="2.35"/></svg></span>' +
+        '</button>';
+    }).join("");
+  }
+  function later() { setTimeout(fill, 80); }
+  function bind() {
+    var body = document.getElementById("m2Body");
+    if (body && !body.__zzfixed) {
+      body.__zzfixed = 1;
+      if (window.MutationObserver) new MutationObserver(later).observe(body, { childList: true });
+    }
+    later();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind);
+  else bind();
+  window.addEventListener("load", later);
+  setTimeout(later, 400); setTimeout(later, 1000); setTimeout(later, 1800);
+})();
+
+/* ---- 7) 多标签页：一个窗口保存了，另一个窗口的列表要跟着变 ----
+   以前两个窗口各存各的，后写的静默盖掉前面的。这里只做「通知对方重画」，
+   不碰数据本身，最坏情况就是没通知到，行为与现在一致。 */
+(function () {
+  if (!window.BroadcastChannel) return;
+  var ch;
+  try { ch = new BroadcastChannel("cuoti-sync"); } catch (e) { return; }
+
+  ch.onmessage = function (ev) {
+    if (!ev || !ev.data || ev.data.t !== "saved") return;
+    if (typeof window.HOME2_REFRESH === "function") {
+      try { window.HOME2_REFRESH(); } catch (e) {}
+    }
+  };
+
+  /* CUOTI_SAVE 是站内所有落盘的统一出口，包一层就能知道「刚保存过」 */
+  function wrap() {
+    var orig = window.CUOTI_SAVE;
+    if (typeof orig !== "function" || orig.__zzWrapped) return false;
+    var wrapped = function () {
+      var r = orig.apply(this, arguments);
+      try { ch.postMessage({ t: "saved", at: Date.now() }); } catch (e) {}
+      return r;
+    };
+    wrapped.__zzWrapped = 1;
+    window.CUOTI_SAVE = wrapped;
+    return true;
+  }
+  if (!wrap()) {
+    var tries = 0;
+    var t = setInterval(function () { if (wrap() || ++tries > 20) clearInterval(t); }, 150);
+  }
+})();
