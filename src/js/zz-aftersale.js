@@ -199,10 +199,25 @@
   }
 
 (function () {
+    /* 线上编辑页没有 #titleInput：卡名存在数据里（CUOTI_LIB），界面上却不显示。
+       这里按 URL 的 ?id= 去库里找卡名，至少让标签页写对，多开几个能分清。 */
     if (document.getElementById("titleInput")) return;
-    var t = "";
-    try { t = (JSON.parse(localStorage.getItem("cuoti:last-open") || "null") || {}).title || ""; } catch (e) {}
-    if (t && document.title.indexOf(t) < 0) document.title = t + " \u00b7 \u9519\u9898\u5361";
+    function nameOf() {
+      var id = (location.search.match(/[?&]id=([^&]+)/) || [])[1];
+      if (!id) return "";
+      try { id = decodeURIComponent(id); } catch (e) {}
+      var L = window.CUOTI_LIB;
+      if (L && L.items) {
+        for (var k = 0; k < L.items.length; k++) if (L.items[k].id === id) return L.items[k].title || "";
+      }
+      try { return (JSON.parse(localStorage.getItem("cuoti:last-open") || "null") || {}).title || ""; } catch (e) { return ""; }
+    }
+    function apply() {
+      var t = nameOf();
+      if (t && document.title.indexOf(t) < 0) document.title = t + " \u00b7 \u9519\u9898\u5361";
+    }
+    apply();
+    setTimeout(apply, 800); setTimeout(apply, 2000);
   })();
   /* 进/出编辑页靠 body 的 class 切换，盯着它比轮询便宜 */
   if (window.MutationObserver) {
