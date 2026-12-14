@@ -720,11 +720,21 @@ if (document.readyState === 'loading') {
     b.textContent = n === 0 ? "没有匹配的错题" : "找到 " + n + " 条";
     b.classList.add("on");
   }
-  /* 首页三套渲染链会各自重建卡片，数量不是一次就位 —— 敲完字再连看 1.2 秒 */
-  function watch() {
-    var k = 0;
-    (function tick() { count(); if (++k < 10) setTimeout(tick, 120); })();
+  /* 卡片不是一次渲染就位：作者在 2200ms 后还会（按需）重渲染一遍补指纹。
+    原来"连看 1.2 秒"根本盖不住那一次，搜索时计数会停在旧值。
+    改成盯 DOM：容器里只要变过就重算，120ms 防抖。 */
+  var mo = null, td = 0;
+  function attach() {
+    if (mo) return;
+    var host = document.getElementById("home");
+    if (!host || !window.MutationObserver) return;
+    mo = new MutationObserver(function () {
+      clearTimeout(td);
+      td = setTimeout(count, 120);
+    });
+    mo.observe(host, { childList: true, subtree: true });
   }
+  function watch() { count(); attach(); }
   document.addEventListener("input", function (e) {
     if (e.target && e.target.id === "homeSearch") { clearTimeout(t); t = setTimeout(watch, 180); }
   }, true);
