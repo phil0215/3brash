@@ -399,7 +399,10 @@ function __zzMain(){
     };
   } catch (e) {}
   window.addEventListener("popstate", zzRefreshHome);
-  window.addEventListener("pageshow", zzRefreshHome);
+  /* pageshow 在"第一次打开页面"时也会触发一次 —— 那时首页刚渲染完，
+     再调一次 HOME2_REFRESH() 等于把整张列表拆了重装。只有从往返缓存
+     （bfcache，用户点后退回来）恢复时才需要刷新，靠 event.persisted 分辨。 */
+  window.addEventListener("pageshow", function (e) { if (e && e.persisted) zzRefreshHome(); });
 
   /* CUOTI_SAVE 是站内所有落盘的统一出口，包一层就能知道「刚保存过」 */
   function wrap() {
