@@ -460,3 +460,18 @@
     if(f) try{ f.focus({preventScroll:true}); }catch(_){}
   },true);
 })();
+
+/* ── 24c 假启动失败：version.json/print.css 抖一下 503 就弹「页面没加载起来」，
+      盖住整个页面(z900)并吃掉点击；只要应用其实活着就把这块撤掉 ── */
+(function(){
+  if(window.__zzBootFix) return; window.__zzBootFix=1;
+  var n=0, t=setInterval(function(){
+    n++;
+    var f=document.getElementById('bootFail'); if(!f||n>25){ clearInterval(t); return; }
+    if(getComputedStyle(f).display==='none'){ clearInterval(t); return; }
+    var alive = !!(window.CUOTI_LIB) ||
+      (document.querySelector('#m2Body') && document.querySelector('#m2Body').children.length>0) ||
+      !!document.querySelector('.sheet');
+    if(alive){ f.style.display='none'; f.style.pointerEvents='none'; clearInterval(t); }
+  },600);
+})();
