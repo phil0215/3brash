@@ -28,8 +28,19 @@ function __zzMain(){
   if (!stage) return;
   var last = null;
 
+  function panelOpen() {
+    var p = document.getElementById("newPanel");
+    if (!p) return false;
+    /* position:fixed 的元素 offsetParent 恒为 null，不能拿它判显隐 */
+    var cs = getComputedStyle(p);
+    return cs.display !== "none" && cs.visibility !== "hidden" && p.getBoundingClientRect().height > 0;
+  }
+
   function sync() {
-    var home = document.body.classList.contains("at-home");
+    /* #newPanel（新建弹窗）就在 #stage 里。首页态把 stage 设成 inert，
+       会连弹窗一起禁掉——错题名点不进去、所有卡都叫「未命名」。
+       所以：弹窗开着的时候不 inert。 */
+    var home = document.body.classList.contains("at-home") && !panelOpen();
     if (home === last) return;
     last = home;
     if (home) {
@@ -46,7 +57,10 @@ function __zzMain(){
 
   if (window.MutationObserver) {
     new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    var panel = document.getElementById("newPanel");
+    if (panel) new MutationObserver(sync).observe(panel, { attributes: true, attributeFilter: ["class", "style"] });
   }
+  setInterval(sync, 600);
   sync();
 })();
 
