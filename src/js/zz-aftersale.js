@@ -475,3 +475,24 @@
     if(alive){ f.style.display='none'; f.style.pointerEvents='none'; clearInterval(t); }
   },600);
 })();
+
+/* ── 24d 别报假「已保存」：本机存储写不进去时，保存按钮仍然说"已保存" ── */
+(function(){
+  if(window.__zzHonest) return; window.__zzHonest=1;
+  function scan(){
+    var els=document.querySelectorAll('body *');
+    for(var i=0;i<els.length;i++){
+      var e=els[i]; if(e.children.length) continue;
+      var t=(e.textContent||'').trim();
+      if(!t) continue;
+      if(t.indexOf('本机存储写不进去')===0) window.__zzStoreDead=true;
+      else if(t==='已保存' && window.__zzStoreDead){
+        e.textContent='没存进去｜本机存储被拒';
+        e.style.color='#a4331f';
+      }
+    }
+  }
+  var mo=new MutationObserver(function(){ scan(); });
+  mo.observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+  setTimeout(scan,1200);
+})();
