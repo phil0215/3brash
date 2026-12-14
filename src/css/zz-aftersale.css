@@ -70,3 +70,7 @@
 @media screen and (max-width: 560px) {
   .topbar .backbtn { min-height: 44px !important; }
 }
+
+/* 侧栏两处小字看不清（线上实测）：.side-lab 10.5px/对比度 3.03，.side-copy 9.5px */
+.side-lab { font-size: 11.5px; color: #776e60; }
+.side-copy { font-size: 11px; color: #6f6759; }
