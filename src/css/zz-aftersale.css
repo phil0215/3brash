@@ -112,6 +112,9 @@
 #m2Body.v-grid .mitem .mmore{opacity:0;}
 #m2Body.v-grid .mitem:hover .mmore,#m2Body.v-grid .mitem:focus-within .mmore{opacity:1;}
 
+/* 深色主题下白底方块在深色卡上像一块亮斑，换成半透明白片 + 亮色点 */
+html[data-theme=dark] #m2Body.v-grid .mmore{background:rgba(255,255,255,.10);color:#e9e2d6;box-shadow:0 1px 3px rgba(0,0,0,.45);}
+
 @media (pointer:coarse){
   /* 触屏没有悬停：入口必须常显 */
   #m2Body.v-grid .mitem .mmore{opacity:1;}
