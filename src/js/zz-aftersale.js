@@ -373,6 +373,34 @@ function __zzMain(){
     }
   };
 
+  /* 1414 起首页卡片换成"纸面缩略预览"（.pv / .pv-t 显示格内文字）。
+     但预览只在整页刷新后才正确：编辑页保存 → 点「首页」，卡片上八个标题都在、
+     格里的文字一个都没有（实测 .pv-t 数 = 0）。真因是站内切页走 history.pushState，
+     首页那套渲染拿的是内存里的旧 item，而 pv 是新写进库的。
+     实测在切回首页后调一次 HOME2_REFRESH() 就补上了（.pv-t 0 → 1），
+     所以挂在导航上，而不是挂在保存上（#saveBtn 根本不经过 CUOTI_SAVE，实测调用数 0）。 */
+  var zzRHT = 0;
+  function zzRefreshHome() {
+    clearTimeout(zzRHT);
+    zzRHT = setTimeout(function () {
+      var p = location.pathname;
+      if (!(p === "/" || /\/home\/?$/.test(p) || /^\/cuoti\/?$/.test(p))) return;
+      if (typeof window.HOME2_REFRESH === "function") {
+        try { window.HOME2_REFRESH(); } catch (e) {}
+      }
+    }, 260);
+  }
+  try {
+    var zzPush = history.pushState;
+    history.pushState = function () {
+      var r = zzPush.apply(this, arguments);
+      zzRefreshHome();
+      return r;
+    };
+  } catch (e) {}
+  window.addEventListener("popstate", zzRefreshHome);
+  window.addEventListener("pageshow", zzRefreshHome);
+
   /* CUOTI_SAVE 是站内所有落盘的统一出口，包一层就能知道「刚保存过」 */
   function wrap() {
     var orig = window.CUOTI_SAVE;
@@ -383,6 +411,7 @@ function __zzMain(){
         var mid = (location.search.match(/[?&]id=([^&]+)/) || [])[1] || "";
         ch.postMessage({ t: "saved", at: Date.now(), id: decodeURIComponent(mid) });
       } catch (e) {}
+      zzRefreshHome();
       return r;
     };
     wrapped.__zzWrapped = 1;

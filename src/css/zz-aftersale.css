@@ -127,3 +127,25 @@ html[data-theme=dark] #m2Body.v-grid .mmeta{color:#b6ab99;}
   /* 这张卡片菜单每项只有 29 高，iPad 上偏窄 */
   .fold-menu.imenu button{min-height:44px;}
 }
+
+/* 1414 的卡片预览（.pv）用 aspect-ratio:5/4.85 定死 334 高，但八格内容只占 194 —— 
+   实测一张卡上下白掉 42%（402 的卡里 175px 是空的），十张卡就是白滚 1750px。
+   这里让高度跟着内容走，只给一个下限兜住全空卡，纸感（底色/描边/圆角）原样保留。 */
+#m2Body.v-grid .mcard .pv{aspect-ratio:auto;min-height:200px;}
+#m2Body.v-grid .mcard .pv-in{position:static;}
+
+/* 1414 的深色适配漏了"纸"本身：.mcard 已经是 #181613，里面的 .pv 还是亮米 #fbf9f3，
+   在黑页上就是一整块发光的板子（实测 362×352 全亮）。作者只给 ink 纸写了深色，
+   另外 7 种封面色（clay/indigo/olive/sand/slate/rose/paper）全亮着。
+   这里按亮色压到 12%~20% 明度，色相保留，格子/正文/角标一起换深色。 */
+html[data-theme=dark] #m2Body.v-grid .pv[data-cover=paper]{--pg:#2a2620}
+html[data-theme=dark] #m2Body.v-grid .pv[data-cover=clay]{--pg:#3a2c26}
+html[data-theme=dark] #m2Body.v-grid .pv[data-cover=indigo]{--pg:#262c36}
+html[data-theme=dark] #m2Body.v-grid .pv[data-cover=olive]{--pg:#2c2f24}
+html[data-theme=dark] #m2Body.v-grid .pv[data-cover=sand]{--pg:#332c21}
+html[data-theme=dark] #m2Body.v-grid .pv[data-cover=slate]{--pg:#2a2c30}
+html[data-theme=dark] #m2Body.v-grid .pv[data-cover=rose]{--pg:#382b28}
+html[data-theme=dark] #m2Body.v-grid .pv-k{border-color:rgba(255,255,255,.07);background:rgba(255,255,255,.035)}
+html[data-theme=dark] #m2Body.v-grid .pv-t{color:#cfc5b2}
+html[data-theme=dark] #m2Body.v-grid .pv-head{border-bottom-color:rgba(255,255,255,.09)}
+html[data-theme=dark] #m2Body.v-grid .pv-chip{background:rgba(255,255,255,.06);color:#c9bfab;border-color:rgba(255,255,255,.08)}
