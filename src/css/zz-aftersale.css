@@ -95,3 +95,6 @@
   .ink-dots{gap:2px!important}
   .ink-sizes{gap:2px!important}
 }
+
+/* 24g 到边界时把箭头压暗（不是隐藏，位置不变，手指不会扑空） */
+#pgFirst[data-zzdim],#pgLast[data-zzdim],#zpOut[data-zzdim],#zpIn[data-zzdim]{opacity:.34}
