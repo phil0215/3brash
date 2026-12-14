@@ -384,12 +384,21 @@
     elDetail.innerHTML = html;
   }
 
+  /* 备注可能是两种形状：
+     - 字符串：用户手填的「为什么错」
+     - 对象 {q, at}：旧版从错题卡迁移过来时存的（q = 题号描述，at = 时间）
+     不归一化的话，对象会被 String() 成 "[object Object]" 直接显示在输入框里。 */
+  function noteText(v) {
+    if (v && typeof v === "object") v = v.q || v.text || v.note || "";
+    return v == null ? "" : String(v);
+  }
+
   function notesHtml(key, rec) {
     var out = "", n = rec.n || 1, i;
     for (i = 0; i < n; i++) {
       out += '<textarea class="cd-note" rows="2" data-key="' + esc2(key) + '" data-i="' + i +
         '" placeholder="第 ' + (i + 1) + ' 题：为什么错（看到什么、漏了什么）">' +
-        esc2((rec.notes || [])[i] || "") + "</textarea>";
+        esc2(noteText((rec.notes || [])[i])) + "</textarea>";
     }
     return out;
   }
@@ -629,7 +638,8 @@
               (rec.t ? "（最近 " + ago(rec.t) + "）" : ""));
             (rec.notes || []).forEach(function (t) {
               /* 备注里用户自己会写"第 3 题"，这里再套一遍题号只会重复 */
-              if (String(t || "").trim()) lines.push("  - " + String(t).replace(/\n+/g, " "));
+              t = noteText(t);
+              if (t.trim()) lines.push("  - " + t.replace(/\n+/g, " "));
             });
           });
         });

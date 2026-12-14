@@ -1,0 +1,21 @@
+/* ===================================================================
+   错因库小屏纵向适配
+   -------------------------------------------------------------------
+   1024×768（iPad 横屏）下，#causePanel .cm 高 896px，而 .cause-detail
+   只有 710px。导图节点与 SVG 连线都用 getBoundingClientRect() 定位，
+   绝对定位不产生 scrollHeight，所以加 overflow:auto 也滚不动——
+   「时间不够」整类被裁在屏幕外，且没有任何提示。
+
+   解法：.cm 与 .cause-papers 同步等比缩放。
+   两者必须一起缩：卷子节点在 .cause-papers 里，连线的一端取它的
+   rect、另一端取 .cm-root 的 rect；只缩一个，那条跨容器的线会歪。
+
+   实测（1024×768）：末类底边 894 → 744（容器 768），六类全见，连线对齐。
+   =================================================================== */
+@media (max-height: 800px){
+  #causePanel .cm,
+  #causePanel .cause-papers{
+    transform: scale(.82);
+    transform-origin: top left;
+  }
+}

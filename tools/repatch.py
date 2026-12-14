@@ -108,6 +108,25 @@ for js in ("assets/app.min.js", "assets/config.form.min.js"):
         problems.append("%s: 仍有 %d 处「死因」（需人工判断是否为正常词）" % (js, left))
 
 
+# ---- 5) 错因库小屏纵向适配 ---------------------------------------------------
+# 1024×768 下 .cm 高 896、容器只有 710，「时间不够」整类被裁掉且无法滚动
+# （节点与连线用 getBoundingClientRect 定位，绝对定位不产生 scrollHeight）。
+# 同步缩放 .cm 与 .cause-papers，两端坐标一起变，连线不会断。
+CM_TAG = "/*zz:cm-scale*/"
+CM_CSS = ("@media (max-height:800px){"
+          "#causePanel .cm,#causePanel .cause-papers{"
+          "transform:scale(.82);transform-origin:top left}}")
+for css in ("assets/styles.min.css",):
+    path = os.path.join(ROOT, css)
+    if not os.path.exists(path):
+        problems.append("缺文件: %s" % css)
+        continue
+    src = io.open(path, encoding="utf-8").read()
+    if CM_TAG in src:
+        continue
+    write(css, src + CM_CSS + CM_TAG)
+    changes.append("%s: 补错因库小屏缩放" % css)
+
 # ---- 输出 ------------------------------------------------------------------
 if changes:
     head = "缺失 %d 项（--check 未改动文件）：" % len(changes) if CHECK_ONLY else "已补 %d 项：" % len(changes)
