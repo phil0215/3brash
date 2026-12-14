@@ -583,7 +583,11 @@ function __zzMain(){
       if (it && i && !i.value) i.value = it.title || "";
     }
     try {
-      mo = new MutationObserver(function () { once(); });
+      /* 盯的是整个 body：首页渲染卡片、切视图、开浮层都会打进来。每次都同步跑一次
+         ensure() —— 而 ensure() 要量 #m2Body 的宽度，等于强制重排。加 200ms 防抖，
+         一次连续变动只算一次账。 */
+      var pend = 0;
+      mo = new MutationObserver(function () { clearTimeout(pend); pend = setTimeout(once, 200); });
       mo.observe(document.body, { childList: true, subtree: true });
     } catch (e) {}
     for (var k = 0; k < 4; k++) setTimeout(once, 400 + k * 1500);
