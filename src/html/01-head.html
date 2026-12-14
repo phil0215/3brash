@@ -7,13 +7,6 @@
 <meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
 <title>错题卡</title>
 <link rel="canonical" href="https://phil0215.github.io/cuoti/">
-<meta name="description" content="错题卡：一道题一页纸。错题和解题过程都存在本机，不联网也能看。">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="错题卡">
-<meta property="og:title" content="错题卡">
-<meta property="og:description" content="一道题一页纸。错题存在本机，打开就能看。">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f5f5f3'/%3E%3Ctext x='32' y='45' font-size='38' font-family='serif' text-anchor='middle' fill='%231a1a1a'%3E%E9%94%99%3C/text%3E%3C/svg%3E">
 <script>
 /* 地址：/cuoti/home /cuoti/math /cuoti/reading，带 ?id= 直接打开某一道
@@ -32,7 +25,7 @@
   var ROOT = rootPath().replace(/\/$/, "");
   window.__ROOT = ROOT;
 
-  var BUILD = "2026121351";
+  var BUILD = "2026121428";
   window.__BUILD = BUILD;
 
   try {
@@ -61,6 +54,20 @@
   }
   checkBuild();
   setInterval(checkBuild, 5 * 60 * 1000);
+
+  /* config 三个文件（考点 / 表单 / 阅读）没有重试：
+     它们比 app.js 小得多，坏了以后 app 里 typeof POINTS 直接炸，
+     界面半死。这里整页重载一次，最多两次，之后走 app 的提示。 */
+  window.__cfgFail = function () {
+    var k = "cuoti:cfgretry", n = 0;
+    try { n = +(sessionStorage.getItem(k) || 0); } catch (e) {}
+    if (n < 2) {
+      try { sessionStorage.setItem(k, n + 1); } catch (e) {}
+      location.reload();
+      return;
+    }
+    if (window.__appFail) window.__appFail();
+  };
 
   /* 主程序那个文件在 Pages 的 CDN 上偶发 503（实测约两成），
      失败就换个带随机尾巴的地址重试，别让人对着一页点不动的界面 */
@@ -104,9 +111,7 @@
 })();
 </script>
 <link rel="stylesheet" href="styles.css?v=2026121310">
-<!-- 打印样式不参与首屏渲染：先按 print 加载（浏览器跳过阻塞），onload 立刻切回 all，
-     屏幕态测量（#print-root.measuring）和导出（__PRINT_CSS 直接读 href）都不受影响 -->
-<link rel="stylesheet" href="print.css?v=2026121310" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="print.css?v=2026121310">
 <script>
 /* 路由把地址改成 /cuoti/math（没有尾斜杠）后，相对路径会往上多跳一级，
    所以这里在 head 就把导出样式的绝对地址记下来，导出时用这个 */
@@ -116,23 +121,12 @@ window.__PRINT_CSS = (function () {
 })();
 </script>
 <script>
-/* 启动看门狗：主脚本挂了时，#bootFail 是主脚本自己控制的，永远等不到它 —— 
-   所以这段必须写在 HTML 里、且不依赖任何外部文件。8 秒还没长出首页，就自己报。 */
-(function () {
+  /* 脚本要是一直没跑起来，首页是白屏（它的宽度靠 JS 撑）。4 秒后还没有
+     __APP_OK，就把静态兜底卡片放出来，至少能点一下刷新。 */
   setTimeout(function () {
-    var body = document.getElementById('m2Body');
-    var alive = (body && body.children.length > 0) || document.querySelector('.sheet, .fitem, .card');
-    if (alive) return;
-    var d = document.createElement('div');
-    d.id = 'zzBootWatch';
-    d.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#fff;display:flex;' +
-      'align-items:center;justify-content:center;font:15px/1.8 "HarmonyOS Sans","PingFang SC",sans-serif;color:#1c1a17;text-align:center;padding:24px';
-    d.innerHTML = '<div><div style="font-size:17px;margin-bottom:8px">页面没加载起来</div>' +
-      '<div style="color:#6f6759;font-size:13px">脚本没到，可能是网络或拦截插件。错题都存在本机，不会丢。</div>' +
-      '<button onclick="location.reload()" style="margin-top:16px;padding:9px 18px;border:1px solid #dcd6c8;' +
-      'border-radius:8px;background:#fff;font-size:14px;cursor:pointer">重新加载</button></div>';
-    document.body.appendChild(d);
-  }, 8000);
-})();
+    if (window.__APP_OK) return;
+    var el = document.getElementById("bootFail");
+    if (el) el.hidden = false;
+  }, 4000);
 </script>
 </head>
