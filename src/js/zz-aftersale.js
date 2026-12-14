@@ -612,10 +612,16 @@ function __zzMain(){
       var mb = document.getElementById("m2Body");
       return !!(mb && mb.offsetParent !== null && mb.getBoundingClientRect().width > 200);
     };
+    /* 两个方向都要管：回首页要摘掉，进编辑页要补上。
+       之前只写了前一半 —— 从首页点开一张卡进编辑页，标题条一直不出现（实测）。 */
     var sweep = function () {
-      if (!homeOn()) return;
       var w = document.getElementById("titleWrap");
-      if (w && w.parentNode) w.parentNode.removeChild(w);
+      if (homeOn()) {
+        if (w && w.parentNode) w.parentNode.removeChild(w);
+        return;
+      }
+      if (w) return;
+      if (window.CUOTI_TITLE) { try { window.CUOTI_TITLE(); } catch (e) {} }
     };
     try {
       var mb0 = document.getElementById("m2Body");
