@@ -360,3 +360,73 @@
     var t = setInterval(function () { if (wrap() || ++tries > 20) clearInterval(t); }, 150);
   }
 })();
+
+/* ---- 8) 编辑页标题条：线上这份没有 #titleWrap，卡名存进去却在界面上消失。
+   不去另造设计——把缺的那个元素按原样补上（.titlewrap/.title-input 复用现有样式），
+   插在返回键后面；有 #titleWrap 的版本完全不动。 */
+(function () {
+  function libItem() {
+    var id = (location.search.match(/[?&]id=([^&]+)/) || [])[1];
+    if (!id) return null;
+    try { id = decodeURIComponent(id); } catch (e) {}
+    var L = window.CUOTI_LIB;
+    if (!L || !L.items) return null;
+    for (var i = 0; i < L.items.length; i++) if (L.items[i].id === id) return L.items[i];
+    return null;
+  }
+
+  function ensure() {
+    if (document.getElementById("titleWrap")) return false;   /* 本机那份已经有，别动 */
+    var bar = document.querySelector(".topbar");
+    var back = document.getElementById("backBtn");
+    if (!bar || !back) return false;
+
+    var wrap = document.createElement("div");
+    wrap.className = "titlewrap";
+    wrap.id = "titleWrap";
+    /* 顶栏里这条容器的定位规则在不同版本里不一致（static / absolute / fixed 都出现过），
+       直接把布局写死在行内，避免被别的样式表按下去变成 0 宽 */
+    /* 顶栏在不同版本里是 flex / 不是 flex 都有，别依赖它：
+       直接把标题条固定到返回键右边，位置按返回键的实际矩形算。 */
+    wrap.style.cssText = "position:fixed;display:flex;align-items:center;z-index:161;width:280px;";
+    (function place() {
+      var r = back.getBoundingClientRect();
+      wrap.style.left = Math.round(r.right + 8) + "px";
+      wrap.style.top = Math.round(r.top) + "px";
+      wrap.style.height = Math.round(r.height) + "px";
+    })();
+    var inp = document.createElement("input");
+    inp.className = "title-input";
+    inp.id = "titleInput";
+    inp.type = "text";
+    inp.maxLength = 40;
+    inp.placeholder = "未命名";
+    inp.setAttribute("aria-label", "这份错题的名字");
+    wrap.appendChild(inp);
+    (document.getElementById("stage") || document.body).appendChild(wrap);
+
+    var t = 0;
+    function nameNow() { return inp.value.trim(); }
+    inp.addEventListener("input", function () {
+      clearTimeout(t);
+      t = setTimeout(function () {
+        var it = libItem();
+        if (it) it.title = nameNow();
+        if (typeof window.CUOTI_SAVE === "function") { try { window.CUOTI_SAVE(); } catch (e) {} }
+        var n = nameNow() || "错题卡";
+        document.title = n === "错题卡" ? n : n + " · 错题卡";
+      }, 400);
+    });
+    inp.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); inp.blur(); } });
+    return true;
+  }
+
+  window.CUOTI_TITLE = ensure;
+  var tries = 0;
+  var tm = setInterval(function () {
+    var it = libItem();
+    var ok = ensure();
+    if (ok && it) { var i = document.getElementById("titleInput"); if (i && !i.value) i.value = it.title || ""; }
+    if (ok || ++tries > 25) clearInterval(tm);
+  }, 200);
+})();
