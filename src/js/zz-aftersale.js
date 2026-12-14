@@ -1,3 +1,6 @@
+/* __zzBootGuard：本文件可能被放在 <head> 或 init 脚本里提前执行，
+   任何一段在 DOM 还没建好时跑都会连带后面的段一起死。先等 DOM 再跑。 */
+function __zzMain(){
 /* ======================================================================
    善后补丁（第 4–9 轮，合并版）
    原本是 4 个文件，为了让作者合并时少踩几次冲突，合成一个。
@@ -335,8 +338,22 @@
   var ch;
   try { ch = new BroadcastChannel("cuoti-sync"); } catch (e) { return; }
 
+  function zzSay(msg) {
+    var d = document.createElement("div");
+    d.textContent = msg;
+    d.style.cssText = "position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:980;background:#1c1a17;color:#fff;" +
+      "font:13px/1.4 'HarmonyOS Sans','PingFang SC',sans-serif;padding:9px 14px;border-radius:9px;opacity:0;transition:opacity .18s";
+    document.body.appendChild(d);
+    requestAnimationFrame(function () { d.style.opacity = "1"; });
+    setTimeout(function () { d.style.opacity = "0"; setTimeout(function () { d.remove(); }, 220); }, 2600);
+  }
+
   ch.onmessage = function (ev) {
     if (!ev || !ev.data || ev.data.t !== "saved") return;
+    var mine = (location.search.match(/[?&]id=([^&]+)/) || [])[1];
+    if (mine && (!ev.data.id || decodeURIComponent(mine) === ev.data.id)) {
+      zzSay("另一标签页刚保存了这张卡，两边会互相覆盖");
+    }
     if (typeof window.HOME2_REFRESH === "function") {
       try { window.HOME2_REFRESH(); } catch (e) {}
     }
@@ -348,7 +365,10 @@
     if (typeof orig !== "function" || orig.__zzWrapped) return false;
     var wrapped = function () {
       var r = orig.apply(this, arguments);
-      try { ch.postMessage({ t: "saved", at: Date.now() }); } catch (e) {}
+      try {
+        var mid = (location.search.match(/[?&]id=([^&]+)/) || [])[1] || "";
+        ch.postMessage({ t: "saved", at: Date.now(), id: decodeURIComponent(mid) });
+      } catch (e) {}
       return r;
     };
     wrapped.__zzWrapped = 1;
@@ -504,3 +524,8 @@
   mo.observe(document.documentElement,{childList:true,subtree:true,characterData:true});
   setTimeout(scan,1200);
 })();
+
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', __zzMain, { once: true });
+} else { __zzMain(); }
