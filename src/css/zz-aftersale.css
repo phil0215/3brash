@@ -72,8 +72,8 @@
 }
 
 /* 侧栏两处小字看不清（线上实测）：.side-lab 10.5px/对比度 3.03，.side-copy 9.5px */
-.side-lab { font-size: 11.5px; color: #776e60; }
-.side-copy { font-size: 11px; color: #6f6759; }
+.side-lab { font-size:12px; color: #776e60; }
+.side-copy { font-size:12px; color: #6f6759; }
 
 /* 24 触控：页码/缩放/墨迹胶囊在 iPad 上只有 26px，翻页时最容易点空 */
 @media (pointer:coarse),(max-width:1100px){
@@ -163,3 +163,7 @@ html[data-theme=dark] .zz-hit{color:#b6ab99}
    语义上像报错、视觉上抢戏。归到和其他文字同色同量级。 */
 .side-scroll button.srow i.has{font-size:12px;color:#7d7365}
 html[data-theme=dark] .side-scroll button.srow i.has{color:#a99e8b}
+
+/* 错因库六项为什么是灰的：一行状态字说清条件 */
+.zz-cz-hint{font-size:11.5px;line-height:16px;color:#8a8172;padding:0 14px 8px;letter-spacing:.01em}
+html[data-theme=dark] .zz-cz-hint{color:#a99e8b}

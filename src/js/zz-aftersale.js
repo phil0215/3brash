@@ -754,3 +754,34 @@ if (document.readyState === 'loading') {
     if (t && t.id === "czBtn") setTimeout(fix, 120);
   }, true);
 })();
+
+/* ── 46f 错因库中栏那六项是 <button class="cc-item off">，但空态下 opacity .42、
+   cursor 是 default（全站唯一一处单独写的），界面上没有一个字说明"什么时候能点"。
+   补一行状态字说明条件，不碰业务逻辑，条件一满足自己消失。 */
+(function () {
+  if (window.__zzCzHint) return;
+  window.__zzCzHint = 1;
+  var HINT = "\u5148\u9009\u4E00\u5957\u5377\u5B50\u624D\u80FD\u52FE";
+  function sync() {
+    var list = document.querySelector("#causePanel .cause-cats .cc-list");
+    if (!list) return;
+    var items = list.querySelectorAll(".cc-item");
+    if (!items.length) return;
+    var allOff = true;
+    for (var i = 0; i < items.length; i++) if (items[i].className.indexOf("off") < 0) { allOff = false; break; }
+    var e = document.getElementById("zzCzHint");
+    if (!allOff) { if (e && e.parentNode) e.parentNode.removeChild(e); return; }
+    if (!e) {
+      e = document.createElement("div");
+      e.id = "zzCzHint";
+      e.className = "zz-cz-hint";
+      list.parentNode.insertBefore(e, list);
+    }
+    if (e.textContent !== HINT) e.textContent = HINT;
+  }
+  var n = 0;
+  var tm = setInterval(function () { sync(); if (++n > 40) clearInterval(tm); }, 500);
+  document.addEventListener("click", function (ev) {
+    if (ev.target && ev.target.id === "czBtn") setTimeout(sync, 150);
+  }, true);
+})();
