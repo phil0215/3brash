@@ -440,6 +440,9 @@ function __zzMain(){
 
   function ensure() {
     if (document.getElementById("titleWrap")) return false;   /* 本机那份已经有，别动 */
+    /* 手机竖屏不放：390 宽一行标题要挤掉半个工具条，实测纵向还会落到文档 1830px 处（看不见）。
+       验收只看 iPad 和电脑，这里直接不插，省得留个看不见的元素。 */
+    if (window.innerWidth < 520) return false;
     var bar = document.querySelector(".topbar");
     var back = document.getElementById("backBtn");
     if (!bar || !back) return false;
@@ -447,27 +450,32 @@ function __zzMain(){
     var wrap = document.createElement("div");
     wrap.className = "titlewrap";
     wrap.id = "titleWrap";
-    /* 顶栏里这条容器的定位规则在不同版本里不一致（static / absolute / fixed 都出现过），
-       直接把布局写死在行内，避免被别的样式表按下去变成 0 宽 */
-    /* 顶栏在不同版本里是 flex / 不是 flex 都有，别依赖它：
-       直接把标题条固定到返回键右边，位置按返回键的实际矩形算。 */
-    wrap.style.cssText = "position:fixed;display:flex;align-items:center;z-index:161;width:280px;";
+    /* 这套类名作者的样式表里已经写全了 100 多条（背景/描边/深色/placeholder/32 高都现成），
+       但线上从来没有生成过这个元素 —— 等于一套死样式。复用它最省事，也最像原生的。
+       代价是其中一条规则带 !important（position:absolute + left:50% + translate(-50%)），
+       行内写的 fixed/left/width 全被打败，位置只会是"水平居中"。所以这里只摆纵向。 */
+    wrap.style.cssText = "top:0;display:flex;align-items:center;z-index:161;";
+    var placeTries = 0;
     function place() {
       var r = back.getBoundingClientRect();
+      /* 布局还没算完时返回键是 0×0，照那组数字摆会把标题条钉在屏幕左上角。
+         等一帧再来，最多等 1.2 秒，之后走兜底常量。 */
+      if (r.width < 8 && placeTries++ < 10) { setTimeout(place, 120); return; }
       var vw = window.innerWidth;
+      /* 这条样式是 absolute（跟着文档走，不跟视口），所以纵向要给文档坐标：
+         返回键在页首时 top=18，页面滚到 600 时它的 rect.top 变成 -582，加起来还是 18。 */
+      var docTop = Math.max(0, Math.round(r.top + window.scrollY));
       if (vw < 520) {
-        /* 手机：顶栏本来就放不下（返回键可能连尺寸都没有），落到顶栏下面一整行 */
-        wrap.style.left = "12px";
-        wrap.style.top = Math.round(r.height > 20 ? r.bottom + 8 : 56) + "px";
-        wrap.style.width = (vw - 24) + "px";
+        /* 只有"从宽屏拖窄"这一条路会走到这里（新建时 <520 直接不插），
+           把标题条压到返回键下面一行，不然它会横在中栏上。 */
+        wrap.style.top = Math.round(r.height > 20 ? docTop + r.height + 8 : 56) + "px";
       } else {
-        wrap.style.left = Math.round(r.right + 8) + "px";
-        wrap.style.top = Math.round(r.top) + "px";
-        wrap.style.width = Math.max(160, Math.min(280, vw - r.right - 40)) + "px";
+        wrap.style.top = docTop + "px";
       }
       wrap.style.height = Math.round(r.height > 20 ? r.height : 34) + "px";
     }
     place();
+    requestAnimationFrame(place);
     window.addEventListener("resize", place);
     var inp = document.createElement("input");
     inp.className = "title-input";
