@@ -441,3 +441,22 @@
     if (ok || ++tries > 25) clearInterval(tm);
   }, 200);
 })();
+
+/* ── 24b 弹层焦点陷阱：导出/导入菜单打开时，Tab 不该跑到背后的页面上 ── */
+(function(){
+  if(window.__zzTrap) return; window.__zzTrap=1;
+  function openMenu(){
+    var ms=[].slice.call(document.querySelectorAll('.menu'));
+    for(var i=ms.length-1;i>=0;i--){
+      var m=ms[i];
+      if(m.offsetParent!==null && m.querySelector('button,a[href],input')) return m;
+    }
+    return null;
+  }
+  document.addEventListener('focusin',function(e){
+    var m=openMenu(); if(!m) return;
+    if(m.contains(e.target)) return;
+    var f=m.querySelector('button,a[href],input');
+    if(f) try{ f.focus({preventScroll:true}); }catch(_){}
+  },true);
+})();
