@@ -104,7 +104,9 @@
 })();
 </script>
 <link rel="stylesheet" href="styles.css?v=2026121310">
-<link rel="stylesheet" href="print.css?v=2026121310">
+<!-- 打印样式不参与首屏渲染：先按 print 加载（浏览器跳过阻塞），onload 立刻切回 all，
+     屏幕态测量（#print-root.measuring）和导出（__PRINT_CSS 直接读 href）都不受影响 -->
+<link rel="stylesheet" href="print.css?v=2026121310" media="print" onload="this.media='all'">
 <script>
 /* 路由把地址改成 /cuoti/math（没有尾斜杠）后，相对路径会往上多跳一级，
    所以这里在 head 就把导出样式的绝对地址记下来，导出时用这个 */
