@@ -587,6 +587,25 @@ function __zzMain(){
       mo.observe(document.body, { childList: true, subtree: true });
     } catch (e) {}
     for (var k = 0; k < 4; k++) setTimeout(once, 400 + k * 1500);
+    /* 上一条只挡住了"直接打开首页"。从编辑页点返回是站内路由，元素不会自己消失
+       —— 实测退回 /cuoti/home 两秒后 #titleWrap 还在 [558,15,324]，就横在首页顶上。
+       这里盯住容器显隐：一旦首页真的占住了地方，就把标题条当场摘掉。 */
+    var homeOn = function () {
+      var mb = document.getElementById("m2Body");
+      return !!(mb && mb.offsetParent !== null && mb.getBoundingClientRect().width > 200);
+    };
+    var sweep = function () {
+      if (!homeOn()) return;
+      var w = document.getElementById("titleWrap");
+      if (w && w.parentNode) w.parentNode.removeChild(w);
+    };
+    try {
+      var mb0 = document.getElementById("m2Body");
+      var mo2 = new MutationObserver(sweep);
+      if (mb0) mo2.observe(mb0, { attributes: true, attributeFilter: ["class", "style", "hidden"] });
+      mo2.observe(document.body, { attributes: true, attributeFilter: ["class", "style"] });
+    } catch (e) {}
+    window.addEventListener("popstate", function () { setTimeout(sweep, 120); });
   })();
 })();
 
