@@ -2,3 +2,5 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}:root{--ui-bg:#fafafa;-
 
 .countunit{-webkit-text-fill-color:#736b5c!important;opacity:1!important}
 #setPanel #setClose{position:absolute;right:14px;top:14px;z-index:5;margin:0}
+
+#stage{padding-bottom:64px}
