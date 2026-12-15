@@ -25,7 +25,7 @@
   var ROOT = rootPath().replace(/\/$/, "");
   window.__ROOT = ROOT;
 
-  var BUILD = "2026121464";
+  var BUILD = "2026121465";
   window.__BUILD = BUILD;
 
   try {
@@ -110,8 +110,8 @@
   } catch (e) {}
 })();
 </script>
-<link rel="stylesheet" href="../assets/styles.min.css?v=2026121464">
-<link rel="stylesheet" href="../assets/print.min.css?v=2026121464">
+<link rel="stylesheet" href="../assets/styles.min.css?v=2026121465">
+<link rel="stylesheet" href="../assets/print.min.css?v=2026121465">
 <script>
 /* 路由把地址改成 /cuoti/math（没有尾斜杠）后，相对路径会往上多跳一级，
    所以这里在 head 就把导出样式的绝对地址记下来，导出时用这个 */
@@ -122,12 +122,22 @@ window.__PRINT_CSS = (function () {
 </script>
 <script>
   /* 脚本要是一直没跑起来，首页是白屏（它的宽度靠 JS 撑）。4 秒后还没有
-     __APP_OK，就把静态兜底卡片放出来，至少能点一下刷新。 */
+     __APP_OK，就把静态兜底卡片放出来，至少能点一下刷新。
+     卡片是全屏盖层：应用一旦起来（__APP_OK 置位）就主动藏掉，
+     免得脚本晚到一步时，人还被盖在「没加载起来」下面。 */
   setTimeout(function () {
     if (window.__APP_OK) return;
     var el = document.getElementById("bootFail");
     if (el) el.hidden = false;
   }, 4000);
+  (function watch() {
+    if (window.__APP_OK) {
+      var el = document.getElementById("bootFail");
+      if (el) el.hidden = true;
+      return;
+    }
+    setTimeout(watch, 500);
+  })();
 </script>
 </head>
 <body class="at-home">
@@ -640,7 +650,7 @@ window.__PRINT_CSS = (function () {
             </div></div>
           </div>
           <div class="sr sr-lang">
-            <div class="sr-t"><b>语言</b><span>只换界面上的字。题目、错因、考点这些你自己写的内容不会被翻译。</span></div>
+            <div class="sr-t"><b>语言</b><span>只换界面上的字。题目、死因、考点这些你自己写的内容不会被翻译。</span></div>
             <div class="sr-c"><div class="opt-row" id="langRow">
               <button class="opt" type="button" data-lang-opt="zh">中文</button>
               <button class="opt" type="button" data-lang-opt="en">English</button>
@@ -889,10 +899,10 @@ window.__PRINT_CSS = (function () {
 
 <input type="file" id="fileInput" accept="image/*" multiple hidden>
 
-<script src="../assets/config.points.min.js?v=2026121464" onerror="window.__cfgFail()"></script>
-<script src="../assets/config.form.min.js?v=2026121464" onerror="window.__cfgFail()"></script>
-<script src="../assets/config.read.min.js?v=2026121464" onerror="window.__cfgFail()"></script>
-<script id="appjs" src="../assets/app.min.js?v=2026121464" onerror="window.__appFail()"></script>
+<script src="../assets/config.points.min.js?v=2026121465" onerror="window.__cfgFail()"></script>
+<script src="../assets/config.form.min.js?v=2026121465" onerror="window.__cfgFail()"></script>
+<script src="../assets/config.read.min.js?v=2026121465" onerror="window.__cfgFail()"></script>
+<script id="appjs" src="../assets/app.min.js?v=2026121465" onerror="window.__appFail()"></script>
 <script>
 /* 三个 config 都到位了，把重载计数清掉，下次真坏了还能再救一次 */
 try {
