@@ -25,7 +25,7 @@
   var ROOT = rootPath().replace(/\/$/, "");
   window.__ROOT = ROOT;
 
-  var BUILD = "2026121458";
+  var BUILD = "2026121459";
   window.__BUILD = BUILD;
 
   try {
@@ -110,8 +110,8 @@
   } catch (e) {}
 })();
 </script>
-<link rel="stylesheet" href="assets/styles.min.css?v=2026121458">
-<link rel="stylesheet" href="assets/print.min.css?v=2026121458">
+<link rel="stylesheet" href="assets/styles.min.css?v=2026121459">
+<link rel="stylesheet" href="assets/print.min.css?v=2026121459">
 <script>
 /* 路由把地址改成 /cuoti/math（没有尾斜杠）后，相对路径会往上多跳一级，
    所以这里在 head 就把导出样式的绝对地址记下来，导出时用这个 */
@@ -402,15 +402,10 @@ window.__PRINT_CSS = (function () {
     <button class="fp-x" id="causeClose" type="button" aria-label="关闭">×</button>
   </div>
   <div class="cause-body">
+    <!-- 左栏不再是"卷子列表"：错因永远只有一张图，这里改成这张图自己的统计 -->
     <div class="cause-col cause-papers">
-      <div class="cc-t">套卷</div>
-      <div class="cp-search"><input id="cpQ" type="search" placeholder="搜卷子：2025年12 / 国际" aria-label="搜卷子"></div>
+      <div class="cc-t">统计</div>
       <div class="cc-list" id="causePapers"></div>
-      <button class="cp-add" id="cpAdd" type="button">＋ 加一套卷子</button>
-    </div>
-    <div class="cause-col cause-cats">
-      <div class="cc-t">错因</div>
-      <div class="cc-list" id="causeCats"></div>
     </div>
     <div class="cause-detail" id="causeDetail"></div>
   </div>
@@ -893,10 +888,10 @@ window.__PRINT_CSS = (function () {
 
 <input type="file" id="fileInput" accept="image/*" multiple hidden>
 
-<script src="assets/config.points.min.js?v=2026121458" onerror="window.__cfgFail()"></script>
-<script src="assets/config.form.min.js?v=2026121458" onerror="window.__cfgFail()"></script>
-<script src="assets/config.read.min.js?v=2026121458" onerror="window.__cfgFail()"></script>
-<script id="appjs" src="assets/app.min.js?v=2026121458" onerror="window.__appFail()"></script>
+<script src="assets/config.points.min.js?v=2026121459" onerror="window.__cfgFail()"></script>
+<script src="assets/config.form.min.js?v=2026121459" onerror="window.__cfgFail()"></script>
+<script src="assets/config.read.min.js?v=2026121459" onerror="window.__cfgFail()"></script>
+<script id="appjs" src="assets/app.min.js?v=2026121459" onerror="window.__appFail()"></script>
 <script>
 /* 三个 config 都到位了，把重载计数清掉，下次真坏了还能再救一次 */
 try {
