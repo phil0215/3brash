@@ -31,7 +31,7 @@
   try {
     if (/[?&](v|f|_r)=/.test(location.search) && !/[?&]fresh\b/.test(location.search)) {
       var mid = /[?&]id=([^&]*)/.exec(location.search);
-      history.replaceState(null, "", location.pathname + (mid ? "?id=" + mid[1] : "") + location.hash);
+      history.replaceState(null, "", location.pathname + (mid ? "?id=" + mid[1] : (/[?&]v=notes\b/.test(location.search) ? "?v=notes" : "")) + location.hash);
     }
   } catch (e) {}
 
