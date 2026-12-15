@@ -110,8 +110,8 @@
   } catch (e) {}
 })();
 </script>
-<link rel="stylesheet" href="../assets/styles.min.css?v=2026121622">
-<link rel="stylesheet" href="../assets/print.min.css?v=2026121622">
+<link rel="stylesheet" href="../assets/styles.min.css?v=2026121623">
+<link rel="stylesheet" href="../assets/print.min.css?v=2026121623">
 <script>
 /* 路由把地址改成 /cuoti/math（没有尾斜杠）后，相对路径会往上多跳一级，
    所以这里在 head 就把导出样式的绝对地址记下来，导出时用这个 */
@@ -390,8 +390,8 @@ window.__PRINT_CSS = (function () {
       <input class="np-in" id="newTitle" type="text" autocomplete="off" placeholder="比如 亚太 A 卷 M1 函数">
       <div class="np-lab">创建日期</div>
       <div class="np-ro" id="newDate">—</div>
-      <label class="np-lab" for="newPaper">卷子</label>
-      <input class="np-in" id="newPaper" type="text" autocomplete="off" placeholder="上面挑完会自动填进来，也可以自己写">
+      <label class="np-lab" for="newPaper">卷子名称</label>
+      <input class="np-in" id="newPaper" type="text" autocomplete="off" placeholder="下面选完会自动填进来，也可以自己写">
       <div class="np-doc" id="newDoc"></div>
       <p class="np-hint" id="newPaperHint">数学：真题模考按「年 / 月 / 卷型」，专训题按 Topic，TD 按单元；阅读：训练按题型 + 难度。</p>
     </div>
@@ -646,7 +646,7 @@ window.__PRINT_CSS = (function () {
             </div></div>
           </div>
           <div class="sr sr-lang">
-            <div class="sr-t"><b>语言</b><span>只换界面上的字。题目、死因、考点这些你自己写的内容不会被翻译。</span></div>
+            <div class="sr-t"><b>语言</b><span>只换界面上的字。题目、错因、考点这些你自己写的内容不会被翻译。</span></div>
             <div class="sr-c"><div class="opt-row" id="langRow">
               <button class="opt" type="button" data-lang-opt="zh">中文</button>
               <button class="opt" type="button" data-lang-opt="en">English</button>
@@ -889,10 +889,10 @@ window.__PRINT_CSS = (function () {
 
 <input type="file" id="fileInput" accept="image/*" multiple hidden>
 
-<script src="../assets/config.points.min.js?v=2026121622" onerror="window.__cfgFail()"></script>
-<script src="../assets/config.form.min.js?v=2026121622" onerror="window.__cfgFail()"></script>
-<script src="../assets/config.read.min.js?v=2026121622" onerror="window.__cfgFail()"></script>
-<script id="appjs" src="../assets/app.min.js?v=2026121622" onerror="window.__appFail()"></script>
+<script src="../assets/config.points.min.js?v=2026121623" onerror="window.__cfgFail()"></script>
+<script src="../assets/config.form.min.js?v=2026121623" onerror="window.__cfgFail()"></script>
+<script src="../assets/config.read.min.js?v=2026121623" onerror="window.__cfgFail()"></script>
+<script id="appjs" src="../assets/app.min.js?v=2026121623" onerror="window.__appFail()"></script>
 <script>
 /* 三个 config 都到位了，把重载计数清掉，下次真坏了还能再救一次 */
 try {
