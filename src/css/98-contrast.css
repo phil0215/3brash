@@ -1,0 +1,117 @@
+/* ===== 98: 全站深浅色对比度补漏（2026121698） =====
+   用户反馈：深色「关于错题卡」等页面文字看不清。这里统一修掉
+   关于页、阅读标准、导入面板、页面大小禁用行、题源条小标签、
+   面板关闭按钮、首页仪表盘次要文字和阅读页同位置的低对比问题。 */
+
+/* 面板关闭按钮 */
+html:not([data-theme="dark"]) .panel .p-x{color:#6f6a61}
+html[data-theme="dark"] .panel .p-x{color:#a89f90}
+
+/* 关于错题卡：深色全盘适配（与 built 注入规则对齐，保证重建不丢） */
+html[data-theme="dark"] #aboutPanel .fp-head{background:#1b1712 !important;border-bottom-color:rgba(255,255,255,.08) !important}
+html[data-theme="dark"] #aboutPanel .fp-back,
+html[data-theme="dark"] #aboutPanel .fp-x{color:#a89f90 !important}
+html[data-theme="dark"] #aboutPanel .ab-brand,
+html[data-theme="dark"] #aboutPanel .ab-body h4{color:#e9e6e1 !important}
+html[data-theme="dark"] #aboutPanel .ab-sub,
+html[data-theme="dark"] #aboutPanel .ab-foot{color:#a89f90 !important}
+html[data-theme="dark"] #aboutPanel .ab-body p,
+html[data-theme="dark"] #aboutPanel .ab-body li{color:#c9c3b7 !important}
+
+/* 题源条小标签：深色下父级被 hover 媒体查询压到 opacity .74，11px 小字只剩 3.85:1 */
+html[data-theme="dark"] .sheet .doc-head .doc-f{opacity:1 !important}
+html[data-theme="dark"] .sheet .doc-head .doc-k{color:#c1b7a4 !important}
+
+/* 页面大小：禁用态原来整行 opacity .36，标签只剩 1.65–2.92:1 */
+#pageSizeSec .pg-custom-row.is-disabled{opacity:1 !important}
+#pageSizeSec .pg-custom-row.is-disabled .pg-num,
+#pageSizeSec .pg-custom-row.is-disabled .pg-auto,
+#pageSizeSec .pg-custom-row.is-disabled .pg-auto span{color:#6f6a61}
+#pageSizeSec .pg-custom-row.is-disabled input{opacity:.55}
+html[data-theme="dark"] #pageSizeSec .pg-custom-row.is-disabled .pg-num,
+html[data-theme="dark"] #pageSizeSec .pg-custom-row.is-disabled .pg-auto,
+html[data-theme="dark"] #pageSizeSec .pg-custom-row.is-disabled .pg-auto span{color:#a89f90}
+html[data-theme="dark"] #pageSizeSec .pg-custom-row.is-disabled input{opacity:.5}
+/* 关掉固定大小后 A4/B5/A5 的禁用态原来 .34，几乎看不见字 */
+#paperRow .opt:disabled,
+#paperRow .opt[disabled],
+#pageSizeSec .opt:disabled{opacity:.62 !important}
+
+/* 导入面板：深色下 .drop 仍是白底浅字；浅色次要文字也只有 2.33–3.83:1 */
+html:not([data-theme="dark"]) #importPanel .drop span,
+html:not([data-theme="dark"]) #importPanel .drop em,
+html:not([data-theme="dark"]) #importPanel .ir-t,
+html:not([data-theme="dark"]) #importPanel .ir-note,
+html:not([data-theme="dark"]) #importPanel .imp-range{color:#6f6a61}
+html:not([data-theme="dark"]) #importPanel .imp-ta::placeholder,
+html:not([data-theme="dark"]) #importPanel .imp-range input::placeholder{color:#6f6a61;opacity:1}
+html[data-theme="dark"] #importPanel .drop{background:#211e19;border-color:rgba(255,255,255,.16)}
+html[data-theme="dark"] #importPanel .drop:hover,
+html[data-theme="dark"] #importPanel .drop.is-over{background:#27221c;border-color:#c79a52}
+html[data-theme="dark"] #importPanel .drop b{color:#e9e6e1}
+html[data-theme="dark"] #importPanel .drop span{color:#b8ad99}
+html[data-theme="dark"] #importPanel .drop em{color:#a89f90}
+html[data-theme="dark"] #importPanel .imp-range,
+html[data-theme="dark"] #importPanel .ir-t,
+html[data-theme="dark"] #importPanel .ir-note{color:#a89f90}
+html[data-theme="dark"] #importPanel .imp-ta::placeholder,
+html[data-theme="dark"] #importPanel .imp-range input::placeholder{color:#a89f90;opacity:1}
+
+/* 阅读错题本标准：序号/说明/等级说明深色 1.76–3.2:1，浅色也有 2.8–3.83:1 */
+.std-panel .std-n{color:#7a7264}
+.std-panel .std-cap{color:#6f6a61}
+.std-panel .std-main i{color:#6f6a61}
+.std-panel .std-g i{color:#6f6a61}
+.std-panel .std-total{color:#665c49}
+.std-panel .std-p,
+.std-panel .std-g:first-child b{color:#9a4f30}
+html[data-theme="dark"] .std-panel .std-n{color:#a89f90}
+html[data-theme="dark"] .std-panel .std-cap{color:#a89f90}
+html[data-theme="dark"] .std-panel .std-main i{color:#b8ad99}
+html[data-theme="dark"] .std-panel .std-g i{color:#b8ad99}
+html[data-theme="dark"] .std-panel .std-total{color:#c2b59e}
+html[data-theme="dark"] .std-panel .std-p,
+html[data-theme="dark"] .std-panel .std-g:first-child b{color:#de9b78}
+
+/* 历史面板浅色空态/摘要 */
+html:not([data-theme="dark"]) #histPanel .hist-empty,
+html:not([data-theme="dark"]) #histPanel .hist-when i{color:#6f6a61}
+
+/* 首页仪表盘次要文字（浅色 3.83:1 / 深色 4.44:1） */
+html:not([data-theme="dark"]) .dh-m,
+html:not([data-theme="dark"]) .dn span,
+html:not([data-theme="dark"]) .dn-go{color:#6f6a61}
+html[data-theme="dark"] .dh-m,
+html[data-theme="dark"] .dn span,
+html[data-theme="dark"] .dn-go{color:#a89f90}
+
+/* 首页仪表盘其余次要文字（最近在改 / 错因统计 / 书目计数） */
+html:not([data-theme="dark"]) .dr-m,
+html:not([data-theme="dark"]) .ds-more,
+html:not([data-theme="dark"]) .ds-sub,
+html:not([data-theme="dark"]) .dbk span,
+html:not([data-theme="dark"]) .db-v,
+html:not([data-theme="dark"]) .dd-tx i{color:#6f6a61}
+html[data-theme="dark"] .dr-m,
+html[data-theme="dark"] .ds-more,
+html[data-theme="dark"] .ds-sub,
+html[data-theme="dark"] .dbk span,
+html[data-theme="dark"] .db-v,
+html[data-theme="dark"] .dd-tx i{color:#a89f90}
+
+/* 侧栏「上次打开」的题名：深色下仍用浅色模式的 #736b5c，3.46:1 */
+html:not([data-theme="dark"]) .side-scroll .srow i{color:#6f6a61}
+html[data-theme="dark"] .side-scroll .srow i{color:#a89f90}
+html[data-theme="dark"] .side-scroll button.srow i.has{color:#b8ad99}
+
+/* 文件夹菜单 / 错题菜单的说明字 */
+html:not([data-theme="dark"]) .fm-lab,
+html:not([data-theme="dark"]) .fm-none,
+html:not([data-theme="dark"]) .fm-none span{color:#6f6a61 !important}
+html[data-theme="dark"] .fm-lab{color:#a89f90 !important}
+html[data-theme="dark"] .fm-none,
+html[data-theme="dark"] .fm-none span{color:#a89f90}
+
+/* 笔记网格里的日期/题数摘要：浅色 4.15:1 */
+html:not([data-theme="dark"]) #m2Body .mmeta,
+html:not([data-theme="dark"]) #m2Body.v-grid .mmeta{color:#6f6a61 !important}
