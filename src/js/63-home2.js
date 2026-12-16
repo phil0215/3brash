@@ -502,7 +502,14 @@
   var openBtn = document.getElementById("sideOpen");
   if (foldBtn) foldBtn.addEventListener("click", function () { setFold(true); });
   if (openBtn) openBtn.addEventListener("click", function () { setFold(false); });
-  try { if (localStorage.getItem(FOLD) === "1") setFold(true); } catch (e) {}
+  (function autoFoldPhone() {
+    var home = document.getElementById("home");
+    if (window.matchMedia && window.matchMedia("(max-width:620px)").matches) {
+      if (home) home.classList.add("folded");
+      return;
+    }
+    try { if (localStorage.getItem(FOLD) === "1") setFold(true); } catch (e) {}
+  })();
 
   window.HOME2_REFRESH = renderAll;
   /* 从哪个文件夹点「新建」，就建哪种：阅读文件夹里建出来的是阅读错题 */

@@ -1,0 +1,109 @@
+/* ===================================================================
+   104 · 2026121713：触屏热区补漏（二）· 手机抽屉 · 错因矩阵深色 · 合并 1711/1712 善后
+   - 上一轮只扫了主界面；这一轮把抽屉、关于、反馈、错因库、错因矩阵、
+     文件夹菜单、多页删除、排版页设置全部按 36px 触控底线重新过了一遍；
+   - 手机抽屉点导航/打开面板后自动收回，刷新不再被抽屉糊住；
+   - 错因矩阵深色模式 M2 行、提示字、删除 ×、合计字对比度不够，一并提亮。
+   =================================================================== */
+
+@media (pointer:coarse), (any-pointer:coarse){
+  /* 首页左上菜单（原来 34×34） */
+  #sideOpen{width:36px !important;height:36px !important;min-width:36px !important;min-height:36px !important}
+  #sideOpen svg{width:18px !important;height:18px !important}
+
+  /* 笔记列 / 卡片右上「⋯」 */
+  .mitem .mmore{width:36px !important;height:36px !important;min-width:36px !important;min-height:36px !important;margin-right:0 !important}
+  #m2Body.v-grid .mitem .mmore,
+  .m2-body.v-grid .mitem .mmore{width:40px !important;height:40px !important}
+
+  /* 文件夹菜单：行项再加高，6 个颜色块排成 3×2，每块 36 的可点区域里留 16 的圆点 */
+  .fold-menu .fm-i{min-height:40px !important;display:flex !important;align-items:center !important;padding-top:0 !important;padding-bottom:0 !important}
+  .fold-menu .fm-colors{display:grid !important;grid-template-columns:repeat(3, 36px) !important;gap:2px !important;justify-content:center !important;padding:4px 8px 8px !important}
+  .fold-menu .fm-c{width:36px !important;height:36px !important;box-sizing:border-box !important;padding:10px !important;
+    background-clip:content-box !important;border-radius:50% !important;position:relative !important;margin:0 auto !important}
+  .fold-menu .fm-c.on{box-shadow:none !important}
+  .fold-menu .fm-c.on::after{content:"";position:absolute;left:7px;top:7px;width:22px;height:22px;border-radius:50%;
+    box-sizing:border-box;border:1.5px solid #c4c4c4}
+  html[data-theme="dark"] .fold-menu .fm-c.on::after{border-color:#7a6f5f}
+
+  /* 侧栏行内改名输入框（原来只有 21 高） */
+  .side .fname-edit, .fname-edit{height:36px !important;min-height:36px !important;line-height:34px !important;font-size:16px !important;padding:0 2px !important}
+
+  /* 关于 / 错因库顶栏 */
+  #aboutPanel .fp-head .fp-x,
+  #causePanel .fp-head .fp-x{width:36px !important;height:36px !important;min-width:36px !important;min-height:36px !important;
+    font-size:22px !important;display:grid !important;place-items:center !important}
+  #causePanel .fp-head .p-btn{min-height:36px !important;height:36px !important;padding:0 12px !important;
+    display:inline-flex !important;align-items:center !important;justify-content:center !important;font-size:13px !important}
+  #causePanel .cm-node{min-height:38px !important}
+
+  /* 反馈分类 */
+  #fbPanel .fb-kind{min-height:38px !important;padding-top:0 !important;padding-bottom:0 !important;
+    display:inline-flex !important;align-items:center !important;justify-content:center !important}
+
+  /* 功能面板：三个分区页签、恢复默认排版、自定义宽高输入框、页面大小开关 */
+  #lookPanel #lkTabs button{min-height:36px !important;height:auto !important;padding-top:0 !important;padding-bottom:0 !important;
+    display:inline-flex !important;align-items:center !important;justify-content:center !important}
+  #resetLayout{min-height:36px !important;height:36px !important;padding:0 14px !important;
+    display:inline-flex !important;align-items:center !important;justify-content:center !important;font-size:13px !important}
+  #pgW, #pgH{height:36px !important;min-height:36px !important;font-size:16px !important}
+  .pg-switch, .pg-auto{min-height:36px !important;display:inline-flex !important;align-items:center !important}
+  #lookPanel .opt{min-width:36px !important}
+
+  /* 圆角小页签（笔记全览的 数学/阅读 等） */
+  .lib-tabs .lib-tab, .lib-panel .lib-tab{min-height:36px !important;display:inline-flex !important;align-items:center !important;justify-content:center !important}
+
+  /* 错因库：说明/编辑、三个页签、搜索、勾选行、表格行与单元格、删除 × */
+  #czEdit{min-height:36px !important;padding-top:0 !important;padding-bottom:0 !important;
+    display:inline-flex !important;align-items:center !important;justify-content:center !important}
+  #czPanel .cz-tabs button{min-height:36px !important;padding-top:0 !important;padding-bottom:0 !important;
+    display:inline-flex !important;align-items:center !important;justify-content:center !important}
+  #czPanel .mt-search{height:40px !important;min-height:40px !important;padding:0 12px !important;font-size:16px !important}
+  #czPanel .mt-chk{min-height:36px !important;display:inline-flex !important;align-items:center !important;gap:8px !important}
+  #czPanel .mt-chk input{width:18px !important;height:18px !important}
+  #czPanel table.mt th, #czPanel table.mt td{height:46px !important}
+  #czPanel table.mt thead tr:nth-child(2) th{height:48px !important}
+  #czPanel .mt-cell input{height:40px !important;min-height:40px !important;padding:0 !important;font-size:16px !important}
+  #czPanel .mt tbody .mt-name{padding-right:40px !important}
+  #czPanel .mt-del{width:36px !important;height:36px !important;min-width:36px !important;min-height:36px !important;
+    right:0 !important;line-height:34px !important;font-size:18px !important;z-index:3 !important}
+
+  /* 多页时每张纸右上角的删除：触屏没有 hover，必须常显且够大 */
+  .sheet{padding-top:34px !important}
+  .sheet .del{opacity:1 !important;width:36px !important;height:36px !important;min-width:36px !important;min-height:36px !important;
+    top:0 !important;right:2px !important;font-size:20px !important;color:#8a8173 !important;
+    display:grid !important;place-items:center !important;border-radius:50% !important}
+  .sheet .del:active{background:rgba(120,105,80,.12) !important}
+  html[data-theme="dark"] .sheet .del{color:#c9c0b0 !important}
+}
+
+/* 错因库分类后的「＋」：原来 16×16、半透明，手指很难点准，浅色/深色都看不清 */
+@media (pointer:coarse), (any-pointer:coarse){
+  #causePanel .cm-node .cm-plus{width:36px !important;height:36px !important;min-width:36px !important;min-height:36px !important;
+    right:-18px !important;margin-top:-18px !important;background:transparent !important;border:0 !important;
+    opacity:1 !important;font-size:0 !important;color:#4a4237 !important;display:grid !important;place-items:center !important;z-index:4 !important}
+  #causePanel .cm-node .cm-plus::before{content:"＋";width:18px;height:18px;border-radius:50%;background:#fffdf9;
+    border:1px solid rgba(120,105,80,.38);display:grid;place-items:center;font-size:11px !important;line-height:1;
+    color:#4a4237;font-weight:600}
+  html[data-theme="dark"] #causePanel .cm-node .cm-plus{color:#d6ccba !important}
+  html[data-theme="dark"] #causePanel .cm-node .cm-plus::before{background:#2a251e;border-color:rgba(255,255,255,.24);color:#d6ccba}
+}
+html:not([data-theme="dark"]) #causePanel .cm-node .cm-plus::before{color:#4a4237}
+html[data-theme="dark"] #causePanel .cm-node .cm-plus::before{color:#d6ccba}
+
+/* 手机上名字列取消粘住（本来就没粘），但必须当删除 × 的定位参照；
+   否则所有行的 × 会叠在面板右下角，点一个删错别的 */
+@media (max-width:760px){
+  #czPanel table.mt .mt-name{position:relative !important}
+}
+
+/* ---------- 错因矩阵：浅色 / 深色对比度 ---------- */
+html:not([data-theme="dark"]) .mt tbody tr[data-mod="M2"] .mt-name{color:#6b6255 !important}
+html[data-theme="dark"] .mt tbody tr[data-mod="M2"] .mt-name{color:#b9ad9a !important}
+html:not([data-theme="dark"]) .czg-tip{color:#6f6659 !important}
+html[data-theme="dark"] .czg-tip{color:#a89d8c !important}
+html[data-theme="dark"] .cz-sum{color:#9c9281 !important}
+html[data-theme="dark"] .cz-tabs button:not(.on){color:#a89d8c !important}
+html[data-theme="dark"] .cz-tabs button.on{color:#1f1f1f !important}
+html:not([data-theme="dark"]) .mt-del{color:#6b6154 !important;opacity:.95 !important}
+html[data-theme="dark"] .mt-del{color:#c9c0b0 !important;opacity:.9 !important}

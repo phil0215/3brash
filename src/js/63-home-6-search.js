@@ -37,13 +37,14 @@
      手机上默认收起来，要用点心那个「展开」；没点过的人也不用先去关一次。
      注意：这里只加类，不写存储——免得在手机上自动收起之后，回头用电脑也一直收着。 */
   function autoFoldPhone() {
+    var homeEl2 = document.getElementById("home");
+    if (window.matchMedia && window.matchMedia("(max-width:620px)").matches) {
+      if (homeEl2) homeEl2.classList.add("folded");
+      return;
+    }
     var pref = null;
     try { pref = localStorage.getItem(FOLD); } catch (e) {}
-    if (pref === "1") { setFold(true); return; }
-    if (pref === null && window.matchMedia && window.matchMedia("(max-width:620px)").matches) {
-      var homeEl2 = document.getElementById("home");
-      if (homeEl2) homeEl2.classList.add("folded");
-    }
+    if (pref === "1") setFold(true);
   }
   autoFoldPhone();
 
@@ -59,6 +60,14 @@
     if (!window.matchMedia || !window.matchMedia("(max-width:620px)").matches) return;
     var f = e.target.closest && e.target.closest("[data-folder]");
     if (f) setFold(true);
+  }, true);
+
+  /* 点导航、上次打开、回收站、错因库、反馈、关于，也把抽屉收回去 */
+  document.addEventListener("click", function (e) {
+    if (!window.matchMedia || !window.matchMedia("(max-width:620px)").matches) return;
+    var t = e.target;
+    if (t && t.closest && (t.closest("[data-nav]") || t.closest("#fabTrash") || t.closest("#czBtn") ||
+        t.closest("#sideLast") || t.closest("#fabFeed") || t.closest("#aboutBtn"))) setFold(true);
   }, true);
 
   window.HOME2_REFRESH = renderAll;
