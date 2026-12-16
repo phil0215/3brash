@@ -27,7 +27,7 @@
   var ROOT = rootPath().replace(/\/$/, "");
   window.__ROOT = ROOT;
 
-  var BUILD = "2026121706";
+  var BUILD = "2026121707";
   window.__BUILD = BUILD;
 
   try {
@@ -112,8 +112,28 @@
   } catch (e) {}
 })();
 </script>
-<link rel="stylesheet" href="assets/styles.min.css?v=2026121706">
-<link rel="stylesheet" href="assets/print.min.css?v=2026121706">
+<script>
+/* 样式表偶发 503：失败时换随机尾巴重试，别让整页裸奔成无样式 HTML */
+window.__cssRetry = function (el) {
+  try {
+    var n = (+el.getAttribute("data-r") || 0) + 1;
+    if (n > 3) return;
+    el.setAttribute("data-r", n);
+    var href = el.getAttribute("href") || "";
+    var base = href.replace(/[?&]r=\d+(&n=\d+)?$/, "");
+    var next = base + (base.indexOf("?") >= 0 ? "&" : "?") + "r=" + Date.now() + "&n=" + n;
+    setTimeout(function () { el.href = next; }, 180 * n);
+  } catch (e) {}
+};
+window.addEventListener("load", function () {
+  try {
+    var ls = document.querySelectorAll("link[rel=stylesheet]");
+    for (var i = 0; i < ls.length; i++) if (!ls[i].sheet) window.__cssRetry(ls[i]);
+  } catch (e) {}
+});
+</script>
+<link rel="stylesheet" href="assets/styles.min.css?v=2026121707" onerror="__cssRetry(this)">
+<link rel="stylesheet" href="assets/print.min.css?v=2026121707" onerror="__cssRetry(this)">
 <script>
 /* 路由把地址改成 /cuoti/math（没有尾斜杠）后，相对路径会往上多跳一级，
    所以这里在 head 就把导出样式的绝对地址记下来，导出时用这个 */
@@ -904,11 +924,11 @@ window.__PRINT_CSS = (function () {
 
 <input type="file" id="fileInput" accept="image/*" multiple hidden>
 
-<script src="assets/config.points.min.js?v=2026121706" onerror="window.__cfgFail()"></script>
-<script src="assets/config.form.min.js?v=2026121706" onerror="window.__cfgFail()"></script>
-<script src="assets/config.read.min.js?v=2026121706" onerror="window.__cfgFail()"></script>
-<script id="appjs" src="assets/app.min.js?v=2026121706" onerror="window.__appFail()"></script>
-<script src="assets/pagesize.js?v=2026121706"></script>
+<script src="assets/config.points.min.js?v=2026121707" onerror="window.__cfgFail()"></script>
+<script src="assets/config.form.min.js?v=2026121707" onerror="window.__cfgFail()"></script>
+<script src="assets/config.read.min.js?v=2026121707" onerror="window.__cfgFail()"></script>
+<script id="appjs" src="assets/app.min.js?v=2026121707" onerror="window.__appFail()"></script>
+<script src="assets/pagesize.js?v=2026121707"></script>
 <script>
 /* 三个 config 都到位了，把重载计数清掉，下次真坏了还能再救一次 */
 try {
