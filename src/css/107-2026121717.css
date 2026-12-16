@@ -53,3 +53,18 @@
   .c-sol .sol-pane.mode-ink .ink-tools{margin-left:0 !important;max-width:100% !important;gap:2px !important;padding:3px 4px !important}
   .c-sol .sol-pane.mode-ink .ink-tools .ink-dots{gap:2px !important}
 }
+
+/* 1719: every modal .lib-head close sits at the far right (standards / recycle-bin preview were next to the title) */
+.panel .lib-head .lib-x{margin-left:auto!important}
+/* 1719: empty recycle-bin preview should not render a blank rounded box that reads as a broken control */
+.tp-card:empty{display:none}
+
+/* 1719: recycle-bin preview footer buttons: keep "Delete permanently" on one line on phones; stack on ultra-narrow screens */
+@media screen and (max-width:430px){
+  .trprev-foot .p-btn{white-space:nowrap!important;padding-left:8px!important;padding-right:8px!important}
+}
+@media screen and (max-width:350px){
+  .trprev-foot{flex-wrap:wrap}
+  .trprev-foot .p-btn{flex:1 1 100%!important}
+  .trprev-foot .fp-sp{display:none}
+}

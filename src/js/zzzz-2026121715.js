@@ -325,8 +325,8 @@
     "正在读取…": "Loading…", "这条的数据已经不在了，只能丢掉了。": "This item's data is gone — it can only be discarded.",
     "还没提过。": "Nothing submitted yet.", "正在清理…": "Cleaning…", "没有匹配的设置项": "No matching settings",
     "常规": "General", "数据": "Data", "本机": "This device",
-    "按钮、链接、右下角入口跟着换。错题卡自己的纸色在「功能 → 外观 → 模板」里调。":
-      "Buttons, links and corner shortcuts follow this theme. The card's own paper color is set under Tools → Look → Template.",
+    "按钮、链接、右下角入口跟着换。错题卡自己的纸色在「外观 → 模板」里调。":
+      "Buttons, links and corner shortcuts follow this theme. The card's own paper color lives under Look → Template.",
     "去改模板": "Open templates", "默认笔": "Default pen",
     "新打开的格子用这支笔。格子里右上角还能临时换。":
       "New slots open with this pen. You can switch anytime from a slot's top-right.",
@@ -429,8 +429,8 @@
       "Not needed. Everything stays in this browser on this device — writing and exporting work offline.",
     "强调色": "Accent color", "页面背景": "Page background", "只改最外面这一层底色。":
       "Only changes the outer page background.",
-    "错题卡模板": "Card template", "纸色、字体、字号、排版都在「功能」里改。":
-      "Paper color, font, size and layout live under Tools.",
+    "错题卡模板": "Card template", "纸色、字体、字号、排版都在「外观」「排版」里改。":
+      "Paper color, font, and size live under Look; layout lives under Layout.",
     "只换界面上的字。题目、错因、考点这些你自己写的内容不会被翻译。":
       "Only UI labels change. Your titles, causes and notes are never translated.",
     "输入一个词就能查。": "Type a word to look it up.",
@@ -511,7 +511,7 @@
   var MON = CN_MON;
   for (var _sm = 1; _sm <= 12; _sm++) SRC_MAP[_sm + " 月"] = MON[_sm - 1];
   for (var _sy = 2015; _sy <= 2027; _sy++) SRC_MAP[_sy + " 年"] = String(_sy);
-  var ATTR_NAMES = ["placeholder", "title", "aria-label", "aria-placeholder", "data-ph", "alt"];
+  var ATTR_NAMES = ["placeholder", "title", "aria-label", "aria-placeholder", "data-ph", "data-name", "alt"];
 
   function norm(s) { return String(s == null ? "" : s).replace(/\s+/g, " ").trim(); }
   function plural(n, one, many) { return n + " " + (Math.abs(n) === 1 ? one : many); }
@@ -1118,7 +1118,7 @@
     var list = [];
     if (root.nodeType === 1) list.push(root);
     if (root.querySelectorAll) {
-      var els = root.querySelectorAll("[placeholder],[title],[aria-label],[aria-placeholder],[data-ph],img[alt],.fm-c");
+      var els = root.querySelectorAll("[placeholder],[title],[aria-label],[aria-placeholder],[data-ph],[data-name],img[alt],.fm-c");
       for (var i = 0; i < els.length; i++) list.push(els[i]);
     }
     for (var j = 0; j < list.length; j++) attrsOne(list[j]);
@@ -1246,7 +1246,7 @@
         else { try { fixEnglish(); } catch (e) {} }
       }).observe(document.documentElement, {
         childList: true, subtree: true, characterData: true, attributes: true,
-        attributeFilter: ["placeholder", "title", "aria-label", "aria-placeholder", "data-ph", "alt"]
+        attributeFilter: ["placeholder", "title", "aria-label", "aria-placeholder", "data-ph", "data-name", "alt"]
       });
     } catch (e) {}
   }
