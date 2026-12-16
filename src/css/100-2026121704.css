@@ -56,7 +56,7 @@ html[data-theme="light"] #aboutPanel .fp-back{color:#5b564e !important}
 }
 
 /* 移动端题源栏重排：2×2 字段铺满，收起/套用全部右上成组，避免选中值被压成只剩箭头 */
-@media screen and (max-width:620px){
+@media screen and (max-width:900px){
   .sheet .doc-head.open{position:relative;display:block!important;padding-top:10px!important}
   .sheet .doc-head.open>.doc-fields{display:flex!important;flex-wrap:wrap!important;gap:7px 8px!important;padding-right:0!important;padding-top:42px!important;width:100%!important}
   .sheet .doc-head.open .doc-f{flex:1 1 calc(50% - 4px)!important;width:auto!important;min-width:0!important;max-width:none!important;height:34px!important;padding:0 8px!important;gap:5px!important;justify-content:space-between}
