@@ -1,0 +1,89 @@
+/* ===================================================================
+   106 · 2026121715
+   - 英文界面：解法两栏的 Type / Image / 手写按钮不再顶出卡片；两栏副标题
+     长句省略号收口；手机底栏 5 个英文按钮在 390/320 不裁切；
+   - 深色设置/外观页签非选中态对比度 3.69 → 约 6.6；
+   - 英文新建面板 / 阅读模板更长的选项也留出最小宽度。
+   =================================================================== */
+
+/* ---- 英文解法两栏：SOL 1 / SOL 2 标签占位从 48 收到 34，按钮收紧 ---- */
+html[lang="en"] .sol-pane .pane-seg{padding-left:34px !important; justify-content:flex-end; min-width:0; flex-wrap:wrap; row-gap:4px; overflow:visible}
+html[lang="en"] .sol-pane .seg-mini{gap:3px !important; min-width:0; flex-wrap:nowrap; justify-content:flex-end}
+html[lang="en"] .sol-pane .seg-mini button{padding:2px 5px !important; font-size:11px !important; gap:2px !important; letter-spacing:-.01em !important; line-height:1.2 !important; flex:0 0 auto}
+html[lang="en"] .sol-pane .seg-mini button svg{width:11px !important; height:11px !important; flex:0 0 11px !important}
+html[lang="en"] .sol-pane .seg-ink{min-width:26px !important; padding-left:4px !important; padding-right:4px !important}
+html[lang="en"] .c-sol > .c-h .t-note{flex:1 1 auto; min-width:0; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+html[lang="en"] .c-sol > .c-h{min-width:0}
+
+/* 桌面两栏很窄时不把按钮折成两行：优先单行 */
+@media (min-width:901px){
+  html[lang="en"] .sol-pane .pane-seg{flex-wrap:nowrap}
+}
+
+/* 触屏仍保留 36 高 + 36 笔宽，只收紧左右 padding，避免英文版多出横向滚动 */
+@media (pointer:coarse), (any-pointer:coarse){
+  html[lang="en"] .sol-pane .seg-mini button{padding-left:7px !important; padding-right:7px !important; font-size:12px !important}
+  html[lang="en"] .sol-pane .seg-ink{min-width:36px !important; padding-left:4px !important; padding-right:4px !important}
+}
+
+/* ---- 英文题源栏：Type / Real test 不再被挤裁 ---- */
+html[lang="en"] .sheet .doc-head .doc-f{gap:5px}
+html[lang="en"] .sheet .doc-head .doc-k{white-space:nowrap}
+html[lang="en"] .sheet .doc-head .doc-sel{min-width:96px !important}
+html[lang="en"] .sheet .doc-head .doc-fold-x{white-space:nowrap; min-width:0; padding-left:8px; padding-right:8px}
+@media (max-width:900px){
+  html[lang="en"] .sheet .doc-head .doc-sel{min-width:0 !important; max-width:100% !important}
+  html[lang="en"] .sheet .doc-head .doc-f{min-width:0}
+}
+
+/* ---- 英文手机底栏：5 个按钮（Add / Import / Graph / Save / Export）不裁切 ----
+   注意：页面里 JS 还会插一条 zzpol 内联 <style>（#stage #rail .btn{font-size:14.5px!important}），
+   所以这里要用同等或更高优先级写，不能只写 #rail .bar .btn。 */
+@media (max-width:620px){
+  html[lang="en"] #stage #rail .bar{gap:5px !important; padding-left:8px !important; padding-right:8px !important}
+  html[lang="en"] #stage #rail .bar .btn,
+  html[lang="en"] #stage #rail .bar .btn.save,
+  html[lang="en"] #stage #rail .bar .expwrap .btn.primary{font-size:12px !important; padding:0 9px !important; gap:4px !important; height:38px !important; min-height:38px !important; letter-spacing:-.01em !important}
+  html[lang="en"] #stage #rail .bar .btn.primary{padding:0 12px !important}
+  html[lang="en"] #stage #rail .bar .btn svg{width:14px !important; height:14px !important; flex:0 0 14px !important}
+  html[lang="en"] #stage #rail .bar .addgrp{gap:4px !important}
+}
+@media (max-width:380px){
+  html[lang="en"] #stage #rail .bar{gap:4px !important; padding-left:6px !important; padding-right:6px !important}
+  html[lang="en"] #stage #rail .bar .btn,
+  html[lang="en"] #stage #rail .bar .btn.save,
+  html[lang="en"] #stage #rail .bar .expwrap .btn.primary{font-size:11px !important; padding:0 6px !important; gap:2px !important}
+  html[lang="en"] #stage #rail .bar .btn.primary{padding:0 8px !important}
+  html[lang="en"] #stage #rail .bar .btn svg{display:none !important}
+}
+
+/* ---- 深色：设置/外观页签非选中态对比度不足（#8b8172 on ~#1f1d1a ≈ 3.69） ---- */
+html[data-theme="dark"] .p-tabs button:not(.on),
+html[data-theme="dark"] .set-panel .p-tabs button:not(.on){color:#bbb0a0 !important}
+html[data-theme="dark"] .p-tabs button:not(.on):hover,
+html[data-theme="dark"] .set-panel .p-tabs button:not(.on):hover{color:#ddd2c1 !important}
+@media (prefers-color-scheme:dark){
+  html:not([data-theme="light"]) .p-tabs button:not(.on),
+  html:not([data-theme="light"]) .set-panel .p-tabs button:not(.on){color:#bbb0a0 !important}
+  html:not([data-theme="light"]) .p-tabs button:not(.on):hover,
+  html:not([data-theme="light"]) .set-panel .p-tabs button:not(.on):hover{color:#ddd2c1 !important}
+}
+
+/* ---- 英文手机左栏：44px 宽里放不下 13px/17px 的 Layout/Tools，收紧字号并去掉尾箭头 ----
+   zzpol 内联样式把 #rail .rail-fn .rf-t 在 ≤1100 压到 17px!important，这里同用双 ID 压回去 */
+@media (max-width:620px){
+  html[lang="en"] #stage #rail .rail-fn,
+  html[lang="en"] #stage #rail .rail-fn .rf-t{font-size:10.5px !important; line-height:1.1 !important; letter-spacing:-.01em !important; gap:1px !important; padding:0 1px !important; overflow:hidden}
+  html[lang="en"] #stage #rail .rail-fn .rf-t{max-width:100%; white-space:nowrap}
+  html[lang="en"] #stage #rail .rail-fn .rf-a{display:none !important}
+}
+
+/* ---- 中文两栏解法：✎ 按钮原来比格宽 1px，字按钮 padding 收 2px ---- */
+.sol-pane .seg-mini button{padding-left:7px !important; padding-right:7px !important}
+
+/* ---- 英文 320 宽错因库顶栏：Open / Rank 后还留余量，再把按钮收紧一点 ---- */
+@media (max-width:380px){
+  html[lang="en"] #causePanel .fp-head{gap:3px !important; padding-left:8px !important; padding-right:6px !important}
+  html[lang="en"] #causePanel .fp-head button{padding-left:6px !important; padding-right:6px !important; font-size:12px !important}
+  html[lang="en"] #causePanel #causeTitle{font-size:15px !important; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+}
