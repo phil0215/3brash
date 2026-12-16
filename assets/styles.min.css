@@ -17,3 +17,11 @@ body.splitv #rail .bar{bottom:calc(var(--vh100) - var(--split-h))!important}
 @media(max-width:560px){body .pgbar{bottom:66px}body.splitv .pgbar{bottom:calc(var(--vh100) - var(--split-h) + 66px)}}
 @media(max-height:620px){#rail{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none;padding-bottom:8px}#rail::-webkit-scrollbar{display:none}}
 @media(max-height:500px){body.split .pgbar{right:calc(100vw - var(--split-w) + 8px)!important;transform:scale(.78);transform-origin:100% 100%}}
+
+/* 1604: 草稿/空题图片槽位完整展示，大图按比例自适应，不再压扁裁切 */
+@media screen{
+.sheet .c-draft .slot.has,.sheet .c-blank .slot.has{height:auto!important;max-height:none!important;min-height:120px!important;overflow:hidden!important;padding:8px!important;align-items:center!important}
+.sheet .c-draft .slot.has .thumbs,.sheet .c-blank .slot.has .thumbs{position:relative!important;inset:auto!important;width:100%!important;height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:8px!important;padding:0!important;margin:0!important}
+.sheet .c-draft .slot.has .thumb,.sheet .c-blank .slot.has .thumb{position:relative!important;width:100%!important;height:auto!important;max-height:none!important;min-width:0!important;flex:0 0 auto!important;display:block!important}
+.sheet .c-draft .slot.has .thumb img,.sheet .c-blank .slot.has .thumb img{display:block!important;width:auto!important;height:auto!important;max-width:100%!important;max-height:min(80vh,760px)!important;margin:0 auto!important;object-fit:contain!important;object-position:center!important}
+}
