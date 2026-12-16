@@ -311,21 +311,6 @@
   }
 
 
-  function headTextOf(st) {
-    var t = (st && st.srcType) || "";
-    if (MODE === "read") {
-      if (t === "train") return "训练·" + (st.skill || "-") + (st.level ? "·" + st.level : "");
-      if (t === "grammar") return "语法";
-    } else if (t === "train") return "专训题·Topic " + (st.topic || "-");
-    if (t === "freq") return "高频题";
-    if (t === "td") return "TD·单元 " + (st.unitNo || "-");
-    var b = [];
-    if (st && st.year) b.push(st.year + "年");
-    if (st && st.month) b.push(st.month + "月");
-    if (st && st.paper) b.push(st.paper);
-    return b.join(" ") || "没标来源";
-  }
-
   function csvCell(v) {
     var t = String(v == null ? "" : v);
     return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;

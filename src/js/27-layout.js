@@ -203,12 +203,6 @@
       '<div class="c-b"><input class="input-line" autocomplete="off" data-text="' + cid + ':point"' +
       ' placeholder="' + esc(H.point) + '" value="' + esc(card.text.point) + '"></div></div>';
 
-    function czChip(val, label, alt) {
-      var on = card.reasons.indexOf(val) >= 0 || (alt && card.reasons.indexOf(alt) >= 0);
-      return '<button type="button" class="cz' + (on ? " on" : "") + '" data-cause="' + cid +
-        '" data-val="' + esc(val) + '"' + (alt ? ' data-alt="' + esc(alt) + '"' : "") + ">" + esc(label) + "</button>";
-    }
-
     /* 死因就是这 6 个，两列三个，勾选式（照用户那份纸的版式） */
     var czBlock = '<div class="cz2">' +
       (FORM.quickCauses || []).map(function (v) {

@@ -12,27 +12,6 @@
 
   var memStates = { math: null, read: null };
 
-  function switchMode(m) {
-    if (m !== "read") m = "math";
-    if (m === MODE) return;
-    hideMbar();
-    memStates[MODE] = state;
-    MODE = m;
-    try { localStorage.setItem(MODE_STORE, m); } catch (e) {}
-    pendingSaved = null;
-    if (resumeBar) resumeBar.hidden = true;
-    applyModeChrome();
-    if (memStates[MODE]) {
-      state = memStates[MODE];
-    } else {
-      load(true);
-    }
-    renderAll();
-    showResume();
-    window.scrollTo(0, 0);
-  }
-
-
   /* 一次性把所有浮层收干净：面板、遮罩、导出菜单。
      以前只关了一部分，从面板里直接点「返回首页」会留下遮罩盖住首页，看着像卡死 */
   function closeAllOverlays() {

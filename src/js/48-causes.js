@@ -78,12 +78,6 @@
     updateCzCount();
   }
 
-  function causeOf(v) {
-    if (!v) return "";
-    if (v.indexOf("·") > 0) return v;
-    return OLD_CAUSE[v] || "";
-  }
-
   function mathEntries() {
     return lib.items.filter(function (e) {
       return e.mode !== "read" && e.data && e.data.cards;

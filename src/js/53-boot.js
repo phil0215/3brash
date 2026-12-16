@@ -79,7 +79,8 @@
     if (pd) pd.value = "";
     if (dt) dt.textContent = fmtCN(Date.now());
     syncNewUI();
-    if (t) setTimeout(function () { try { t.focus(); } catch (e) {} }, 80);
+    /* 触屏别自动聚焦：一弹出键盘就盖住模板/颜色，320 小屏还会把弹窗滚到中间、顶部露出半截字。桌面鼠标保留聚焦。 */
+    if (t && window.matchMedia && window.matchMedia("(hover:hover) and (pointer:fine)").matches) setTimeout(function () { try { t.focus(); } catch (e) {} }, 80);
   }
 
   function hiddenAllForNew() {

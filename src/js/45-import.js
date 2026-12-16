@@ -508,28 +508,6 @@
       .toLowerCase();
   }
 
-  /* 这个短串像不像某个模块标题？返回 key 或 null */
-  function zoneKeyOf(str) {
-    var raw = String(str || "").trim();
-    if (!raw || raw.length > 16) return null;
-    var s = normLabel(raw);
-    if (!s) return null;
-    var best = null, bestLen = 0;
-    for (var k in ZONE_ALIAS) {
-      var list = ZONE_ALIAS[k];
-      for (var i = 0; i < list.length; i++) {
-        var a = list[i];
-        var hit = s === a ||
-          (s.indexOf(a) === 0 && s.length <= a.length + 10) ||
-          (s.indexOf(a) > 0 && s.length <= a.length * 2 + 6);
-        if (hit) {
-          if (a.length > bestLen) { best = k; bestLen = a.length; }
-        }
-      }
-    }
-    return best;
-  }
-
   /* 整行判断：pdf.js 常把一个标题拆成两段（"改进" + "⽅法："），
      按行拼回来才认得准；顺便把标题后面的残留（"答案：C" 里的 C）留下来 */
   function zoneLineOf(text) {
@@ -689,19 +667,6 @@
     if (runStart >= 0 && (!best || W - runStart > best[1] - best[0])) best = [runStart, W];
     if (!best || best[1] - best[0] < 6) return null;
     return Math.round((best[0] + best[1]) / 2);
-  }
-
-  /* 这个 item 本身就是个光秃秃的标题（"COD：""生词：""Board"），正文里不该出现 */
-  function isBareLabel(str) {
-    var raw = String(str || "").trim();
-    if (!raw || raw.length > 18) return false;
-    var s = normLabel(raw);
-    if (!s) return false;
-    for (var k in ZONE_ALIAS) {
-      var list = ZONE_ALIAS[k];
-      for (var i = 0; i < list.length; i++) if (s === list[i]) return true;
-    }
-    return false;
   }
 
   /* 把一页切成若干块：{ key, top, bottom, left, right }（canvas 像素） */

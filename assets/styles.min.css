@@ -841,3 +841,71 @@ html[data-theme="light"] #aboutPanel .fp-back{color:#5b564e !important}
   body.splitv .pgbar{bottom:calc(var(--vh100) - var(--split-h) + 66px)!important}
   #rail .rail-ops{padding-bottom:6px!important}
 }
+/* ===================================================================
+   103 · 2026121710：触屏热区与输入字号补漏
+   - 1366/1180 触屏大屏的左侧导航仍是 32px、题源下拉/字体色块/外观选项 32px；
+     手机 390 的题源下拉、字体选项、墨色点也只有 32px —— 统一补到 36px；
+   - 题源下拉 13px 会触发 iOS Safari 聚焦自动放大整页；触屏统一 16px；
+   - 空图位提示在 390 宽度把「张」挤成孤字，文案收紧并允许均衡换行。
+   =================================================================== */
+@media (pointer:coarse), (any-pointer:coarse){
+  /* 左侧导航 / 底栏 / 缩放条 */
+  #backBtn{min-height:36px !important}
+  #rail .rail-fn{min-height:36px !important}
+  #stage > .rail .bar #addBtn,
+  #stage > .rail .bar #importBtn,
+  #stage > .rail .bar #barDesmos,
+  #stage > .rail .bar #clearBtn{min-height:36px !important}
+  .pgbar button{min-width:36px !important;min-height:36px !important}
+  .pgbar .pg-jump{min-height:36px !important;font-size:16px !important}
+
+  /* 题源栏：36 高 + 16px 字，既不误触也不被 iOS 自动放大 */
+  .sheet .doc-head .doc-sel{min-height:36px !important;height:36px !important;font-size:16px !important;line-height:1.2 !important}
+  .sheet .doc-head .doc-f{min-height:36px !important}
+  .sheet .doc-head .doc-sync,
+  .sheet .doc-head .doc-fold-x{min-height:36px !important;height:36px !important}
+  .sheet .doc-head.open .doc-f{height:36px !important}
+  .sheet .doc-head.open .doc-sel{height:36px !important;font-size:16px !important}
+  .sheet .doc-head.open > .doc-sync,
+  .sheet .doc-head.open .doc-fold-x{height:36px !important}
+  #lookPanel .opt{min-height:36px !important}
+  #lookPanel .ink{width:36px !important;height:36px !important;min-width:36px !important;min-height:36px !important}
+  #fsRange{height:36px !important}
+
+  /* 新错题弹窗里的色点与清空 */
+  .new-panel .nclr{width:36px !important;height:36px !important;min-width:36px !important;min-height:36px !important}
+  .new-panel .pp-c{min-height:36px !important}
+  .new-panel .pp-sel{min-height:38px !important}
+  .new-panel .pp-clear{min-height:36px !important}
+
+  /* 首页/侧栏小按钮 */
+  #sideFold,
+  #sideAdd,
+  #fabSet,
+  #fabFeed,
+  #aboutBtn{min-width:36px !important;min-height:36px !important}
+  #sideFold,
+  #fabSet{display:inline-flex;align-items:center;justify-content:center}
+  #sideAdd{display:inline-flex;align-items:center;justify-content:center}
+  .fold-more{width:36px !important;height:36px !important;min-width:36px !important;min-height:36px !important}
+
+  /* 102 里统一到 34 的这几类，再抬到 36，和其余触控热区一致 */
+  #stage > .rail .bar #pageCount{min-height:36px !important;height:36px !important;line-height:34px !important}
+  .c-h .seg button,
+  .c-h .ink-tools button,
+  .c-h .seg-mini button,
+  .pane-seg .seg button,
+  .pane-seg .seg-mini button{min-height:36px !important}
+  .seg-ink,
+  .pane-seg .seg-ink{min-width:36px !important;min-height:36px !important}
+  .c-h .sol-dir.zz-dir{min-width:36px !important;min-height:36px !important}
+}
+
+@media (pointer:coarse) and (max-width:380px){
+  .sheet .doc-head.open .doc-f{padding:0 2px !important;gap:2px !important}
+  .sheet .doc-head.open .doc-k{font-size:10px !important;letter-spacing:-.01em !important}
+  .sheet .doc-head.open .doc-sel{padding-right:8px !important;padding-left:0 !important;letter-spacing:-.01em !important}
+}
+
+/* 空图位提示：窄格子里别把最后一个字单独甩到第二行 */
+.slot-empty{text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
