@@ -632,6 +632,7 @@
     if ((m = /^(\d+)\s*小时前$/.exec(s))) return +m[1] + " hr ago";
     if ((m = /^(\d+)\s*天前$/.exec(s))) return plural(+m[1], "day", "days") + " ago";
     if ((m = /^还能再放\s*(\d+)\s*条$/.exec(s))) return m[1] + " slots left";
+    if ((m = /^没搜到「([\s\S]+)」$/.exec(s))) return "No matches for “" + m[1] + "”";
     if ((m = /^最多留\s*(\d+)\s*条$/.exec(s))) return "Up to " + m[1] + " items";
     if ((m = /^保存\s*·\s*(\d+)\s*张\s*·\s*(\d+)\s*张空白$/.exec(s)))
       return "Saved · " + plural(+m[1], "page", "pages") + " · " + m[2] + " blank";
@@ -1300,6 +1301,28 @@
     }
   }
 
+  function patchSearchExit() {
+    try {
+      if (document.getElementById("zzQueryExit")) return;
+      var head = document.querySelector(".m2-head"), inp = document.getElementById("homeSearch");
+      if (!head || !inp) return;
+      var en = isEN();
+      var b = document.createElement("button");
+      b.type = "button";
+      b.id = "zzQueryExit";
+      b.className = "zz-qexit";
+      b.setAttribute("aria-label", en ? "Clear search" : "清空搜索");
+      b.title = en ? "Clear search" : "清空搜索";
+      b.textContent = en ? "Clear" : "清除";
+      b.addEventListener("click", function () {
+        inp.value = "";
+        try { inp.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {}
+        try { inp.blur(); } catch (e) {}
+      });
+      head.appendChild(b);
+    } catch (e) {}
+  }
+
   function run() {
     if (!document.body) return;
     patchDownloadNames();
@@ -1309,6 +1332,7 @@
       fixEnglish();
     }
     fixEmptyCopy();
+    patchSearchExit();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () {

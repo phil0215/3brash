@@ -108,3 +108,14 @@ html[data-theme="dark"] #setPanel .bg-row .bg-sw{border-color:rgba(255,255,255,.
   html[lang="en"] .cause-col.cause-papers{width:244px!important}
   html[lang="en"] .cs-row b{max-width:132px!important}
 }
+
+/* 1723: mobile home search — closing the drawer left the main header titled "Search" with no visible field or way out; add a compact Clear pill next to the title. */
+.zz-qexit{display:none!important}
+@media screen and (max-width:620px){
+  body.home-query .m2-head .zz-qexit{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 auto;margin-left:auto;height:30px;padding:0 12px;border:1px solid rgba(0,0,0,.14);border-radius:999px;background:transparent;color:#4a443b;font-size:12.5px;line-height:1;font-weight:600;white-space:nowrap;cursor:pointer}
+  .m2-head .zz-qexit:active{transform:scale(.97)}
+  html[data-theme="dark"] .m2-head .zz-qexit{color:#e9e2d6;border-color:rgba(255,255,255,.22)}
+}
+@media screen and (max-width:620px) and (prefers-color-scheme:dark){
+  html:not([data-theme="light"]) .m2-head .zz-qexit{color:#e9e2d6;border-color:rgba(255,255,255,.22)}
+}

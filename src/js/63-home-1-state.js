@@ -134,7 +134,7 @@
       elCount.textContent = hits.length ? hits.length + " 条" : "";
       if (!hits.length) {
         elBody.innerHTML = '<div class="m2-empty"><b>没搜到「' + esc(query) + '」</b>' +
-          '<span>换个词试试，或者清掉搜索框回到文件夹</span></div>';
+          '<span>换个词，或清空搜索回到文件夹</span></div>';
         return;
       }
       elBody.innerHTML = hits.map(function (it) {
