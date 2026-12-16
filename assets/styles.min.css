@@ -1397,3 +1397,16 @@ html[data-theme="dark"] #setPanel .bg-row .bg-sw{border-color:rgba(255,255,255,.
 @media (prefers-color-scheme:dark){
   html:not([data-theme="light"]) #setPanel .bg-row .bg-sw{border-color:rgba(255,255,255,.22)!important}
 }
+
+
+/* 1722: 561–1100px returned 17px rail labels; "Layout" + icon overflowed the 68px rail and icons got cut off at the screen edge. Keep compact 13px labels that fit inside the rail. */
+@media screen and (min-width:561px) and (max-width:1100px){
+  html body #rail .rail-fn .rf-t{font-size:13px!important;letter-spacing:0!important}
+  html body #rail .rail-fn{gap:3px!important;padding:0 2px!important;justify-content:center!important}
+}
+
+/* 1722: English Error-log sidebar was 198px wide with a hard 86px label cap, truncating "Reading the question" / "Knowledge gaps" in a wide 1440px window. Give English room while keeping the bar + count visible. */
+@media screen and (min-width:720px){
+  html[lang="en"] .cause-col.cause-papers{width:244px!important}
+  html[lang="en"] .cs-row b{max-width:132px!important}
+}
