@@ -147,7 +147,10 @@
   window.addEventListener("pageshow", function (e) { if (e.persisted) scheduleHomeRefresh(); });
 })();
 
-/* 1700: 编辑页双指捏合缩放（不再让系统把整页放大成奇怪的视觉视口平移） */
+/* 1700/1703: 编辑页双指捏合缩放（不再让系统把整页放大成奇怪的视觉视口平移）
+   - 触屏 / 鸿蒙浏览器走 touch 两指；
+   - iPadOS / macOS Safari 走 gesturestart/change/end（Safari 的捏合不一定给两指 touchmove）；
+   - 所有移动合并到一帧一次，避免一帧多次写布局/存 localStorage。 */
 (function () {
   function curZoom() {
     var el = document.getElementById("zpPct");
@@ -175,8 +178,19 @@
     var v = document.getElementById("viewer");
     return !!(v && v.classList.contains("on"));
   }
-  var pz = null;
+  var pz = null, gestureOn = false, raf = 0, pending = null;
+  function flush() {
+    raf = 0;
+    if (!pending) return;
+    var p = pending; pending = null;
+    window.ZOOMTOOL.set(p.z, { x: p.x, y: p.y });
+  }
+  function queueZoom(nz, x, y) {
+    pending = { z: nz, x: x, y: y };
+    if (!raf) raf = requestAnimationFrame(flush);
+  }
   window.addEventListener("touchstart", function (e) {
+    if (gestureOn) return;
     if (!e.touches || e.touches.length !== 2 || isBlocked(e)) { pz = null; return; }
     pz = { d0: tdist(e.touches), z0: curZoom() };
   }, { passive: true });
@@ -184,20 +198,37 @@
     if (!e.touches || e.touches.length !== 2) { pz = null; return; }
     if (viewerOn()) return;
     if (e.cancelable) e.preventDefault();
+    if (gestureOn) return;
     if (!pz || isBlocked(e)) return;
     var d = tdist(e.touches);
     var m = tmid(e.touches);
     var nz = Math.max(0.4, Math.min(1.6, pz.z0 * d / pz.d0));
-    window.ZOOMTOOL.set(nz, { x: m.x, y: m.y });
+    queueZoom(nz, m.x, m.y);
   }, { passive: false });
   function end(e) { if (!e.touches || e.touches.length < 2) pz = null; }
   window.addEventListener("touchend", end, { passive: true });
   window.addEventListener("touchcancel", function () { pz = null; }, { passive: true });
-  ["gesturestart", "gesturechange", "gestureend"].forEach(function (n) {
-    window.addEventListener(n, function (e) {
-      if (viewerOn()) return;
-      if (e.cancelable) e.preventDefault();
-      e.stopPropagation();
-    }, { capture: true, passive: false });
-  });
+
+  window.addEventListener("gesturestart", function (e) {
+    if (viewerOn()) return;
+    if (e.cancelable) e.preventDefault();
+    e.stopPropagation();
+    gestureOn = true;
+    pz = isBlocked(e) ? null : { z0: curZoom(), x: e.clientX || innerWidth / 2, y: e.clientY || innerHeight / 2 };
+  }, { capture: true, passive: false });
+  window.addEventListener("gesturechange", function (e) {
+    if (viewerOn()) return;
+    if (e.cancelable) e.preventDefault();
+    e.stopPropagation();
+    if (!pz) return;
+    var sc = typeof e.scale === "number" && isFinite(e.scale) && e.scale > 0 ? e.scale : 1;
+    var nz = Math.max(0.4, Math.min(1.6, pz.z0 * sc));
+    queueZoom(nz, e.clientX || pz.x, e.clientY || pz.y);
+  }, { capture: true, passive: false });
+  window.addEventListener("gestureend", function (e) {
+    if (viewerOn()) return;
+    if (e.cancelable) e.preventDefault();
+    e.stopPropagation();
+    gestureOn = false; pz = null;
+  }, { capture: true, passive: false });
 })();

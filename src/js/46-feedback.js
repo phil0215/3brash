@@ -46,7 +46,7 @@
     return {
       kind: fbKind,
       text: body,
-      time: new Date().toISOString().slice(0, 16).replace("T", " "),
+      time: (function () { var d = new Date(), p = function (n) { return (n < 10 ? "0" : "") + n; }; return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes()); })(),
       mode: MODE === "read" ? "阅读" : "数学",
       page: location.pathname,
       ua: navigator.userAgent

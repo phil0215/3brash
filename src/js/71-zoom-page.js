@@ -57,19 +57,6 @@
       h: Math.max(de.scrollHeight, document.body ? document.body.scrollHeight : 0)
     };
   }
-  function maxScrollX() {
-    var sc = scEl();
-    if (sc) return Math.max(0, sc.scrollWidth - sc.clientWidth);
-    var de = document.documentElement;
-    var cw = (document.body && document.body.clientWidth) || de.clientWidth || window.innerWidth || 1200;
-    return Math.max(0, de.scrollWidth - cw);
-  }
-  function maxScrollY() {
-    var sc = scEl();
-    if (sc) return Math.max(0, sc.scrollHeight - sc.clientHeight);
-    var de = document.documentElement;
-    return Math.max(0, de.scrollHeight - (de.clientHeight || window.innerHeight || 800));
-  }
 
   function pagesEl() { return document.getElementById("pages"); }
 
@@ -151,6 +138,12 @@
     var C = splitWide() && sc ? sc.clientWidth : (window.innerWidth || 1200);
     var floor = splitWide() ? 200 : 320;
     return Math.min(Math.max(floor, C - 108), 1520);
+  }
+
+  function titleAvail() {
+    var sc = document.getElementById("stage");
+    var C = splitWide() && sc ? sc.clientWidth : (window.innerWidth || 1200);
+    return Math.min(Math.max(200, C - 108), 1520);
   }
 
   function calc(zv) {
@@ -240,7 +233,7 @@
       baseW = actualW;
       p.style.width = baseW + "px";
     }
-    titleW0 = Math.max(baseW, targetWidth());
+    titleW0 = Math.max(baseW, titleAvail());
     pH = p.offsetHeight;
     baseTop = pr.top - v.top + s.y;
     sheetRelTops = [];
@@ -374,12 +367,21 @@
     paintPct();
   }
 
+  var saveZTimer = 0;
+  function saveZNow() {
+    if (saveZTimer) { clearTimeout(saveZTimer); saveZTimer = 0; }
+    try { localStorage.setItem(ZKEY, String(z)); } catch (e) {}
+  }
+  function queueSaveZ() {
+    if (saveZTimer) clearTimeout(saveZTimer);
+    saveZTimer = setTimeout(saveZNow, 180);
+  }
   function setZ(v, pt) {
     v = Math.min(MAX, Math.max(MIN, v));
     v = Math.round(v * 1000) / 1000;
     if (Math.abs(v - z) < 0.0005) { paintPct(); return; }
     z = v;
-    try { localStorage.setItem(ZKEY, String(z)); } catch (e) {}
+    queueSaveZ();
     if (!geomReady) scheduleRecalc(true);
     else applyZoom(pt || null);
     paintIdle();
@@ -387,7 +389,12 @@
 
   function paintIdle() {
     if (!bar) return;
-    var n = sheetList().length;
+    var p = pagesEl();
+    var n = 0;
+    if (p) for (var i = 0; i < p.children.length; i++) {
+      var el = p.children[i];
+      if (el.tagName === "SECTION" && el.classList.contains("sheet")) n++;
+    }
     bar.classList.toggle("is-idle", n <= 1 && Math.abs(z - 1) < 0.001);
   }
 
@@ -460,6 +467,7 @@
   window.addEventListener("wheel", function (e) {
     if (!(e.ctrlKey || e.metaKey)) return;
     if (document.body.classList.contains("at-home")) return;
+    if (document.querySelector(".panel:not([hidden]), #cropWrap:not([hidden]), #inkWrap:not([hidden]), #exportMenu:not([hidden])")) return;
     var p = pagesEl();
     if (!p) return;
     e.preventDefault();
@@ -528,6 +536,8 @@
     /* 连续 resize 也保持跟手，但每帧最多重算一次 */
     scheduleRecalc(true);
   }, { passive: true });
+  window.addEventListener("pagehide", saveZNow);
+  window.addEventListener("beforeunload", saveZNow);
   var zStg = document.getElementById("stage");
   if (zStg && window.ResizeObserver) {
     try {
