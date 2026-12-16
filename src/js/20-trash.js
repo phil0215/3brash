@@ -203,7 +203,7 @@
       libList.innerHTML = '<div class="cz-empty">' +
         '<span class="ce-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V5h6v2M7 7l1 12h8l1-12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></span>' +
         "<b>回收站是空的</b>" +
-        "<p>删掉的东西会在这儿躺 10 天，点「恢复」就能放回仓库。</p></div>";
+        "<p>删掉的东西会在这儿躺 10 天，点「恢复」就能放回原处。</p></div>";
       syncTrashBar();
       return;
     }

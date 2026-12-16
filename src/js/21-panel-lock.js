@@ -50,7 +50,7 @@
     var tabs = document.getElementById("libTabs");
     var tip = document.getElementById("libTip");
     var isTrash = view === "trash";
-    if (title) title.textContent = isTrash ? "回收站" : "仓库";
+    if (title) title.textContent = isTrash ? "回收站" : "全部笔记";
     if (tabs) tabs.hidden = isTrash;
     if (tip) tip.hidden = !isTrash;
     var bar = document.getElementById("trBar");
@@ -184,7 +184,7 @@
         if (!list.length) return;
         list.forEach(function (id) { trashRestore(id); });
         trashSel = {};
-        toast(all ? "全部放回仓库了" : "放回仓库 " + list.length + " 个");
+        toast(all ? "已全部放回原处" : "已放回 " + list.length + " 个");
         return;
       }
       if (t.id === "trDelete") {

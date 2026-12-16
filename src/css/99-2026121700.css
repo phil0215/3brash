@@ -1,0 +1,129 @@
+/* ===== 99: 2026121700 手机端可用性修复（功能面板三页切换 / 侧栏文字 / 新建首屏） ===== */
+
+/* 桌面和平板：竖栏本来就有 外观 / 排版 / 操作 三个入口，面板里不再重复一排 tab */
+@media (min-width:621px){
+  html body #lookPanel .p-tabs{display:none !important}
+}
+
+/* 手机：竖栏收成一颗「功能」，面板里必须有 外观 / 排版 / 操作 三页切换 */
+@media (max-width:620px){
+  html body #lookPanel.pop .p-tabs{
+    display:flex !important;
+    position:static !important;
+    margin:4px 14px 2px !important;
+    padding:3px !important;
+    gap:2px !important;
+    border:0 !important;
+    border-bottom:0 !important;
+    border-radius:9px !important;
+    background:rgba(120,100,70,.08) !important;
+    box-shadow:none !important;
+    -webkit-mask-image:none !important;
+    mask-image:none !important;
+  }
+  html body #lookPanel.pop .p-tabs button{
+    flex:1 1 0 !important;
+    min-width:0 !important;
+    height:34px !important;
+    min-height:34px !important;
+    margin:0 !important;
+    padding:0 4px !important;
+    border:0 !important;
+    border-radius:7px !important;
+    background:transparent !important;
+    box-shadow:none !important;
+    color:#6f6a61 !important;
+    font-size:12.5px !important;
+    font-weight:500 !important;
+    line-height:1 !important;
+    white-space:nowrap !important;
+  }
+  html body #lookPanel.pop .p-tabs button.on{
+    background:#fff !important;
+    color:#1f1f1f !important;
+    font-weight:600 !important;
+    box-shadow:0 1px 2px rgba(50,40,25,.14) !important;
+  }
+  html body #lookPanel.pop .p-tabs button:focus-visible{
+    outline:2px solid rgba(178,59,46,.5) !important;
+    outline-offset:1px !important;
+  }
+  html[data-theme="dark"] body #lookPanel.pop .p-tabs{background:rgba(255,255,255,.07) !important}
+  html[data-theme="dark"] body #lookPanel.pop .p-tabs button{color:#bfb7a8 !important}
+  html[data-theme="dark"] body #lookPanel.pop .p-tabs button.on{
+    background:#332e26 !important;
+    color:#f2ece0 !important;
+    box-shadow:0 1px 2px rgba(0,0,0,.45) !important;
+  }
+
+  /* 竖栏：52 宽里 44 的按钮居中放稳，别让「首页」「功能」贴边/裁切 */
+  html body #stage > #rail,
+  html body #rail{padding-left:4px !important;padding-right:4px !important}
+  html body #rail #railMid{width:44px !important;min-width:44px !important}
+  html body #rail .rail-fn{width:44px !important;justify-content:center !important;gap:1px !important}
+  html body #rail .rail-mid .rail-fn:first-child{padding:0 1px !important}
+  html body #rail .rail-fn:before{
+    width:13px !important;height:13px !important;flex:0 0 13px !important;
+    -webkit-mask-size:13px 13px !important;mask-size:13px 13px !important;
+  }
+  html body #rail .rail-fn .rf-t{
+    font-size:13px !important;
+    line-height:1.15 !important;
+    letter-spacing:0 !important;
+    white-space:nowrap !important;
+    max-width:none !important;
+    overflow:visible !important;
+    text-overflow:clip !important;
+  }
+  html body #rail #backBtn{
+    padding:0 1px !important;
+    gap:1px !important;
+    justify-content:center !important;
+    font-size:13px !important;
+    line-height:1 !important;
+    letter-spacing:-.3px !important;
+    white-space:nowrap !important;
+  }
+  html body #rail #backBtn .back-ico{
+    width:13px !important;height:13px !important;
+    flex:0 0 13px !important;min-width:13px !important;
+  }
+  html body #rail .rail-acts .top-act{width:44px !important;min-width:44px !important}
+}
+
+/* 新建错题面板：手机上模板别占满整屏，首屏就能看到「错题名」 */
+@media (max-width:720px){
+  html body #newPanel .np-left{padding:8px 16px !important}
+  html body #newPanel .np-left .np-lab{margin-bottom:5px !important}
+  html body #newPanel .np-left .np-lab:not(:first-child){margin-top:8px !important}
+  html body #newPanel .ntpl-row{gap:10px !important}
+  html body #newPanel .ntpl{padding:6px 6px !important;gap:3px !important;min-height:0 !important}
+  html body #newPanel .ntpl-paper{width:32px !important;height:38px !important;padding:5px 4px !important;gap:2px !important;border-radius:4px !important}
+  html body #newPanel .ntpl-paper i{height:2px !important;min-height:2px !important}
+  html body #newPanel .ntpl b{font-size:11.5px !important;line-height:1.15 !important}
+  html body #newPanel .np-tip{margin-top:6px !important;font-size:11px !important;line-height:1.45 !important}
+  html body #newPanel .np-right{padding:10px 16px 14px !important}
+  html body #newPanel .np-right .np-lab{margin-bottom:5px !important}
+  html body #newPanel .np-right .np-lab:not(:first-child){margin-top:8px !important}
+  html body #newPanel .np-in{height:38px !important}
+}
+
+/* 多图槽：顶部预留一条工具栏带，加图/手写固定在槽右上角；每张图自己的裁切/删除仍在各自右上角，互不重叠 */
+html body .sheet .slot.has.multi{padding-top:44px !important;min-height:254px !important}
+html body .sheet .slot.has.multi > .slot-acts{top:10px !important;right:10px !important}
+html body .sheet .slot.has.multi .thumbs .thumb > .thumb-acts{top:10px !important;bottom:auto !important;right:8px !important;flex-direction:row !important}
+html body .sheet .slot.has.multi .thumbs .thumb:last-child > .thumb-acts{top:10px !important;bottom:auto !important}
+@media (max-width:720px){
+  html body .sheet .slot.has.multi{padding-top:42px !important}
+}
+
+/* 关于页：手机上内容比屏幕长，面板必须锁成视口高度并让正文区自己滚，不能被裁掉下半截 */
+html body #aboutPanel.full-panel.about-panel{
+  top:0 !important; bottom:auto !important; left:0 !important; right:0 !important;
+  height:100vh !important; height:100dvh !important; max-height:none !important;
+  overflow:hidden !important;
+}
+html body #aboutPanel .ab-body{
+  flex:1 1 auto !important; min-height:0 !important;
+  overflow-y:auto !important; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
+}

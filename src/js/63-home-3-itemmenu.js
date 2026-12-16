@@ -46,7 +46,7 @@
       return '<button class="fm-i" data-move="' + esc(f.id) + '" type="button">' +
         '<span class="fm-dot" style="background:' + esc(f.color || "#c98a63") + '"></span>' + esc(f.name) + '</button>';
     }).join("");
-    if (!rows) rows = '<div class="fm-none">还没有别的文件夹<br><span>左边「＋ 新建文件夹」建一个，就能往里搬</span></div>';
+    if (!rows) rows = '<div class="fm-none">没有可移到的自建文件夹<br><span>点侧栏「文件夹」旁的 ＋ 新建一个，就能搬进去</span></div>';
     IMENU.innerHTML = '<div class="fm-lab">移到</div>' + rows +
       '<div class="fm-sep"></div>' +
       '<button class="fm-i danger" data-idel="1" type="button">删除这道题</button>';

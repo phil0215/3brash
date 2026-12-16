@@ -71,15 +71,9 @@
     <button class="fb-kind" data-kind="other" type="button">其他</button>
   </div>
   <textarea class="fb-ta" id="fbText" maxlength="2000" placeholder="具体是哪一页、哪一格？写清楚一点，改起来才快。"></textarea>
-  <p class="fb-foot"><span id="fbTip">写完点提交，我这边直接收到。</span><span class="fb-count" id="fbCount">0 / 2000</span></p>
-  <div class="fb-hookbar" id="fbHookBar" hidden>
-    <input class="fb-hookin" id="fbHookIn" type="text" spellcheck="false" placeholder="粘一个接收地址，比如飞书群机器人的 webhook">
-    <button class="btn ghost" id="fbHookSave" type="button">保存</button>
-  </div>
+  <p class="fb-foot"><span id="fbTip">点「复制」，把文字和截图复制下来，再发给 XiaoLi Studio。</span><span class="fb-count" id="fbCount">0 / 2000</span></p>
   <div class="fb-acts">
-    <button class="btn ghost" id="fbHook" type="button">接收地址</button>
-    <button class="btn ghost" id="fbCopy" type="button">复制</button>
-    <button class="btn primary" id="fbSend" type="button">提交</button>
+    <button class="btn primary" id="fbCopy" type="button">复制</button>
   </div>
 </div>
 
@@ -196,7 +190,7 @@
       <li>我们没有服务器，不收集、不上传、不分析你的任何错题内容。</li>
       <li>没有账号系统，没有 Cookie 追踪，没有第三方统计脚本。</li>
       <li>文字、图片、笔迹全部写进浏览器本地存储（IndexedDB / localStorage），只在这台设备上。</li>
-      <li>会联网的只有两处：点「反馈」时，你写的那段话会发到公共通知服务 ntfy.sh；点「Desmos」时加载 Desmos 官方页面。除此之外不往外发任何东西。</li>
+      <li>会联网的只有一处：点「Desmos」时加载 Desmos 官方页面。反馈不会往外发 —— 点「复制」只是把文字和截图放进剪贴板。</li>
       <li>清理浏览器数据会连错题一起清掉，这个我们没法替你恢复。</li>
     </ul>
 
@@ -209,7 +203,7 @@
 
 <div class="panel panel-wide lib-panel" id="libPanel" hidden>
   <div class="lib-head">
-    <h3 id="libTitle">仓库</h3>
+    <h3 id="libTitle">全部笔记</h3>
     <button class="lib-x" id="libClose" type="button" aria-label="关闭">×</button>
   </div>
   <div class="lib-tabs cz-tabs" id="libTabs" role="tablist">
@@ -271,10 +265,10 @@
   </div>
 
   
-  <div class="p-tabs" id="lkTabs" role="tablist">
-    <button class="on" type="button" role="tab" data-lktab="look">外观</button>
-    <button type="button" role="tab" data-lktab="layout">排版</button>
-    <button type="button" role="tab" data-lktab="ops">操作</button>
+  <div class="p-tabs" id="lkTabs" role="tablist" aria-label="功能分区">
+    <button class="on" type="button" role="tab" data-lktab="look" aria-selected="true">外观</button>
+    <button type="button" role="tab" data-lktab="layout" aria-selected="false">排版</button>
+    <button type="button" role="tab" data-lktab="ops" aria-selected="false">操作</button>
   </div>
 
 <div class="p-sec lk" data-lktab="ops">
@@ -299,13 +293,13 @@
     <div class="p-label">去哪</div>
     <div class="jump-grid">
       <button class="jump" type="button" data-jump="cz">错因库</button>
-      <button class="jump" type="button" data-jump="lib">仓库</button>
+      <button class="jump" type="button" data-jump="lib">全部笔记</button>
       <button class="jump" type="button" data-jump="trash">回收站</button>
       <button class="jump" type="button" data-jump="import">导入错题</button>
       <button class="jump" type="button" data-jump="set">设置</button>
       <button class="jump" type="button" data-jump="feed">反馈</button>
     </div>
-    <div class="p-tip">首页右下角也有这几个，编辑到一半不用先退回去。</div>
+    <div class="p-tip">错因库、回收站、设置和反馈在首页也有；导入错题只在编辑页里。</div>
   </div>
 
   <div class="p-sec lk" data-lktab="look">
