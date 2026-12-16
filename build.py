@@ -110,8 +110,9 @@ def fix(h, page):
     h = h.replace('href="assets/', 'href="../assets/')
     h = h.replace('src="assets/', 'src="../assets/')
     # 子页面在 /cuoti/home/ 下面，清单文件要往上跳一级才找得到
-    h = h.replace('href="manifest.webmanifest"', 'href="../manifest.webmanifest"')
-    h = h.replace('href="apple-touch-icon.png"', 'href="../apple-touch-icon.png"')
+    site_path = "/" + BASE.split("/", 3)[3] + "/"
+    h = h.replace('href="manifest.webmanifest"', 'href="%smanifest.webmanifest"' % site_path)
+    h = h.replace('href="apple-touch-icon.png"', 'href="%sapple-touch-icon.png"' % site_path)
     h = h.replace('<link rel="canonical" href="%s/">' % BASE,
                   '<link rel="canonical" href="%s/%s">' % (BASE, page))
     return h
@@ -156,12 +157,12 @@ _ICON = (
 )
 open(OUT + "icon.svg", "w", encoding="utf-8").write(_ICON)
 os.makedirs(OUT + "icons", exist_ok=True)
-for _f in ("icon-512.png", "icon-maskable.png", "apple-touch-icon.png"):
+for _f in ("icon-192.png", "icon-512.png", "icon-maskable.png", "apple-touch-icon.png"):
     if os.path.isfile(SRC + "src/icons/" + _f):
         shutil.copy2(SRC + "src/icons/" + _f, OUT + ("icons/" if _f.startswith("icon-") else "") + _f)
 json.dump({
-    "name": "错题卡",
-    "short_name": "错题卡",
+    "name": "错题本",
+    "short_name": "错题本",
     "description": "一道题一页纸。错题存在本机，打开就能看。",
     "lang": "zh-CN",
     "start_url": "./",
@@ -170,6 +171,7 @@ json.dump({
     "background_color": "#f5f2ea",
     "theme_color": "#f5f2ea",
     "icons": [
+        {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
         {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
         {"src": "icons/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
         {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml"}
