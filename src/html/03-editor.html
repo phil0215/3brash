@@ -319,10 +319,26 @@
     <button class="p-btn" id="resetLayout" type="button">恢复默认排版</button>
   </div>
 
-  <div class="p-sec lk" data-lktab="layout">
-    <div class="p-label">纸张</div>
+  <div class="p-sec lk" data-lktab="layout" id="pageSizeSec">
+    <div class="p-label" id="pgTitle">页面大小</div>
+    <div class="pg-fixed-row">
+      <label class="pg-switch" for="pgFixed">
+        <input type="checkbox" id="pgFixed" checked>
+        <i aria-hidden="true"></i>
+        <span id="pgFixedLabel">固定大小</span>
+      </label>
+      <span class="p-val" id="paperVal">A4</span>
+    </div>
+    <div class="p-label-sub" id="pgPaperLabel">纸张尺寸</div>
     <div class="opt-row" id="paperRow"></div>
-    <div class="p-tip">管打印和导出 PDF 用多大纸。A5 / B5 就是把同一版式缩小印。</div>
+    <div class="pg-fixed-hint" id="pgFixedHint">所有页统一尺寸，图片不会把纸撑大</div>
+    <div class="p-label-sub"><span id="pgCustomLabel">自定义页面大小</span><span class="p-val" id="pgCustomVal">已关闭</span></div>
+    <div class="pg-custom-row is-disabled" id="pgCustomRow">
+      <label class="pg-num"><span id="pgWLabel">宽</span><input type="number" id="pgW" min="480" max="1600" step="10" value="1140" inputmode="numeric" disabled><span>px</span></label>
+      <label class="pg-num"><span id="pgHLabel">高</span><input type="number" id="pgH" min="360" max="2400" step="10" value="1123" inputmode="numeric" disabled><span>px</span></label>
+      <label class="pg-auto"><input type="checkbox" id="pgAutoH" checked disabled><span id="pgAutoLabel">高度随内容</span></label>
+    </div>
+    <div class="p-tip" id="pgSizeTip">固定大小：选 A4 / B5 / A5 后，每一页都是同一张纸的尺寸，图片会自动缩进格子里，不再把这一页撑大。关掉固定大小后，可以自己填页面宽高，或让高度随内容长。</div>
   </div>
 
   <div class="p-sec lk" data-lktab="look">

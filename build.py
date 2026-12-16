@@ -124,9 +124,9 @@ for p in PAGES:
     open(d + "index.html", "w", encoding="utf-8").write(fix(html, p))
 
 # 只搬运行时真的要的两个大件；其余中间产物不再往站点根目录扔
-for f in ("pdf.min.js", "pdf.worker.min.js"):
+for f in ("src/pagesize.js", "pdf.min.js", "pdf.worker.min.js"):
     if os.path.isfile(SRC + f):
-        shutil.copy2(SRC + f, OUT + "assets/" + f)
+        shutil.copy2(SRC + f, OUT + "assets/" + os.path.basename(f))
 
 # 版本号留在根：页面靠 /version.json 判断有没有新版
 shutil.copy2(SRC + "version.json", OUT + "version.json")
