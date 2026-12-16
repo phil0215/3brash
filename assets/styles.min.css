@@ -43,3 +43,20 @@ body.splitv #rail .bar{bottom:calc(var(--vh100) - var(--split-h))!important}
 #viewer button:focus-visible{outline:2px solid #e8b066!important;outline-offset:2px}
 @media(max-width:560px){#viewer .viewer-stage{padding:46px 10px 82px}#viewer .viewer-x{top:10px!important;right:10px!important;width:36px!important;height:36px!important}#viewer .viewer-bar{bottom:14px;max-width:calc(100vw - 20px)}}
 @media print{#viewer{display:none!important}}
+/* ===== 1606: 占位符对比度 / 深色页码 / 窄屏数学页横溢 ===== */
+:root{--ph:#6b675e}
+html[data-theme=dark]{--ph:#a9a091}
+input::placeholder,textarea::placeholder{color:var(--ph)!important;opacity:1!important}
+.sheet input::placeholder,.sheet textarea::placeholder{color:#6b675e!important}
+html[data-theme=dark] .sheet input::placeholder,html[data-theme=dark] .sheet textarea::placeholder,html[data-theme=dark] .sheet .val-box textarea::placeholder,html[data-theme=dark] .sheet .val-box input::placeholder{color:#6b675e!important}
+.sheet .title-input::placeholder,.topbar .title-input::placeholder{color:#6b675e!important}
+.side-search input::placeholder{color:#6b675e!important}
+html[data-theme=dark] .side-search input::placeholder{color:#a9a091!important}
+html[data-theme=dark] .np-in::placeholder{color:#a9a091!important}
+html[data-theme=dark] .pgbar .pg-pct{color:#c9c1b4!important}
+@media (max-width:520px){
+ body{padding-left:0!important;padding-right:8px!important}
+ #stage{padding-left:56px!important;padding-right:0!important}
+ #pages{width:100%!important;max-width:100%!important;min-width:0!important}
+ #pages .sheet{width:100%!important;max-width:100%!important;min-width:0!important}
+}
