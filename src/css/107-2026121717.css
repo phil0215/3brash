@@ -1,0 +1,55 @@
+/* 2026121717：英文选项比中文宽，.opt 不再硬挤成一列导致 Fangsong / Fountain pen 被截字 */
+.opt-row{display:flex !important;flex-wrap:wrap !important;gap:5px !important;width:100% !important}
+.opt-row > .opt{flex:1 0 auto !important;min-width:0 !important;padding:6px 6px !important;white-space:nowrap !important;text-align:center !important}
+@media (max-width:520px){
+  #fontRow > .opt{padding-left:4px !important;padding-right:4px !important;font-size:11px !important}
+}
+@media (max-width:350px){
+  #fontRow{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important}
+  #fontRow > .opt{width:100% !important;min-width:0 !important;overflow:hidden !important;text-overflow:ellipsis !important}
+}
+#fontRow{gap:4px !important}
+
+/* 回收站：桌面/移动端 Restore 按钮被后一条 .tr-btn{position:relative} 继承了 right:40px 推成负坐标（手机上直接切出屏幕） */
+.trash-row .tr-btn{position:absolute !important;right:40px !important;top:50% !important;transform:translateY(-50%) !important}
+/* 回收站批量栏：英文文案更长，窄屏改两行——第一行全选+已选数量，第二行两个等宽按钮 */
+@media (max-width:520px){
+  .tr-bar{flex-wrap:wrap !important;align-items:center !important;row-gap:8px !important}
+  .tr-bar .tr-all{flex:0 0 auto !important}
+  .tr-bar .tr-num{flex:1 1 auto !important;margin:0 !important;text-align:left !important;white-space:nowrap !important}
+  .tr-bar .tr-acts{flex:0 0 100% !important;width:100% !important;display:flex !important;gap:8px !important}
+  .tr-bar .tr-a{flex:1 1 0 !important;min-width:0 !important;min-height:38px !important;white-space:normal !important;line-height:1.15 !important;padding:6px 8px !important}
+}
+.trash-row .lib-item{padding-right:118px !important}
+
+/* iOS 导出确认卡（PDF / PNG / 长图）：.pdfsheet 原 z-index:80，被左侧栏(210)/底栏(200)/顶栏(160)盖住，卡片左边被切掉；矮屏还会顶出视口 */
+.pdfsheet{z-index:850 !important;overflow-y:auto !important;-webkit-overflow-scrolling:touch}
+.pdfsheet .pdfcard{margin-top:auto !important}
+@media (max-height:520px){
+  .pdfsheet{align-items:flex-start !important;padding-top:8px !important;padding-bottom:8px !important}
+  .pdfsheet .pdfcard{margin-top:0 !important}
+  .pdfsheet .pdfcard-pv{max-height:38vh !important}
+}
+
+/* 数学编辑器「解法」双栏里的手写工具条：面板只有 ~158px 宽，工具条 253px 直接盖住「解法二」的表头和按钮。
+   手写态改成上下排列（宽度足够 48px 标签 + 完整工具条），画布也更宽好写；不手写时保持左右双栏。 */
+@media (min-width:721px){
+  body:not(.mode-read) .c-sol:has(.sol-pane.mode-ink) .c-b.sol-duo{display:flex !important;flex-direction:column !important;align-items:stretch !important;gap:12px !important}
+  .c-sol:has(.sol-pane.mode-ink) .sol-duo > .sol-pane:first-child{padding-right:0 !important;padding-bottom:12px !important;border-bottom:1px solid rgba(120,100,70,.18) !important}
+  .c-sol:has(.sol-pane.mode-ink) .sol-duo > .sol-pane + .sol-pane{border-left:0 !important;border-top:0 !important;padding-left:0 !important;padding-top:0 !important}
+  .c-sol:has(.sol-pane.mode-ink) .sol-duo > .sol-pane .pane-seg{padding-left:48px !important;gap:6px !important}
+  .c-sol:has(.sol-pane.mode-ink) .sol-duo > .sol-pane .ink-tools{max-width:100% !important;flex-wrap:nowrap !important}
+  .c-sol:has(.sol-pane.mode-ink) .sol-duo > .sol-pane .pane-body{min-height:260px !important}
+}
+/* 窄卡片（平板竖屏/分栏）下工具条自动去掉粗细和分隔，永不溢出覆盖邻栏 */
+@media (min-width:721px) and (max-width:1000px){
+  .c-sol .sol-pane.mode-ink .ink-tools .ink-sizes,.c-sol .sol-pane.mode-ink .ink-tools .ink-sep{display:none !important}
+}
+/* 320px 小屏：手写面板只有 ~175px 宽，去掉「解法一」标签占位并让工具条贴边，避免右侧 Done 被切掉 */
+@media (max-width:360px){
+  .c-sol .sol-pane.mode-ink .pane-seg{padding-left:0 !important;justify-content:center !important}
+  .c-sol .sol-pane.mode-ink .pane-seg::before{display:none !important}
+  .c-sol .sol-pane.mode-ink .pane-seg > .seg{display:none !important}
+  .c-sol .sol-pane.mode-ink .ink-tools{margin-left:0 !important;max-width:100% !important;gap:2px !important;padding:3px 4px !important}
+  .c-sol .sol-pane.mode-ink .ink-tools .ink-dots{gap:2px !important}
+}
