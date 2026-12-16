@@ -91,6 +91,22 @@
     var list = card.images[parts[1]] || [];
 
     slot.classList.toggle("has", list.length > 0);
+    slot.classList.toggle("multi", list.length > 1);
+
+    var acts = slot.querySelector(".slot-acts");
+    if (!acts) {
+      acts = document.createElement("span");
+      acts.className = "slot-acts";
+      acts.setAttribute("role", "group");
+      acts.setAttribute("aria-label", "图片操作");
+      var oldPlus = slot.querySelector(".slot-plus");
+      var oldPen = slot.querySelector(".slot-pen");
+      if (oldPlus) acts.appendChild(oldPlus);
+      if (oldPen) acts.appendChild(oldPen);
+      slot.appendChild(acts);
+    }
+    /* 单图时裁切/删除挂进右上角统一工具栏；重绘前先清掉旧的，免得越叠越多 */
+    Array.prototype.slice.call(acts.querySelectorAll(".thumb-crop,.thumb-del")).forEach(function (x) { x.remove(); });
 
     var box = slot.querySelector(".thumbs");
     if (!box) return;
@@ -115,6 +131,7 @@
       var del = document.createElement("button");
       del.type = "button";
       del.className = "thumb-del";
+      del.title = "删除这张图";
       del.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
       del.setAttribute("aria-label", "删除这张图");
       del.setAttribute("data-card", card.id);
@@ -134,8 +151,16 @@
       });
 
       t.appendChild(img);
-      t.appendChild(cropBtn);
-      t.appendChild(del);
+      if (list.length === 1) {
+        acts.appendChild(cropBtn);
+        acts.appendChild(del);
+      } else {
+        var tacts = document.createElement("span");
+        tacts.className = "thumb-acts";
+        tacts.appendChild(cropBtn);
+        tacts.appendChild(del);
+        t.appendChild(tacts);
+      }
       box.appendChild(t);
     });
 
@@ -143,4 +168,3 @@
     var plus = slot.querySelector(".slot-plus");
     if (plus) plus.hidden = !(list.length && list.length < limit);
   }
-
