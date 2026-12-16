@@ -1,0 +1,193 @@
+/* ===================================================================
+   105 · 2026121714：图片槽位触屏与多图排版 · 裁切拖点
+   - 有图后的四颗操作按钮（加图/手写/裁切/删除）原来只有 24–26px，手指难点；
+     触屏统一抬到 36×36。
+   - 多图（2–3 张）的旧规则互相打架（一边竖排一边横排、还锁死 210 高），
+     结果三张图缩成邮票、上下大片空白；这里用高优先级统一成逐行横排预览：
+     每行一张完整图（object-fit:contain 不裁切），右侧放裁切/删除，顶部留给
+     手写工具条。
+   - 裁切框四角白点只有 12px，触屏拖不准；视觉放大到 16，可点范围扩到 40。
+   =================================================================== */
+
+  /* 有图后的操作条：单图四颗、多图右上工具条，每颗 36×36 */
+  .slot.has > .slot-acts{gap:0 !important;padding:2px !important;border-radius:11px !important}
+  .slot.has > .slot-acts .slot-plus,
+  .slot.has > .slot-acts .slot-pen,
+  .slot.has > .slot-acts .thumb-crop,
+  .slot.has > .slot-acts .thumb-del{width:36px !important;height:36px !important;min-width:36px !important;min-height:36px !important;border-radius:9px !important}
+  .slot.has > .slot-acts .slot-plus{font-size:21px !important}
+  .slot.has > .slot-acts .slot-pen svg,
+  .slot.has > .slot-acts .thumb-crop svg{width:16px !important;height:16px !important}
+  .slot.has > .slot-acts .thumb-del svg{width:15px !important;height:15px !important}
+
+  /* 多图：槽位固定高度内排成 2–3 行，不再叠旧补丁的竖排/横排冲突 */
+  html[data-page-box] body .sheet .c-draft .slot.has.multi,
+  html[data-page-box] body .sheet .c-blank .slot.has.multi,
+  html[data-page-box] body .sheet .c-board .slot.has.multi{
+    padding:0 !important;height:210px !important;min-height:210px !important;max-height:210px !important;
+    flex:0 0 auto !important;overflow:hidden !important;display:block !important}
+  html[data-page-box] body .sheet .c-draft .slot.has.multi .thumbs,
+  html[data-page-box] body .sheet .c-blank .slot.has.multi .thumbs,
+  html[data-page-box] body .sheet .c-board .slot.has.multi .thumbs{
+    position:absolute !important;inset:0 !important;width:auto !important;height:auto !important;max-height:none !important;
+    display:flex !important;flex-direction:column !important;align-items:stretch !important;justify-content:flex-start !important;
+    gap:6px !important;padding:46px 8px 8px !important;margin:0 !important;min-height:0 !important;overflow:hidden !important}
+  html[data-page-box] body .sheet .c-draft .slot.has.multi .thumb,
+  html[data-page-box] body .sheet .c-blank .slot.has.multi .thumb,
+  html[data-page-box] body .sheet .c-board .slot.has.multi .thumb{
+    position:relative !important;flex:1 1 0 !important;width:100% !important;max-width:none !important;min-width:0 !important;
+    min-height:0 !important;height:auto !important;max-height:none !important;display:flex !important;
+    align-items:center !important;justify-content:center !important;box-sizing:border-box !important;
+    padding:0 86px 0 8px !important;border:1px solid rgba(120,105,80,.20) !important;border-radius:9px !important;
+    background:#fffdf9 !important;overflow:hidden !important}
+  html[data-page-box] body .sheet .c-draft .slot.has.multi .thumb img,
+  html[data-page-box] body .sheet .c-blank .slot.has.multi .thumb img,
+  html[data-page-box] body .sheet .c-board .slot.has.multi .thumb img{
+    width:100% !important;height:100% !important;max-width:100% !important;max-height:100% !important;
+    object-fit:contain !important;object-position:center !important;display:block !important;margin:0 !important;
+    border:0 !important;border-radius:4px !important;background:transparent !important}
+  html[data-page-box] body .sheet .c-draft .slot.has.multi .thumb > .thumb-acts,
+  html[data-page-box] body .sheet .c-blank .slot.has.multi .thumb > .thumb-acts,
+  html[data-page-box] body .sheet .c-board .slot.has.multi .thumb > .thumb-acts{
+    position:absolute !important;top:50% !important;right:8px !important;bottom:auto !important;left:auto !important;
+    transform:translateY(-50%) !important;display:flex !important;flex-direction:row !important;align-items:center !important;
+    gap:4px !important;padding:0 !important;background:transparent !important;border:0 !important;box-shadow:none !important;
+    -webkit-backdrop-filter:none !important;backdrop-filter:none !important;pointer-events:auto !important;z-index:6 !important}
+  html[data-page-box] body .sheet .c-draft .slot.has.multi .thumb > .thumb-acts > button.thumb-crop,
+  html[data-page-box] body .sheet .c-draft .slot.has.multi .thumb > .thumb-acts > button.thumb-del,
+  html[data-page-box] body .sheet .c-blank .slot.has.multi .thumb > .thumb-acts > button.thumb-crop,
+  html[data-page-box] body .sheet .c-blank .slot.has.multi .thumb > .thumb-acts > button.thumb-del,
+  html[data-page-box] body .sheet .c-board .slot.has.multi .thumb > .thumb-acts > button.thumb-crop,
+  html[data-page-box] body .sheet .c-board .slot.has.multi .thumb > .thumb-acts > button.thumb-del{
+    width:36px !important;height:36px !important;min-width:36px !important;min-height:36px !important;
+    border:1px solid rgba(120,105,80,.18) !important;border-radius:9px !important;background:#fff !important;
+    color:#5c5346 !important;box-shadow:0 1px 3px rgba(40,30,18,.10) !important;pointer-events:auto !important;opacity:1 !important}
+  html[data-page-box] body .sheet .c-draft .slot.has.multi .thumb > .thumb-acts > button.thumb-del,
+  html[data-page-box] body .sheet .c-blank .slot.has.multi .thumb > .thumb-acts > button.thumb-del,
+  html[data-page-box] body .sheet .c-board .slot.has.multi .thumb > .thumb-acts > button.thumb-del{color:#9b4638 !important}
+  html[data-page-box] body .sheet .c-draft .slot.has.multi .thumb > .thumb-acts > button.thumb-crop svg,
+  html[data-page-box] body .sheet .c-blank .slot.has.multi .thumb > .thumb-acts > button.thumb-crop svg,
+  html[data-page-box] body .sheet .c-board .slot.has.multi .thumb > .thumb-acts > button.thumb-crop svg,
+  html[data-page-box] body .sheet .c-draft .slot.has.multi .thumb > .thumb-acts > button.thumb-del svg,
+  html[data-page-box] body .sheet .c-blank .slot.has.multi .thumb > .thumb-acts > button.thumb-del svg,
+  html[data-page-box] body .sheet .c-board .slot.has.multi .thumb > .thumb-acts > button.thumb-del svg{width:15px !important;height:15px !important}
+  html[data-page-box] body .sheet .c-draft .slot.has.multi .thumb > .thumb-acts > button:active,
+  html[data-page-box] body .sheet .c-blank .slot.has.multi .thumb > .thumb-acts > button:active,
+  html[data-page-box] body .sheet .c-board .slot.has.multi .thumb > .thumb-acts > button:active{background:#f5ead8 !important}
+  html[data-page-box] body .sheet .c-draft .slot.has.multi > .slot-acts,
+  html[data-page-box] body .sheet .c-blank .slot.has.multi > .slot-acts,
+  html[data-page-box] body .sheet .c-board .slot.has.multi > .slot-acts{top:4px !important;right:8px !important}
+
+  /* 裁切框四角：视觉 16，可拖范围 40 */
+  #cropWrap .crop-box i{width:16px !important;height:16px !important;border-radius:9px !important}
+  #cropWrap .crop-box i[data-h="nw"]{left:-8px !important;top:-8px !important}
+  #cropWrap .crop-box i[data-h="ne"]{right:-8px !important;top:-8px !important}
+  #cropWrap .crop-box i[data-h="sw"]{left:-8px !important;bottom:-8px !important}
+  #cropWrap .crop-box i[data-h="se"]{right:-8px !important;bottom:-8px !important}
+  #cropWrap .crop-box i::after{content:"";position:absolute;left:50%;top:50%;width:40px;height:40px;transform:translate(-50%,-50%)}
+
+
+/* 深色主题：多图行和按钮回到深色玻璃质感，别在深色纸张里甩几条白条 */
+html[data-theme="dark"][data-page-box] body .sheet .c-draft .slot.has.multi .thumb,
+html[data-theme="dark"][data-page-box] body .sheet .c-blank .slot.has.multi .thumb,
+html[data-theme="dark"][data-page-box] body .sheet .c-board .slot.has.multi .thumb{
+  background:#211c16 !important;border-color:rgba(236,220,194,.20) !important}
+html[data-theme="dark"][data-page-box] body .sheet .c-draft .slot.has.multi .thumb > .thumb-acts > button.thumb-crop,
+html[data-theme="dark"][data-page-box] body .sheet .c-draft .slot.has.multi .thumb > .thumb-acts > button.thumb-del,
+html[data-theme="dark"][data-page-box] body .sheet .c-blank .slot.has.multi .thumb > .thumb-acts > button.thumb-crop,
+html[data-theme="dark"][data-page-box] body .sheet .c-blank .slot.has.multi .thumb > .thumb-acts > button.thumb-del,
+html[data-theme="dark"][data-page-box] body .sheet .c-board .slot.has.multi .thumb > .thumb-acts > button.thumb-crop,
+html[data-theme="dark"][data-page-box] body .sheet .c-board .slot.has.multi .thumb > .thumb-acts > button.thumb-del{
+  background:rgba(58,50,41,.94) !important;border-color:rgba(236,220,194,.24) !important;
+  color:#eadfcd !important;box-shadow:none !important}
+html[data-theme="dark"][data-page-box] body .sheet .c-draft .slot.has.multi .thumb > .thumb-acts > button.thumb-del,
+html[data-theme="dark"][data-page-box] body .sheet .c-blank .slot.has.multi .thumb > .thumb-acts > button.thumb-del,
+html[data-theme="dark"][data-page-box] body .sheet .c-board .slot.has.multi .thumb > .thumb-acts > button.thumb-del{color:#f0a99b !important}
+html[data-theme="dark"][data-page-box] body .sheet .c-draft .slot.has.multi .thumb > .thumb-acts > button:active,
+html[data-theme="dark"][data-page-box] body .sheet .c-blank .slot.has.multi .thumb > .thumb-acts > button:active,
+html[data-theme="dark"][data-page-box] body .sheet .c-board .slot.has.multi .thumb > .thumb-acts > button:active{background:#4a4035 !important}
+
+
+/* 宽槽（平板/横屏等槽宽 ≥420px）：三张图横排成卡片，别在 580px 宽的行里只剩 45px 高 */
+html[data-page-box] body .sheet .c-draft .slot.has.multi,
+html[data-page-box] body .sheet .c-blank .slot.has.multi,
+html[data-page-box] body .sheet .c-board .slot.has.multi{container-type:inline-size}
+@container (min-width:420px){
+  html[data-page-box] body .sheet .c-draft .slot.has.multi .thumbs,
+  html[data-page-box] body .sheet .c-blank .slot.has.multi .thumbs,
+  html[data-page-box] body .sheet .c-board .slot.has.multi .thumbs{
+    flex-direction:row !important;align-items:stretch !important;gap:8px !important;padding:50px 8px 8px !important}
+  html[data-page-box] body .sheet .c-draft .slot.has.multi .thumb,
+  html[data-page-box] body .sheet .c-blank .slot.has.multi .thumb,
+  html[data-page-box] body .sheet .c-board .slot.has.multi .thumb{
+    flex:1 1 0 !important;width:auto !important;height:100% !important;max-height:none !important;
+    flex-direction:column !important;align-items:stretch !important;justify-content:flex-start !important;padding:4px 4px 0 !important}
+  html[data-page-box] body .sheet .c-draft .slot.has.multi .thumb img,
+  html[data-page-box] body .sheet .c-blank .slot.has.multi .thumb img,
+  html[data-page-box] body .sheet .c-board .slot.has.multi .thumb img{
+    flex:1 1 0 !important;min-height:0 !important;width:100% !important;height:auto !important;max-height:none !important}
+  html[data-page-box] body .sheet .c-draft .slot.has.multi .thumb > .thumb-acts,
+  html[data-page-box] body .sheet .c-blank .slot.has.multi .thumb > .thumb-acts,
+  html[data-page-box] body .sheet .c-board .slot.has.multi .thumb > .thumb-acts{
+    position:static !important;transform:none !important;flex:0 0 42px !important;width:auto !important;height:42px !important;
+    justify-content:flex-end !important;align-items:center !important;margin-top:2px !important;gap:4px !important}
+}
+
+
+/* 触屏补漏：历史「恢复」、导出页码框、词典关闭按钮和词条建议行 */
+@media (pointer:coarse), (any-pointer:coarse){
+  .hist-go{height:36px !important;min-height:36px !important;padding:0 14px !important;font-size:13px !important}
+  .hist-item{padding:8px 10px !important}
+  .exp-range-i{height:36px !important;min-height:36px !important;font-size:14px !important}
+  #dictPanel .dict-head input{height:36px !important;min-height:36px !important}
+  #dictPanel #dictClose{width:36px !important;height:36px !important;min-width:36px !important;min-height:36px !important}
+  #dictBody .dw-list button{min-height:40px !important;padding-top:6px !important;padding-bottom:6px !important}
+  #dictBody [data-w]{min-height:36px !important}
+}
+
+
+/* 手机上的功能面板：别压到底栏的保存/导出按钮上；补了「查词典」后 7 个入口，
+   让最后一个「反馈」占满整行，别孤零零挂半边 */
+@media (max-width:620px){
+  #lookPanel.pop{max-height:calc(var(--vh100) - 142px) !important;max-height:calc(100dvh - 142px) !important}
+}
+#lookPanel .jump-grid > [data-jump="dict"] ~ [data-jump="feed"]{grid-column:1 / -1}
+
+
+/* 大图查看器底部工具条：34px 对触屏偏小，抬到 38，关闭钮 40 */
+@media (pointer:coarse), (any-pointer:coarse){
+  #viewer .viewer-bar button{min-width:38px !important;height:38px !important;padding:0 10px !important;display:inline-flex !important;align-items:center !important;justify-content:center !important}
+  #viewer .viewer-bar .viewer-pct{min-width:60px !important;height:38px !important}
+  #viewer .viewer-bar [data-vz="fit"]{height:38px !important}
+  #viewer .viewer-x{top:12px !important;right:12px !important;width:40px !important;height:40px !important}
+}
+
+
+/* 放大写（整屏手写）顶栏：原来 32px 按钮和 20px 色点太抠，触屏放大；320 也要塞得下 */
+@media (pointer:coarse), (any-pointer:coarse){
+  #inkPanel .ik-bar{padding-left:4px !important;padding-right:4px !important;gap:4px !important}
+  #inkPanel .ik-tool{width:36px !important;height:36px !important;min-width:36px !important;min-height:36px !important;position:relative !important}
+  #inkPanel .ik-close{height:36px !important;min-height:36px !important;padding:0 6px !important;position:relative !important;white-space:nowrap !important;font-size:13px !important;letter-spacing:0 !important}
+  #inkPanel .ik-tool::after,#inkPanel .ik-close::after{content:"";position:absolute;inset:-2px}
+  #inkPanel .ik-dots{gap:4px !important;flex-wrap:nowrap !important;flex:0 0 auto !important;width:auto !important}
+  #inkPanel .ik-dots .cd{width:24px !important;height:24px !important;min-width:24px !important;min-height:24px !important}
+  #inkPanel .ik-dots .cd::after{content:"";position:absolute;inset:-2px}
+}
+
+
+/* 单元格进入手写（草稿纸）后的行内工具条：色点别再被拉成 19×36 的竖药丸，
+   图标/完成按钮给够 36×36；320 一行放不下就整行铺开 */
+@media (pointer:coarse), (any-pointer:coarse){
+  .ink-tools{gap:4px !important;padding:3px 4px !important}
+  html[data-page-box] body .sheet .c-h .ink-tools button.cd{width:24px !important;height:24px !important;min-width:24px !important;min-height:24px !important;flex:0 0 24px !important;border-radius:50% !important;position:relative !important}
+  .ink-tools .cd::after{content:"";position:absolute;inset:-6px}
+  .ink-tools .ink-btn{width:36px !important;height:36px !important;min-width:36px !important;min-height:36px !important;padding:0 !important;border-radius:10px !important}
+  .ink-tools .ink-btn svg{width:17px !important;height:17px !important}
+  .ink-tools .ink-done{width:auto !important;min-width:36px !important;height:36px !important;min-height:36px !important;padding:0 8px !important;border-radius:10px !important;white-space:nowrap !important}
+}
+@media (pointer:coarse) and (max-width:360px), (any-pointer:coarse) and (max-width:360px){
+  .ink-tools{width:100% !important;margin-left:0 !important;justify-content:space-between !important;gap:0 !important;padding:2px 2px !important}
+  .ink-tools .ik-dots{gap:2px !important}
+  html[data-page-box] body .sheet .c-h .ink-tools button.cd{width:21px !important;height:21px !important;min-width:21px !important;min-height:21px !important;flex:0 0 21px !important}
+  .ink-tools .ink-done{min-width:36px !important;width:36px !important;padding:0 !important}
+}
