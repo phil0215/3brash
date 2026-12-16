@@ -1370,3 +1370,30 @@ html[data-theme="dark"] .set-panel .p-tabs button:not(.on):hover{color:#ddd2c1 !
   .trprev-foot .p-btn{flex:1 1 100%!important}
   .trprev-foot .fp-sp{display:none}
 }
+
+/* 1720: phone/tablet settings tabs — 3 + 2 balanced grid instead of ragged flex wrap (2+2+1 in EN, 3+2 in ZH).
+   Six tracks: first three tabs span 2 tracks each, last two span 3 tracks each -> two tidy rows at any width. */
+@media screen and (max-width:760px){
+  #setPanel .set-nav{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;align-items:stretch!important;gap:6px!important;padding:8px 10px 10px!important;overflow:visible!important}
+  #setPanel .set-nav-head{grid-column:1/-1!important;display:flex!important;align-items:center!important;justify-content:space-between!important;padding:0 2px 4px!important}
+  #setPanel .set-nav-i{grid-column:span 2!important;width:100%!important;min-width:0!important;height:36px!important;min-height:0!important;padding:0 4px!important;justify-content:center!important;text-align:center!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:12.5px!important;border-radius:10px!important}
+  #setPanel .set-nav-i > i{display:none!important}
+  #setPanel .set-nav-i[data-setnav="data"],#setPanel .set-nav-i[data-setnav="about"]{grid-column:span 3!important}
+  #setPanel .set-nav-i.on::before{display:none!important}
+  #setPanel .set-nav-i:focus-visible{outline:2px solid rgba(184,140,74,.55)!important;outline-offset:1px!important}
+}
+@media screen and (max-width:350px){
+  #setPanel .set-nav-i{font-size:12px!important;height:34px!important;padding:0 4px!important}
+}
+
+/* 1720: settings > Look > Page background — 4x2 grid instead of 7 + 1 orphan swatch; slightly larger tap dots */
+@media screen and (max-width:760px){
+  #setPanel .bg-row{display:grid!important;grid-template-columns:repeat(4,36px)!important;gap:12px!important;justify-content:start!important;align-items:center!important}
+  #setPanel .bg-row .bg-sw{width:36px!important;height:36px!important}
+}
+
+/* 1720: dark mode — the Night (#1c1c1e) background swatch melted into the dark settings card, leaving a blank hole in the grid */
+html[data-theme="dark"] #setPanel .bg-row .bg-sw{border-color:rgba(255,255,255,.22)!important}
+@media (prefers-color-scheme:dark){
+  html:not([data-theme="light"]) #setPanel .bg-row .bg-sw{border-color:rgba(255,255,255,.22)!important}
+}

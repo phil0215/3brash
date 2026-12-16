@@ -107,10 +107,10 @@
     "大文件按页读，不会撑爆内存。别人的模板也认，标题对得上就行；实在找不到标题，就按中间白缝切掉右半。":
       "Large files are read page by page to keep memory low. Other templates work too if headings match; if none are found, the right half is trimmed at the centre gutter.",
     "或者把题目文字粘进来": "Or paste the question text", "拆开填进去": "Split & fill",
-    "数学本没有选项格：文字导入只认「答案：…」。识别到 A/B/C/D 会按「答案：…」分到正确选项；没认出就全放错误选项，你自己点。":
-      "Math cards have no choices: text import only reads an “Answer: …” line. If A/B/C/D is found, choices are sorted with Answer; otherwise all go to wrong choices and you mark the answer.",
-    "认出 Answer 就按它把选项分到「正确选项 / 错误选项」；没认出就四个都放「错误选项」，答案你自己点。":
-      "If an Answer line is found, choices go into Correct / Wrong choices; otherwise all four go to Wrong choices and you mark the answer.",
+    "数学本没有选项格：文字导入只认「答案：…」。识别到 A/B/C/D 选项会拒绝导入并保留原文，带选项的题请用截图或 PDF 导入。":
+      "Math cards have no choice slots: text import only reads an “Answer: …” line. If A/B/C/D choices are found, nothing is imported and your text stays as is — use a screenshot or PDF for questions with choices.",
+    "认出 Answer 就按它把选项分到「正确选项 / 错误选项」；没认出就四个都放「错误选项」，答案你自己点。题干正文不会保存，题干请用截图放进「空题 / 原题」格。":
+      "If an Answer line is found, choices go into Correct / Wrong choices; otherwise all four go to Wrong choices and you mark the answer. Question text itself isn't saved — put the question in the Blank / Original slot as a screenshot.",
     "导入后就是普通卡片，每一格都能改。图片只留在你这台设备上，不上传服务器。":
       "After import it's a normal card — every field stays editable. Images never leave this device.",
     /* ---- 历史版本 ---- */
@@ -292,7 +292,9 @@
     "具体是哪一页、哪一格？写清楚一点，改起来才快。":
       "Which page or field? The more detail, the faster it gets fixed.",
     "末页": "Last", "起始页": "From", "结束页": "To", "全部 · 3,7-9": "All · 3,7-9",
-    "第 1 题：为什么错（看到什么、漏了什么）": "Q1: why did it go wrong? (what did you miss?)"
+    "第 1 题：为什么错（看到什么、漏了什么）": "Q1: why did it go wrong? (what did you miss?)",
+    "新大类": "New group", "第一项": "First item", "比如：抄错符号": "e.g. Copied a sign wrong",
+    "2026年5月 美国A卷": "May 2026 · US Form A"
   };
 
   /* ===== 2026121717：补动态菜单/弹窗/设置页/图片查看，修用户内容被翻译与旧补丁 400ms 覆盖打架 ===== */
@@ -449,7 +451,8 @@
     "图片已生成": "Image ready", "长图已生成": "Long image ready",
     "保存到「文件」": "Save to Files",
     "在新页面里长按图片 →「存储到照片」": "Long-press the image in the new tab → “Save to Photos”",
-    "出图失败了：": "Export failed: ", "pdf.js 没起来": "PDF engine didn't start",
+    "出图失败了：": "Export failed: ", "出图失败": "Export failed", "没有内容": "Nothing to export",
+    "样式内容异常": "Styles failed to load", "pdf.js 没起来": "PDF engine didn't start",
     "pdf.min.js 下载失败": "Couldn't download pdf.min.js",
     "这份 PDF 结构特殊，浏览器没法只读需要的那几页": "This PDF is unusual — the browser can't read only the pages you picked",
     "文件读不出来": "Couldn't read the file",
@@ -483,6 +486,24 @@
       "Correct ones won't come back; ones you miss wait in the queue.",
     "做对了": "Got it", "又错": "Missed", "这里还空着": "Nothing here yet",
     "道错题": "mistakes", "本周动过": "this week", "类错因": "cause types",
+    "有个配置文件没加载下来（网络抖动），刷新一下就好。":
+      "One config file didn't load (network hiccup) — refresh and it'll be fine.",
+    "本机存储写不进去了，刚改的内容可能没保存。 先到设置里「备份到文件」，再删掉几道旧的。":
+      "Local storage is full — your latest change may not be saved. Back up to file in Settings, then delete a few old cards.",
+    "图没读出来，换一张截图再试": "Couldn't read the image — try another screenshot",
+    "橡皮擦：划哪儿擦哪儿": "Eraser: rub where you want to erase",
+    "回到笔": "Back to pen",
+    "这个浏览器不支持解压，换 Chrome/Edge 再试": "This browser can't unpack files — try Chrome/Edge",
+    "这个 .ntb 里没找到 PDF": "No PDF found inside this .ntb",
+    "没认出选项或答案，再粘一次？": "Couldn't find choices or an answer — paste again?",
+    "这些都加过了。": "All of those were already added.",
+    "至少留一套。": "Keep at least one paper.",
+    "这一项已经有了。": "That item already exists.",
+    "加卷子，名字写全（比如「2026年5月 美国A卷」）。 一次加很多也行：一行一个，或者用逗号隔开。":
+      "Name the paper in full (e.g. “May 2026 · US Form A”). Add several at once if you like: one per line, or separated by commas.",
+    "重置缩放": "Reset zoom", "稍后": "Later", "最近一份": "latest",
+    "内容不是一份笔记": "This isn't a Cuoti note backup",
+    "撤回加卡": "Before undo add", "清空前": "Before clear", "恢复前": "Before restore",
   });
   Object.assign(ATTR, {
     "恢复 100%": "Reset to 100%", "缩小": "Zoom out", "放大": "Zoom in",
@@ -626,7 +647,9 @@
     if ((m = /^全部\s*(\d+)\s*道\s*→$/.exec(s))) return "All " + m[1] + " items →";
     if ((m = /^(\d+)\s*条$/.exec(s))) return plural(+m[1], "item", "items");
     if ((m = /^(\d+)\s*次$/.exec(s))) return plural(+m[1], "time", "times");
+    if ((m = /^(\d{1,2})\s*月\s*(\d{1,2})\s*日\s+(\d{1,2}:\d{2})$/.exec(s))) { var _mt = +m[1] - 1; if (_mt >= 0 && _mt < 12) return MON[_mt] + " " + +m[2] + ", " + m[3]; }
     if ((m = /^(\d+)\s*月\s*(\d+)\s*日$/.exec(s))) { var _mi = +m[1] - 1; if (_mi >= 0 && _mi < 12) return MON[_mi] + " " + +m[2]; }
+    if ((m = /^上一步：(.+?)（点撤回就能还原）$/.exec(s))) return "Previous step: " + actionText(m[1]) + " (tap Undo to restore)";
     if ((m = /^(\d+)\s*项残留$/.exec(s))) return m[1] + " leftovers";
     if ((m = /^找到\s*(\d+)\s*项设置$/.exec(s))) return m[1] + " settings found";
     if ((m = /^有\s*(\d+)\s*道该重做了$/.exec(s))) return m[1] + " due for review";
@@ -643,12 +666,16 @@
       return _fn + (_more > 0 ? " + " + _more + (_more === 1 ? " more file" : " more files") : "") + " · PNG";
     }
     if ((m = /^出图失败了：(.+)$/.exec(s))) {
-      var _em = translate(norm(m[1])) || m[1];
-      return "Couldn't create the image: " + _em;
+      var _em = norm(m[1]).replace(/\s*刷新一下页面再试，或者改用「PDF」导出。$/, "");
+      var _eh = norm(m[1]).indexOf("刷新一下页面再试") >= 0;
+      var _et = translate(norm(_em)) || _em;
+      return "Couldn't create the image: " + _et + (_eh ? ". Refresh and try again, or export as PDF." : "");
     }
     if ((m = /^PDF 没生成出来：(.+)$/.exec(s))) {
-      var _pm = translate(norm(m[1])) || m[1];
-      return "Couldn't create the PDF: " + _pm;
+      var _pm = norm(m[1]).replace(/\s*刷新一下页面再试，或者先用「单张图片」。$/, "");
+      var _ph = norm(m[1]).indexOf("刷新一下页面再试") >= 0;
+      var _pt = translate(norm(_pm)) || _pm;
+      return "Couldn't create the PDF: " + _pt + (_ph ? ". Refresh and try again, or try Single image first." : "");
     }
     if ((m = /^备份已下载：(.+)$/.exec(s))) return "Backup downloaded: " + enFileName(m[1]);
     if ((m = /^备份已下载，但有\s*(\d+)\s*道题的正文没读出来，那几道在文件里是空的。刷新一次页面再备份，别拿这份去换设备。$/.exec(s)))
@@ -706,6 +733,9 @@
       var t = norm(p), q = null, m;
       if (t === "手动保存") q = "Manual save";
       else if (t === "自动保存") q = "Auto-save";
+      else if (t === "撤回加卡") q = "Before undo add";
+      else if (t === "清空前") q = "Before clear";
+      else if (t === "恢复前") q = "Before restore";
       else if (t === "保存") q = "Saved";
       else if (t === "空白") q = "blank";
       else if ((m = /^(\d+)\s*张空白$/.exec(t))) q = m[1] + " blank";
@@ -803,6 +833,23 @@
     return out;
   }
 
+  /* 撤回/重做按钮 tooltip 与 #undoTip 里的动作名（内部固定模板，不是用户正文） */
+  function actionText(raw) {
+    var s = norm(raw), m;
+    if (!s) return s;
+    var t = translate(s);
+    if (t != null) return t;
+    if ((m = /^删掉「(.+?)」$/.exec(s))) return "Delete “" + (m[1] === "未命名" ? "Untitled" : m[1]) + "”";
+    if ((m = /^加了\s*(\d+)\s*张空题$/.exec(s))) return "Added " + plural(+m[1], "blank card", "blank cards");
+    if ((m = /^再加\s*(\d+)\s*张$/.exec(s))) return "Add " + plural(+m[1], "more page", "more pages");
+    if (s === "清空这道题") return "Clear this card";
+    if (s === "再清空一次") return "Clear again";
+    if (s === "再换回去") return "Restore again";
+    if (s === "重做") return "Redo";
+    if ((m = /^恢复到\s*(.+)$/.exec(s))) return "Restore to " + (translate(norm(m[1])) || m[1]);
+    return s;
+  }
+
   function askText(s) {
     var m;
     if ((m = /^删掉「(.+?)」？\s*会先进回收站，10 天内都能找回。$/.exec(s)))
@@ -849,6 +896,11 @@
     if ((m = /^「(.+?)」下面的第一项叫什么？$/.exec(s)))
       return "What's the first item under “" + m[1] + "”?";
     if (s === "有张图读不出来，换一张试试") return "Couldn't read that image — try another one";
+    if ((m = /^这个 \.ntb 没拆开：(.+)$/.exec(s))) return "Couldn't unpack this .ntb: " + (translate(norm(m[1])) || m[1]);
+    if ((m = /^这一格最多贴\s*(\d+)\s*张图$/.exec(s))) return "This slot holds up to " + m[1] + " images";
+    if ((m = /^往「(.+?)」里加一项，写错因：$/.exec(s))) return "Add an item under “" + m[1] + "” — what went wrong?";
+    if ((m = /^这个 PDF 没读出来：(.+?)\s*可以改小页码范围再试，或者先用截图导。$/.exec(s)))
+      return "Couldn't read this PDF: " + (translate(norm(m[1])) || m[1]).replace(/[.。!！?？\s]+$/, "") + ". Try a smaller page range, or use screenshots first.";
     var d = translate(s);
     return d;
   }
@@ -877,7 +929,9 @@
     if ((m = /^已放回\s*(.+)$/.exec(s))) return "Restored " + m[1];
     if ((m = /^删掉了\s*(\d+)\s*个$/.exec(s))) return "Deleted " + plural(+m[1], "item", "items");
     if ((m = /^删掉了\s*(.+)$/.exec(s))) return "Deleted " + m[1];
-    if ((m = /^撤回：\s*(.+)$/.exec(s))) return "Undo: " + m[1];
+    if ((m = /^撤回：\s*(.+)$/.exec(s))) return "Undo: " + actionText(m[1]);
+    if ((m = /^这个文件读不出来：(.+?)。换一个 \.ntb 备份试试。$/.exec(s)))
+      return "Couldn't read this file: " + (translate(norm(m[1])) || m[1]) + ". Try another .ntb backup.";
     if ((m = /^清掉了\s*(\d+)\s*处标记$/.exec(s))) return "Cleared " + m[1] + " ticks";
     if ((m = /^图片已生成\s*·\s*(\d+)\s*张$/.exec(s))) return "Image ready · " + plural(+m[1], "image", "images");
     if ((m = /^图片已生成\s*·\s*(.+)$/.exec(s))) return "Image ready · " + (translate(norm(m[1])) || m[1]);
@@ -885,24 +939,53 @@
     if ((m = /^其余\s*(\d+)\s*页都改成这份题源了$/.exec(s))) return "Other " + m[1] + " pages switched to this source";
     if ((m = /^有\s*(\d+)\s*项残留$/.exec(s))) return m[1] + " leftovers";
     if ((m = /^(\d+)\s*张图都复制好了$/.exec(s))) return m[1] + " images copied";
-    if ((m = /^这个 PDF 没读出来：(.+)$/.exec(s))) return "Couldn't read this PDF: " + m[1];
-    if ((m = /^已找回「(.+?)」$/.exec(s))) return "Restored “" + m[1] + "”";
+    if ((m = /^这个 PDF 没读出来：(.+?)\s*可以改小页码范围再试，或者先用截图导。$/.exec(s)))
+      return "Couldn't read this PDF: " + (translate(norm(m[1])) || m[1]).replace(/[.。!！?？\s]+$/, "") + ". Try a smaller page range, or use screenshots first.";
+    if ((m = /^这个 PDF 没读出来：(.+)$/.exec(s))) return "Couldn't read this PDF: " + (translate(norm(m[1])) || m[1]);
+    if ((m = /^已找回「(.+?)」$/.exec(s))) return "Restored “" + (m[1] === "未命名" ? "Untitled" : m[1]) + "”";
     if ((m = /^已移到「(.+?)」$/.exec(s))) return "Moved to “" + m[1] + "”";
-    if ((m = /^图放进「(.+?)」$/.exec(s))) return "Image added to “" + m[1] + "”";
-    if ((m = /^已恢复到\s*(.+)$/.exec(s))) return "Restored to " + m[1];
-    if ((m = /^已撤回，删掉刚加的\s*(.+)$/.exec(s))) return "Undone — removed “" + m[1] + "”";
-    if ((m = /^已重做：又加了\s*(.+)$/.exec(s))) return "Redone — added “" + m[1] + "” again";
+    if ((m = /^图放进「(原题|空题)」格了 · 多余的点图右下角「裁」切掉$/.exec(s)))
+      return "Image added to “" + (m[1] === "原题" ? "Original" : "Blank") + "” · tap the image and Crop to trim extras";
+    if ((m = /^图放进「(.+?)」$/.exec(s))) return "Image added to “" + (m[1] === "原题" ? "Original" : m[1] === "空题" ? "Blank" : m[1]) + "”";
+    if ((m = /^已恢复到\s*(.+?)\s+(\d{1,2}:\d{2})$/.exec(s)))
+      return "Restored to " + (translate(norm(m[1])) || m[1]) + ", " + m[2];
+    if ((m = /^已恢复到\s*(.+)$/.exec(s))) return "Restored to " + (translate(norm(m[1])) || m[1]);
+    if ((m = /^已撤回，删掉刚加的\s*(.+)$/.exec(s))) return "Undone — removed " + (translate(norm(m[1])) || m[1]);
+    if ((m = /^已重做：又加了\s*(.+)$/.exec(s))) return "Redone — added " + (translate(norm(m[1])) || m[1]) + " again";
     if ((m = /^已重做：又删掉一次$/.exec(s))) return "Redone — deleted again";
+    if ((m = /^已撤回，题目回来了$/.exec(s))) return "Undone — the card is back";
+    if ((m = /^已撤回，内容回来了$/.exec(s))) return "Undone — your content is back";
+    if ((m = /^明天还在队里$/.exec(s))) return "Still in the queue tomorrow";
+    if ((m = /^清掉了\s*(\d+)\s*道空错题（没写东西的不进回收站）$/.exec(s)))
+      return "Cleared " + plural(+m[1], "empty card", "empty cards") + " (empty cards don't go to Trash)";
+    if ((m = /^加了\s*(\d+)\s*套，(\d+)\s*套本来就有$/.exec(s)))
+      return "Added " + plural(+m[1], "paper", "papers") + " · " + m[2] + " already existed";
+    if ((m = /^已经\s*(\d+)\s*张了，加不动了$/.exec(s))) return "Already at " + m[1] + " pages — can't add more";
+    if ((m = /^最多\s*(\d+)\s*张，这次加\s*(\d+)\s*张$/.exec(s))) return "Up to " + m[1] + " pages — adding " + m[2] + " this time";
     if ((m = /^最多\s*(\d+)\s*张，先删几张$/.exec(s))) return "Up to " + m[1] + " pages — remove some first";
     if ((m = /^最多\s*(\d+)\s*张，多的没加$/.exec(s))) return "Up to " + m[1] + " pages — extras were skipped";
+    if ((m = /^清理完成，释放约\s*(.+?)（(\d+)\s*项残留）$/.exec(s)))
+      return "Cleanup done — freed about " + m[1] + " (" + plural(+m[2], "leftover", "leftovers") + ")";
     if ((m = /^清理完成，释放约\s*(.+)$/.exec(s))) return "Cleanup done — freed about " + m[1];
-    if ((m = /^默认笔改成\s*(.+)$/.exec(s))) return "Default pen set to " + m[1];
-    if ((m = /^默认颜色换成\s*(.+)$/.exec(s))) return "Default color set to " + m[1];
+    if ((m = /^默认笔改成\s*(.+)$/.exec(s))) {
+      var pn = norm(m[1]);
+      return "Default pen set to " + (translate(pn) || trAttr(pn) || pn);
+    }
+    if ((m = /^默认颜色换成\s*(.+)$/.exec(s))) {
+      var cl = norm(m[1]);
+      if (HAN.test(cl)) cl = ({ "黑": "Black", "蓝": "Blue", "红": "Red" })[cl] || translate(cl) || trAttr(cl + "笔") || cl;
+      cl = cl.replace(/\s*pen$/i, "");
+      return "Default color set to " + cl;
+    }
     if ((m = /^PDF 已保存：(.+)$/.exec(s))) return "PDF saved: " + enFileName(m[1]);
-    if ((m = /^长图已保存：(.+)$/.exec(s))) return "Long image saved: " + m[1];
+    if ((m = /^长图已保存：(.+)$/.exec(s))) return "Long image saved: " + enFileName(m[1]);
     if ((m = /^加了\s*(.+)$/.exec(s))) return "Added " + m[1];
     if ((m = /^正在放第\s*(\d+)\s*张…$/.exec(s))) return "Placing page " + m[1] + "…";
     if ((m = /^正在读第\s*(\d+)\s*页…$/.exec(s))) return "Reading page " + m[1] + "…";
+    if ((m = /^正在读第\s*(\d+)\s*\/\s*(\d+)\s*页（共\s*(\d+)\s*页）$/.exec(s)))
+      return "Reading page " + m[1] + " of " + m[2] + " (file has " + m[3] + " pages)";
+    if ((m = /^文字和\s*(\d+)\s*张图都复制好了$/.exec(s)))
+      return "Text and " + plural(+m[1], "image", "images") + " copied";
     return translate(s);
   }
 
@@ -1060,13 +1143,29 @@
       return "“" + m[1] + "” layout: Alt+↑/↓ to move, Alt+Shift+↑/↓ to resize";
     if ((m = /^打开 (.+)$/.exec(s))) return "Open " + m[1];
     if ((m = /^选择「(.+)」$/.exec(s))) return "Select “" + m[1] + "”";
+    if ((m = /^第\s*(\d+)\s*题：为什么错（看到什么、漏了什么）$/.exec(s)))
+      return "Q" + m[1] + ": why did it go wrong? (what did you miss?)";
+    if ((m = /^选择(题目|年数|月份|单元|卷型|题型|难度|题源)$/.exec(s))) {
+      var sl = { "题目": "question", "年数": "year", "月份": "month", "单元": "unit", "卷型": "form", "题型": "skill", "难度": "difficulty", "题源": "source" };
+      return "Select " + sl[m[1]];
+    }
+    if ((m = /^撤回：(.+)$/.exec(s))) return "Undo: " + actionText(m[1]);
+    if ((m = /^重做：(.+)$/.exec(s))) return "Redo: " + actionText(m[1]);
     if ((m = /^重置缩放，当前\s*(\d+)%$/.exec(s))) return "Reset zoom, currently " + m[1] + "%";
     if ((m = /^恢复到这个时间点：(.+)$/.exec(s))) {
       var rest = m[1];
-      rest = rest.replace(/刚刚/g, "Just now").replace(/手动保存/g, "Manual save").replace(/自动保存/g, "Auto-save")
-        .replace(/保存/g, "Saved").replace(/空白/g, "blank")
-        .replace(/(\d+)\s*张空白/g, "$1 blank")
-        .replace(/(\d+)\s*张/g, function (_, n) { return +n === 1 ? "1 page" : n + " pages"; });
+      rest = rest.replace(/(\d{1,2})\s*月\s*(\d{1,2})\s*日\s+(\d{1,2}:\d{2})/g, function (_, mo, da, tm) {
+          var mi = +mo - 1; return (mi >= 0 && mi < 12 ? MON[mi] : mo) + " " + +da + ", " + tm;
+        })
+        .replace(/(\d{1,2})\s*月\s*(\d{1,2})\s*日/g, function (_, mo, da) {
+          var mi = +mo - 1; return (mi >= 0 && mi < 12 ? MON[mi] : mo) + " " + +da;
+        })
+        .replace(/刚刚/g, "Just now").replace(/手动保存/g, "Manual save").replace(/自动保存/g, "Auto-save")
+        .replace(/撤回加卡/g, "Before undo add").replace(/清空前/g, "Before clear").replace(/恢复前/g, "Before restore")
+        .replace(/最近一份/g, "latest")
+        .replace(/(\d+)\s*张空白/g, function (_, n) { return +n === 1 ? "1 blank page" : n + " blank pages"; })
+        .replace(/(\d+)\s*张/g, function (_, n) { return +n === 1 ? "1 page" : n + " pages"; })
+        .replace(/保存/g, "Saved").replace(/空白/g, "blank");
       return "Restore to this point: " + rest;
     }
     var d = dynamic(s);
