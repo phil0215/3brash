@@ -97,6 +97,11 @@ html = html.replace('href="print.css', 'href="assets/print.min.css')
 for _n in ("points", "form", "read"):
     html = html.replace('src="config.%s.js' % _n, 'src="assets/config.%s.min.js' % _n)
 
+# 资源一律走站点绝对路径：路由把 /cuoti/math/ 改成 /cuoti/math 后，相对 ../assets 会解析到域名根，刷新或重试样式就丢
+_SITE_PATH = "/" + BASE.split("/", 3)[3] + "/"
+html = html.replace('href="assets/', 'href="' + _SITE_PATH + 'assets/')
+html = html.replace('src="assets/', 'src="' + _SITE_PATH + 'assets/')
+
 # ?v= 以前是手写在模板里的（CSS 一份、JS 一份，各自冻结在某个版本），
 # 升版只改 BUILD 不改它 → 老访客从浏览器缓存里拿旧 CSS / 旧 app.min.js，
 # 看起来就像"改了没生效"。这里统一拿 BUILD 覆盖，以后只改一处。
@@ -107,8 +112,8 @@ else:
     raise SystemExit("01-head.html 里找不到 var BUILD")
 
 def fix(h, page):
-    h = h.replace('href="assets/', 'href="../assets/')
-    h = h.replace('src="assets/', 'src="../assets/')
+    h = h.replace('href="assets/', 'href="/%s/assets/' % BASE.split("/", 3)[3])
+    h = h.replace('src="assets/', 'src="/%s/assets/' % BASE.split("/", 3)[3])
     # 子页面在 /cuoti/home/ 下面，清单文件要往上跳一级才找得到
     site_path = "/" + BASE.split("/", 3)[3] + "/"
     h = h.replace('href="manifest.webmanifest"', 'href="%smanifest.webmanifest"' % site_path)
