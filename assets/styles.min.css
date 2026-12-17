@@ -1756,7 +1756,7 @@ html body.mode-read #stage #pages .sheet .c-sol:not(.mode-text) .pane-image .slo
 }
 
 /* 第270轮 #204：桌面左右并排解法格又高又窄（171×490），右侧竖排工具条吃掉 50px 宽度，
-   竖图/方图/横图都被挤窄。把工具条改为在格子顶部横排，只让出 44px 顶带，图片拿走整格宽度，
+   竖图/方图/横图都被挤窄。把工具条改为在格子顶部横排，只让出 52px 顶带并留 6px 间距，图片拿走整格宽度，
    所有比例都按 contain 在固定边界里放到最大，也不被按钮盖住。 */
 @media screen and (min-width:821px){
   html body:not(.mode-read) #stage #pages .sheet .c-sol .c-b.sol-duo:not(.dir-col) .sol-pane .slot.has:not(.multi) > .slot-acts{
@@ -1768,7 +1768,7 @@ html body.mode-read #stage #pages .sheet .c-sol:not(.mode-text) .pane-image .slo
     border-radius:11px!important;
   }
   html body:not(.mode-read) #stage #pages .sheet .c-sol .c-b.sol-duo:not(.dir-col) .sol-pane .slot.has:not(.multi) > .thumbs{
-    padding:46px 4px 4px!important;
+    padding:52px 4px 4px!important;
     box-sizing:border-box!important;
   }
 }
