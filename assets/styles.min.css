@@ -1614,3 +1614,9 @@ html[data-theme="dark"] body.scrolled #stage > .rail .bar{background:rgba(24,21,
  .sol-pane .pane-seg .seg{gap:4px!important}
  .sol-pane .pane-seg .seg button,.sol-pane .pane-seg .seg-ink{min-width:40px!important;min-height:40px!important}
 }
+/* 第267轮：英文手机端题目信息栏「Real test」被窄下拉框截断 */
+@media screen and (max-width:560px){
+ html[lang="en"] #stage .doc-head .doc-f{gap:2px!important}
+ html[lang="en"] #stage .doc-head .doc-f .doc-k{font-size:10px!important}
+ html[lang="en"] #stage .doc-head .doc-f select,html[lang="en"] #stage .doc-head .doc-f input{font-size:11px!important;padding-left:3px!important;padding-right:10px!important}
+}

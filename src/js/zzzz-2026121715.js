@@ -1262,7 +1262,11 @@
     var npl = document.querySelector("#newPanel .pp-row:first-child > span");
     if (npl && norm(npl.textContent) === "Question") npl.textContent = "Type";
     var lookBtn = document.querySelector('#rail .rail-fn[data-railfn="look"] .rf-t');
-    if (lookBtn && norm(lookBtn.textContent) === "Tools") lookBtn.textContent = "Look";
+    /* 手机上四颗按钮只剩第一颗，它是整个功能面板入口，英文应该叫 Tools；桌面才叫 Look */
+    var railFnsVisible = 0;
+    var railFnsAll = document.querySelectorAll("#rail .rail-fn:not(.rail-fn-std)");
+    for (var rfi = 0; rfi < railFnsAll.length; rfi++) if (railFnsAll[rfi].getBoundingClientRect().width > 0) railFnsVisible++;
+    if (lookBtn && norm(lookBtn.textContent) === "Tools" && railFnsVisible > 1) lookBtn.textContent = "Look";
     var sbtn = document.getElementById("stdBtn");
     if (sbtn && norm(sbtn.textContent) === "Standards") sbtn.textContent = "Rules";
     var cexp = document.getElementById("causeExpand");

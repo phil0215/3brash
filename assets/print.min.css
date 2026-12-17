@@ -41,3 +41,7 @@
 .doc .sol-cell .imgs.multi:not(.pens) img{max-height:58mm!important}
 .doc .sol-stack .imgs:not(.pens){display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:center!important;gap:2mm!important;position:static!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:hidden!important;padding:1mm 0!important}
 .doc .sol-stack .imgs:not(.pens) img{display:block!important;flex:1 1 0!important;min-width:0!important;min-height:0!important;width:100%!important;height:auto!important;max-width:100%!important;max-height:58mm!important;object-fit:contain!important;object-position:center!important}
+
+/* 第267轮阅读右栏文字不再横着冲出卡片：flex 子项允许收缩、强制换行并吃满卡片宽度 */
+.doc .col.right .c>.c-b{min-width:0!important;max-width:100%!important}
+.doc .col.right .c-cod .val-box,.doc .col.right .c-improve .val-box,.doc .col.right .c-trans .val-box,.doc .col.right .c-right .val-box,.doc .col.right .c-wrongopt .val-box,.doc .col.right .c-vocab .val-box{flex:1 1 auto!important;min-width:0!important;width:100%!important;max-width:100%!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:break-word!important}
