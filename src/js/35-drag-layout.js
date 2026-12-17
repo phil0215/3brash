@@ -141,6 +141,8 @@
   document.addEventListener("paste", function (e) {
     var t = e.target;
     if (t.classList && t.classList.contains("mf")) return;
+    var tag = String((t && t.tagName) || "").toLowerCase();
+    if (tag === "input" || tag === "textarea" || tag === "select" || t.isContentEditable) return;
     var items = (e.clipboardData && e.clipboardData.items) || [];
     var files = [];
     for (var i = 0; i < items.length; i++) {
@@ -154,17 +156,27 @@
 
     if (importPanel && !importPanel.hidden) { importFiles(files); return; }
 
-    var target = activeSlot;
-    if (!target) {
-      var first = document.querySelector(".slot");
-      if (!first) return;
-      target = first.getAttribute("data-slot");
+    /* 只在明确点过的空白槽位上粘贴；绝不退回“整本第一格”去乱塞 */
+    if (activeSlot && slotHasImage(activeSlot)) {
+      toast("这一格已经有图了，要换图先点 × 删掉原来的");
+      return;
     }
-    addFiles(target, files);
+    var target = slotPasteReady();
+    if (!target) {
+      toast(document.body.classList.contains("at-home") ? "先打开一道题，点一下空白图框再粘贴" : "先点一下空白图框，再粘贴图片");
+      return;
+    }
+    addFiles(target, [files[0]]);
   });
 
   fileInput.addEventListener("change", function () {
-    addFiles(pendingSlot, fileInput.files);
+    var target = pendingSlot;
+    pendingSlot = null;
+    addFiles(target, fileInput.files);
+    fileInput.value = "";
+  });
+  fileInput.addEventListener("cancel", function () {
+    pendingSlot = null;
     fileInput.value = "";
   });
 

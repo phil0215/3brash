@@ -52,8 +52,8 @@ const FORM = {
   // 解法里两种方式的按钮文字
   solutionModes: { text: "打字", image: "贴图" },
 
-  // 每格最多几张图
-  maxImages: 3
+  // 每格只放 1 张图，避免多张图串题/混进同一格
+  maxImages: 1
 };
 
 /* 把错因库摊平成一张值列表，统计、校验都用它 */

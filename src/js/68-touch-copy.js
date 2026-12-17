@@ -9,7 +9,7 @@
   var touch = window.matchMedia && window.matchMedia("(hover:none) and (pointer:coarse)").matches;
   if (!touch) return;
 
-  var SLOT_TIP = "点一下选图，或长按粘贴 · 最多3张";
+  var SLOT_TIP = "点一下选图，或长按粘贴";
 
   if (typeof FORM !== "undefined" && FORM && FORM.hints) {
     try {

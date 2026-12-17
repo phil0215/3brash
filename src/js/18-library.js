@@ -215,19 +215,32 @@
     _saveT = setTimeout(writeLib, 550);
   }
 
-  /* 当前这一道的正文：只写它自己 */
+  /* 真正把某一道正文写进 IndexedDB；索引摘要和首页缩略图顺带更新 */
+  function writeItemEntry(e) {
+    if (!e || !e.data) return;
+    e.peek = window.CUOTI_PEEK ? window.CUOTI_PEEK(e.data) : e.peek;
+    e.tag = typeof libHead === "function" ? libHead(e.data) : e.tag;
+    kvSet(itemKey(e.id), e.data).catch(function () {});
+    if (window.CUOTI_THUMB) try { window.CUOTI_THUMB(e, saveLib); } catch (_e) {}
+  }
+
+  /* 当前这一道的正文：只写它自己。
+     换题时如果上一道还在 420ms 防抖里，先把上一道写掉再挂新 id；
+     以前直接覆盖 _itId，上一道刚贴的图/刚打的字没进 IndexedDB 就没了 */
   function queueItem(id) {
+    if (_itT && _itId !== id) {
+      clearTimeout(_itT);
+      _itT = null;
+      var prev = _itId ? entryOf(_itId) : null;
+      if (prev && prev.data) writeItemEntry(prev);
+    }
     _itId = id;
     if (_itT) return;
     _itT = setTimeout(function () {
       _itT = null;
       var e = entryOf(_itId);
       if (!e || !e.data) return;
-      e.peek = window.CUOTI_PEEK ? window.CUOTI_PEEK(e.data) : e.peek;
-      e.tag = typeof libHead === "function" ? libHead(e.data) : e.tag;
-      kvSet(itemKey(e.id), e.data).catch(function () {});
-      /* 顺手补一张列表缩略图（异步，不挡保存） */
-      if (window.CUOTI_THUMB) try { window.CUOTI_THUMB(e, saveLib); } catch (_e) {}
+      writeItemEntry(e);
       /* 索引里那句摘要也得跟着更新，不然首页永远显示上一次的样子 */
       saveLib();
     }, 420);
@@ -236,12 +249,7 @@
   function flushItem() {
     if (_itT) { clearTimeout(_itT); _itT = null; }
     var e = _itId ? entryOf(_itId) : null;
-    if (e && e.data) {
-      e.peek = window.CUOTI_PEEK ? window.CUOTI_PEEK(e.data) : e.peek;
-      e.tag = typeof libHead === "function" ? libHead(e.data) : e.tag;
-      kvSet(itemKey(e.id), e.data).catch(function () {});
-      if (window.CUOTI_THUMB) try { window.CUOTI_THUMB(e, saveLib); } catch (_e) {}
-    }
+    if (e && e.data) writeItemEntry(e);
   }
 
   function flushLib() {

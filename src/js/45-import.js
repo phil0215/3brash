@@ -886,16 +886,13 @@
       return u;
     }
 
-    /* 原题 / 草稿这一格：先放从 PDF 里扣出来的干净题图，再放页面上那块带手写的。
-       这样第一张就是"题目本身"，翻第二张才是自己写的 */
+    /* 原题 / 草稿这一格只放 1 张：干净题图优先，没有再放页面裁下来的。
+       空题那一格会单独放干净题图，这里不再往同一格塞第二张 */
     function putBoard(slot, key) {
-      var clean = cleanImg;
       var crop = zoneUrl(key);
-      var list = [];
-      if (clean) list.push(clean);
-      if (crop && crop !== clean) list.push(crop);
-      if (!list.length) return false;
-      c.images[slot] = list;
+      var one = cleanImg || crop;
+      if (!one) return false;
+      c.images[slot] = [one];
       used++;
       return true;
     }

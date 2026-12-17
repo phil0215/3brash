@@ -171,9 +171,22 @@
     syncUrl();
     updateCzCount();
     snapNow(e.id, "保存");
+    dirty = false;
+  }
+
+  /* 切题/回首页前把 400ms 防抖里的当前题写掉，并立刻把正文/索引落盘。
+     不然刚贴的图还在计时器里，换题后计时器写的是新题，旧题图片就丢了 */
+  function flushCurrentSave() {
+    var hadPending = !!saveTimer || !!dirty;
+    try { clearTimeout(saveTimer); } catch (e) {}
+    saveTimer = null;
+    if (state && hadPending) { try { persist(); } catch (e1) {} }
+    try { flushItem(); } catch (e2) {}
+    try { flushLib(); } catch (e3) {}
   }
 
   function newEntry(m, silent) {
+    flushCurrentSave();
     if (m !== "read") m = "math";
     MODE = m;
     try { localStorage.setItem(MODE_STORE, m); } catch (e) {}
@@ -196,6 +209,7 @@
   function openEntry(id, silent) {
     var e = entryOf(id);
     if (!e) return;
+    flushCurrentSave();
     MODE = e.mode === "read" ? "read" : "math";
     try { localStorage.setItem(MODE_STORE, MODE); } catch (ev) {}
     memStates = { math: null, read: null };

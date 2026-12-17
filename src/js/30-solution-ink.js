@@ -277,6 +277,8 @@
 
   function renderAll() {
     if (!state || !pages) return;   /* 还没取到数据（刚刷新那一下）就先别画，免得空指针 */
+    activeSlot = null;              /* 重画后旧槽位可能已换题，粘贴目标必须重新点 */
+    pendingSlot = null;
     state.cards = state.cards || [];
     pages.innerHTML = state.cards.map(function (c, i) {
       return MODE === "read" ? sheetHTMLRead(c, i) : sheetHTML(c, i);

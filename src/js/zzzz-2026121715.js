@@ -52,11 +52,16 @@
     "标红 / 圈画": "Marked / circled", "干净题": "Clean copy", "留着重做的那份": "For a retry",
     "改进方法": "How to improve", "考点翻译": "Topic in plain words",
     "正确选项": "Correct choice", "错误选项": "Wrong choices", "生词": "Vocabulary",
+    "上传原题 + 选项的截图（带 Question ID 那一块）": "Upload the question + choices screenshot (with the Question ID)",
+    "上传没做过、没标记的干净一份，隔几天重做用": "Upload a clean, unmarked copy for a later retry",
+    "点击上传 / 拖进来 / Ctrl+V 粘贴": "Upload, drop, or Ctrl+V",
+    "贴标红 / 圈画的解析图，也可以直接打字": "Paste your marked / circled explanation, or type",
     "上传原题 + 选项的截图（带 Question ID 那一块）· 最多 3 张":
       "Upload the question + choices screenshot (with the Question ID) · up to 3",
     "上传没做过、没标记的干净一份，隔几天重做用 · 最多 3 张":
       "Upload a clean, unmarked copy for a later retry · up to 3",
     "打字": "Type", "贴图": "Image", "白纸": "Blank paper", "草稿纸": "Scratch",
+    "点一下选图，或长按粘贴": "Tap to pick, or long-press to paste",
     "点一下选图，或长按粘贴 · 最多 3 张": "Tap to pick, or long-press to paste · up to 3",
     "点一下选图，或长按粘贴 · 最多3张": "Tap to pick, or long-press to paste · up to 3",
     "点击上传 / 拖进来 / Ctrl+V 粘贴 · 这格最多 3 张": "Upload, drop, or Ctrl+V · up to 3",
@@ -897,6 +902,10 @@
     if ((m = /^「(.+?)」下面的第一项叫什么？$/.exec(s)))
       return "What's the first item under “" + m[1] + "”?";
     if (s === "有张图读不出来，换一张试试") return "Couldn't read that image — try another one";
+    if (s === "这一格已经有图了，要换图先点 × 删掉原来的") return "This slot already has an image — tap × to remove it first";
+    if (s === "一次只能贴一张图，已放第一张") return "One image per slot — added the first one";
+    if (s === "先点一下空白图框，再粘贴图片") return "Tap an empty image slot first, then paste";
+    if (s === "先打开一道题，点一下空白图框再粘贴") return "Open a card, tap an empty image slot, then paste";
     if ((m = /^这个 \.ntb 没拆开：(.+)$/.exec(s))) return "Couldn't unpack this .ntb: " + (translate(norm(m[1])) || m[1]);
     if ((m = /^这一格最多贴\s*(\d+)\s*张图$/.exec(s))) return "This slot holds up to " + m[1] + " images";
     if ((m = /^往「(.+?)」里加一项，写错因：$/.exec(s))) return "Add an item under “" + m[1] + "” — what went wrong?";

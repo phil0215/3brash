@@ -60,6 +60,7 @@
   window.addEventListener("pageshow", function (e) { if (e.persisted) reconcile(); });
 
   function enterModeFresh(m) {
+    try { flushCurrentSave(); } catch (eF) {}
     hideMbar();
     openPanel(false);
     MODE = m;

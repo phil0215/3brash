@@ -35,7 +35,7 @@
   function goHome(silent) {
     /* 先把没落盘的改动写完再走：不写的话它会在 400ms 后自己蹦出来
        把地址栏改成 /math，人就卡在「地址 math、画面首页」那个状态里 */
-    try { clearTimeout(saveTimer); persist(); } catch (eH) {}
+    try { flushCurrentSave(); } catch (eH) {}
     hideMbar();
     closeAllOverlays();
     /* 首页不画图，分屏也一起收掉，不然 body 还锁着滚动 */

@@ -299,15 +299,6 @@
       return;
     }
 
-    var add = e.target.closest("[data-add]");
-    if (add && add.classList.contains("slot-plus")) {
-      e.stopPropagation();
-      pendingSlot = add.getAttribute("data-add");
-      activeSlot = pendingSlot;
-      fileInput.click();
-      return;
-    }
-
     var pen = e.target.closest("[data-pen]");
     if (pen) {
       e.stopPropagation();
@@ -329,10 +320,33 @@
 
     var slot = e.target.closest(".slot");
     if (slot && !slot.classList.contains("has")) {
-      pendingSlot = slot.getAttribute("data-slot");
-      activeSlot = pendingSlot;
+      var sk = slot.getAttribute("data-slot");
+      if (!sk || slotHasImage(sk)) return;
+      pendingSlot = sk;
+      activeSlot = sk;
       fileInput.click();
     }
+  });
+
+  /* 点任何不属于空白图框的地方（文字、标题、别的卡片、空白处）都清掉待贴图槽位，
+     否则过很久在别处 Ctrl+V，截图会悄悄塞进上一道题的格子里。
+     长按空白图框不触发 click，这里按下时就把它记成当前槽位，长按粘贴才认得准。 */
+  document.addEventListener("pointerdown", function (e) {
+    var t = e.target;
+    var s = t && t.closest ? t.closest(".slot") : null;
+    if (!s || s.classList.contains("has")) {
+      pendingSlot = null;
+      activeSlot = null;
+      return;
+    }
+    activeSlot = s.getAttribute("data-slot");
+    pendingSlot = activeSlot;
+  }, true);
+
+  pages.addEventListener("focusin", function (e) {
+    var t = e.target;
+    var s = t && t.closest ? t.closest(".slot") : null;
+    if (s && !s.classList.contains("has")) activeSlot = s.getAttribute("data-slot");
   });
 
   var KEY_RE = /(?:^|[^\w]|\d)(sqrt|cbrt|pi|theta|alpha|beta|delta|le|ge|ne|approx|times|div|pm|deg|infty|angle|perp|parallel)$/;

@@ -35,5 +35,5 @@ const READ = {
 
   solutionModes: { text: "打字", image: "贴图" },
 
-  maxImages: 3
+  maxImages: 1
 };

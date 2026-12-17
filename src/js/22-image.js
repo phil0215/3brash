@@ -36,40 +36,88 @@
     });
   }
 
+  /* 找到槽位节点（data-slot 里有冒号，走属性比对稳一点） */
+  function slotElOf(slotKey) {
+    if (!slotKey) return null;
+    var nodes = document.querySelectorAll(".slot[data-slot]");
+    for (var i = 0; i < nodes.length; i++) {
+      if (nodes[i].getAttribute("data-slot") === slotKey) return nodes[i];
+    }
+    return null;
+  }
+
+  function slotHasImage(slotKey) {
+    if (!slotKey) return false;
+    var p = String(slotKey).split(":");
+    var c = findCard(p[0]);
+    return !!(c && c.images && Array.isArray(c.images[p[1]]) && c.images[p[1]].length);
+  }
+
+  /* 粘贴图片只认「眼前刚点过的那个空格」；跨卡片、跨页面留下的旧槽位一律作废 */
+  function slotPasteReady() {
+    if (!activeSlot) return null;
+    var parts = String(activeSlot).split(":");
+    var card = findCard(parts[0]);
+    if (!card || !parts[1]) return null;
+    if (!card.images) card.images = {};
+    if (!Array.isArray(card.images[parts[1]])) card.images[parts[1]] = [];
+    if (card.images[parts[1]].length) return null;
+    var el = slotElOf(activeSlot);
+    if (!el || !el.getClientRects || !el.getClientRects().length) return null;
+    return activeSlot;
+  }
+
   function addFiles(slotKey, files) {
     if (!slotKey) return;
-    var parts = slotKey.split(":");
+    var parts = String(slotKey).split(":");
     var card = findCard(parts[0]);
     if (!card) return;
     var key = parts[1];
+    if (!key || imgKeys().indexOf(key) < 0) return;
+    if (!card.images) card.images = {};
+    if (!Array.isArray(card.images[key])) card.images[key] = [];
 
     var list = Array.prototype.slice.call(files || []).filter(function (f) {
-      return /^image\//.test(f.type);
+      return f && /^image\//.test(f.type || "");
     });
     if (!list.length) return;
 
-    var limit = FORM.maxImages || 3;
-    var room = limit - card.images[key].length;
-    if (room <= 0) { say("这一格最多贴 " + limit + " 张图"); return; }
-    list = list.slice(0, room);
+    /* 一格只放一张：多选或拖多张只取第一张，绝不把别的题的图堆进同一格 */
+    if (card.images[key].length) {
+      toast("这一格已经有图了，要换图先点 × 删掉原来的");
+      return;
+    }
+    if (list.length > 1) toast("一次只能贴一张图，已放第一张");
+    var file = list[0];
 
-    Promise.all(list.map(readFile)).then(function (urls) {
-      card.images[key] = card.images[key].concat(urls.filter(Boolean));
-      renderThumbs(slotKey);
+    readFile(file).then(function (url) {
+      var now = findCard(parts[0]);
+      if (!now || !url) return;
+      if (!now.images) now.images = {};
+      if (!Array.isArray(now.images[key])) now.images[key] = [];
+      /* 读图是异步的：期间要是这张卡已删除/槽里已有图，就不能再写进去 */
+      if (now.images[key].length) {
+        toast("这一格已经有图了，要换图先点 × 删掉原来的");
+        return;
+      }
+      now.images[key] = [url];
+      renderThumbs(parts[0] + ":" + key);
       save();
     }).catch(function () {
-      say("有张图读不出来，换一张试试");
+      toast("有张图读不出来，换一张试试");
     });
   }
 
   function removeImage(slotKey, i) {
-    var parts = slotKey.split(":");
+    var parts = String(slotKey).split(":");
     var card = findCard(parts[0]);
-    if (!card) return;
-    card.images[parts[1]].splice(i, 1);
-    if (!card.images[parts[1]].length && card.ink) {
+    if (!card || !card.images || !Array.isArray(card.images[parts[1]])) return;
+    var arr = card.images[parts[1]];
+    if (!(i >= 0 && i < arr.length)) return;
+    arr.splice(i, 1);
+    if (!arr.length && card.ink) {
       delete card.ink["i:" + slotKey];
-      var sl = document.querySelector('.slot[data-slot="' + slotKey + '"]');
+      var sl = slotElOf(slotKey);
       if (sl) {
         sl.classList.remove("pen");
         var pb = sl.querySelector(".slot-pen");
@@ -85,10 +133,10 @@
   function renderThumbs(slotKey, root) {
     var slot = (root || document).querySelector('[data-slot="' + slotKey + '"]');
     if (!slot) return;
-    var parts = slotKey.split(":");
+    var parts = String(slotKey).split(":");
     var card = findCard(parts[0]);
     if (!card) return;
-    var list = card.images[parts[1]] || [];
+    var list = (card.images && Array.isArray(card.images[parts[1]])) ? card.images[parts[1]] : [];
 
     slot.classList.toggle("has", list.length > 0);
     slot.classList.toggle("multi", list.length > 1);
@@ -99,14 +147,13 @@
       acts.className = "slot-acts";
       acts.setAttribute("role", "group");
       acts.setAttribute("aria-label", "图片操作");
-      var oldPlus = slot.querySelector(".slot-plus");
       var oldPen = slot.querySelector(".slot-pen");
-      if (oldPlus) acts.appendChild(oldPlus);
       if (oldPen) acts.appendChild(oldPen);
       slot.appendChild(acts);
     }
     /* 单图时裁切/删除挂进右上角统一工具栏；重绘前先清掉旧的，免得越叠越多 */
     Array.prototype.slice.call(acts.querySelectorAll(".thumb-crop,.thumb-del")).forEach(function (x) { x.remove(); });
+    Array.prototype.slice.call(slot.querySelectorAll(".slot-plus")).forEach(function (x) { x.remove(); });
 
     var box = slot.querySelector(".thumbs");
     if (!box) return;
@@ -163,8 +210,4 @@
       }
       box.appendChild(t);
     });
-
-    var limit = FORM.maxImages || 3;
-    var plus = slot.querySelector(".slot-plus");
-    if (plus) plus.hidden = !(list.length && list.length < limit);
   }
