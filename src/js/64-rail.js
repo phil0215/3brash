@@ -75,7 +75,7 @@
       if (!t) return;
       var phone = mq ? mq.matches : false;
       t.textContent = phone ? "功能" : "外观";
-      b.setAttribute("aria-label", phone ? "外观、排版、操作" : "外观");
+      b.removeAttribute("aria-label"); /* 可见文字即无障碍名称，窄屏「功能」/桌面「外观」永远一致 */
     }
     tune();
     if (mq) {

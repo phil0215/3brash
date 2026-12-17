@@ -42,11 +42,11 @@
 │   └── pdf.worker.min.js      PDF 解析的 worker
 │
 ├── src/                  源码，按职责拆成一个个小文件
-│   ├── js/      66 个，按文件名排序拼接
-│   ├── css/     87 个，同上
-│   ├── html/    5 个（head / home / editor / 中间 / tail）
+│   ├── js/      77 个（历史分片，供查阅；线上以 assets/ 为准）
+│   ├── css/     110 个，同上
+│   ├── html/    5 个（旧模板，已停止拼接）
 │   ├── config/  3 个（考点 / 表单 / 阅读）
-│   └── print/   3 个（数学卷 / 阅读卷 / 微调）
+│   └── print/   5 个（历史打印分片；线上补丁已并入 assets/print.min.css）
 │
 ├── tests/                自动检查
 │   ├── smoke.py     38 条主流程冒烟
@@ -78,26 +78,11 @@
 
 ## 改完怎么发
 
-```bash
-python3 build.py          # 拼源码 → site/
-python3 tests/csscheck.py # CSS 结构必须 0 处错误
-python3 tests/smoke.py    # 38 条
-```
+**旧构建脚本已冻结**：`src/` 分片和线上 `assets/` 已经分叉，直接跑 `python3 build.py` 会生成缺补丁的 `site/`，不要使用。线上发布直接维护根目录的 `assets/`、四个 `index.html` 和 `version.json`。
 
-改版本号要同步两处：`src/html/01-head.html` 里的 `var BUILD`，和根目录 `version.json` 的 `v`。`build.py` 会把所有 `?v=` 统一换成 BUILD，不用再手改模板。
+改版本号要同步两类位置：四个入口页（`index.html`、`home/index.html`、`math/index.html`、`reading/index.html`）里的 `?v=`，以及 `version.json` 的 `v`（`src/html/01-head.html` 的 `var BUILD` 也一并保持同步，避免以后参考时对不上）。
 
-然后推：
-
-```bash
-python3 push.py site/assets/*.js site/assets/*.css
-python3 push.py site/index.html:index.html \
-                site/home/index.html:home/index.html \
-                site/math/index.html:math/index.html \
-                site/reading/index.html:reading/index.html \
-                site/404.html:404.html site/version.json:version.json
-```
-
-先推 `assets/` 再推页面，避免中间那几秒页面指向还不存在的文件。
+发布顺序：先推 `assets/` 与 `version.json`，再推四个入口页，避免中间几秒页面指向还不存在的资源。线上核验 `version.json`、资源哈希和页面无 JS 报错后再结束。
 
 ---
 

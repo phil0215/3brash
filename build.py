@@ -7,6 +7,11 @@
 """
 import os, re, json, shutil, subprocess, sys
 
+# 2026-12-17：src 分片/旧模板与线上 assets 已长期分叉，线上页面和 bundle 都是直接维护的。
+# 旧构建会把缺补丁的 site/ 生成出来，误发布等于把最近几十轮修复全部回滚。默认冻结。
+if os.environ.get("CUOTI_LEGACY_BUILD") != "1":
+    raise SystemExit("build.py 已冻结：不要再跑旧构建。线上直接维护根目录 assets/、index.html、home/math/reading/index.html 与 version.json；确需历史构建请显式设置 CUOTI_LEGACY_BUILD=1。")
+
 SRC = os.path.dirname(os.path.abspath(__file__)) + "/"
 OUT = SRC + "site/"
 BUILD = SRC + "build/"

@@ -26,3 +26,18 @@
   min-height:48mm!important;
   overflow:visible!important;
 }
+
+/* 第266轮打印导出图片收敛：测量与导出共用一份样式，图片按模块可用空间完整 contain，不再把整页撑高后裁底 */
+.doc .col.right .c-cod,.doc .col.right .c-improve,.doc .col.right .c-trans,.doc .col.right .c-right,.doc .col.right .c-wrongopt,.doc .col.right .c-vocab{height:auto!important;min-height:20mm!important;overflow:visible!important}
+.doc .col.right .c-cod .val-box,.doc .col.right .c-improve .val-box,.doc .col.right .c-trans .val-box,.doc .col.right .c-right .val-box,.doc .col.right .c-wrongopt .val-box,.doc .col.right .c-vocab .val-box{min-height:0!important;overflow:visible!important}
+.doc .c-b>.imgs:not(.pens),.doc .sol-cell>.imgs:not(.pens){display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:center!important;gap:2mm!important;position:relative!important;width:100%!important;min-height:0!important;overflow:hidden!important;padding:1mm 0!important;box-sizing:border-box!important}
+.doc:not(.natural) .c-draft>.c-b>.imgs:not(.pens),.doc:not(.natural) .c-blank>.c-b>.imgs:not(.pens),.doc:not(.natural) .c-board>.c-b>.imgs:not(.pens){height:100%!important;max-height:100%!important}
+.doc.natural .c-draft>.c-b>.imgs:not(.pens),.doc.natural .c-blank>.c-b>.imgs:not(.pens),.doc.natural .c-board>.c-b>.imgs:not(.pens),.doc .sol-cell>.imgs:not(.pens){height:auto!important;max-height:none!important}
+.doc .c-b>.imgs:not(.pens) img,.doc .sol-cell>.imgs:not(.pens) img{display:block!important;flex:0 1 auto!important;min-width:0!important;min-height:0!important;width:auto!important;height:auto!important;max-width:100%!important;object-fit:contain!important;object-position:center!important}
+.doc .col.left .c-draft .imgs:not(.pens) img,.doc .col.left .c-blank .imgs:not(.pens) img,.doc .col.left .c-board .imgs:not(.pens) img{max-height:40mm!important}
+.doc .sol-cell>.imgs:not(.pens) img{max-height:58mm!important}
+.doc .imgs.multi:not(.pens) img{flex:1 1 0!important;width:auto!important;max-width:100%!important}
+.doc .col.left .c-draft .imgs.multi:not(.pens) img,.doc .col.left .c-blank .imgs.multi:not(.pens) img,.doc .col.left .c-board .imgs.multi:not(.pens) img{max-height:40mm!important}
+.doc .sol-cell .imgs.multi:not(.pens) img{max-height:58mm!important}
+.doc .sol-stack .imgs:not(.pens){display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:center!important;gap:2mm!important;position:static!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:hidden!important;padding:1mm 0!important}
+.doc .sol-stack .imgs:not(.pens) img{display:block!important;flex:1 1 0!important;min-width:0!important;min-height:0!important;width:100%!important;height:auto!important;max-width:100%!important;max-height:58mm!important;object-fit:contain!important;object-position:center!important}
