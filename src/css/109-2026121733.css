@@ -1,0 +1,11 @@
+/* ===== 深色模式：折叠后的题源摘要（2026121733） =====
+   深色纸面（#1c1915 / #211d19）上，旧规则把折叠摘要固定成 #1f1f1f，
+   hover 还压成 #000，整个卷名几乎融进背景；题源标签和箭头也偏暗。
+   收起态整行统一成纸面正文的暖白色阶。 */
+html[data-theme="dark"] .doc-head .doc-fold{color:#ece5d8}
+html[data-theme="dark"] .doc-head .doc-fold-k{color:#c1b7a4}
+html[data-theme="dark"] .doc-head .doc-fold b{color:#ece5d8}
+html[data-theme="dark"] .doc-head .doc-fold:hover{color:#f5efe4}
+html[data-theme="dark"] .doc-head .doc-fold:hover b{color:#fff}
+html[data-theme="dark"] .doc-head .doc-fold .doc-chev{color:#b8ae9c}
+html[data-theme="dark"] .doc-head .doc-fold:hover .doc-chev{color:#f0e9dc}
