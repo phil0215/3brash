@@ -8,9 +8,9 @@
   var LOOK_KEY = "cuoti:look:v1";
   /* 纸张毫米尺寸（和 39-look.js 的 PAPER_SIZES 对齐），屏幕按 96dpi 换算成像素，版面比例跟真实纸张一致 */
   var PAPERS = {
-    A4: { w: 210, h: 297, pxw: 794, pxh: 1123 },
-    B5: { w: 176, h: 250, pxw: 665, pxh: 945 },
-    A5: { w: 148, h: 210, pxw: 559, pxh: 794 }
+    A4: { w: 280, h: 250, pxw: 1120, pxh: 1000 },
+    B5: { w: 245, h: 219, pxw: 980, pxh: 875 },
+    A5: { w: 210, h: 188, pxw: 840, pxh: 750 }
   };
   var state = { fixed: true, w: 1140, h: 1123, autoH: true };
 
@@ -61,7 +61,7 @@
       root.setAttribute("data-page-height", "fixed");
       root.style.setProperty("--page-w", p.pxw + "px");
       root.style.setProperty("--page-h", p.pxh + "px");
-      root.style.setProperty("--page-ar", p.w + " / " + p.h);
+      root.style.setProperty("--page-ar", p.pxw + " / " + p.pxh);
     } else {
       root.setAttribute("data-page-mode", "custom");
       root.setAttribute("data-page-height", state.autoH ? "auto" : "fixed");
@@ -133,8 +133,8 @@
       pgCustomLabel: ["自定义页面大小", "Custom page size"],
       pgAutoLabel: ["高度随内容", "Auto height"],
       pgSizeTip: [
-        "固定大小：选 A4 / B5 / A5 后，每一页都是同一张纸的尺寸，图片会自动缩进格子里，不再把这一页撑大。关掉固定大小后，可以自己填页面宽高，或让高度随内容长。",
-        "Fixed size: every page uses the chosen A4 / B5 / A5 paper size; images fit inside and never stretch the page. Turn it off to set a custom width/height or let height follow the content."
+        "固定大小：选 A4 / B5 / A5 后，每一页都是同一张横向宽纸，内容会自动按比例缩放，整页放进纸里，不再在纸内滚动。关掉固定大小后，可以自己填页面宽高，或让高度随内容长。",
+        "Fixed size: every page uses the chosen wide A4 / B5 / A5 sheet and auto-scales its content to fit the whole page — no inner scrolling. Turn it off to set a custom width/height."
       ],
       pgWLabel: ["宽", "W"],
       pgHLabel: ["高", "H"]

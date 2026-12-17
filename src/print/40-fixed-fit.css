@@ -1,0 +1,27 @@
+/* 固定纸张导出：整页按纸张比例缩放，内容完整收进纸里，不裁切 */
+.doc .sheet.zzfit{
+  height:var(--zzfit-h)!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow:hidden!important;
+  display:flex!important;
+  flex-direction:column!important;
+}
+.doc .sheet.zzfit > .cols{
+  flex:0 0 auto!important;
+  height:auto!important;
+  min-height:0!important;
+  overflow:visible!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  transform:scale(var(--zzfit-s, 1))!important;
+  transform-origin:top center!important;
+}
+
+/* 固定宽纸导出：解法卡不再被旧 A4 的 48mm 定高裁掉，按内容完整展开后再整页缩放 */
+.doc .col.left .c-sol,.doc .col.right .c-sol{
+  flex:0 0 auto!important;
+  height:auto!important;
+  min-height:48mm!important;
+  overflow:visible!important;
+}

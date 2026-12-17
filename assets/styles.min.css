@@ -316,7 +316,7 @@ html[data-theme="dark"] #pageSizeSec .pg-switch input:checked + i{background:#c9
 #pageSizeSec .opt:disabled{opacity:.34!important; cursor:not-allowed!important; pointer-events:none!important; filter:grayscale(.75); box-shadow:none!important}
 
 /* 固定页面：每页永远同一张纸的宽高；内容不能把纸撑开 */
-html[data-page-box="fixed"] body .sheet{
+html[data-page-box="fixed"] #stage .sheet{
   display:flex!important;
   flex-direction:column!important;
   width:min(100%, var(--page-w, 794px))!important;
@@ -330,7 +330,7 @@ html[data-page-box="fixed"] body .sheet{
   overflow:hidden!important;
   box-sizing:border-box!important;
 }
-html[data-page-box="fixed"] body .sheet .cols{
+html[data-page-box="fixed"] #stage .sheet .cols{
   flex:1 1 auto!important;
   min-height:0!important;
   height:auto!important;
@@ -341,33 +341,33 @@ html[data-page-box="fixed"] body .sheet .cols{
   scrollbar-width:thin!important;
   scrollbar-color:rgba(120,105,80,.32) transparent!important;
 }
-html[data-page-box="fixed"] body .sheet .col{
+html[data-page-box="fixed"] #stage .sheet .col{
   min-height:0!important;
   overflow:visible!important;
   padding-right:0!important;
 }
-html[data-page-box="fixed"] body .sheet .cols::-webkit-scrollbar{width:5px}
-html[data-page-box="fixed"] body .sheet .cols::-webkit-scrollbar-thumb{background:rgba(120,105,80,.28); border-radius:4px}
-html[data-page-box="fixed"] body .sheet .cols::-webkit-scrollbar-track{background:transparent}
+html[data-page-box="fixed"] #stage .sheet .cols::-webkit-scrollbar{width:5px}
+html[data-page-box="fixed"] #stage .sheet .cols::-webkit-scrollbar-thumb{background:rgba(120,105,80,.28); border-radius:4px}
+html[data-page-box="fixed"] #stage .sheet .cols::-webkit-scrollbar-track{background:transparent}
 html[data-theme="dark"] body .sheet .cols{scrollbar-color:rgba(255,255,255,.25) transparent}
 @media screen and (max-width:820px){
-  html[data-page-box="fixed"] body .sheet .cols{align-items:stretch!important; flex-direction:column!important}
-  html[data-page-box="fixed"] body .sheet .cols .col{flex:0 0 auto!important; width:100%!important; min-height:auto!important}
+  html[data-page-box="fixed"] #stage .sheet .cols{align-items:stretch!important; flex-direction:column!important}
+  html[data-page-box="fixed"] #stage .sheet .cols .col{flex:0 0 auto!important; width:100%!important; min-height:auto!important}
 }
 
 /* 固定页里的图片：缩进格子，完整显示不裁切，也不撑高页面 */
-html[data-page-box="fixed"] body .sheet .c-draft .slot.has,
-html[data-page-box="fixed"] body .sheet .c-blank .slot.has,
-html[data-page-box="fixed"] body .sheet .c-board .slot.has{
+html[data-page-box="fixed"] #stage .sheet .c-draft .slot.has,
+html[data-page-box="fixed"] #stage .sheet .c-blank .slot.has,
+html[data-page-box="fixed"] #stage .sheet .c-board .slot.has{
   height:210px!important;
   min-height:210px!important;
   max-height:210px!important;
   flex:0 0 auto!important;
   overflow:hidden!important;
 }
-html[data-page-box="fixed"] body .sheet .c-draft .slot.has .thumbs,
-html[data-page-box="fixed"] body .sheet .c-blank .slot.has .thumbs,
-html[data-page-box="fixed"] body .sheet .c-board .slot.has .thumbs{
+html[data-page-box="fixed"] #stage .sheet .c-draft .slot.has .thumbs,
+html[data-page-box="fixed"] #stage .sheet .c-blank .slot.has .thumbs,
+html[data-page-box="fixed"] #stage .sheet .c-board .slot.has .thumbs{
   height:100%!important;
   max-height:100%!important;
   min-height:0!important;
@@ -381,10 +381,10 @@ html[data-page-box="fixed"] body .sheet .c-board .slot.has .thumbs{
   padding:0!important;
   margin:0!important;
 }
-html[data-page-box="fixed"] body .sheet .c-draft .slot.has .thumb,
-html[data-page-box="fixed"] body .sheet .c-blank .slot.has .thumb,
-html[data-page-box="fixed"] body .sheet .c-board .slot.has .thumb,
-html[data-page-box="fixed"] body .sheet .c-sol .sol-pane .slot.has .thumb{
+html[data-page-box="fixed"] #stage .sheet .c-draft .slot.has .thumb,
+html[data-page-box="fixed"] #stage .sheet .c-blank .slot.has .thumb,
+html[data-page-box="fixed"] #stage .sheet .c-board .slot.has .thumb,
+html[data-page-box="fixed"] #stage .sheet .c-sol .sol-pane .slot.has .thumb{
   flex:1 1 0!important;
   min-width:0!important;
   width:auto!important;
@@ -396,11 +396,11 @@ html[data-page-box="fixed"] body .sheet .c-sol .sol-pane .slot.has .thumb{
   justify-content:center!important;
   position:relative!important;
 }
-html[data-page-box="fixed"] body .sheet .c-draft .slot.has .thumb img,
-html[data-page-box="fixed"] body .sheet .c-blank .slot.has .thumb img,
-html[data-page-box="fixed"] body .sheet .c-board .slot.has .thumb img,
-html[data-page-box="fixed"] body .sheet .c-sol .sol-pane .slot.has .thumb img,
-html[data-page-box="fixed"] body .sheet .slot.has .thumbs > img{
+html[data-page-box="fixed"] #stage .sheet .c-draft .slot.has .thumb img,
+html[data-page-box="fixed"] #stage .sheet .c-blank .slot.has .thumb img,
+html[data-page-box="fixed"] #stage .sheet .c-board .slot.has .thumb img,
+html[data-page-box="fixed"] #stage .sheet .c-sol .sol-pane .slot.has .thumb img,
+html[data-page-box="fixed"] #stage .sheet .slot.has .thumbs > img{
   width:100%!important;
   height:100%!important;
   max-width:100%!important;
@@ -410,14 +410,14 @@ html[data-page-box="fixed"] body .sheet .slot.has .thumbs > img{
   margin:0!important;
   border-radius:6px;
 }
-html[data-page-box="fixed"] body .sheet .c-sol .sol-pane .slot.has{
+html[data-page-box="fixed"] #stage .sheet .c-sol .sol-pane .slot.has{
   height:200px!important;
   min-height:200px!important;
   max-height:200px!important;
   flex:0 0 auto!important;
   overflow:hidden!important;
 }
-html[data-page-box="fixed"] body .sheet .c-sol .sol-pane .slot.has .thumbs{
+html[data-page-box="fixed"] #stage .sheet .c-sol .sol-pane .slot.has .thumbs{
   height:100%!important;
   max-height:100%!important;
   min-height:0!important;
@@ -431,7 +431,7 @@ html[data-page-box="fixed"] body .sheet .c-sol .sol-pane .slot.has .thumbs{
   padding:0!important;
   margin:0!important;
 }
-html[data-page-box="fixed"] body .sheet .mf{overflow:auto; scrollbar-width:thin}
+html[data-page-box="fixed"] #stage .sheet .mf{overflow:auto; scrollbar-width:thin}
 
 /* 自定义模式：宽度按自定义值（旧版随内容长高的手感保留） */
 html[data-page-mode="custom"] body .sheet{
@@ -445,7 +445,7 @@ html[data-page-mode="custom"][data-page-height="auto"] body .sheet{
 
 /* 手机窄屏：固定纸张也留够能写的竖向空间（各页仍完全同尺寸） */
 @media screen and (max-width:560px){
-  html[data-page-box="fixed"] body .sheet{
+  html[data-page-box="fixed"] #stage .sheet{
     min-height:calc(100dvh - 168px)!important;
   }
 }
@@ -1420,4 +1420,39 @@ html[data-theme="dark"] #setPanel .bg-row .bg-sw{border-color:rgba(255,255,255,.
 }
 @media screen and (max-width:620px) and (prefers-color-scheme:dark){
   html:not([data-theme="light"]) .m2-head .zz-qexit{color:#e9e2d6;border-color:rgba(255,255,255,.22)}
+}
+/* ===== 2026121729：固定纸张加宽 + 整页缩放适配，纸内不再滚动 ===== */
+html[data-page-box="fixed"] #stage .sheet{
+  padding:26px 30px 30px!important;
+  width:min(100%, var(--page-w, 1120px))!important;
+  max-width:var(--page-w, 1120px)!important;
+  aspect-ratio:var(--page-ar, 1120 / 1000)!important;
+  height:auto!important;
+  overflow:hidden!important;
+  overflow:clip!important;
+}
+html[data-page-box="fixed"] #stage .sheet .cols{
+  flex:0 0 auto!important;
+  height:auto!important;
+  min-height:0!important;
+  overflow:visible!important;
+  overflow-y:visible!important;
+  padding-right:0!important;
+  box-sizing:border-box!important;
+  width:calc(100% / var(--zzfit-s, 1))!important;
+  transform:scale(var(--zzfit-s, 1));
+  transform-origin:top left!important;
+  scrollbar-width:none!important;
+}
+html[data-page-box="fixed"] #stage .sheet .cols::-webkit-scrollbar{display:none!important; width:0!important; height:0!important}
+@media screen and (max-width:820px){
+  html[data-page-box="fixed"] #stage .sheet{
+    aspect-ratio:auto!important;
+    height:auto!important;
+    overflow:visible!important;
+  }
+  html[data-page-box="fixed"] #stage .sheet .cols{
+    width:100%!important;
+    transform:none!important;
+  }
 }

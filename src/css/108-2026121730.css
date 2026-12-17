@@ -1,0 +1,35 @@
+/* ===== 2026121729：固定纸张加宽 + 整页缩放适配，纸内不再滚动 ===== */
+html[data-page-box="fixed"] #stage .sheet{
+  padding:26px 30px 30px!important;
+  width:min(100%, var(--page-w, 1120px))!important;
+  max-width:var(--page-w, 1120px)!important;
+  aspect-ratio:var(--page-ar, 1120 / 1000)!important;
+  height:auto!important;
+  overflow:hidden!important;
+  overflow:clip!important;
+}
+html[data-page-box="fixed"] #stage .sheet .cols{
+  flex:0 0 auto!important;
+  height:auto!important;
+  min-height:0!important;
+  overflow:visible!important;
+  overflow-y:visible!important;
+  padding-right:0!important;
+  box-sizing:border-box!important;
+  width:calc(100% / var(--zzfit-s, 1))!important;
+  transform:scale(var(--zzfit-s, 1));
+  transform-origin:top left!important;
+  scrollbar-width:none!important;
+}
+html[data-page-box="fixed"] #stage .sheet .cols::-webkit-scrollbar{display:none!important; width:0!important; height:0!important}
+@media screen and (max-width:820px){
+  html[data-page-box="fixed"] #stage .sheet{
+    aspect-ratio:auto!important;
+    height:auto!important;
+    overflow:visible!important;
+  }
+  html[data-page-box="fixed"] #stage .sheet .cols{
+    width:100%!important;
+    transform:none!important;
+  }
+}

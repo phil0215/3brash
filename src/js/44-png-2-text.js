@@ -30,9 +30,17 @@
   function collectPages(builder, natural) {
     /* PDF 要整张 A4（卡片撑开、答案贴底）；PNG / 长图按内容裁高，别留白 */
     if (natural !== undefined) naturalLayout = !!natural;
+    var fx = document.documentElement.getAttribute("data-page-box") === "fixed";
+    if (fx) naturalLayout = true;
     if (builder) builder();
     else buildPrint(naturalLayout);
     var root = document.getElementById("print-root");
+    if (fx) {
+      naturalLayout = true;
+      var d0 = root.firstElementChild;
+      if (d0 && d0.classList && d0.classList.contains("doc")) d0.classList.add("natural");
+    }
+    root.classList.toggle("natural", !!naturalLayout);
     root.classList.add("measuring");
 
     return inlineImages(root).then(function () {
@@ -44,7 +52,10 @@
       return Promise.all(waits);
     }).then(function () {
       var sheets = Array.prototype.slice.call(root.querySelectorAll(".sheet"));
+      var fixedH = 0;
+      try { fixedH = window.__CUOTI_FIT_PRINT ? window.__CUOTI_FIT_PRINT(root) : 0; } catch (e) { fixedH = 0; }
       var pages = sheets.map(function (sh) {
+        if (fixedH > 0) return { node: sh, h: fixedH };
         var raw = sh.getBoundingClientRect().height;
         if (naturalLayout) {
           var cols = sh.querySelectorAll(".col");
