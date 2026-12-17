@@ -1620,3 +1620,45 @@ html[data-theme="dark"] body.scrolled #stage > .rail .bar{background:rgba(24,21,
  html[lang="en"] #stage .doc-head .doc-f .doc-k{font-size:10px!important}
  html[lang="en"] #stage .doc-head .doc-f select,html[lang="en"] #stage .doc-head .doc-f input{font-size:11px!important;padding-left:3px!important;padding-right:10px!important}
 }
+
+/* 第268轮：固定纸张里的图片模块空着和有图必须同高 */
+/* 第268轮：固定纸张里的图片模块空着和有图必须同高；图按原比例在框内 contain
+   之前 草稿/空题 空着 92px、有图 210px；阅读 原题 300→210、正确解法 195→560，一贴长图就把整栏撑歪；
+   阅读「打字」模式保持自动长高，别被卡片固定高度切掉文字 */
+@media screen{
+ html body #stage #pages .sheet .c-draft .slot,
+ html body #stage #pages .sheet .c-draft .slot.has,
+ html body #stage #pages .sheet .c-blank .slot,
+ html body #stage #pages .sheet .c-blank .slot.has{height:92px!important;min-height:92px!important;max-height:92px!important;flex:0 0 auto!important;overflow:hidden!important}
+
+ html body.mode-read #stage #pages .sheet .c-board{height:312px!important;min-height:312px!important;max-height:312px!important;flex:0 0 auto!important}
+ html body.mode-read #stage #pages .sheet .c-board>.c-b{height:auto!important;min-height:0!important;max-height:none!important;flex:1 1 0!important;overflow:hidden!important}
+ html body.mode-read #stage #pages .sheet .c-board .slot,
+ html body.mode-read #stage #pages .sheet .c-board .slot.has{height:100%!important;min-height:0!important;max-height:100%!important;flex:1 1 auto!important;overflow:hidden!important}
+
+ html body.mode-read #stage #pages .sheet .c-sol:not(.mode-text){height:286px!important;min-height:286px!important;max-height:286px!important;flex:0 0 auto!important}
+ html body.mode-read #stage #pages .sheet .c-sol:not(.mode-text)>.c-b{height:auto!important;min-height:0!important;max-height:none!important;flex:1 1 0!important;overflow:hidden!important}
+ html body.mode-read #stage #pages .sheet .c-sol:not(.mode-text) .pane-image{height:100%!important;min-height:0!important;max-height:100%!important;flex:1 1 auto!important;overflow:hidden!important}
+ html body.mode-read #stage #pages .sheet .c-sol:not(.mode-text) .pane-image .slot,
+ html body.mode-read #stage #pages .sheet .c-sol:not(.mode-text) .pane-image .slot.has{height:100%!important;min-height:0!important;max-height:100%!important;flex:1 1 auto!important;overflow:hidden!important}
+
+ html body.mode-read #stage #pages .sheet .c-blank{height:319px!important;min-height:319px!important;max-height:319px!important;flex:0 0 auto!important}
+ html body.mode-read #stage #pages .sheet .c-blank>.c-b{height:auto!important;min-height:0!important;max-height:none!important;flex:1 1 0!important;overflow:hidden!important}
+ html body.mode-read #stage #pages .sheet .c-blank .slot,
+ html body.mode-read #stage #pages .sheet .c-blank .slot.has{height:240px!important;min-height:240px!important;max-height:240px!important;flex:0 0 auto!important;overflow:hidden!important}
+
+ /* 阅读模式没有 .sol-pane 壳，补一套有图时的居中 contain 规则 */
+ html body.mode-read #stage #pages .sheet .c-sol:not(.mode-text) .pane-image .slot.has{display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important;border:0!important;border-radius:8px!important;background:transparent!important}
+ html body.mode-read #stage #pages .sheet .c-sol:not(.mode-text) .pane-image .slot.has>.thumbs{display:flex!important;width:100%!important;height:100%!important;align-items:center!important;justify-content:center!important;padding:0!important;margin:0!important;overflow:hidden!important;max-height:100%!important}
+ html body.mode-read #stage #pages .sheet .c-sol:not(.mode-text) .pane-image .slot.has .thumb{display:flex!important;width:100%!important;height:100%!important;align-items:center!important;justify-content:center!important;flex:1 1 0!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;overflow:hidden!important;border:0!important;background:transparent!important}
+ html body.mode-read #stage #pages .sheet .c-sol:not(.mode-text) .pane-image .slot.has .thumb img{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center!important;margin:0!important;border:0!important;background:transparent!important}
+}
+@media screen and (max-width:560px){
+ html body #stage #pages .sheet .c-draft .slot,
+ html body #stage #pages .sheet .c-draft .slot.has,
+ html body #stage #pages .sheet .c-blank .slot,
+ html body #stage #pages .sheet .c-blank .slot.has{height:120px!important;min-height:120px!important;max-height:120px!important}
+ html body.mode-read #stage #pages .sheet .c-blank{height:312px!important;min-height:312px!important;max-height:312px!important}
+ html body.mode-read #stage #pages .sheet .c-blank .slot,
+ html body.mode-read #stage #pages .sheet .c-blank .slot.has{height:120px!important;min-height:120px!important;max-height:120px!important}
+}
