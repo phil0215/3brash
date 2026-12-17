@@ -26,7 +26,8 @@
         id: uid(),
         doc: docOf(state),
         images: { board: [], blank: [], solution: [] },
-        solMode: "text",
+        solMode: "image",
+        solMigrated: 1,
         reasons: [],
         text: { solution: "", cod: "", improve: "", trans: "", right: "", wrongopt: "", vocab: "" }
       };
@@ -36,8 +37,9 @@
       doc: docOf(state),
       images: { draft: [], blank: [], solution: [], solution2: [] },
       reasons: [],
-      solMode: "text",
-      sol2Mode: "text",
+      solMode: "image",
+      sol2Mode: "image",
+      solMigrated: 1,
       ink: { p1: "", p2: "" },
       text: { point: "", solution: "", solution2: "", improve: "", answer: "", wrong: "", reasonOther: "" }
     };
@@ -148,8 +150,19 @@
         c.ink = Object.assign({}, e.ink, c.ink && typeof c.ink === "object" ? c.ink : {});
         c.text = Object.assign({}, e.text, c.text && typeof c.text === "object" ? c.text : {});
         c.reasons = Array.isArray(c.reasons) ? normReasons(c.reasons) : [];
-        c.solMode = c.solMode || e.solMode || "text";
-        if (e.sol2Mode !== undefined) c.sol2Mode = c.sol2Mode || e.sol2Mode || "text";
+        c.solMode = c.solMode || e.solMode || "image";
+        if (e.sol2Mode !== undefined) c.sol2Mode = c.sol2Mode || e.sol2Mode || "image";
+        /* 旧版默认把解法存成了「打字」，但里面一个字都没写：升级后一次性改回默认的「贴图」；
+           已经写过内容或手写过的、或者用户自己切到打字的（迁移标记已写）都不动。 */
+        if (!c.solMigrated) {
+          c.solMigrated = 1;
+          var inkAny = false;
+          for (var ik in c.ink) { if (c.ink[ik]) { inkAny = true; break; } }
+          if (!inkAny) {
+            if (c.solMode === "text" && !plainText(c.text.solution || "")) c.solMode = "image";
+            if (c.sol2Mode === "text" && !plainText(c.text.solution2 || "")) c.sol2Mode = "image";
+          }
+        }
         /* 空的图片槽不要留 null，渲染时按数组用 */
         Object.keys(c.images).forEach(function (k) {
           if (!Array.isArray(c.images[k])) c.images[k] = [];

@@ -67,7 +67,8 @@
   function solModeOf(v) {
     if (v === "image" || v === "img") return "image";
     if (v === "ink") return "ink";
-    return "text";
+    if (v === "text") return "text";
+    return "image";
   }
 
   var INK_SIZES = [[1, "\u7ec6"], [2, "\u4e2d"], [3, "\u7c97"]];

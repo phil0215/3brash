@@ -288,8 +288,8 @@
         ? { board: [], blank: [], solution: [] }
         : { draft: [], blank: [], solution: [], solution2: [] },
       reasons: [],
-      solMode: "text",
-      sol2Mode: "text",
+      solMode: "image",
+      sol2Mode: "image",
       text: { solution2: "" }
     };
     naturalLayout = false;

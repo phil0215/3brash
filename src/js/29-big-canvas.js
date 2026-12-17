@@ -313,7 +313,7 @@
       (bPaper ? paperWrap(cid, "board") : slotHTML(card, "board", H.board)) + "</div></div>";
     var blank = box("c-blank", "t-orange", L.blank[0], L.blank[1], slotHTML(card, "blank", H.blank));
 
-    var sm = card.solMode === "image" ? "image" : (card.solMode === "ink" ? "ink" : "text");
+    var sm = card.solMode === "text" ? "text" : (card.solMode === "ink" ? "ink" : "image");
     var hasInk = !!(card.ink && card.ink.solution);
     var sol = '<div class="c c-sol mode-' + sm + '" data-sol="' + cid + '">' +
       '<div class="c-h"><span class="t-green">' + esc(L.sol[0]) + "</span> " +
