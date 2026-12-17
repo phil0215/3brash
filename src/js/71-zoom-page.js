@@ -305,6 +305,7 @@
   function recalc(preserveView) {
     var p = pagesEl();
     if (!p) return;
+    if (window.__CUOTI_FIT_DRAG_LOCK && window.__CUOTI_FIT_DRAG_LOCK()) { geomDirty = true; return; }
     var a = preserveView === false ? null : viewAnchor;
     measure(p);
     var g = writeState(p, z);

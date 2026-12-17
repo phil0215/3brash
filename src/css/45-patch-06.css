@@ -310,17 +310,17 @@ body.splitv .bar{
 /* 分屏后左栏只剩 336 宽，一张卡里塞「解法一 + 打字/贴图/✎」放不下，
    右半的按钮直接被截断、"解法二"和左边 ✎ 粘一起。
    分屏时把「解法一/解法二」从绝对定位改成上面一行，按钮独占一行。 */
-body.split .sol-pane::before,
-body.splitv .sol-pane::before{
+html:not([data-page-box="fixed"]) body.split .sol-pane::before,
+html:not([data-page-box="fixed"]) body.splitv .sol-pane::before{
   position:static !important;
   display:block;
   left:auto !important; top:auto !important;
   margin:0 0 2px !important;
 }
-body.split .sol-pane .pane-seg,
-body.splitv .sol-pane .pane-seg{padding-left:0 !important; flex-wrap:wrap !important; row-gap:4px !important}
-body.split .sol-pane .pane-seg .seg,
-body.splitv .sol-pane .pane-seg .seg{flex-wrap:wrap}
+html:not([data-page-box="fixed"]) body.split .sol-pane .pane-seg,
+html:not([data-page-box="fixed"]) body.splitv .sol-pane .pane-seg{padding-left:0 !important; flex-wrap:wrap !important; row-gap:4px !important}
+html:not([data-page-box="fixed"]) body.split .sol-pane .pane-seg .seg,
+html:not([data-page-box="fixed"]) body.splitv .sol-pane .pane-seg .seg{flex-wrap:wrap}
 
 /* 分屏后「解法一/二」变成占一行，原来那条假线（top:44px）就卡在标签
    和按钮中间了。改成把线画在输入区自己身上，高度跟着内容走，两种布局都对。 */

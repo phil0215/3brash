@@ -81,11 +81,11 @@ html[data-theme="dark"] .r-go{background:#ece6db; color:#1f1f1f}
   cursor:pointer;
 }
 
-body.split-narrow .cols{flex-direction:column}
-body.split-narrow .col.left, body.split-narrow .col.right{flex:1 1 auto}
-body.split-narrow .checks{grid-template-columns:repeat(2, minmax(0, 1fr))}
-body.split-narrow .slot{min-height:160px}
-body.split-narrow .doc-head{gap:20px}
+html:not([data-page-box="fixed"]) body.split-narrow .cols{flex-direction:column}
+html:not([data-page-box="fixed"]) body.split-narrow .col.left, html:not([data-page-box="fixed"]) body.split-narrow .col.right{flex:1 1 auto}
+html:not([data-page-box="fixed"]) body.split-narrow .checks{grid-template-columns:repeat(2, minmax(0, 1fr))}
+html:not([data-page-box="fixed"]) body.split-narrow .slot{min-height:160px}
+html:not([data-page-box="fixed"]) body.split-narrow .doc-head{gap:20px}
 body.split-narrow .bar .btn{padding:11px 13px}
 body.split-narrow .bar .btn.primary{min-width:0; flex:1.3}
 
