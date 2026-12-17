@@ -1,0 +1,125 @@
+/* 第270轮 #200：单图操作栏不再压在图片上。
+   原来 3 颗按钮横排在格子右上角：手机 120/253 高的图格、以及分析栏 171 宽的双解法格，
+   只要图片偏竖/偏方就会被铅笔-裁切-删除整排盖住。
+   改成右侧竖排工具条（≤560 宽）或 2×2 小工具组（>560 的数学草稿/空题短格），
+   同时在 .thumbs 右侧留出工具条宽度，图片继续在剩下的完整区域内等比 contain。 */
+html body #stage #pages .sheet .col > .c .slot.has:not(.multi) > .slot-acts{
+  flex-direction:column!important;
+  top:4px!important;
+  right:4px!important;
+  padding:2px!important;
+  gap:0!important;
+  border-radius:11px!important;
+}
+html body #stage #pages .sheet .col > .c .slot.has:not(.multi) > .slot-acts > button{
+  width:36px!important;
+  height:36px!important;
+  min-width:36px!important;
+  min-height:36px!important;
+  max-height:36px!important;
+  margin:0!important;
+}
+html body #stage #pages .sheet .col > .c .slot.has:not(.multi) > .thumbs{
+  padding:0 50px 0 4px!important;
+  box-sizing:border-box!important;
+}
+html body.mode-read #stage #pages .sheet .c-sol:not(.mode-text) .pane-image .slot.has:not(.multi) > .thumbs{
+  padding:0 50px 0 4px!important;
+  box-sizing:border-box!important;
+}
+@media (min-width:561px){
+  html body:not(.mode-read) #stage #pages .sheet .col > .c.c-draft .slot.has:not(.multi) > .slot-acts,
+  html body:not(.mode-read) #stage #pages .sheet .col > .c.c-blank .slot.has:not(.multi) > .slot-acts{
+    display:grid!important;
+    grid-template-columns:repeat(2,36px)!important;
+    gap:2px!important;
+    top:4px!important;
+    right:4px!important;
+  }
+  html body:not(.mode-read) #stage #pages .sheet .col > .c.c-draft .slot.has:not(.multi) > .slot-acts > button.thumb-del,
+  html body:not(.mode-read) #stage #pages .sheet .col > .c.c-blank .slot.has:not(.multi) > .slot-acts > button.thumb-del{
+    grid-column:1 / -1!important;
+    justify-self:center!important;
+  }
+  html body:not(.mode-read) #stage #pages .sheet .col > .c.c-draft .slot.has:not(.multi) > .thumbs,
+  html body:not(.mode-read) #stage #pages .sheet .col > .c.c-blank .slot.has:not(.multi) > .thumbs{
+    padding:0 92px 0 4px!important;
+  }
+}
+
+/* 第270轮 #202：数学双解法卡片在双栏桌面（≥821）固定 690 高，左右两栏底边对齐。
+   左栏五块（草稿/错因/怎么做错/如何改进/空题）自然高度比右栏（考点/解法/答案）多一截；
+   以前解法卡在 560 或自动高，右栏底下空出 120–200px，图片一缩放/切换更明显。
+   现在解法卡固定 690（不随图片大小、多图、打字/贴图/墨迹切换而变化），
+   pane-body 吃满卡片；上下排解法也平分固定卡片高度，底边与左栏对齐。 */
+@media screen and (min-width:821px){
+  body:not(.mode-read) .col.right>.c-sol,
+  body:not(.mode-read) .col.right>.c-sol.dir-col{min-height:690px!important}
+  html body:not(.mode-read) #stage #pages .sheet .c-sol .c-b.sol-duo:not(.dir-col) > .sol-pane + .sol-pane{
+    margin-top:0!important;
+  }
+  html body #stage #pages .sheet .c-sol .c-b.sol-duo:not(.dir-col) .sol-pane .pane-body{
+    height:auto!important;
+    max-height:none!important;
+    min-height:0!important;
+    flex:1 1 0!important;
+  }
+  html body #stage #pages .sheet .c-sol .c-b.sol-duo.dir-col > .sol-pane{
+    flex:1 1 0!important;
+    min-height:0!important;
+    display:flex!important;
+    flex-direction:column!important;
+  }
+  html body #stage #pages .sheet .c-sol .c-b.sol-duo.dir-col > .sol-pane .pane-body{
+    height:auto!important;
+    max-height:none!important;
+    min-height:0!important;
+    flex:1 1 0!important;
+  }
+}
+
+/* 第270轮 #204：桌面左右并排解法格又高又窄（171×490），右侧竖排工具条吃掉 50px 宽度，
+   竖图/方图/横图都被挤窄。把工具条改为在格子顶部横排，只让出 44px 顶带，图片拿走整格宽度，
+   所有比例都按 contain 在固定边界里放到最大，也不被按钮盖住。 */
+@media screen and (min-width:821px){
+  html body:not(.mode-read) #stage #pages .sheet .c-sol .c-b.sol-duo:not(.dir-col) .sol-pane .slot.has:not(.multi) > .slot-acts{
+    flex-direction:row!important;
+    top:4px!important;
+    right:4px!important;
+    padding:2px!important;
+    gap:0!important;
+    border-radius:11px!important;
+  }
+  html body:not(.mode-read) #stage #pages .sheet .c-sol .c-b.sol-duo:not(.dir-col) .sol-pane .slot.has:not(.multi) > .thumbs{
+    padding:46px 4px 4px!important;
+    box-sizing:border-box!important;
+  }
+}
+
+/* 第270轮 #203：手机上「左右两栏解法」每栏只剩 66–110px，标题里的「打字/贴图」会互相压字，
+   竖排工具条也几乎把图吃掉。窄屏一律改成上下两块，并收起布局切换键；桌面/平板存的 row 方向不丢。 */
+@media screen and (max-width:560px){
+  body:not(.mode-read) .c-sol .c-b.sol-duo.dir-row{
+    flex-direction:column!important;
+    gap:12px!important;
+  }
+  body:not(.mode-read) .c-sol .c-b.sol-duo.dir-row > .sol-pane{
+    flex:0 0 auto!important;
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+    padding:0!important;
+    border-left:0!important;
+    border-top:0!important;
+    margin-top:0!important;
+  }
+  body:not(.mode-read) .c-sol .c-b.sol-duo.dir-row > .sol-pane + .sol-pane{
+    border-top:1px solid #ecebe7!important;
+    padding-top:12px!important;
+    margin-top:0!important;
+  }
+  html[data-theme=dark] body:not(.mode-read) .c-sol .c-b.sol-duo.dir-row > .sol-pane + .sol-pane{
+    border-top-color:#ffffff1f!important;
+  }
+  body:not(.mode-read) .c-sol .sol-dir{display:none!important}
+}
