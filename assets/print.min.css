@@ -45,3 +45,13 @@
 /* 第267轮阅读右栏文字不再横着冲出卡片：flex 子项允许收缩、强制换行并吃满卡片宽度 */
 .doc .col.right .c>.c-b{min-width:0!important;max-width:100%!important}
 .doc .col.right .c-cod .val-box,.doc .col.right .c-improve .val-box,.doc .col.right .c-trans .val-box,.doc .col.right .c-right .val-box,.doc .col.right .c-wrongopt .val-box,.doc .col.right .c-vocab .val-box{flex:1 1 auto!important;min-width:0!important;width:100%!important;max-width:100%!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:break-word!important}
+
+/* 第290轮 #247：单栏错题不再把内容压在 58% 宽左栏、白扔 42% A4 版心；导出与原生打印共用 print.min.css */
+.doc .cols.single-col>.col.right{display:none!important}
+.doc .cols.single-col>.col.left{flex:1 1 100%!important;max-width:100%!important}
+.doc .cols.single-right>.col.left{display:none!important}
+.doc .cols.single-right>.col.right{flex:1 1 100%!important;max-width:100%!important}
+.doc .cols:has(>.col.right:empty)>.col.right{display:none!important}
+.doc .cols:has(>.col.right:empty)>.col.left{flex:1 1 100%!important;max-width:100%!important}
+.doc .cols:has(>.col.left:empty)>.col.left{display:none!important}
+.doc .cols:has(>.col.left:empty)>.col.right{flex:1 1 100%!important;max-width:100%!important}
