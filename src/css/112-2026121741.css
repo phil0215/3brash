@@ -1,4 +1,4 @@
-/* ===== 2026121740：固定纸张按图片方式整页等比缩放 =====
+/* ===== 2026121741：固定纸张按图片方式整页等比缩放 =====
    纸张始终保持 A4/B5/A5 画布尺寸（--page-w × --page-h），内部排版宽度固定，不随窗口/分屏宽度重排；
    JS 只给整个 .sheet 设 zoom 做外层等比缩放；纸内内容超高时也用 transform 等比缩小（宽高一起缩），
    不靠反比放大列宽，因此文字、图片、模块的宽高比例始终和原稿一致。 */
@@ -34,4 +34,10 @@
     min-height:0!important;
     align-items:flex-start!important;
   }
+}
+
+/* 宽高大屏（如 1920×1080）：固定纸整张已经能完整放下，不再为右下角页码条额外撑出 36px 空滚动。
+   去掉这段空滚动后，用户稍微滚一下也不会把纸张顶边滚出可视区、在顶部留下一条黑带。 */
+@media screen and (min-width:1600px) and (min-height:1040px){
+  html[data-page-box="fixed"] body:not(.at-home) #stage{padding-bottom:20px!important}
 }

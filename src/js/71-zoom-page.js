@@ -258,7 +258,7 @@
     geomReady = true;
   }
 
-  var viewAnchor = null, geomDirty = false;
+  var viewAnchor = null, geomDirty = false, lastSplitMode = bodySplit();
 
   /* 只用缓存几何算当前视线锚点，不在 DOM 变化后再去量（否则页面尺寸刚变就已经晚了） */
   function computeAnchor() {
@@ -306,7 +306,12 @@
     var p = pagesEl();
     if (!p) return;
     if (window.__CUOTI_FIT_DRAG_LOCK && window.__CUOTI_FIT_DRAG_LOCK()) { geomDirty = true; return; }
-    var a = preserveView === false ? null : viewAnchor;
+    /* 进出分屏时滚动容器会在 window 和 #stage 之间切换：拿分屏里的相对锚点硬套回整页，
+       会把纸张顶边滚出屏幕（实测 1440×900 关掉 Desmos 后 scrollY 被锚到 216，纸顶剩 -204）。
+       刚切换的这一次不做锚点还原，只保留新容器当前的滚动位置并夹在范围内。 */
+    var spNow = bodySplit(), spChanged = spNow !== lastSplitMode;
+    lastSplitMode = spNow;
+    var a = (preserveView === false || spChanged) ? null : viewAnchor;
     measure(p);
     var g = writeState(p, z);
     if (a) restoreAnchor(a);
