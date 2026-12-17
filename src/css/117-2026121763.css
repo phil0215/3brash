@@ -1,0 +1,131 @@
+/* 第282轮：手机/平板粗指针下，设置/外观/全部笔记/错因库/导入/新建/词典/历史/反馈/关于
+   这些面板里的按钮、页签、色板、输入框此前还是 36–43px，没跟着第277轮一起到 44px。
+   此处统一把触控目标补到 44px；只影响粗指针设备，桌面保持原样。 */
+@media (pointer: coarse){
+  /* 面板标题栏：设置齿轮 / 关闭 / 返回 */
+  html body .panel .p-x,
+  html body .panel .fp-x,
+  html body .panel .lib-x,
+  html body .panel .p-gear,
+  html body #setPanel .set-x,
+  html body .panel .fp-back{
+    min-width:44px!important;
+    min-height:44px!important;
+  }
+  html body .panel .p-x,
+  html body .panel .fp-x,
+  html body .panel .lib-x,
+  html body .panel .p-gear,
+  html body #setPanel .set-x{
+    width:44px!important;
+    height:44px!important;
+  }
+  html body .panel .p-btn,
+  html body .panel .jump,
+  html body .panel .p-link,
+  html body .panel .lib-tab,
+  html body .panel .p-tabs button,
+  html body .panel .opt,
+  html body .panel .tpl,
+  html body #lookPanel .p-tabs button,
+  html body #libPanel .lib-tab{
+    min-height:44px!important;
+  }
+  html body .panel .p-link{
+    display:inline-flex!important;
+    align-items:center!important;
+  }
+  /* 外观 / 排版 / 操作 */
+  html body #lookPanel .ink-row{gap:2px!important;justify-content:space-between!important;}
+  html body #lookPanel .ink{
+    width:44px!important;
+    min-width:44px!important;
+    height:44px!important;
+    min-height:44px!important;
+    flex:0 0 44px!important;
+  }
+  html body #lookPanel .fs-range,
+  html body #lookPanel input[type="range"]{
+    min-height:44px!important;
+    height:44px!important;
+  }
+  /* 设置：左侧分类、颜色/笔色/粗细色板 */
+  html body #setPanel .set-nav-i{min-height:44px!important;}
+  html body #setPanel .bg-row{
+    grid-template-columns:repeat(4,44px)!important;
+    gap:6px!important;
+    width:auto!important;
+    max-width:100%!important;
+  }
+  html body #setPanel .bg-sw,
+  html body #setPanel .bgCustom{
+    width:44px!important;
+    min-width:44px!important;
+    height:44px!important;
+    min-height:44px!important;
+  }
+  html body #setPanel .cd,
+  html body #setPanel .wdot{
+    width:44px!important;
+    min-width:44px!important;
+    height:44px!important;
+    min-height:44px!important;
+    flex:0 0 44px!important;
+  }
+  html body #setPanel .opt{min-height:44px!important;}
+  /* 新建错题 */
+  html body #newPanel .nclr{
+    width:44px!important;
+    min-width:44px!important;
+    height:44px!important;
+    min-height:44px!important;
+  }
+  html body #newPanel .np-in,
+  html body #newPanel .np-ro{min-height:44px!important;height:44px!important;}
+  html body #newPanel .pp-c{min-height:44px!important;}
+  html body #newPanel .pp-sel{min-height:44px!important;}
+  html body #newPanel .pp-clear{min-width:44px!important;min-height:44px!important;}
+  /* 词典 */
+  html body #dictPanel .dict-head input{min-height:44px!important;height:44px!important;}
+  html body #dictPanel .dw-hot button{min-height:44px!important;}
+  /* 导入 */
+  html body #importPanel .imp-range input,
+  html body #importPanel .imp-range select{min-height:44px!important;height:44px!important;}
+  /* 错因库 / 反馈 / 回收站 */
+  html body #causePanel .cm-node{min-height:44px!important;}
+  html body #fbPanel .fb-kind{min-height:44px!important;}
+  html body #libPanel .tr-a,
+  html body #libPanel .tr-all{min-height:44px!important;}
+}
+/* 上面的通用选择器被历史 !important 规则里的更高优先级压住的几处，按原规则同源提高优先级。 */
+@media (pointer: coarse){
+  html body #lookPanel #lkTabs button{
+    min-height:44px!important;
+    height:44px!important;
+  }
+  html body #lookPanel .opt{min-height:44px!important;}
+  html body #lookPanel #resetLayout{
+    min-height:44px!important;
+    height:44px!important;
+  }
+  html body #causePanel .fp-head .fp-back,
+  html body #aboutPanel .fp-head .fp-back{
+    min-width:44px!important;
+    min-height:44px!important;
+    height:44px!important;
+  }
+  html body #causePanel .fp-head .p-btn,
+  html body #aboutPanel .fp-head .p-btn{
+    min-height:44px!important;
+    height:44px!important;
+  }
+  html body #aboutPanel .fp-head .fp-x,
+  html body #causePanel .fp-head .fp-x,
+  html body #dictPanel #dictClose{
+    width:44px!important;
+    height:44px!important;
+    min-width:44px!important;
+    min-height:44px!important;
+  }
+  html body #newPanel .pp-c{min-width:44px!important;}
+}
