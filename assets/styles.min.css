@@ -1929,3 +1929,51 @@ html body.mode-read #stage #pages .sheet .c-sol:not(.mode-text) .pane-image .slo
     padding-top:54px!important;
   }
 }
+/* 第279轮：320px 极窄屏翻页条为了不被左侧栏挡住曾抬到 z-index:230，结果反压住导出菜单和
+   抽屉底部。重排窄屏层级：侧栏 210 < 翻页条 211 < 遮罩 215 < 抽屉/面板 216 < 底部菜单 217。 */
+@media (pointer: coarse) and (max-width: 350px){
+  html body #pgBar{z-index:211!important;}
+  html body #stdMask,
+  html body #fbMask,
+  html body #libMask,
+  html body #trPrevMask,
+  html body #czMask,
+  html body #lookMask,
+  html body #setMask,
+  html body #importMask,
+  html body #inkMask,
+  html body .ink-mask{z-index:215!important;}
+  html body #stdPanel,
+  html body #fbPanel,
+  html body #listPanel,
+  html body #causePanel,
+  html body #aboutPanel,
+  html body #libPanel,
+  html body #trPreview,
+  html body #czPanel,
+  html body #lookPanel,
+  html body #histPanel,
+  html body #setPanel,
+  html body #importPanel,
+  html body #dictPanel,
+  html body #inkPanel{z-index:216!important;}
+  html body #stage > .rail .bar .menu{z-index:217!important;}
+}
+/* 导出菜单在 .rail 的层叠上下文里，仍会被翻页条压住底部；菜单打开时先隐藏翻页条，关掉即恢复。 */
+@media (pointer: coarse) and (max-width: 350px){
+  html body:has(#exportMenu:not([hidden])) #pgBar{
+    display:none!important;
+  }
+}
+/* 任一遮罩/抽屉打开时，极窄屏也收起翻页条，避免面板下沿露出一截孤零零的翻页按钮。 */
+@media (pointer: coarse) and (max-width: 350px){
+  html body:has([id$="Mask"]:not([hidden])) #pgBar,
+  html body:has(.ink-mask:not([hidden])) #pgBar{
+    display:none!important;
+  }
+}
+@media (pointer: coarse) and (max-width: 350px){
+  html body:has([id$="Panel"]:not([hidden])) #pgBar{
+    display:none!important;
+  }
+}
