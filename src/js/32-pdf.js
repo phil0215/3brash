@@ -283,7 +283,6 @@
   function buildBlank() {
     var blank = {
       id: "blank",
-      text: {},
       images: MODE === "read"
         ? { board: [], blank: [], solution: [] }
         : { draft: [], blank: [], solution: [], solution2: [] },
