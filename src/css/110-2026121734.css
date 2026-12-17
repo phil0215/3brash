@@ -1,0 +1,28 @@
+/* ===== 2026121734：滚动流畅度（滚动中关闭大面毛玻璃/逐帧重排） =====
+   1) 固定顶栏、手机底栏、页码条、图片工具条只要页面在滚动就关掉
+      backdrop-filter；它们的底色本来就接近不透明，关掉后视觉几乎没差，
+      但省掉每帧整条栏的实时模糊。
+   2) 首屏静止时保留液态玻璃观感，滚起来再变实。 */
+body.scrolled:not(.at-home) .topbar,
+body.scrolled:not(.at-home) .topbar *,
+body.scrolled #rail .bar,
+body.scrolled #stage > .rail .bar,
+body.scrolled .pgbar,
+body.scrolled .slot.has > .slot-acts,
+body.scrolled .slot.has .thumb > .thumb-acts{
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+body.scrolled:not(.at-home) .topbar{background:rgba(255,253,247,.96)!important}
+html[data-theme="dark"] body.scrolled:not(.at-home) .topbar{background:rgba(22,20,17,.96)!important}
+body.scrolled #rail .bar,
+body.scrolled #stage > .rail .bar{background:rgba(255,255,255,.98)!important}
+html[data-theme="dark"] body.scrolled #rail .bar,
+html[data-theme="dark"] body.scrolled #stage > .rail .bar{background:rgba(24,21,17,.98)!important}
+
+/* 3) 手机/平板：body 的 fixed 背景会让 WebKit/Chrome 每滚一帧重画整屏渐变，
+      是实机滚动掉帧的头号元凶。改成随页面滚（页面顶部的观感一致），
+      平板和手机都不再每帧重绘整张背景。 */
+@media screen and (max-width: 1024px), (pointer: coarse){
+  body, html[data-theme="dark"] body{background-attachment:scroll!important}
+}

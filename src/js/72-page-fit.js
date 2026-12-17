@@ -7,6 +7,12 @@
     function isFixed() {
       return document.documentElement.getAttribute("data-page-box") === "fixed";
     }
+    function narrow() {
+      return (window.innerWidth || document.documentElement.clientWidth || 0) <= 820;
+    }
+    function canFitScreen() {
+      return isFixed() && !narrow();
+    }
     function dims() {
       var cs = getComputedStyle(document.documentElement);
       var w = parseFloat(cs.getPropertyValue("--page-w"));
@@ -36,8 +42,9 @@
       sheet.style.setProperty("--zzfit-s", String(Math.round(scale * 10000) / 10000));
     }
     function fitScreen() {
-      if (!isFixed()) return;
-      var sheets = document.querySelectorAll(".sheet");
+      /* 手机/窄屏 CSS 已经取消固定纸缩放，这里直接不跑，避免长页反复强制回流 */
+      if (!canFitScreen()) return;
+      var sheets = document.querySelectorAll("#stage .sheet");
       Array.prototype.forEach.call(sheets, function (sh) {
         if (sh.closest && sh.closest("#print-root")) return;
         if (!sh.getClientRects().length) return;
@@ -64,28 +71,54 @@
     window.__CUOTI_FIT_PRINT = fitPrint;
     window.__CUOTI_FIT_ALL = fitScreen;
 
-    var timer = null;
+    var timer = 0, pending = false, scrolling = false, scrollTimer = 0;
+    function run() {
+      timer = 0;
+      if (!canFitScreen()) return;
+      if (scrolling) { pending = true; return; }
+      fitScreen();
+    }
     function schedule() {
-      if (timer) return;
-      timer = setTimeout(function () { timer = null; fitScreen(); }, 80);
+      if (!canFitScreen()) return;
+      clearTimeout(timer);
+      timer = setTimeout(run, 140);
+    }
+    function onScroll() {
+      if (!canFitScreen()) return;
+      scrolling = true;
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(function () {
+        scrolling = false;
+        if (pending) { pending = false; schedule(); }
+      }, 160);
     }
     function boot() {
-      schedule();
+      if (canFitScreen()) schedule();
+      window.addEventListener("scroll", onScroll, { passive: true });
       try {
-        new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true, characterData: true });
+        var host = document.getElementById("pages") || document.body;
+        new MutationObserver(function (records) {
+          if (!canFitScreen()) return;
+          for (var i = 0; i < records.length; i++) {
+            var t = records[i].target;
+            if (t && t.closest && t.closest("#pgBar,.pgbar,#toast,.toast,.zz-toast")) continue;
+            schedule();
+            break;
+          }
+        }).observe(host, { childList: true, subtree: true, characterData: true });
       } catch (e) {}
       document.addEventListener("input", schedule, true);
       document.addEventListener("change", schedule, true);
-      document.addEventListener("click", schedule, true);
       document.addEventListener("load", function (e) {
+        if (!canFitScreen()) return;
         if (e.target && e.target.tagName === "IMG") schedule();
       }, true);
       window.addEventListener("resize", schedule);
       window.addEventListener("cuoti:pagesize", schedule);
-      setTimeout(schedule, 450);
-      setTimeout(schedule, 1200);
-      setInterval(schedule, 4000);
+      setTimeout(function () { if (canFitScreen()) schedule(); }, 450);
+      setTimeout(function () { if (canFitScreen()) schedule(); }, 1200);
     }
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
     else boot();
   })();
+

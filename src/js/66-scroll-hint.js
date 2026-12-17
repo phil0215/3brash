@@ -57,7 +57,14 @@
     scan();
     window.addEventListener("resize", later, { passive: true });
     if (window.MutationObserver) {
-      var mo = new MutationObserver(later);
+      var mo = new MutationObserver(function (records) {
+        for (var i = 0; i < records.length; i++) {
+          var t = records[i].target;
+          if (t && t.closest && t.closest("#pgBar,.pgbar,#toast,.toast,.zz-toast")) continue;
+          later();
+          break;
+        }
+      });
       mo.observe(document.body, { childList: true, subtree: true });
       document.addEventListener("visibilitychange", function () {
         if (document.visibilityState === "visible") later();

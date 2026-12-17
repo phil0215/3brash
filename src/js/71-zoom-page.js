@@ -89,15 +89,22 @@
     return idx;
   }
 
+  var lastNoTxt = "", lastPctTxt = "";
   function paintNo(i) {
     if (!noEl) return;
     var n = sheetList().length;
-    if (!n) { noEl.textContent = "—"; return; }
-    noEl.textContent = (i + 1) + " / " + n;
+    var txt = n ? ((i + 1) + " / " + n) : "—";
+    if (txt === lastNoTxt && noEl.textContent === txt) return;
+    lastNoTxt = txt;
+    noEl.textContent = txt;
   }
 
   function paintPct() {
-    if (pctEl) pctEl.textContent = Math.round(z * 100) + "%";
+    if (!pctEl) return;
+    var txt = Math.round(z * 100) + "%";
+    if (txt === lastPctTxt && pctEl.textContent === txt) return;
+    lastPctTxt = txt;
+    pctEl.textContent = txt;
   }
 
   function goTo(i) {
