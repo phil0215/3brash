@@ -1808,3 +1808,10 @@ html body.mode-read #stage #pages .sheet .c-sol:not(.mode-text) .pane-image .slo
   body:not(.mode-read) .col.right>.c-sol,
   body:not(.mode-read) .col.right>.c-sol.dir-col{min-height:var(--zz-sol-h,690px)!important}
 }
+/* 第274轮：导出菜单在手机浏览器地址栏伸缩时按动态视口限高，不顶出屏幕。 */
+.expwrap .menu{max-height:calc(var(--vh100) - 96px)}
+@supports (height:100dvh){
+  @media screen and (max-width:620px){
+    #rail .bar .menu{max-height:58dvh}
+  }
+}
