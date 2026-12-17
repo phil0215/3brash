@@ -1,0 +1,37 @@
+/* ===== 2026121740：固定纸张按图片方式整页等比缩放 =====
+   纸张始终保持 A4/B5/A5 画布尺寸（--page-w × --page-h），内部排版宽度固定，不随窗口/分屏宽度重排；
+   JS 只给整个 .sheet 设 zoom 做外层等比缩放；纸内内容超高时也用 transform 等比缩小（宽高一起缩），
+   不靠反比放大列宽，因此文字、图片、模块的宽高比例始终和原稿一致。 */
+@media screen and (min-width:821px){
+  html[data-page-box="fixed"] body #stage #pages .sheet{
+    width:var(--page-w, 1120px)!important;
+    max-width:var(--page-w, 1120px)!important;
+    height:var(--page-h, 1000px)!important;
+    aspect-ratio:auto!important;
+    flex:0 0 auto!important;
+    overflow:hidden!important;
+    overflow:clip!important;
+    margin-left:auto!important;
+    margin-right:auto!important;
+  }
+  html[data-page-box="fixed"] body #stage #pages .sheet .cols{
+    width:100%!important;
+    max-width:100%!important;
+    height:auto!important;
+    flex:1 1 auto!important;
+    min-height:0!important;
+    overflow:visible!important;
+    transform:scale(var(--zzfit-s, 1))!important;
+    transform-origin:top center!important;
+    align-items:stretch!important;
+  }
+  /* 内容本身不超高：让纸张恢复原来的撑满布局（草稿/空题/解法吃掉剩余高度，底边对齐），
+     不要因为测量时用了 height:auto 就把下半页空出来。 */
+  /* 内容比纸高：退出撑满，按原稿自然高度量一次，再整块等比缩到纸内，宽高与模块比例都不变形。 */
+  html[data-page-box="fixed"] body #stage #pages .sheet.zzfit-measure .cols,
+  html[data-page-box="fixed"] body #stage #pages .sheet.zzfit-shrink .cols{
+    flex:0 0 auto!important;
+    min-height:0!important;
+    align-items:flex-start!important;
+  }
+}

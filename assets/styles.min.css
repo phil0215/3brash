@@ -1565,9 +1565,10 @@ html[data-theme="dark"] body.scrolled #stage > .rail .bar{background:rgba(24,21,
   html body #stage #pages .sheet .slot.has .thumb img,
   html body #stage #pages .sheet .slot.has > .thumbs > img{background:transparent!important}
 }
-/* ===== 2026121738：固定纸张按图片方式整页等比缩放 =====
-   固定纸始终保持 A4/B5/A5 画布尺寸（--page-w × --page-h），内部排版不随视口/分屏宽度重排；
-   JS 只给整个 .sheet 设 zoom 做等比缩放，像缩一张图片一样。 */
+/* ===== 2026121739：固定纸张按图片方式整页等比缩放 =====
+   纸张始终保持 A4/B5/A5 画布尺寸（--page-w × --page-h），内部排版宽度固定，不随窗口/分屏宽度重排；
+   JS 只给整个 .sheet 设 zoom 做外层等比缩放；纸内内容超高时也用 transform 等比缩小（宽高一起缩），
+   不靠反比放大列宽，因此文字、图片、模块的宽高比例始终和原稿一致。 */
 @media screen and (min-width:821px){
   html[data-page-box="fixed"] body #stage #pages .sheet{
     width:var(--page-w, 1120px)!important;
@@ -1581,23 +1582,23 @@ html[data-theme="dark"] body.scrolled #stage > .rail .bar{background:rgba(24,21,
     margin-right:auto!important;
   }
   html[data-page-box="fixed"] body #stage #pages .sheet .cols{
-    width:calc((var(--page-w, 1120px) - 60px) / var(--zzfit-s, 1))!important;
+    width:100%!important;
+    max-width:100%!important;
     height:auto!important;
-    flex:0 0 auto!important;
+    flex:1 1 auto!important;
     min-height:0!important;
     overflow:visible!important;
     transform:scale(var(--zzfit-s, 1))!important;
-    transform-origin:top left!important;
-    align-items:flex-start!important;
+    transform-origin:top center!important;
+    align-items:stretch!important;
   }
-}
-@media screen and (min-width:821px){
-
-  /* 固定纸里 .cols 按 1/--zzfit-s 放大布局再 transform 缩回，111 写死的 560px 上限
-     在布局坐标里只有 560*s 那么高，会把 4:3 等正常图片提前截矮、两边留空。
-     按同一比例换算回布局坐标，视觉上仍是 560px 上限，图片宽度真正铺满整格。 */
-  html[data-page-box="fixed"] body #stage #pages .sheet .slot.has:not(.multi) .thumb img,
-  html[data-page-box="fixed"] body #stage #pages .sheet .slot.has:not(.multi) > .thumbs > img{
-    max-height:calc(560px / var(--zzfit-s, 1))!important;
+  /* 内容本身不超高：让纸张恢复原来的撑满布局（草稿/空题/解法吃掉剩余高度，底边对齐），
+     不要因为测量时用了 height:auto 就把下半页空出来。 */
+  /* 内容比纸高：退出撑满，按原稿自然高度量一次，再整块等比缩到纸内，宽高与模块比例都不变形。 */
+  html[data-page-box="fixed"] body #stage #pages .sheet.zzfit-measure .cols,
+  html[data-page-box="fixed"] body #stage #pages .sheet.zzfit-shrink .cols{
+    flex:0 0 auto!important;
+    min-height:0!important;
+    align-items:flex-start!important;
   }
 }

@@ -48,31 +48,21 @@
     function fitScreenOne(sh, avail) {
       var cols = sh.querySelector(".cols");
       if (!cols) return;
-      /* 每次都从 1 开始解同一个不动点：同一份内容在任何窗口/分屏宽度下结果完全一致，
-         不会因为上一次停在哪而漂移。 */
-      var s = 1;
+      /* 先按原始自然高度量一次：内容装得下就走撑满布局（和未分屏时一样），
+         装不下才退出撑满，把整块内容按同一个比例等比缩小，宽高、字、图一起缩，
+         模块比例不会像反比拉宽那样被压成薯条。 */
+      sh.classList.remove("zzfit-shrink");
+      sh.classList.add("zzfit-measure");
       sh.style.setProperty("--zzfit-s", "1");
-      /* 纸张内部排版宽度始终是固定的 A4/B5/A5 画布宽；--zzfit-s 只负责把内容放进纸内，
-         外面再由 zoom 把整张纸等比缩小，所以列宽和模块形状不会随窗口/分屏宽度变。 */
-      for (var it = 0; it < 10; it++) {
-        var h = cols.scrollHeight || 0;
-        if (!(h > 0)) return;
-        var vis = h * s;
-        if (vis <= avail + 0.5 && vis >= avail * 0.985) return;
-        var target = avail / h;
-        if (target > s) target = Math.min(1, s + (target - s) * 0.65);
-        target = Math.max(0.25, Math.min(1, target));
-        target = Math.round(target * 10000) / 10000;
-        if (Math.abs(target - s) < 0.0004) {
-          if (vis > avail + 0.5) {
-            s = Math.max(0.25, Math.round(s * (avail / vis) * 0.998 * 10000) / 10000);
-            sh.style.setProperty("--zzfit-s", String(s));
-          }
-          return;
-        }
-        s = target;
-        sh.style.setProperty("--zzfit-s", String(s));
+      var natural = cols.scrollHeight || 0;
+      sh.classList.remove("zzfit-measure");
+      var scale = 1;
+      if (natural > 0 && avail > 0 && natural > avail + 1) {
+        scale = Math.min(1, (avail - 1) / natural);
+        scale = Math.max(0.25, Math.round(scale * 10000) / 10000);
+        sh.classList.add("zzfit-shrink");
       }
+      sh.style.setProperty("--zzfit-s", String(scale));
     }
 
     /* 固定纸画布之外，留给这张“图片”的可见空间（分屏时看 #stage 的实际内容区） */
@@ -123,6 +113,7 @@
       Array.prototype.forEach.call(sheets, function (sh) {
         if (sh.style.getPropertyValue("zoom")) sh.style.removeProperty("zoom");
         if (sh.style.getPropertyValue("--zzfit-s")) sh.style.removeProperty("--zzfit-s");
+        sh.classList.remove("zzfit-shrink", "zzfit-measure");
       });
     }
     function visibleSheets() {
@@ -274,6 +265,7 @@
       var sheets = root.querySelectorAll(".sheet");
       if (!sheets.length) return 0;
       Array.prototype.forEach.call(sheets, function (sh) {
+        sh.classList.remove("zzfit-shrink", "zzfit-measure");
         var cs = getComputedStyle(sh);
         fitOne(sh, contentH - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0), true);
       });
