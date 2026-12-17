@@ -155,8 +155,8 @@
           if (!Array.isArray(c.images[k])) c.images[k] = [];
           if (c.images[k].length > 1) {
             c.legacyImages = c.legacyImages || {};
-            c.legacyImages[k] = (c.legacyImages[k] || []).concat(c.images[k].slice(1));
-            c.images[k] = c.images[k].slice(0, 1);
+            c.legacyImages[k] = (c.legacyImages[k] || []).concat(c.images[k]);
+            c.images[k] = [];
           }
         });
         return c;

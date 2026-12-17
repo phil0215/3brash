@@ -162,7 +162,8 @@
       Object.keys(c.images).forEach(function (k) {
         var v = obj.images[k];
         if (Object.prototype.toString.call(v) === "[object Array]" && v.length) {
-          c.images[k] = v.filter(function (x) { return typeof x === "string"; }).slice(0, 1);
+          var imgsOk = v.filter(function (x) { return typeof x === "string"; }).slice(0, 3);
+          c.images[k] = imgsOk.length > 1 ? [] : imgsOk;
         }
       });
     }
