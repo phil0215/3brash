@@ -1,0 +1,8 @@
+/* 第271轮 #205：双栏纸张的解法卡不再写死 690px，而是按左栏实际总高度反算，
+   让左右两栏底边在所有字号（90–125%）、纸张（A4/B5/A5）、字体下都精确齐平。
+   左栏高度只由固定模块和排版决定，不随图片、文字、墨迹变化，所以模块尺寸仍然固定，
+   大图依然只能在固定框内等比 contain，不会把纸张撑歪。 */
+@media screen and (min-width:821px){
+  body:not(.mode-read) .col.right>.c-sol,
+  body:not(.mode-read) .col.right>.c-sol.dir-col{min-height:var(--zz-sol-h,690px)!important}
+}
