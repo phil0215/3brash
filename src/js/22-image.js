@@ -137,6 +137,7 @@
     var card = findCard(parts[0]);
     if (!card) return;
     var list = (card.images && Array.isArray(card.images[parts[1]])) ? card.images[parts[1]] : [];
+    if (list.length > 1) list = list.slice(0, 1);
 
     slot.classList.toggle("has", list.length > 0);
     slot.classList.toggle("multi", list.length > 1);

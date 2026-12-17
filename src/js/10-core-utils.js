@@ -153,6 +153,11 @@
         /* 空的图片槽不要留 null，渲染时按数组用 */
         Object.keys(c.images).forEach(function (k) {
           if (!Array.isArray(c.images[k])) c.images[k] = [];
+          if (c.images[k].length > 1) {
+            c.legacyImages = c.legacyImages || {};
+            c.legacyImages[k] = (c.legacyImages[k] || []).concat(c.images[k].slice(1));
+            c.images[k] = c.images[k].slice(0, 1);
+          }
         });
         return c;
       });
