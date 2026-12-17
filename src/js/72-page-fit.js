@@ -41,6 +41,34 @@
       if (scale > 0.999) scale = 1;
       sheet.style.setProperty("--zzfit-s", String(Math.round(scale * 10000) / 10000));
     }
+    function fitScreenOne(sh, avail) {
+      var cols = sh.querySelector(".cols");
+      if (!cols) return;
+      var s = parseFloat(sh.style.getPropertyValue("--zzfit-s"));
+      if (!(s > 0.25 && s <= 1)) s = 1;
+      if (!sh.style.getPropertyValue("--zzfit-s")) sh.style.setProperty("--zzfit-s", String(s));
+      /* 列宽跟 --zzfit-s 成反比补偿：缩放后排版宽度会变，图片/文字折行高度也跟着变，
+         一次测量算出的比例可能仍然溢出纸张。这里从当前比例出发迭代收敛到刚好收进纸里。 */
+      for (var it = 0; it < 10; it++) {
+        var h = cols.scrollHeight || 0;
+        if (!(h > 0)) return;
+        var vis = h * s;
+        if (vis <= avail + 0.5 && vis >= avail * 0.985) return;
+        var target = avail / h;
+        if (target > s) target = Math.min(1, s + (target - s) * 0.65);
+        target = Math.max(0.25, Math.min(1, target));
+        target = Math.round(target * 10000) / 10000;
+        if (Math.abs(target - s) < 0.0004) {
+          if (vis > avail + 0.5) {
+            s = Math.max(0.25, Math.round(s * (avail / vis) * 0.998 * 10000) / 10000);
+            sh.style.setProperty("--zzfit-s", String(s));
+          }
+          return;
+        }
+        s = target;
+        sh.style.setProperty("--zzfit-s", String(s));
+      }
+    }
     function fitScreen() {
       /* 手机/窄屏 CSS 已经取消固定纸缩放，这里直接不跑，避免长页反复强制回流 */
       if (!canFitScreen()) return;
@@ -51,7 +79,9 @@
         var cs = getComputedStyle(sh);
         var innerH = sh.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
         if (innerH <= 0) return;
-        fitOne(sh, innerH, false);
+        var avail = innerH - headH(sh);
+        if (avail <= 0) return;
+        fitScreenOne(sh, avail);
       });
     }
     function fitPrint(root) {

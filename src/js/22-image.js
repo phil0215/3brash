@@ -1,5 +1,17 @@
   /* ---------------- 图片 ---------------- */
 
+  function hasAlpha(img) {
+    try {
+      var p = document.createElement("canvas");
+      p.width = 32; p.height = 32;
+      var pc = p.getContext("2d");
+      pc.drawImage(img, 0, 0, 32, 32);
+      var d = pc.getImageData(0, 0, 32, 32).data;
+      for (var i = 3; i < d.length; i += 4) if (d[i] < 250) return true;
+    } catch (e) {}
+    return false;
+  }
+
   function compress(img) {
     var w = img.naturalWidth || img.width;
     var h = img.naturalHeight || img.height;
@@ -13,10 +25,13 @@
     var ctx = c.getContext("2d");
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
-    ctx.fillStyle = "#fff";
-    ctx.fillRect(0, 0, w, h);
+    var keepAlpha = hasAlpha(img);
+    if (!keepAlpha) {
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, w, h);
+    }
     ctx.drawImage(img, 0, 0, w, h);
-    return c.toDataURL("image/jpeg", JPEG_Q);
+    return c.toDataURL(keepAlpha ? "image/png" : "image/jpeg", JPEG_Q);
   }
 
   function readFile(file) {
