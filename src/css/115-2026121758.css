@@ -1,0 +1,94 @@
+/* 第277轮：手机/平板粗指针下，常用控件统一到 44px 触控目标（桌面细指针不受影响）。
+   选择器带 html body/#stage 前缀，压过历史补丁里 36/40px 的 !important 规则。 */
+@media (pointer: coarse){
+  html body #sideFold,
+  html body #fabSet,
+  html body #sideAdd,
+  html body #sideOpen,
+  html body .fold-more{
+    width:44px!important;
+    height:44px!important;
+    min-width:44px!important;
+    min-height:44px!important;
+  }
+  html body #homeSearch{
+    min-height:44px!important;
+    height:44px!important;
+  }
+  html body .snrow,
+  html body .srow,
+  html body .fitem,
+  html body #fabFeed,
+  html body #aboutBtn{
+    min-height:44px!important;
+  }
+  html body #fabFeed{
+    min-width:44px!important;
+  }
+  html body #stage .sheet .doc-head.open > .doc-sync,
+  html body #stage .sheet .doc-head.open .doc-fold-x,
+  html body #stage .sheet .doc-head .doc-sync,
+  html body #stage .sheet .doc-head .doc-fold-x{
+    min-height:44px!important;
+    height:44px!important;
+  }
+  html body #stage .sheet .doc-head.open .doc-f .doc-sel,
+  html body #stage .sheet .doc-head.open .doc-sel,
+  html body #stage .sheet .doc-head .doc-sel{
+    min-height:44px!important;
+    height:44px!important;
+  }
+  html body #fbAdd,
+  html body #stage .sheet .c-h .seg.seg-mini button,
+  html body #stage .sheet .c-h .seg.seg-mini .seg-ink,
+  html body #stage .sheet .c-h .seg > button,
+  html body #stage .sheet .c-h .seg > .seg-ink,
+  html body .sol-pane .pane-seg .seg.seg-mini button,
+  html body .sol-pane .pane-seg .seg.seg-mini .seg-ink,
+  html body .sol-pane .pane-seg .seg > button,
+  html body .sol-pane .pane-seg .seg > .seg-ink{
+    min-width:44px!important;
+    min-height:44px!important;
+    height:44px!important;
+  }
+  html body .cz2-i{
+    min-height:44px!important;
+  }
+  html body #stage .sheet .sol-dir{
+    min-width:44px!important;
+    min-height:44px!important;
+  }
+  html body #stage > .rail .bar #pageCount,
+  html body #pageCount.count{
+    min-height:44px!important;
+    height:44px!important;
+  }
+  html body #pgBar .pg-b,
+  html body #pgBar .pg-no,
+  html body #pgBar .pg-pct{
+    width:47px!important;
+    min-width:47px!important;
+    min-height:47px!important;
+    height:47px!important;
+  }
+}
+/* 320px 极窄屏：翻页条按比例缩到 0.94 后左边会钻到侧栏下面、压住首页图标。
+   窄于此阈值时不再缩放，直接居中悬浮在底栏上方（307px 内容在 320 屏仍放得下，触控保持 44px）。 */
+@media (pointer: coarse) and (max-width: 350px){
+  html body #pgBar{
+    left:6px!important;
+    right:6px!important;
+    width:auto!important;
+    transform:none!important;
+    justify-content:center!important;
+    z-index:230!important;
+  }
+}
+
+/* 窄屏题源栏：顶部「套用全部/收起」为绝对定位的 44px 按钮，原来的 40/42px 上内边距会让
+   「题目/年数」标签顶到按钮下沿甚至被盖住几像素。留足 54px（44 按钮 + 10 间距）。 */
+@media (pointer: coarse) and (max-width: 520px){
+  html body #stage .sheet .doc-head .doc-fields{
+    padding-top:54px!important;
+  }
+}
