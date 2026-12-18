@@ -4,7 +4,7 @@
    每次发布改 BUILD；activate 时清掉旧缓存。 */
 'use strict';
 
-var BUILD = '2026121902';
+var BUILD = '2026121903';
 var CACHE = 'cuoti-' + BUILD;
 var SHELL = [
   './',
@@ -21,6 +21,12 @@ var SHELL = [
   './assets/app.min.js?v=' + BUILD,
   './assets/styles.min.css?v=' + BUILD,
   './assets/print.min.css?v=' + BUILD,
+  './assets/config.points.min.js?v=' + BUILD,
+  './assets/config.form.min.js?v=' + BUILD,
+  './assets/config.read.min.js?v=' + BUILD,
+  './assets/pagesize.js?v=' + BUILD,
+  './assets/pdf.min.js?v=' + BUILD,
+  './assets/pdf.worker.min.js?v=' + BUILD,
   './icon-192.png',
   './icon-512.png',
   './icon-maskable.png',
@@ -50,6 +56,14 @@ self.addEventListener('activate', function (e) {
 function put(req, res) {
   try {
     if (!res || !res.ok) return;
+    /* 只收「固定地址」：版本嗅探 version.json?t=时间戳、带 ?id= / ?_r= / ?sh= 的页面地址
+       每次都不同，按 URL 写进缓存只会只增不删；页面与脚本本身已在 SHELL 里整份预缓存。 */
+    var u;
+    try { u = new URL(req.url, self.location.href); } catch (err) { u = null; }
+    if (u && u.search) {
+      if (/(^|[?&])t=/.test(u.search)) return;
+      if (req.mode === 'navigate') return;
+    }
     var copy = res.clone();
     caches.open(CACHE).then(function (c) { c.put(req, copy); }).catch(function () {});
   } catch (e) {}
