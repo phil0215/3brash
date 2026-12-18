@@ -2309,3 +2309,35 @@ html body .home2 .m2-head #m2Count:empty{display:none !important}
 @media (min-width:621px) and (max-width:767px){
   html body #rail .bar .btn{flex:0 0 auto!important;padding:0 4px!important}
 }
+
+/* ===== 第306轮补丁二（2026121905）：截图复核抓到的两条 ===== */
+/* #294 621–767px 竖栏 .bar-tools 退回横排：竖向列的 flex-direction:column 规则挂在 @media (min-width:768px) 里，
+   621–767 落到默认 #rail .bar .bar-tools{display:flex}（row），「导入/画图」两个 44px 按钮并排，
+   第二个（Graph/画图）横着穿出 84/68px 竖栏右侧 69px/53px 压在题卡上。上一条 #293 只修了按钮宽度，没发现它们还在同一行。
+   注意排除横屏矮视口（height≤740 且 landscape，≤1024）那条「底栏横排」模式：它把 .bar 固定到底部横排，需要 row。
+   portrait 或高度>740 时才恢复竖向列（gap 3px 与 ≥768 一致），按钮占满竖栏内容宽（EN 71 / ZH 55）。 */
+@media (min-width:621px) and (max-width:767px) and (min-height:741px),
+       (min-width:621px) and (max-width:767px) and (orientation:portrait){
+  html body #rail .bar .bar-tools{flex-direction:column!important;gap:3px!important}
+  html body #rail .bar .bar-tools .btn{width:100%!important}
+}
+/* #295 561–620px 翻页/缩放浮条（.pgbar）压在底部操作栏上：≤620 已把 .bar 固定成底部横栏（高约 59px），
+   但把 .pgbar 抬到底栏上方 66px 的规则只写在 @media (max-width:560px) 里，561–620 仍用桌面 bottom:10px，
+   实测 620/600/580/561 四个宽度（中英）都正好盖住「保存/导出」按钮 85×41px，翻页与导出都点不到。
+   把 ≤560 的抬升规则补到 561–620（含 splitv 分屏），并给 body 底部留白从 64→74px，滚到底时卡片距底栏留 15px 呼吸。 */
+@media (min-width:561px) and (max-width:620px){
+  html body .pgbar{bottom:66px!important}
+  html body.splitv .pgbar{bottom:calc(var(--vh100) - var(--split-h) + 66px)!important}
+  html body:not(.at-home){padding-bottom:74px!important}
+}
+
+/* #294b 方形/超矮竖屏（621–767 宽且 621–660 高，如 621×622）：竖排后底栏总高 328px，比横排时多 37px，Export 会被顶出屏 23px。
+   按钮 44px 是 JS 运行时写的 inline min-height:44px!important（摸屏加大点击区），CSS 覆盖不了；
+   改为把 .bar 内边距/间距/分隔线/页码高度压到极限（间隙 0、分隔线 margin 0、页码 32→24），总高降到约 290px，622 高仍完整在屏。 */
+@media (min-width:621px) and (max-width:767px) and (orientation:portrait) and (max-height:660px){
+  html body #rail .bar{gap:0!important}
+  html body #rail .bar .addgrp{gap:0!important}
+  html body #rail .bar .bar-tools{gap:1px!important}
+  html body #rail .bar .bar-sep{margin:0!important}
+  html body #rail .bar #pageCount{height:24px!important;min-height:24px!important}
+}
