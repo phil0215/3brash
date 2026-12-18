@@ -1,0 +1,158 @@
+/* 第304轮：按用户要求回退到视觉焕新前的中性首页/编辑器观感。
+   线上 CSS 基线恢复到 2026121777 的旧样式；这里只补回旧基线之后仍然必须保留的两条地基修复：
+   1) 286 设置里的强调色/页面背景真实生效；
+   2) 291 空列表计数胶囊为空时隐藏。
+   不改数据层、翻译层、离线/同步/删除保护等后续功能修复。 */
+/* 第286轮：把设置里的「强调色 / 页面背景」接回真实样式（只修功能，不重做配色/模板）
+   284–285 的晴空主题把强调色和页面底色都写死并加了 !important，导致设置里的
+   强调色与页面背景只亮色块、界面完全不跟着变（设置文案明确承诺按钮/链接/入口、最外层底色会变）。
+   这里只做两件事：1) 选过页面背景（html 行内 --ui-bg 存在）时，让首页与编辑器最外层底色真正生效；
+   2) 选了非默认皮肤（html[data-skin]）时，让主按钮/选中态/入口/导航跟着皮肤的强调色变。
+   默认（beige 未设 data-skin、未设 background）外观保持原样。 */
+@media screen {
+  /* 1) 页面背景：作者 Kr() 在 html 行内写入 --ui-bg；取消时移除该属性 */
+  html[style*="--ui-bg"] body .home2,
+  html[style*="--ui-bg"] body #stage {
+    background-color: var(--ui-bg) !important;
+    background-image: none !important;
+  }
+  html[style*="--ui-bg"] body #stage:before {
+    background: linear-gradient(to bottom, var(--ui-bg) 0%, var(--ui-bg) 20%, rgba(0, 0, 0, 0) 100%) !important;
+  }
+
+  /* 2) 强调色：只用作者现有皮肤色值，默认不启用 */
+  html[data-skin="celadon"] body {
+    --zz-skin: #2c6a5f;
+    --zz-skin-rgb: 44, 106, 95;
+    --zz-skin-deep: #1f5148;
+    --zz-skin-ink: #1b4a41;
+    --zz-skin-soft: #c6eadf;
+    --zz-skin-soft-ink: #102e28;
+  }
+  html[data-skin="inkblue"] body {
+    --zz-skin: #34548f;
+    --zz-skin-rgb: 52, 84, 143;
+    --zz-skin-deep: #253e6e;
+    --zz-skin-ink: #213a66;
+    --zz-skin-soft: #cfdcf8;
+    --zz-skin-soft-ink: #12213f;
+  }
+  html[data-skin="sakura"] body {
+    --zz-skin: #9f4a63;
+    --zz-skin-rgb: 159, 74, 99;
+    --zz-skin-deep: #843a51;
+    --zz-skin-ink: #7d344a;
+    --zz-skin-soft: #f3cfd9;
+    --zz-skin-soft-ink: #3b1622;
+  }
+  html[data-theme="dark"][data-skin="celadon"] body { --zz-skin-ink: #9bd4c5; }
+  html[data-theme="dark"][data-skin="inkblue"] body { --zz-skin-ink: #a9c2ee; }
+  html[data-theme="dark"][data-skin="sakura"] body { --zz-skin-ink: #eab3c2; }
+
+  /* 右下角入口 / 主按钮 / 选中的分段键 / 保存键 */
+  html[data-skin] body .home2 .fabplus,
+  html[data-skin] body #rail .rail-fn.on,
+  html[data-skin] body #stage #rail #saveBtn:not(.done),
+  html[data-skin] body #stage .bar #saveBtn:not(.done),
+  html[data-skin] body #pages .sheet .seg button.on,
+  html[data-skin] body .panel .p-btn.primary:not(:disabled):not([disabled]),
+  html[data-skin] body .home2 .m2-head h2::before {
+    background-color: var(--zz-skin) !important;
+    background-image: none !important;
+  }
+  html[data-skin] body #stage #rail #saveBtn:not(.done),
+  html[data-skin] body #stage .bar #saveBtn:not(.done),
+  html[data-skin] body .home2 .fabplus,
+  html[data-skin] body .panel .p-btn.primary:not(:disabled):not([disabled]) {
+    color: #f8fbff !important;
+  }
+  html[data-skin] body #rail .rail-fn.on,
+  html[data-skin] body #rail .rail-fn.on .rf-t,
+  html[data-skin] body #rail .rail-fn.on .rf-a,
+  html[data-skin] body #rail .rail-fn.on svg {
+    color: #f8fbff !important;
+  }
+  html[data-skin] body .home2 .m2-empty .m2-empty-btn {
+    background-color: var(--zz-skin) !important;
+    background-image: none !important;
+    color: #f8fbff !important;
+  }
+  html[data-skin] body .home2 .m2-empty .m2-empty-btn span { color: #f8fbff !important; }
+  html[data-skin] body #newPanel .pp-c.on {
+    background-color: var(--zz-skin-deep) !important;
+    border-color: var(--zz-skin-deep) !important;
+    color: #f8fbff !important;
+  }
+  html[data-skin] body #newPanel .pp-c.on:hover { background: var(--zz-skin-deep) !important; }
+
+  /* 深色下沿用浅底深字的选中样式，但换成对应皮肤色 */
+  html[data-skin][data-theme="dark"] body .home2 .m2-empty .m2-empty-btn {
+    background-color: var(--zz-skin-soft) !important;
+    color: var(--zz-skin-soft-ink) !important;
+  }
+  html[data-skin][data-theme="dark"] body .home2 .m2-empty .m2-empty-btn span {
+    color: var(--zz-skin-soft-ink) !important;
+  }
+  html[data-skin][data-theme="dark"] body #newPanel .pp-c.on {
+    background-color: var(--zz-skin-soft) !important;
+    border-color: var(--zz-skin-soft) !important;
+    color: var(--zz-skin-soft-ink) !important;
+  }
+  html[data-skin][data-theme="dark"] body #newPanel .pp-c.on:hover {
+    background: var(--zz-skin-soft) !important;
+  }
+
+  /* 导航选中态 / 设置分区选中态 */
+  html[data-skin] body .home2 .snrow.on,
+  html[data-skin] body .home2 .snrow[aria-current="page"] {
+    background-color: rgba(var(--zz-skin-rgb), .12) !important;
+    background-image: none !important;
+    color: var(--zz-skin-ink) !important;
+    box-shadow: inset 0 0 0 1px rgba(var(--zz-skin-rgb), .24) !important;
+  }
+  html[data-skin] body #setPanel .set-nav-i.on {
+    background-color: rgba(var(--zz-skin-rgb), .13) !important;
+    background-image: none !important;
+    color: var(--zz-skin-ink) !important;
+    box-shadow: inset 0 0 0 1px rgba(var(--zz-skin-rgb), .25) !important;
+  }
+
+  /* 图标 / 链接 / 小按钮 */
+  html[data-skin] body .home2 .snrow.on svg,
+  html[data-skin] body .home2 .snrow[aria-current="page"] svg,
+  html[data-skin] body .home2 .dash-nums .dn-go svg {
+    color: var(--zz-skin-ink) !important;
+  }
+  html[data-skin] body .home2 .dh-go { color: var(--zz-skin-deep) !important; }
+  html[data-skin] body #newPanel .pps-o.on {
+    border-color: rgba(var(--zz-skin-rgb), .4) !important;
+    background: rgba(var(--zz-skin-rgb), .14) !important;
+    color: var(--zz-skin-ink) !important;
+  }
+  html[data-skin] body #newPanel .ntpl.on {
+    border-color: rgba(var(--zz-skin-rgb), .62) !important;
+    background-color: rgba(var(--zz-skin-rgb), .10) !important;
+    background-image: none !important;
+  }
+
+  /* 焦点环与输入框描边 */
+  html[data-skin] body button:focus-visible,
+  html[data-skin] body a:focus-visible,
+  html[data-skin] body [role="button"]:focus-visible { outline-color: var(--zz-skin) !important; }
+  html[data-skin][data-theme="dark"] body button:focus-visible,
+  html[data-skin][data-theme="dark"] body a:focus-visible,
+  html[data-skin][data-theme="dark"] body [role="button"]:focus-visible { outline-color: var(--zz-skin-ink) !important; }
+  html[data-skin] body #setPanel .set-search-wrap:focus-within,
+  html[data-skin] body #newPanel .np-in:focus,
+  html[data-skin] body #dictPanel #dictQ:focus {
+    border-color: var(--zz-skin) !important;
+  }
+  html[data-skin] body .home2 .dash-books .dbk:hover {
+    border-color: rgba(var(--zz-skin-rgb), .36) !important;
+  }
+  html[data-skin] body #stage .slot:hover {
+    border-color: rgba(var(--zz-skin-rgb), .55) !important;
+  }
+}
+
+html body .home2 .m2-head #m2Count:empty{display:none !important}
