@@ -2341,3 +2341,59 @@ html body .home2 .m2-head #m2Count:empty{display:none !important}
   html body #rail .bar .bar-sep{margin:0!important}
   html body #rail .bar #pageCount{height:24px!important;min-height:24px!important}
 }
+
+/* ===== 第307轮（2026121906）：横屏短视口三连修 ===== */
+/* #296 中文 · 窄横屏（≤430 宽且横屏，最大的一档是真机 414×400 窗口 / 小窗分屏）：
+   运行时段落 @media(max-height:740px) and (orientation:landscape) and (max-width:1024px) 把竖栏改成底部横栏，
+   并把 .btn 的左右 padding 统一抬到 12px、主按钮 18px、gap 6px，总宽 428px；
+   而中文窄屏没有英文版那套 html[lang=en] 紧凑规则，于是宽度 ≤417 时「导出」被顶出右边缘（414→+4px，390→+28px，375→+43px，320→+98px）。 */
+@media (max-height:740px) and (orientation:landscape) and (max-width:430px){
+  html body #stage > .rail .bar,
+  html body #rail .bar{gap:2px!important;padding-left:4px!important;padding-right:4px!important}
+  html body #stage > .rail .bar .btn,
+  html body #rail .bar .btn{padding:0 3px!important;font-size:12px!important}
+  /* 运行时规则把 .bar-tools .btn 的 padding 抬到 12px（四个类级选择器，高于上面的 .bar .btn），单独压回来 */
+  html body #stage > .rail .bar .bar-tools .btn,
+  html body #rail .bar .bar-tools .btn{padding-left:3px!important;padding-right:3px!important;font-size:12px!important}
+  html body #stage > .rail .bar .addgrp,
+  html body #rail .bar .addgrp{gap:2px!important}
+  html body #stage > .rail .bar .addgrp .btn,
+  html body #rail .bar .addgrp .btn{padding-left:3px!important;padding-right:3px!important}
+  html body #stage > .rail .bar .bar-tools,
+  html body #rail .bar .bar-tools{gap:1px!important}
+  html body #stage > .rail .bar #saveBtn,
+  html body #rail .bar #saveBtn,
+  html body #stage > .rail .bar #exportBtn,
+  html body #rail .bar #exportBtn,
+  html body #stage > .rail .bar .expwrap .btn.primary,
+  html body #rail .bar .expwrap .btn.primary{padding-left:6px!important;padding-right:6px!important}
+}
+/* #296b 621–767 竖屏 · 极矮（≤640，如 621×622）：触屏（pointer:coarse）下 JS 给 #pageCount 也写了 inline min-height:44px（桌面是 32px），
+   整条竖栏高 313px，622 高时「导出」底 630 出屏 8px；而 #rail 的 overflow-y:auto 只在 ≤620 高度生效，
+   622 时没得滚，导出点不到。把可滚动兜底从 620 放宽到 640（同 ≤620 的写法：隐藏滚动条、允许纵向滚动）。 */
+@media (min-width:621px) and (max-width:767px) and (orientation:portrait) and (max-height:640px){
+  html body #rail{overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;scrollbar-width:none}
+  html body #rail::-webkit-scrollbar{display:none}
+}
+/* #297 英文 · 横屏短视口（≤720 宽、≤560 高，含 iPhone SE/8 横屏 667×375、568×320、640×360）：
+   运行时规则 #lookPanel.panel{left:50%;transform:translateX(-50%)} 被第306轮的
+   html[lang="en"] #lookPanel.pop{left:60px/84px;width:calc(100vw - 60/94px)} 抢了 left/width，却没抢 transform，
+   面板被从 60/84px 再左移半个面板宽（-254/-286px），左半截（外观标题、页签、色卡）直接出屏。
+   这里把 left/transform/width 一起还给居中定位，并给回 12px 边距。 */
+@media (max-width:720px) and (max-height:560px) and (orientation:landscape){
+  html[lang="en"] body #lookPanel.pop.panel{
+    left:50%!important;
+    right:auto!important;
+    transform:translateX(-50%)!important;
+    width:calc(100vw - 24px)!important;
+    max-width:none!important;
+  }
+}
+/* #298 621–820 宽 · 中短高度（如 621×622、700×700、700×740）：外观面板是「左侧浮层」定位 top:76px，
+   但运行时段落给它的 max-height 是 calc(var(--vh100) - 28px)（按整屏减 28 算，没扣 top），
+   面板够高时底边 = 76 + (vh-28) = vh+48，整体沉到屏幕下方 48px（样式表里 ≤620 给了 -78px、>820 走桌面 top:64，
+   唯独 621–820 这一档漏扣 top）。改为扣除 96px：top 76 + 16px 底边距。
+   高度 ≤560 的横屏由上面的运行时规则接管（top:8、max-height:vh-16），不在此处抢。 */
+@media (min-width:621px) and (max-width:820px) and (min-height:561px){
+  html body #lookPanel.pop.panel{max-height:calc(var(--vh100) - 96px)!important}
+}
