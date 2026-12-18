@@ -2473,7 +2473,7 @@ html body .home2 .m2-head #m2Count:empty{display:none !important}
   }
 }
 /* #302d 细指针桌面：761 以下仅底部操作组 16px 内边距让 1024×755 阅读 sh=757 多出 2px、1280×600 数学 sh=605 多 5px；
-   不移动按钮，只把无用底距缩到 8px，滚动容器彻底无溢出（不涉及触屏 44px 档）。 */
+   不移动按钮，只把无用底距清零（0），滚动容器彻底无溢出（不涉及触屏 44px 档）。 */
 @media (min-width:821px) and (max-height:760px) and (pointer:fine){
   html body #stage > #rail{padding-bottom:0!important}
   html body #stage > #rail .rail-ops{padding-bottom:0!important}
@@ -2491,3 +2491,9 @@ html body .home2 .m2-head #m2Count:empty{display:none !important}
   }
   html[lang="en"] body #rail .bar .menu{left:92px!important}
 }
+
+/* ===== 第310轮（2026121909）：外观面板移动端词典入口焦点环统一 + 设置面板关闭焦点归还 ===== */
+/* #306 ≤620 外观面板头部注入的「词典」按钮，:focus-visible 仍沿用旧版错误红 #b23b2e，键盘打开面板时像报错；
+   改为全站暖金焦点环（深色亮金 #e2be84e6，皮肤跟随 --zz-skin/--zz-skin-ink），并删除两条被后续深色规则完全覆盖的重复声明。
+   #307a 编辑页（数学/阅读）≤820 从外观齿轮打开设置后，关闭/ Esc 时原齿轮已随外观面板隐藏，__zDPFocus 兜底原先只找首页 #sideOpen，
+   焦点掉到 body；补上可见的竖栏「功能/外观」按钮作为焦点落点；#308 修正 #302d 注释与实现不符（8px→0）。 */
