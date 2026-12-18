@@ -4878,3 +4878,5 @@ html body.mode-read #stage #pages .sheet .c-sol:not(.mode-text) .pane-image .slo
     border-color: rgba(var(--zz-skin-rgb), .55) !important;
   }
 }
+/* 第291轮：空列表时计数胶囊是空的，隐藏它，别留一个白椭圆 */
+html body .home2 .m2-head #m2Count:empty{display:none !important}
