@@ -4,7 +4,7 @@
    每次发布改 BUILD；activate 时清掉旧缓存。 */
 'use strict';
 
-var BUILD = '2026121909.9.1';
+var BUILD = '2026121909.9.2';
 var CACHE = 'cuoti-' + BUILD;
 var SHELL = [
   './',
@@ -75,6 +75,28 @@ function offlinePage() {
   });
 }
 
+/* 502/503/504、500、408、429 等「暂时性失败」虽然能让 fetch 正常 resolve，却拿不到可用资源；
+   若直接返回错误页，会把缓存里完全可用的上一版挡住。只有暂时性失败才回退缓存，404 等确定性结果照常返回。 */
+function transient(res) {
+  return !res || res.status === 408 || res.status === 429 || res.status >= 500;
+}
+
+function offlineText() {
+  return new Response('离线，而且这台设备还没缓存过这一页。 / Offline — this page isn\'t cached on this device yet.', {
+    status: 503,
+    headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+  });
+}
+
+function navFallback(req) {
+  return caches.match(req, { ignoreSearch: true }).then(function (hit) {
+    if (hit) return hit;
+    return offlinePage();
+  }).then(function (hit) {
+    return hit || offlineText();
+  });
+}
+
 self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (!req || req.method !== 'GET') return;
@@ -86,25 +108,21 @@ self.addEventListener('fetch', function (e) {
 
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).then(function (res) {
-      put(req, res);
-      return res;
-    }).catch(function () {
-      return caches.match(req, { ignoreSearch: true }).then(function (hit) {
-        if (hit) return hit;
-        return offlinePage();
-      }).then(function (hit) {
-        return hit || new Response('离线，而且这台设备还没缓存过这一页。 / Offline — this page isn\'t cached on this device yet.', {
-          status: 503,
-          headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-        });
+      if (!transient(res)) { put(req, res); return res; }
+      return navFallback(req).then(function (hit) {
+        return hit || res || offlineText();
       });
+    }).catch(function () {
+      return navFallback(req);
     }));
     return;
   }
 
   e.respondWith(fetch(req).then(function (res) {
-    put(req, res);
-    return res;
+    if (!transient(res)) { put(req, res); return res; }
+    return caches.match(req, { ignoreSearch: true }).then(function (hit) {
+      return hit || res || new Response('', { status: 504 });
+    });
   }).catch(function () {
     return caches.match(req, { ignoreSearch: true }).then(function (hit) {
       return hit || new Response('', { status: 504 });
