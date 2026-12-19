@@ -289,7 +289,7 @@
 
   var PH = {
     "搜索": "Search", "搜索设置项": "Search settings",
-    "查一个词 · ambiguous / concede": "Look up a word · ambiguous / concede",
+    "查一个词": "Look up a word",
     "比如 亚太 A 卷 M1 函数": "e.g. Asia A · M1 Functions",
     "比如 亚太 A 卷 M1 词汇": "e.g. Asia A · M1 Vocabulary",
     "下面选完会自动填进来，也可以自己写": "Auto-filled from below, or type your own",
