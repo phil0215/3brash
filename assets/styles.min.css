@@ -2601,3 +2601,22 @@ body.panel-open #rail .bar > *{opacity:.42;transition:opacity .16s ease}
 @media (max-width:900px){
   html body #stage .sheet .doc-head.open > .doc-fields{padding-top:54px!important}
 }
+
+
+/* ===== 第317轮续（2026121909.9）：#323 深层视觉修复——面板打开时底栏 96% 背景仍透出下方卡片文字 ===== */
+/* .8 已让底栏本体 opacity=1、仅子控件变淡，但整条底栏自身背景是 #fffffff5 / #181511f5（96% 不透明），
+   4% 透光在 DPR=2 真拍放大后仍能看到下方新建标题淡淡透出（如“R317 panel open en”）；此外滚动后 .scrolled 规则为 98% 仍非全实。
+   面板打开期间把全宽底栏背景改为 100% 实色并关闭 backdrop-filter（浅色 #ffffff、深色 #181511，与设计底色一致），
+   同时覆盖 body.scrolled 组合状态确保任何滚动位置都不透字；关闭面板后恢复原规则。 */
+@media screen and (max-width:620px){
+  html body.panel-open #rail .bar,
+  html body.scrolled.panel-open #rail .bar{background:#ffffff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  html[data-theme=dark] body.panel-open #rail .bar,
+  html[data-theme=dark] body.scrolled.panel-open #rail .bar{background:#181511!important}
+}
+@media (max-height:740px) and (orientation:landscape) and (max-width:1024px){
+  html body.panel-open #rail .bar,
+  html body.scrolled.panel-open #rail .bar{background:#ffffff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  html[data-theme=dark] body.panel-open #rail .bar,
+  html[data-theme=dark] body.scrolled.panel-open #rail .bar{background:#181511!important}
+}
