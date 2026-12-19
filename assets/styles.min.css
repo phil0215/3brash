@@ -2584,3 +2584,20 @@ html body .home2 .m2-head #m2Count:empty{display:none !important}
 @media (min-width:700px){
   html body #causePanel .co-foot{gap:10px!important;padding-right:14px!important}
 }
+
+/* ===== 第317轮（2026121909.8）：#322 桌面英文编辑器头部 Fold 与 Apply to all 重叠 / #323 移动端面板打开时底栏半透明穿帮 / #324 平板与横屏头部按钮压住来源字段 ===== */
+/* #322 ≥901px 桌面头部 .doc-fold-x 固定 right:82px，而英文 .doc-sync 文案更宽（85px）且 right:2px，两者横向相交 5px；
+   将 .doc-fold-x 右偏移改为 96px（英文间隙 9px、中文 24px），同时 .doc-fields 右内边距 138→152px 保持字段与按钮原有 16px 空隙。 */
+@media (min-width:901px){
+  html body #stage .sheet .doc-head .doc-fold-x{right:96px!important}
+  html body #stage .sheet .doc-head > .doc-fields{padding-right:152px!important}
+}
+/* #323 body.panel-open 将整条 #rail .bar 设为 opacity:.42，移动端底栏自带 rgba(255,255,255,.96) 背景，
+   整条半透明后下方错题卡片文字直接透出并与 Add/Import/Graph/Save/Export 叠字；改为底栏本体保持不透明、仅子控件变淡。 */
+body.panel-open #rail .bar{opacity:1!important}
+body.panel-open #rail .bar > *{opacity:.42;transition:opacity .16s ease}
+/* #324 ≤900px 头部按钮 top:10px、高 44px（底边 94px），但 .doc-fields 仅 padding-top:42px，首行标签 92px、select 88px（居中上溢 4px），
+   与 Apply to all / Fold 纵向重叠 6px 且 Year 下拉被 Fold 压住；统一改为与手机端一致的 54px，首行 select 到 100px，留出 6px 净间距。 */
+@media (max-width:900px){
+  html body #stage .sheet .doc-head.open > .doc-fields{padding-top:54px!important}
+}
