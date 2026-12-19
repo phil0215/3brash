@@ -2208,6 +2208,19 @@ html body.mode-read #stage #pages .sheet .c-sol:not(.mode-text) .pane-image .slo
     background: var(--zz-skin-soft) !important;
   }
 
+  /* 第312轮 #309d：皮肤色选中分段键（草稿/空题/解法 的「贴图/打字/✎」）原来只染背景不染字色。
+     亮色下仍是作者 #1f1f1f → 青瓷 2.61 / 靛蓝 2.20 / 樱粉 2.85:1 全低于 4.5；深色下草稿卡又漏回作者蓝底，
+     同一张纸两套选中色。这里统一：亮色白字 #f8fbff；深色跟随软皮肤底 + 软皮肤深字（与其它暗色皮肤选中态一致）。 */
+  html[data-skin] body #pages .sheet .seg button.on {
+    color: #f8fbff !important;
+  }
+  html[data-skin][data-theme="dark"] body #pages .sheet .seg button.on,
+  html[data-skin][data-theme="dark"] body #pages .sheet .c-h .seg button.on {
+    background-color: var(--zz-skin-soft) !important;
+    background-image: none !important;
+    color: var(--zz-skin-soft-ink) !important;
+  }
+
   /* 导航选中态 / 设置分区选中态 */
   html[data-skin] body .home2 .snrow.on,
   html[data-skin] body .home2 .snrow[aria-current="page"] {
