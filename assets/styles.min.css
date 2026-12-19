@@ -2510,3 +2510,12 @@ html body .home2 .m2-head #m2Count:empty{display:none !important}
    改为全站暖金焦点环（深色亮金 #e2be84e6，皮肤跟随 --zz-skin/--zz-skin-ink），并删除两条被后续深色规则完全覆盖的重复声明。
    #307a 编辑页（数学/阅读）≤820 从外观齿轮打开设置后，关闭/ Esc 时原齿轮已随外观面板隐藏，__zDPFocus 兜底原先只找首页 #sideOpen，
    焦点掉到 body；补上可见的竖栏「功能/外观」按钮作为焦点落点；#308 修正 #302d 注释与实现不符（8px→0）。 */
+
+
+/* ===== 第313轮（2026121909.3）：粗指针下最后两处 36px 触控目标补足 44px ===== */
+/* #310 历史版本「恢复」(.hist-go) 与导出菜单页码输入框 (#expPage.exp-range-i) 在 @media(pointer:coarse) 里仍被锁在 36px，
+   低于 44px 触控下限；历史/导出状态此前不在常规按钮扫描内所以漏检。抬高后不影响菜单与历史列表滚动。 */
+@media (pointer:coarse), (any-pointer:coarse){
+  html body #exportMenu #expPage.exp-range-i{height:44px!important;min-height:44px!important;font-size:15px!important}
+  html body #histPanel .hist-go{height:44px!important;min-height:44px!important;min-width:44px!important}
+}
