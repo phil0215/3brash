@@ -2561,3 +2561,14 @@ html body .home2 .m2-head #m2Count:empty{display:none !important}
   html body #pageSizeSec #pgAutoH{width:20px!important;height:20px!important}
   html body .toast-act{min-height:44px!important;min-width:44px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;vertical-align:middle!important}
 }
+
+
+/* ===== 第316轮（2026121909.6）：粗指针下错因库详情数量输入 / 排行导出复制按钮 / 横屏分类统计行补足 44px ===== */
+/* #320 错因库新增记录后的「错了几题」数字输入 .cd-n 原为 58×30（320 宽下被压到 38×27），粗指针下只有 27px 高；
+   排行页底部「导出 Markdown / 复制」.co-more 仅 29px 高；宽屏/横屏错因总览左栏的 .cs-row 只有 31.6px 高。
+   统一在粗指针下抬到 ≥44px：输入 48×44（320 窄屏给左侧标签留出两行空间）、字号 16 防 iOS 聚焦放大；排行底栏按钮最小 44×44；分类行 44px 高。 */
+@media (pointer:coarse), (any-pointer:coarse){
+  html body #causePanel .cd-fill .cd-n{width:48px!important;min-width:48px!important;height:44px!important;min-height:44px!important;padding:0 4px!important;font-size:16px!important;box-sizing:border-box!important}
+  html body #causePanel .co-foot .co-more{min-width:44px!important;min-height:44px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:0 14px!important;font-size:14px!important;box-sizing:border-box!important}
+  html body #causePanel .cs-row{min-height:44px!important;padding-top:0!important;padding-bottom:0!important}
+}
