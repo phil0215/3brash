@@ -2544,3 +2544,20 @@ html body .home2 .m2-head #m2Count:empty{display:none !important}
   html body #setPanel .set-nav-g{display:none!important}
   html body #setPanel .set-nav-foot{display:none!important}
 }
+
+
+/* ===== 第315轮（2026121909.5）：粗指针下全笔记删除按钮 / 纸张大小表单 / 提示条撤回按钮补足 44px ===== */
+/* #316 全部笔记行尾 .lib-del 在粗指针下仅 36px 宽（回收站 .trash-row 已经是 44px）；补到 44×≥44 并把
+   .lib-item 右侧留白 42→52px，避免中文/英文题名被叉号压住，390/320/844×390 列表不横向溢出。
+   #317 编辑器外观「排版」的固定大小/高度随内容开关 label 仅 36px 高、自定义宽 #pgW/#pgH 仅 60×36px、
+   #pgAutoH 复选框 13px；粗指针下开关与 .pg-num/.pg-auto 行高 44px、宽高输入 44px 高、复选框放大到 20px。
+   #318 删除/恢复/批量操作后的提示条「撤回」.toast-act 原为 48×28.8px，3 秒有效期内手机上很难点中；
+   粗指针下抬到 ≥44×44 并垂直居中，提示条文字多时自然换行不出屏。 */
+@media (pointer:coarse), (any-pointer:coarse){
+  html body #libPanel .lib-row:not(.trash-row) .lib-del{width:44px!important;min-width:44px!important;height:100%!important;min-height:44px!important}
+  html body #libPanel .lib-row:not(.trash-row) .lib-item{padding-right:52px!important}
+  html body #pageSizeSec .pg-switch, html body #pageSizeSec .pg-auto, html body #pageSizeSec .pg-num{min-height:44px!important}
+  html body #pageSizeSec #pgW, html body #pageSizeSec #pgH{height:44px!important;min-height:44px!important;font-size:16px!important}
+  html body #pageSizeSec #pgAutoH{width:20px!important;height:20px!important}
+  html body .toast-act{min-height:44px!important;min-width:44px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;vertical-align:middle!important}
+}
