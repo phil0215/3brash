@@ -2635,3 +2635,8 @@ html[data-theme=dark] .home2::after{background:rgba(2,6,14,.72)}
 }
 /* 第331轮（2026121909.9.9.1.8）：#368 触屏 .fold-menu .fm-i 的 display:flex!important 会压过 [hidden]，内置文件夹菜单误露「删除文件夹」；显式保证隐藏态优先 */
 .fold-menu .fm-i[hidden],.fold-menu .fm-lab[hidden],.fold-menu .fm-colors[hidden],.fold-menu .fm-sep[hidden],.fold-menu .fm-none[hidden]{display:none!important}
+/* 第332轮（2026121909.9.9.1.9）：#371 320px 首页空态说明孤字「换」独占第二行；≤359px 让空态占满主栏、说明均衡换行 */
+@media (max-width:359px){
+.m2-empty{max-width:none!important;width:calc(100% + 32px)!important;margin-left:-16px!important;margin-right:-16px!important}
+.m2-empty span{max-width:none!important;text-wrap:balance}
+}
