@@ -2620,3 +2620,10 @@ body.panel-open #rail .bar > *{opacity:.42;transition:opacity .16s ease}
   html[data-theme=dark] body.panel-open #rail .bar,
   html[data-theme=dark] body.scrolled.panel-open #rail .bar{background:#181511!important}
 }
+
+/* #364 第329轮：列表视图 .mcard 被压成 18px 空壳、⋯更多按钮挤在标题左侧形似省略号。隐藏空壳预览，把更多按钮定位到行尾。 */
+#m2Body.v-list .mitem{position:relative}
+#m2Body.v-list .mcard{position:static;width:0;min-width:0;height:auto;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;flex:0 0 0;overflow:visible}
+#m2Body.v-list .mcard .pv{display:none!important}
+#m2Body.v-list .mcard .mmore{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:36px!important;height:36px!important;margin:0!important;background:transparent;color:#9a8f7d;z-index:1}
+html[data-theme=dark] #m2Body.v-list .mcard .mmore{color:#9fb2d0}
