@@ -29,14 +29,16 @@ export function renderQuestion(root, ctx) {
   const idx = session.index;
   const total = session.questionIds.length;
   const submitted = !!q.submitted;
-  const scale = session.settings.fontScale || 1;
+  const live = (ctx.settings && typeof ctx.settings === 'object') ? ctx.settings : (session.settings || {});
+  const scaleRaw = Number(live.fontScale);
+  const scale = [0.9, 1, 1.15, 1.3].indexOf(scaleRaw) >= 0 ? scaleRaw : 1;
   const letters = parseAnswerLetters(card.answer);
   const mc = letters.length > 0;
   const correctLetter = letters[0] || '';
   const optionCount = mc ? Math.max(4, 'ABCDEFGH'.indexOf(correctLetter) + 1) : 0;
   const options = mc ? 'ABCDEFGH'.slice(0, optionCount).split('') : [];
   const st = cardStatus(getCardProgress(ctx.progress, card.id), Date.now());
-  const showTimer = session.settings.showTimer !== false;
+  const showTimer = live.showTimer !== false;
   const oldHref = '/cuoti/' + (card.mode === 'read' ? 'reading' : 'math') + '/?id=' + encodeURIComponent(card.docId || '');
   const isLast = idx >= total - 1;
 
@@ -130,10 +132,18 @@ export function renderQuestion(root, ctx) {
       '<div class="session-foot panel">' +
         '<button class="btn" type="button" data-prev' + (idx === 0 ? ' disabled' : '') + '>' + icon('chevronLeft', 'sm') + '<span>上一题</span></button>' +
         '<div class="sf-center"><span class="small muted">第 ' + (idx + 1) + ' / ' + total + ' 题</span>' +
-          '<div class="sf-dots">' + Array.from({ length: Math.min(total, 14) }).map((_, i) => {
-            const qq = session.questions[session.questionIds[i]];
-            return '<i class="' + (i === idx ? 'cur' : '') + (qq && qq.submitted ? (qq.grade === 'correct' ? ' ok' : qq.grade === 'wrong' ? ' bad' : ' pend') : '') + '"></i>';
-          }).join('') + (total > 14 ? '<span class="small muted">…</span>' : '') + '</div>' +
+          '<div class="sf-dots">' +
+            (() => {
+              const dotTotal = Math.min(total, 14);
+              const dotStart = total <= 14 ? 0 : Math.max(0, Math.min(idx - Math.floor(14 / 2), total - 14));
+              return (dotStart > 0 ? '<span class="small muted">…</span>' : '') +
+                Array.from({ length: dotTotal }).map((_, k) => {
+                  const i = dotStart + k;
+                  const qq = session.questions[session.questionIds[i]];
+                  return '<i title="第 ' + (i + 1) + ' 题" class="' + (i === idx ? 'cur' : '') + (qq && qq.submitted ? (qq.grade === 'correct' ? ' ok' : qq.grade === 'wrong' ? ' bad' : ' pend') : '') + '"></i>';
+                }).join('') +
+                (dotStart + dotTotal < total ? '<span class="small muted">…</span>' : '');
+            })() + '</div>' +
         '</div>' +
         '<div class="sf-actions">' +
           '<button class="btn ghost" type="button" data-check>' + icon('grid', 'sm') + '<span>检查作答</span></button>' +
@@ -201,10 +211,12 @@ export function renderQuestion(root, ctx) {
   });
   // font
   root.querySelector('[data-font]').addEventListener('click', () => {
-    const cur = ctx.session.settings.fontScale || 1;
+    const curRaw = Number((ctx.settings && ctx.settings.fontScale) || ctx.session.settings.fontScale || 1);
+    const cur = FONT_STEPS.indexOf(curRaw) >= 0 ? curRaw : 1;
     const ni = (FONT_STEPS.indexOf(cur) + 1) % FONT_STEPS.length;
     const ns = FONT_STEPS[ni];
     ctx.session.settings.fontScale = ns;
+    if (typeof ctx.applySettings === 'function') ctx.applySettings({ fontScale: ns });
     touchSession(ctx.session);
     root.querySelector('.session-view').style.setProperty('--q-scale', ns);
     toast('题目字号：' + ({ 0.9: '小', 1: '标准', 1.15: '大', 1.3: '特大' }[ns] || '标准'));
@@ -235,6 +247,7 @@ export function renderQuestion(root, ctx) {
         draftSaveTimer = setTimeout(() => { if (ctx.session) touchSession(ctx.session); }, 260);
       });
       input.addEventListener('keydown', (e) => {
+        if (e.isComposing || e.keyCode === 229) return;
         if (e.key === 'Enter' && !e.shiftKey) {
           e.preventDefault();
           e.stopPropagation();
@@ -278,9 +291,12 @@ export function renderQuestion(root, ctx) {
     if (mc && !raw) { toast('请选择一个选项'); return; }
     const res = submitAnswer(ctx.session, card, raw, {});
     if (!res || res.error) { toast(res && res.error || '提交失败'); return; }
-    if (res.grade === 'correct' && session.settings.autoNext && !isLast) {
+    const autoNext = ctx.settings ? ctx.settings.autoNext === true : session.settings.autoNext === true;
+    if (res.grade === 'correct' && autoNext && !isLast) {
       toast('回答正确');
-      setTimeout(() => { if (ctx.session && window.location.hash.indexOf('/drill/session') >= 0) goNext(); }, 420);
+      setTimeout(() => {
+        if (ctx.session && ctx.session.index === idx && window.location.hash.indexOf('/drill/session') >= 0) goNext();
+      }, 420);
     }
     rerender();
   }
@@ -295,13 +311,14 @@ export function renderQuestion(root, ctx) {
 
   // ---- keyboard ----
   const keyHandler = (e) => {
-    if (e.defaultPrevented) return;
+    if (e.defaultPrevented || e.isComposing || e.keyCode === 229) return;
     if (document.querySelector('.tool-layer') || document.querySelector('.st-modal-layer') || document.querySelector('.st-lightbox')) return;
     const tag = (document.activeElement && document.activeElement.tagName) || '';
     const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
     if (e.key === 'Escape') return;
     if (typing) return;
-    if (!session.settings.keyboard) return;
+    const keyboardOn = ctx.settings ? ctx.settings.keyboard !== false : session.settings.keyboard !== false;
+    if (!keyboardOn) return;
     if (e.key === 'ArrowLeft') { e.preventDefault(); goPrev(); return; }
     if (e.key === 'ArrowRight') { e.preventDefault(); goNext(); return; }
     if (e.key === 'm' || e.key === 'M') { e.preventDefault(); root.querySelector('[data-mark]').click(); return; }

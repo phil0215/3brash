@@ -75,23 +75,41 @@ export function createSingleSession(cardId, data, progress, settings, title) {
 }
 
 export function hydrateSession(raw) {
-  if (!raw || !Array.isArray(raw.questionIds) || !raw.questionIds.length) return null;
+  if (!raw || !Array.isArray(raw.questionIds)) return null;
+  raw.questionIds = raw.questionIds.filter((id, i, arr) => typeof id === 'string' && id && arr.indexOf(id) === i);
+  if (!raw.questionIds.length) return null;
   const t = Date.now();
+  raw.runningSince = Number(raw.runningSince) || 0;
+  raw.elapsedMs = Math.max(0, Number(raw.elapsedMs) || 0);
   if (raw.runningSince) {
     const gap = Math.max(0, Math.min(4 * 3600 * 1000, t - raw.runningSince));
-    raw.elapsedMs = (raw.elapsedMs || 0) + gap;
+    raw.elapsedMs += gap;
   }
   raw.runningSince = t;
-  raw.questions = raw.questions || {};
+  const maxIndex = raw.questionIds.length - 1;
+  raw.index = Math.max(0, Math.min(maxIndex, Math.floor(Number(raw.index) || 0)));
+  raw.boardTitle = raw.boardTitle || '练习';
+  const st = raw.settings && typeof raw.settings === 'object' && !Array.isArray(raw.settings) ? raw.settings : {};
+  const fs = Number(st.fontScale);
+  raw.settings = {
+    showTimer: st.showTimer !== false,
+    autoNext: st.autoNext === true,
+    fontScale: [0.9, 1, 1.15, 1.3].indexOf(fs) >= 0 ? fs : 1,
+    keyboard: st.keyboard !== false
+  };
+  raw.questions = raw.questions && typeof raw.questions === 'object' && !Array.isArray(raw.questions) ? raw.questions : {};
   raw.questionIds.forEach((id) => {
-    if (!raw.questions[id]) {
-      raw.questions[id] = {
-        answer: '', submitted: false, revealed: false, grade: '',
-        autoGrade: '', marked: false, spentMs: 0, activeSince: 0, trail: []
-      };
-    }
-    const q = raw.questions[id];
+    const q = raw.questions[id] && typeof raw.questions[id] === 'object' ? raw.questions[id] : {};
+    q.answer = typeof q.answer === 'string' ? q.answer : '';
+    q.submitted = q.submitted === true;
+    q.revealed = q.revealed === true;
+    q.grade = q.grade === 'correct' || q.grade === 'wrong' ? q.grade : '';
+    q.autoGrade = typeof q.autoGrade === 'string' ? q.autoGrade : '';
+    q.marked = q.marked === true;
+    q.spentMs = Math.max(0, Number(q.spentMs) || 0);
+    q.activeSince = Number(q.activeSince) || 0;
     q.trail = Array.isArray(q.trail) ? q.trail : [];
+    raw.questions[id] = q;
   });
   return raw;
 }

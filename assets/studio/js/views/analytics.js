@@ -12,7 +12,7 @@ function rangeHistory(history, range, now) {
   start.setHours(0, 0, 0, 0);
   start.setDate(start.getDate() - (range - 1));
   const from = start.getTime();
-  return history.filter((r) => r && r.finishedAt && r.finishedAt >= from);
+  return history.filter((r) => r && r.finishedAt && r.finishedAt >= from && r.finishedAt <= now);
 }
 
 function activityBuckets(history, range, now) {
@@ -23,7 +23,7 @@ function activityBuckets(history, range, now) {
   for (let i = range - 1; i >= 0; i--) {
     const d = new Date(base.getTime() - i * DAY);
     const key = dayKey(d.getTime());
-    const recs = history.filter((r) => r && dayKey(r.finishedAt) === key);
+    const recs = history.filter((r) => r && r.finishedAt && r.finishedAt <= now && dayKey(r.finishedAt) === key);
     const total = recs.reduce((a, r) => a + (r.total || 0), 0);
     const correct = recs.reduce((a, r) => a + (r.correct || 0), 0);
     const minutes = Math.round(recs.reduce((a, r) => a + (r.durationMs || 0), 0) / 60000);

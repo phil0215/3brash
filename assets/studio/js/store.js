@@ -399,7 +399,7 @@ export async function loadCuotiData() {
 // ---------- Progress & scheduler ----------
 export function loadProgress() {
   const raw = loadJSON(KEYS.progress, { version: 1, cards: {} });
-  if (!raw || typeof raw !== 'object' || !raw.cards || typeof raw.cards !== 'object') return { version: 1, cards: {} };
+  if (!raw || typeof raw !== 'object' || !raw.cards || typeof raw.cards !== 'object' || Array.isArray(raw.cards)) return { version: 1, cards: {} };
   return raw;
 }
 
@@ -483,11 +483,30 @@ export function recordAccuracy(rec) {
 }
 
 // ---------- Settings / UI / Session / History ----------
+// 统一收敛设置类型与枚举：坏备份/手工改 localStorage 不能让下拉框空白、字号 NaN 或主题失效。
+export function sanitizeSettings(raw) {
+  const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  const out = Object.assign({}, DEFAULT_SETTINGS);
+  const daily = Number(src.dailyGoal);
+  out.dailyGoal = [5, 10, 15, 20, 30, 40, 60].indexOf(daily) >= 0 ? daily : DEFAULT_SETTINGS.dailyGoal;
+  const size = Number(src.sessionSize);
+  out.sessionSize = [10, 20, 30, 50, 0].indexOf(size) >= 0 ? size : DEFAULT_SETTINGS.sessionSize;
+  out.shuffle = src.shuffle === true;
+  out.showTimer = src.showTimer !== false;
+  out.autoNext = src.autoNext === true;
+  const fs = Number(src.fontScale);
+  out.fontScale = [0.9, 1, 1.15, 1.3].indexOf(fs) >= 0 ? fs : DEFAULT_SETTINGS.fontScale;
+  out.keyboard = src.keyboard !== false;
+  out.theme = (src.theme === 'dark' || src.theme === 'system') ? src.theme : 'light';
+  out.reduceMotion = src.reduceMotion === true;
+  return out;
+}
+
 export function loadSettings() {
-  return Object.assign({}, DEFAULT_SETTINGS, loadJSON(KEYS.settings, {}));
+  return sanitizeSettings(loadJSON(KEYS.settings, {}));
 }
 export function saveSettings(s) {
-  return saveJSON(KEYS.settings, Object.assign({}, DEFAULT_SETTINGS, s || {}));
+  return saveJSON(KEYS.settings, sanitizeSettings(s));
 }
 export function loadUI() {
   return Object.assign({ theme: 'light', sidebarCollapsed: false }, loadJSON(KEYS.ui, {}));
@@ -567,7 +586,14 @@ export function studioExport() {
 
 export function studioImport(obj) {
   if (!obj || typeof obj !== 'object' || obj.app !== 'cuoti-studio') throw new Error('bad-backup');
-  if (obj.progress && obj.progress.cards) saveProgress(obj.progress);
+  if (obj.progress && obj.progress.cards && typeof obj.progress.cards === 'object' && !Array.isArray(obj.progress.cards)) {
+    const clean = { version: 1, cards: {} };
+    Object.keys(obj.progress.cards).forEach((id) => {
+      const v = obj.progress.cards[id];
+      if (id && v && typeof v === 'object' && !Array.isArray(v)) clean.cards[id] = v;
+    });
+    saveProgress(clean);
+  }
   if (Array.isArray(obj.history)) saveHistory(obj.history);
   if (obj.settings) saveSettings(obj.settings);
   if (obj.ui) saveUI(obj.ui);

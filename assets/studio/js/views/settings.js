@@ -42,7 +42,7 @@ export function renderSettings(root, ctx) {
         '</section>' +
 
         '<section class="panel set-section">' +
-          '<div class="panel-head"><div><h2>训练与计划</h2><span class="hint">影响新开始的练习</span></div></div>' +
+          '<div class="panel-head"><div><h2>训练与计划</h2><span class="hint">即时生效，进行中的练习也会同步</span></div></div>' +
           '<div class="panel-body">' +
             '<div class="set-row"><div class="set-main"><b>每日目标题量</b><small>用于工作台环形进度、热力图和复习计划</small></div>' +
               '<select class="input set-select" data-setting-select="dailyGoal">' +

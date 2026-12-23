@@ -2,7 +2,7 @@
 import {
   loadCuotiData, loadProgress, saveProgress, loadSettings, saveSettings, loadUI, saveUI,
   loadHistory, saveHistory, clearActiveSession, computeStreak, loadJSON,
-  studioImport, resetStudioProgress, dayKey
+  studioImport, resetStudioProgress, dayKey, sanitizeSettings
 } from './store.js';
 import { buildBoards } from './boards.js';
 import {
@@ -203,7 +203,7 @@ function renderRoute(opts) {
 
 // ---------- ctx actions ----------
 ctx.applySettings = function (patch) {
-  ctx.settings = Object.assign({}, ctx.settings, patch || {});
+  ctx.settings = sanitizeSettings(Object.assign({}, ctx.settings, patch || {}));
   saveSettings(ctx.settings);
   applyTheme(ctx.settings.theme, ctx.settings.reduceMotion);
   updateThemeButton();
@@ -405,6 +405,7 @@ ctx.reloadData = async function () {
     ctx.progress = loadProgress();
     ctx.history = loadHistory();
     ctx.settings = loadSettings();
+    ctx.lastResult = loadLastResult();
     applyTheme(ctx.settings.theme, ctx.settings.reduceMotion);
     updateThemeButton();
     rebuild();
@@ -423,6 +424,7 @@ ctx.reloadAll = function () {
   ctx.history = loadHistory();
   ctx.settings = loadSettings();
   ctx.ui = loadUI();
+  ctx.lastResult = loadLastResult();
   applyTheme(ctx.settings.theme, ctx.settings.reduceMotion);
   updateThemeButton();
   rebuild();
@@ -438,6 +440,7 @@ ctx.clearHistory = function () {
   saveHistory([]);
   try { localStorage.removeItem('cuoti:studio:result:v1'); } catch (e) { /* ignore */ }
   ctx.history = [];
+  ctx.lastResult = null;
   rebuild();
 };
 
@@ -446,6 +449,7 @@ ctx.resetProgress = function () {
   ctx.progress = loadProgress();
   ctx.history = [];
   ctx.session = null;
+  ctx.lastResult = null;
   state.resultFilter = 'all';
   rebuild();
 };
