@@ -262,7 +262,10 @@ export function sessionElapsed(session) {
 }
 
 export function loadLastResult() {
-  return loadJSON(RESULT_KEY, null);
+  const r = loadJSON(RESULT_KEY, null);
+  if (!r || typeof r !== 'object' || Array.isArray(r)) return null;
+  if (!Array.isArray(r.results)) r.results = [];
+  return r;
 }
 
 export function saveLastResult(rec) {

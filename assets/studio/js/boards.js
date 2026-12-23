@@ -81,9 +81,11 @@ export function buildBoards(data, progress, now) {
   cards.forEach((c) => {
     const id = 'unit:' + (c.folderId || c.mode);
     if (!unitMap.has(id)) {
+      const modeName = c.mode === 'read' ? '阅读错题本' : '数学错题本';
+      const unitTitle = c.folderName || modeName;
       unitMap.set(id, {
-        id, title: c.folderName || (c.mode === 'read' ? '阅读错题本' : '数学错题本'),
-        sub: c.mode === 'read' ? '阅读错题本' : '数学错题本',
+        id, title: unitTitle,
+        sub: unitTitle === modeName ? '默认错题本' : modeName,
         desc: '按错题本分组练习', icon: 'book', tone: c.mode === 'read' ? 'blue' : 'ink',
         kind: 'unit', cards: []
       });

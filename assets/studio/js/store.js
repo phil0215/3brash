@@ -491,18 +491,26 @@ export function ensureProgressEntry(progress, cardId) {
   return progress.cards[cardId];
 }
 
+// 复习到期按自然日比较：到期日当天任意时刻即算到期，不能拖到答题时刻 +24h 才回队列
+export function dueDayOnOrBefore(dueAt, now) {
+  const t = now || Date.now();
+  if (!dueAt) return true;
+  return dayKey(dueAt) <= dayKey(t);
+}
+
 export function isDue(p, now) {
   const t = now || Date.now();
   if (!p || p.status === 'new' || !p.attempts) return true;
   // 答错/看解析后 applyGrade 会把 dueAt 设为次日；旧数据没有 dueAt 时仍按待重做处理
-  if (p.status === 'wrong') return !p.dueAt || p.dueAt <= t;
-  return (p.dueAt || 0) <= t;
+  if (p.status === 'wrong') return !p.dueAt || dueDayOnOrBefore(p.dueAt, t);
+  return dueDayOnOrBefore(p.dueAt, t);
 }
 
 export function cardStatus(p, now) {
+  const t = now || Date.now();
   if (!p || !p.attempts || p.status === 'new') return 'new';
   if (p.status === 'wrong') return 'wrong';
-  if ((p.dueAt || 0) <= (now || Date.now())) return 'due';
+  if (dueDayOnOrBefore(p.dueAt, t)) return 'due';
   return 'mastered';
 }
 
@@ -635,7 +643,7 @@ function sanitizeHistoryRecord(r) {
 }
 
 export function sanitizeHistory(raw) {
-  return (Array.isArray(raw) ? raw : []).map(sanitizeHistoryRecord).filter(Boolean);
+  return (Array.isArray(raw) ? raw : []).map(sanitizeHistoryRecord).filter((r) => r && r.finishedAt > 0);
 }
 
 export function loadHistory() {
@@ -652,9 +660,19 @@ export function addHistory(rec) {
 }
 
 // ---------- Aggregate helpers ----------
+// 实际作答题数：全未作答的交卷场次不算学习进度、连续打卡和活跃天；旧记录无三项计数时回退 total-blank
+export function recordAnswered(rec) {
+  if (!rec) return 0;
+  const c = toNonNegInt(rec.correct);
+  const w = toNonNegInt(rec.wrong);
+  const p = toNonNegInt(rec.pending);
+  if (rec.correct !== undefined || rec.wrong !== undefined || rec.pending !== undefined) return c + w + p;
+  return Math.max(0, toNonNegInt(rec.total) - toNonNegInt(rec.blank));
+}
+
 export function computeStreak(history, now) {
   const days = new Set();
-  (history || []).forEach((s) => { if (s && s.finishedAt) days.add(dayKey(s.finishedAt)); });
+  (history || []).forEach((s) => { if (s && s.finishedAt && recordAnswered(s) > 0) days.add(dayKey(s.finishedAt)); });
   let streak = 0;
   let d = new Date(now || Date.now());
   d.setHours(0, 0, 0, 0);
@@ -698,15 +716,40 @@ export function studioExport() {
 
 const SETTINGS_KEYS = ['dailyGoal', 'sessionSize', 'shuffle', 'showTimer', 'autoNext', 'fontScale', 'keyboard', 'theme', 'reduceMotion'];
 
+function isPlainObj(v) {
+  return Boolean(v) && typeof v === 'object' && !Array.isArray(v);
+}
+
+function isValidBackupProgress(progress) {
+  if (!isPlainObj(progress) || !isPlainObj(progress.cards)) return false;
+  return Object.keys(progress.cards).every((id) => isPlainObj(progress.cards[id]));
+}
+
+function isValidBackupHistory(history) {
+  if (!Array.isArray(history)) return false;
+  return history.every((r) => {
+    if (!isPlainObj(r)) return false;
+    const ft = Number(r.finishedAt);
+    if (!Number.isFinite(ft) || ft <= 0) return false;
+    if (Object.prototype.hasOwnProperty.call(r, 'results')) {
+      if (!Array.isArray(r.results) || !r.results.every(isPlainObj)) return false;
+    }
+    return true;
+  });
+}
+
 function backupParts(obj) {
-  if (!obj || typeof obj !== 'object' || Array.isArray(obj) || obj.app !== 'cuoti-studio') return null;
-  const hasProgress = Boolean(obj.progress && typeof obj.progress === 'object' && !Array.isArray(obj.progress) &&
-    obj.progress.cards && typeof obj.progress.cards === 'object' && !Array.isArray(obj.progress.cards));
-  const hasHistory = Array.isArray(obj.history);
-  const hasSettings = Boolean(obj.settings && typeof obj.settings === 'object' && !Array.isArray(obj.settings) &&
-    SETTINGS_KEYS.some((k) => Object.prototype.hasOwnProperty.call(obj.settings, k)));
-  const hasUI = Boolean(obj.ui && typeof obj.ui === 'object' && !Array.isArray(obj.ui) &&
-    (Object.prototype.hasOwnProperty.call(obj.ui, 'theme') || Object.prototype.hasOwnProperty.call(obj.ui, 'sidebarCollapsed')));
+  if (!isPlainObj(obj) || obj.app !== 'cuoti-studio') return null;
+  const own = (k) => Object.prototype.hasOwnProperty.call(obj, k);
+  // 出现过的 section 必须全部合法：坏进度/坏历史备份不能假导入成功再丢数据
+  if (own('progress') && !isValidBackupProgress(obj.progress)) return null;
+  if (own('history') && !isValidBackupHistory(obj.history)) return null;
+  if (own('settings') && !isPlainObj(obj.settings)) return null;
+  if (own('ui') && !isPlainObj(obj.ui)) return null;
+  const hasProgress = own('progress');
+  const hasHistory = own('history');
+  const hasSettings = own('settings') && SETTINGS_KEYS.some((k) => Object.prototype.hasOwnProperty.call(obj.settings, k));
+  const hasUI = own('ui') && (Object.prototype.hasOwnProperty.call(obj.ui, 'theme') || Object.prototype.hasOwnProperty.call(obj.ui, 'sidebarCollapsed'));
   if (!hasProgress && !hasHistory && !hasSettings && !hasUI) return null;
   return { progress: hasProgress, history: hasHistory, settings: hasSettings, ui: hasUI };
 }

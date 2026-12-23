@@ -1,7 +1,7 @@
 // Cuoti Studio · 学习报告
 import {
   escapeHtml, dayKey, DAY, fmtDate, fmtDateTime, fmtDuration, summarizeCards,
-  getCardProgress, cardStatus, statusLabel, computeStreak, recordAccuracy
+  getCardProgress, cardStatus, statusLabel, computeStreak, recordAccuracy, recordAnswered
 } from '../store.js';
 import { icon } from '../icons.js';
 import { emptyBlock, simpleDonut, downloadText, toast } from '../ui.js';
@@ -24,7 +24,7 @@ function activityBuckets(history, range, now) {
     const d = new Date(base.getTime() - i * DAY);
     const key = dayKey(d.getTime());
     const recs = history.filter((r) => r && r.finishedAt && r.finishedAt <= now && dayKey(r.finishedAt) === key);
-    const total = recs.reduce((a, r) => a + (r.total || 0), 0);
+    const total = recs.reduce((a, r) => a + recordAnswered(r), 0);
     const correct = recs.reduce((a, r) => a + (r.correct || 0), 0);
     const minutes = Math.round(recs.reduce((a, r) => a + (r.durationMs || 0), 0) / 60000);
     out.push({
@@ -160,7 +160,7 @@ export function renderAnalytics(root, ctx) {
         '<div class="kpi"><span class="kpi-ic blue">' + icon('target') + '</span><div><span class="kpi-label">近 ' + range + ' 天正确率</span><b class="kpi-val">' + (accuracy == null ? '—' : accuracy + '%') + '</b><span class="kpi-sub">按已作答题目计算</span></div></div>' +
         '<div class="kpi"><span class="kpi-ic amber">' + icon('clock') + '</span><div><span class="kpi-label">学习时长</span><b class="kpi-val">' + (studyMs ? fmtDuration(studyMs) : '0 分') + '</b><span class="kpi-sub">近 ' + range + ' 天</span></div></div>' +
         '<div class="kpi"><span class="kpi-ic red">' + icon('fire') + '</span><div><span class="kpi-label">连续打卡</span><b class="kpi-val">' + streak + '<small>天</small></b><span class="kpi-sub">活跃 ' + activeDays + ' / ' + range + ' 天</span></div></div>' +
-        '<div class="kpi"><span class="kpi-ic violet">' + icon('drill') + '</span><div><span class="kpi-label">练习场次</span><b class="kpi-val">' + rh.length + '</b><span class="kpi-sub">题量 ' + rh.reduce((a, r) => a + (r.total || 0), 0) + '</span></div></div>' +
+        '<div class="kpi"><span class="kpi-ic violet">' + icon('drill') + '</span><div><span class="kpi-label">练习场次</span><b class="kpi-val">' + rh.length + '</b><span class="kpi-sub">已答 ' + rh.reduce((a, r) => a + recordAnswered(r), 0) + ' 题</span></div></div>' +
       '</div>' +
 
       '<div class="analytics-grid">' +
@@ -177,7 +177,7 @@ export function renderAnalytics(root, ctx) {
                   '<span class="act-label">' + (b.showLabel ? b.label : '') + '</span></div>';
               }).join('') +
             '</div></div>' +
-            '<div class="act-summary"><span>本段共完成 <b>' + buckets.reduce((a, b) => a + b.total, 0) + '</b> 题</span>' +
+            '<div class="act-summary"><span>本段共作答 <b>' + buckets.reduce((a, b) => a + b.total, 0) + '</b> 题</span>' +
               '<span>活跃 <b>' + activeDays + '</b> 天</span><span>日均 <b>' + (activeDays ? Math.round(buckets.reduce((a, b) => a + b.total, 0) / activeDays) : 0) + '</b> 题</span></div>' +
           '</div>' +
         '</section>' +

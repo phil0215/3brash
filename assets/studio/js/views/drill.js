@@ -14,10 +14,20 @@ export function renderDrill(root, ctx) {
   const units = boardDefs.units;
   const groups = boardDefs.specialGroups || [];
   const modeFilter = state.unitMode || 'all';
+  const cardMap = new Map(cards.map((c) => [c.id, c]));
+  const unitModes = (u) => {
+    const modes = new Set();
+    if (u.id === 'unit:math') modes.add('math');
+    if (u.id === 'unit:read') modes.add('read');
+    (u.cardIds || []).forEach((id) => {
+      const c = cardMap.get(id);
+      if (c) modes.add(c.mode === 'read' ? 'read' : 'math');
+    });
+    return modes;
+  };
   const unitToShow = units.filter((u) => {
     if (modeFilter === 'all') return true;
-    if (modeFilter === 'math') return u.id !== 'unit:read';
-    return u.id === 'unit:read';
+    return unitModes(u).has(modeFilter);
   });
 
   const totalCards = boardDefs.byId.get('all').count;

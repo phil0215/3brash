@@ -1,7 +1,8 @@
 // Cuoti Studio · 复习计划
 import {
   escapeHtml, DAY, dayKey, fmtDate, fmtDateTime, fmtRelative, getCardProgress,
-  cardStatus, statusLabel, isDue, summarizeCards, computeStreak, loadProgress, saveProgress
+  cardStatus, statusLabel, isDue, summarizeCards, computeStreak, loadProgress, saveProgress,
+  recordAnswered
 } from '../store.js';
 import { icon } from '../icons.js';
 import { emptyBlock, confirmDialog, toast } from '../ui.js';
@@ -19,11 +20,13 @@ function forecast(progress, cards, now) {
     const from = today + i * DAY;
     const to = from + DAY;
     let count = 0;
+    const key = dayKey(from);
     cards.forEach((c) => {
       const p = progress.cards[c.id];
+      const scheduled = p && p.attempts && (p.status === 'correct' || p.status === 'wrong') && p.dueAt && dayKey(p.dueAt) === key;
       if (i === 0) {
-        if (isDue(p, now)) count++;
-      } else if (p && p.attempts && (p.status === 'correct' || p.status === 'wrong') && p.dueAt >= from && p.dueAt < to) {
+        if (isDue(p, now) || scheduled) count++;
+      } else if (scheduled) {
         count++;
       }
     });
@@ -43,7 +46,7 @@ function heatmap(history, goal, now) {
     if (!r || !r.finishedAt) return;
     const k = dayKey(r.finishedAt);
     if (!counts[k]) counts[k] = { total: 0, correct: 0, sessions: 0 };
-    counts[k].total += r.total || 0;
+    counts[k].total += recordAnswered(r);
     counts[k].correct += r.correct || 0;
     counts[k].sessions++;
   });
@@ -79,7 +82,7 @@ export function renderPlan(root, ctx) {
     return (cardMap.get(a)?.updatedAt || 0) - (cardMap.get(b)?.updatedAt || 0);
   });
   const todayKey = dayKey(now);
-  const todayTotal = history.filter((r) => r && dayKey(r.finishedAt) === todayKey).reduce((a, r) => a + (r.total || 0), 0);
+  const todayTotal = history.filter((r) => r && dayKey(r.finishedAt) === todayKey).reduce((a, r) => a + recordAnswered(r), 0);
   const goal = Math.max(1, Number(settings.dailyGoal) || 10);
   const goalPct = Math.min(100, Math.round((todayTotal / goal) * 100));
   const fc = forecast(progress, cards, now);
@@ -89,7 +92,7 @@ export function renderPlan(root, ctx) {
 
   // upcoming scheduled cards
   const scheduled = cards.map((c) => ({ c, p: progress.cards[c.id] }))
-    .filter((x) => x.p && x.p.attempts && x.p.status === 'correct' && x.p.dueAt > now)
+    .filter((x) => x.p && x.p.attempts && x.p.status === 'correct' && x.p.dueAt && dayKey(x.p.dueAt) > todayKey)
     .sort((a, b) => a.p.dueAt - b.p.dueAt)
     .slice(0, 8);
 

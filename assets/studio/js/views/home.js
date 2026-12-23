@@ -1,7 +1,7 @@
 // Cuoti Studio · 工作台首页
 import {
   escapeHtml, fmtRelative, fmtDateTime, dayKey, DAY, summarizeCards, getCardProgress,
-  cardStatus, computeStreak, loadHistory, isDue, recordAccuracy
+  cardStatus, computeStreak, loadHistory, isDue, recordAccuracy, recordAnswered
 } from '../store.js';
 import { icon } from '../icons.js';
 import { boardCardHtml, bindBoardCards } from '../boardcard.js';
@@ -29,7 +29,7 @@ function buildWeek(history) {
     const d = new Date(base.getTime() - i * DAY);
     const key = dayKey(d.getTime());
     const recs = history.filter((r) => r && dayKey(r.finishedAt) === key);
-    const total = recs.reduce((a, r) => a + (r.total || 0), 0);
+    const total = recs.reduce((a, r) => a + recordAnswered(r), 0);
     const correct = recs.reduce((a, r) => a + (r.correct || 0), 0);
     const graded = recs.reduce((a, r) => a + (r.correct || 0) + (r.wrong || 0) + (r.pending || 0), 0);
     out.push({ key, label: i === 0 ? '今天' : labels[d.getDay()], total, correct, graded, sessions: recs.length });
@@ -53,7 +53,7 @@ export function renderHome(root, ctx) {
 
   const todayKey = dayKey(Date.now());
   const todayRecs = history.filter((r) => r && dayKey(r.finishedAt) === todayKey);
-  const doneToday = todayRecs.reduce((a, r) => a + (r.total || 0), 0);
+  const doneToday = todayRecs.reduce((a, r) => a + recordAnswered(r), 0);
   const goal = Math.max(1, Number(settings.dailyGoal) || 10);
   const goalPct = Math.min(100, Math.round((doneToday / goal) * 100));
 
@@ -104,7 +104,9 @@ export function renderHome(root, ctx) {
           '<div class="eyebrow">STUDY DESK · ' + new Date().getFullYear() + ' 年 ' + (new Date().getMonth() + 1) + ' 月 ' + new Date().getDate() + ' 日</div>' +
           (cards.length === 0
             ? '<h1>欢迎来到 Cuoti Studio，<em>先把错题收进来</em>。</h1>'
-            : '<h1>' + greeting() + '，今天把 <em>' + dueIds.length + ' 道</em>错题真正弄懂。</h1>') +
+            : dueIds.length
+              ? '<h1>' + greeting() + '，今天把 <em>' + dueIds.length + ' 道</em>错题真正弄懂。</h1>'
+              : '<h1>' + greeting() + '，把每一道错题<em>真正弄懂</em>。</h1>') +
           '<p class="lede">这里是你的错题训练中枢：从今天该重做的题开始，用专项训练拆掉反复出错的考点，再用报告看清自己到底哪里在丢分。</p>' +
           '<div class="hero-actions">' +
             '<button class="btn primary lg" type="button" data-start-board="due"' + (dueIds.length ? '' : ' disabled') + '>' + icon('play') + '<span>开始今日训练</span></button>' +
@@ -128,7 +130,7 @@ export function renderHome(root, ctx) {
         '<div class="kpi"><span class="kpi-ic ink">' + icon('layers') + '</span><div><span class="kpi-label">已收录错题</span><b class="kpi-val">' + summary.total + '</b><span class="kpi-sub">数学 ' + cards.filter((c) => c.mode !== 'read').length + ' · 阅读 ' + cards.filter((c) => c.mode === 'read').length + '</span></div></div>' +
         '<div class="kpi"><span class="kpi-ic amber">' + icon('clock') + '</span><div><span class="kpi-label">今日待重做</span><b class="kpi-val">' + dueIds.length + '</b><span class="kpi-sub">又错了 ' + dueWrong + ' · 未练习 ' + dueNew + (dueReview ? ' · 到期 ' + dueReview : '') + '</span></div></div>' +
         '<div class="kpi"><span class="kpi-ic green">' + icon('checkCircle') + '</span><div><span class="kpi-label">已掌握</span><b class="kpi-val">' + summary.mastered + '</b><span class="kpi-sub">掌握率 ' + (summary.total ? Math.round((summary.mastered / summary.total) * 100) : 0) + '%</span></div></div>' +
-        '<div class="kpi"><span class="kpi-ic blue">' + icon('target') + '</span><div><span class="kpi-label">累计正确率</span><b class="kpi-val">' + (accuracy == null ? '—' : accuracy + '%') + '</b><span class="kpi-sub">共完成 ' + history.length + ' 场练习</span></div></div>' +
+        '<div class="kpi"><span class="kpi-ic blue">' + icon('target') + '</span><div><span class="kpi-label">累计正确率</span><b class="kpi-val">' + (accuracy == null ? '—' : accuracy + '%') + '</b><span class="kpi-sub">共记录 ' + history.length + ' 场练习</span></div></div>' +
         '<div class="kpi"><span class="kpi-ic red">' + icon('fire') + '</span><div><span class="kpi-label">连续打卡</span><b class="kpi-val">' + streak + '<small>天</small></b><span class="kpi-sub">' + (streak ? '今天继续保持' : '今天练一场就点亮') + '</span></div></div>' +
       '</div>' +
 
