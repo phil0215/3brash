@@ -5,6 +5,8 @@ import {
 import { icon } from '../icons.js';
 import { emptyBlock } from '../ui.js';
 
+let searchTimer = null;
+
 function matchQuery(card, q) {
   if (!q) return true;
   const hay = [
@@ -136,10 +138,10 @@ export function renderLibrary(root, ctx) {
   const rerender = () => renderLibrary(root, ctx);
   const search = root.querySelector('[data-lib-search]');
   if (search) {
-    let timer = null;
     search.addEventListener('input', () => {
-      clearTimeout(timer);
-      timer = setTimeout(() => {
+      if (searchTimer) clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        searchTimer = null;
         state.libQuery = search.value;
         state.libLimit = 30;
         const pos = search.selectionStart;
@@ -160,6 +162,7 @@ export function renderLibrary(root, ctx) {
   const so = root.querySelector('[data-lib-sort]');
   if (so) so.addEventListener('change', () => { state.libSort = so.value; rerender(); });
   root.querySelectorAll('[data-lib-reset]').forEach((b) => b.addEventListener('click', () => {
+    if (searchTimer) { clearTimeout(searchTimer); searchTimer = null; }
     state.libQuery = ''; state.libMode = 'all'; state.libStatus = 'all'; state.libDoc = 'all'; state.libSort = 'recent'; state.libLimit = 30;
     rerender();
   }));
@@ -167,4 +170,7 @@ export function renderLibrary(root, ctx) {
   if (more) more.addEventListener('click', () => { state.libLimit = (state.libLimit || 30) + 30; rerender(); });
   root.querySelectorAll('[data-start-card]').forEach((b) => b.addEventListener('click', () => ctx.startCard(b.getAttribute('data-start-card'))));
   root.querySelectorAll('[data-open-card]').forEach((b) => b.addEventListener('click', () => ctx.openCardModal(b.getAttribute('data-open-card'))));
+  if (ctx.setCleanup) ctx.setCleanup(() => {
+    if (searchTimer) { clearTimeout(searchTimer); searchTimer = null; }
+  });
 }

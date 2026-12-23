@@ -60,8 +60,12 @@ export function renderDrill(root, ctx) {
         : '') +
 
       (last
-        ? '<div class="last-result-strip"><span>' + icon('award', 'sm') + ' 上一场：<b>' + escapeHtml(last.boardTitle) + '</b> · 答对 ' + (last.correct || 0) + (last.blank ? ' · 未答 ' + last.blank : '') + ' · ' + recordAccuracy(last) + '% 正确率</span>' +
-            '<button class="btn ghost sm" type="button" data-open-last-result>查看结果 ' + icon('arrowRight', 'sm') + '</button></div>'
+        ? (() => {
+            const lastAcc = recordAccuracy(last);
+            const lastAccText = lastAcc == null ? '' : ' · ' + lastAcc + '% 正确率';
+            return '<div class="last-result-strip"><span>' + icon('award', 'sm') + ' 上一场：<b>' + escapeHtml(last.boardTitle) + '</b> · 答对 ' + (last.correct || 0) + (last.blank ? ' · 未答 ' + last.blank : '') + lastAccText + '</span>' +
+              '<button class="btn ghost sm" type="button" data-open-last-result>查看结果 ' + icon('arrowRight', 'sm') + '</button></div>';
+          })()
         : '') +
 
       (cards.length

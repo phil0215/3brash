@@ -214,11 +214,12 @@ export function renderHome(root, ctx) {
             (recentSessions.length
               ? '<div class="hist-list">' + recentSessions.map((r) => {
                   const ra = recordAccuracy(r);
+                  const raText = ra == null ? '未作答' : ra + '% 正确率';
                   return '<div class="hist-row">' +
                   '<span class="hist-ic">' + icon(r.total ? 'drill' : 'note') + '</span>' +
                   '<div class="hist-main"><div class="hist-title">' + escapeHtml(r.boardTitle || '练习') + '</div>' +
-                    '<div class="hist-meta">' + fmtDateTime(r.finishedAt) + ' · ' + (r.total || 0) + ' 题 · ' + ra + '% 正确率</div></div>' +
-                  '<span class="chip ' + (ra >= 80 ? 'green' : ra >= 50 ? 'amber' : 'red') + '">答对 ' + (r.correct || 0) + '</span>' +
+                    '<div class="hist-meta">' + fmtDateTime(r.finishedAt) + ' · ' + (r.total || 0) + ' 题 · ' + raText + '</div></div>' +
+                  '<span class="chip ' + (ra == null ? 'gray' : ra >= 80 ? 'green' : ra >= 50 ? 'amber' : 'red') + '">答对 ' + (r.correct || 0) + '</span>' +
                   '<button class="btn ghost sm" type="button" data-view-session="' + escapeHtml(r.id) + '">详情</button>' +
                 '</div>';
                 }).join('') + '</div>'

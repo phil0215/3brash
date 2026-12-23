@@ -158,7 +158,7 @@ export function renderAnalytics(root, ctx) {
         '<div class="kpi"><span class="kpi-ic ink">' + icon('layers') + '</span><div><span class="kpi-label">错题总量</span><b class="kpi-val">' + summary.total + '</b><span class="kpi-sub">已练习 ' + practiced + ' 道</span></div></div>' +
         '<div class="kpi"><span class="kpi-ic green">' + icon('checkCircle') + '</span><div><span class="kpi-label">已掌握</span><b class="kpi-val">' + summary.mastered + '</b><span class="kpi-sub">掌握率 ' + masteryPct + '%</span></div></div>' +
         '<div class="kpi"><span class="kpi-ic blue">' + icon('target') + '</span><div><span class="kpi-label">近 ' + range + ' 天正确率</span><b class="kpi-val">' + (accuracy == null ? '—' : accuracy + '%') + '</b><span class="kpi-sub">按已作答题目计算</span></div></div>' +
-        '<div class="kpi"><span class="kpi-ic amber">' + icon('clock') + '</span><div><span class="kpi-label">学习时长</span><b class="kpi-val">' + (studyMs ? fmtDuration(studyMs).replace(' ', '') : '0 分') + '</b><span class="kpi-sub">近 ' + range + ' 天</span></div></div>' +
+        '<div class="kpi"><span class="kpi-ic amber">' + icon('clock') + '</span><div><span class="kpi-label">学习时长</span><b class="kpi-val">' + (studyMs ? fmtDuration(studyMs) : '0 分') + '</b><span class="kpi-sub">近 ' + range + ' 天</span></div></div>' +
         '<div class="kpi"><span class="kpi-ic red">' + icon('fire') + '</span><div><span class="kpi-label">连续打卡</span><b class="kpi-val">' + streak + '<small>天</small></b><span class="kpi-sub">活跃 ' + activeDays + ' / ' + range + ' 天</span></div></div>' +
         '<div class="kpi"><span class="kpi-ic violet">' + icon('drill') + '</span><div><span class="kpi-label">练习场次</span><b class="kpi-val">' + rh.length + '</b><span class="kpi-sub">题量 ' + rh.reduce((a, r) => a + (r.total || 0), 0) + '</span></div></div>' +
       '</div>' +
@@ -247,10 +247,12 @@ export function renderAnalytics(root, ctx) {
               ? '<div class="table-scroll"><table class="history-table"><thead><tr><th>时间</th><th>练习</th><th>题量</th><th>正确</th><th>又错</th><th>待自评</th><th>未答</th><th>正确率</th><th>用时</th><th></th></tr></thead><tbody>' +
                   rh.map((r) => {
                     const ra = recordAccuracy(r);
+                    const raChip = ra == null ? 'gray' : ra >= 80 ? 'green' : ra >= 50 ? 'amber' : 'red';
+                    const raText = ra == null ? '未作答' : ra + '%';
                     return '<tr><td class="mono small">' + fmtDateTime(r.finishedAt) + '</td>' +
                     '<td><b>' + escapeHtml(r.boardTitle || '练习') + '</b>' + (r.boardSub ? '<div class="small muted">' + escapeHtml(r.boardSub) + '</div>' : '') + '</td>' +
                     '<td>' + (r.total || 0) + '</td><td class="num-green">' + (r.correct || 0) + '</td><td class="num-red">' + (r.wrong || 0) + '</td><td>' + (r.pending || 0) + '</td><td>' + (r.blank || 0) + '</td>' +
-                    '<td><span class="chip ' + (ra >= 80 ? 'green' : ra >= 50 ? 'amber' : 'red') + '">' + ra + '%</span></td>' +
+                    '<td><span class="chip ' + raChip + '">' + raText + '</span></td>' +
                     '<td class="small muted">' + fmtDuration(r.durationMs || 0) + '</td>' +
                     '<td><button class="btn ghost sm" type="button" data-view-session="' + escapeHtml(r.id) + '">详情</button></td></tr>';
                   }).join('') +
@@ -278,7 +280,7 @@ export function renderAnalytics(root, ctx) {
       exportedAt: new Date().toISOString(), rangeDays: range,
       summary, accuracy, studyMs, streak, activeDays,
       activity: buckets.map((b) => ({ date: b.key, total: b.total, correct: b.correct, minutes: b.minutes })),
-      causes: causes.map((c) => ({ name: c.name, count: c.count, correct: c.correct, wrong: c.wrong })),
+      causes: causes.map((c) => ({ name: c.name, count: c.count, correct: c.correct, wrong: c.wrong, pending: c.pending })),
       points: points.map((p) => ({ point: p.point, cards: p.cards.length, mastery: p.mastery, accuracy: p.acc })),
       sessions: rh
     };

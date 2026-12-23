@@ -222,11 +222,7 @@ ctx.reloadHistory = function () {
 
 ctx.peekSession = function () {
   if (ctx.session) return ctx.session;
-  try {
-    const raw = loadJSON('cuoti:studio:session:v1', null);
-    if (raw && Array.isArray(raw.questionIds) && raw.questionIds.length) return raw;
-  } catch (e) { /* ignore */ }
-  return null;
+  try { return loadOrHydrateSession(); } catch (e) { return null; }
 };
 
 ctx.loadSessionIntoMemory = function () {

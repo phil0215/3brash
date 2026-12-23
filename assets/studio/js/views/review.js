@@ -103,6 +103,7 @@ export function renderResult(root, ctx) {
   const blank = result.blank || 0;
   const pending = result.pending || 0;
   const accuracy = recordAccuracy(result);
+  const accText = accuracy == null ? '—' : accuracy + '%';
   const all = result.results || [];
   const wrongItems = all.filter((r) => r.grade !== 'correct');
   const shown = filter === 'wrong' ? wrongItems : all;
@@ -111,8 +112,8 @@ export function renderResult(root, ctx) {
     { value: wrong, color: 'var(--red)' },
     { value: pending, color: 'var(--amber)' },
     { value: blank, color: 'var(--faint)' }
-  ], { size: 180, radius: 66, width: 20, centerTop: accuracy + '%', centerBottom: '正确率', centerSize: 30 });
-  const praise = accuracy >= 90 ? '几乎全对，这一组已经非常稳了。' : accuracy >= 75 ? '发挥不错，把错题再过一遍就更稳了。' : accuracy >= 50 ? '基础在，重点看错题解析和错因复盘。' : '这一组暴露了不少漏洞，先逐题看解析，再重练错题。';
+  ], { size: 180, radius: 66, width: 20, centerTop: accText, centerBottom: '正确率', centerSize: 30 });
+  const praise = accuracy == null ? '这一场还没有作答，先看看题目与解析，再练一次。' : accuracy >= 90 ? '几乎全对，这一组已经非常稳了。' : accuracy >= 75 ? '发挥不错，把错题再过一遍就更稳了。' : accuracy >= 50 ? '基础在，重点看错题解析和错因复盘。' : '这一组暴露了不少漏洞，先逐题看解析，再重练错题。';
   const gradeChip = (g, revealed) => {
     if (g === 'correct') return '<span class="chip green">' + icon('check', 'sm') + '答对</span>';
     if (g === 'wrong') return '<span class="chip red">' + icon('close', 'sm') + (revealed ? '看了解析' : '又错了') + '</span>';
@@ -157,8 +158,8 @@ export function renderResult(root, ctx) {
         '<div class="rh-side">' +
           '<div class="rh-side-row"><span>掌握状态变化</span><b>' + (result.updatedCards != null ? result.updatedCards : Math.min(total, correct + wrong)) + ' 题已更新</b></div>' +
           '<div class="rh-side-row"><span>标记</span><b>' + (result.marked || 0) + ' 题</b></div>' +
-          '<div class="rh-side-row"><span>正确率</span><b>' + accuracy + '%</b></div>' +
-          '<div class="bar ' + (accuracy >= 80 ? 'green' : accuracy >= 50 ? 'amber' : 'red') + '"><i style="width:' + accuracy + '%"></i></div>' +
+          '<div class="rh-side-row"><span>正确率</span><b>' + accText + '</b></div>' +
+          '<div class="bar ' + (accuracy == null ? '' : accuracy >= 80 ? 'green' : accuracy >= 50 ? 'amber' : 'red') + '"><i style="width:' + (accuracy || 0) + '%"></i></div>' +
           (blank > 0 ? '<div class="small muted" style="margin-top:6px">按已作答 ' + Math.max(0, total - blank) + ' 题计算，未作答不计入</div>' : '') +
         '</div>' +
       '</div>' +
@@ -231,11 +232,13 @@ export function showSessionModal(ctx, sessionId) {
   };
   const results = rec.results || [];
   const wrongIds = results.filter((r) => r.grade !== 'correct' && ctx.cardMap.has(r.cardId)).map((r) => r.cardId);
+  const recAcc = recordAccuracy(rec);
+  const recAccText = recAcc == null ? '—' : recAcc + '%';
   const body =
     '<div class="sess-modal">' +
       '<div class="sm-top">' +
         '<div class="sm-title">' + escapeHtml(rec.boardTitle || '练习') + '</div>' +
-        '<div class="small muted">' + fmtDateTime(rec.finishedAt) + ' · 用时 ' + fmtDuration(rec.durationMs || 0) + ' · ' + (rec.total || 0) + ' 题 · 正确率 ' + recordAccuracy(rec) + '%</div>' +
+        '<div class="small muted">' + fmtDateTime(rec.finishedAt) + ' · 用时 ' + fmtDuration(rec.durationMs || 0) + ' · ' + (rec.total || 0) + ' 题 · 正确率 ' + recAccText + '</div>' +
       '</div>' +
       '<div class="sm-stats">' +
         '<span class="ok">答对 <b>' + (rec.correct || 0) + '</b></span>' +

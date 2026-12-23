@@ -1,6 +1,6 @@
 // Cuoti Studio · 学习设置
 import {
-  escapeHtml, loadProgress, loadHistory, loadActiveSession, loadUI, studioExport
+  escapeHtml, loadProgress, loadHistory, loadActiveSession, loadUI, studioExport, isStudioBackup
 } from '../store.js';
 import { icon } from '../icons.js';
 import { confirmDialog, downloadText, toast, applyTheme } from '../ui.js';
@@ -150,7 +150,7 @@ export function renderSettings(root, ctx) {
     reader.onload = async () => {
       try {
         const obj = JSON.parse(String(reader.result || ''));
-        if (!obj || obj.app !== 'cuoti-studio') throw new Error('bad');
+        if (!isStudioBackup(obj)) throw new Error('bad');
         const ok = await confirmDialog({ title: '导入 Studio 备份？', message: '导入会覆盖当前的练习进度、历史记录与设置，但不会改动旧版错题本里的题目。', confirmText: '导入并覆盖' });
         if (!ok) { imp.value = ''; return; }
         ctx.importStudio(obj);

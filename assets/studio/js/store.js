@@ -472,30 +472,37 @@ export function statusLabel(st) {
 // 正确率统一口径：答对 ÷ 已作答（答对 + 又错 + 待自评），未作答不计；
 // 历史记录兼容：若三者都缺失，回退旧的 accuracy 字段。
 export function recordAccuracy(rec) {
-  if (!rec) return 0;
+  if (!rec) return null;
   const c = Number(rec.correct) || 0;
   const w = Number(rec.wrong) || 0;
   const p = Number(rec.pending) || 0;
   const answered = c + w + p;
   if (answered > 0) return Math.round((c / answered) * 100);
-  const old = Number(rec.accuracy);
-  return isFinite(old) ? Math.max(0, Math.min(100, Math.round(old))) : 0;
+  if (rec.correct === undefined && rec.wrong === undefined && rec.pending === undefined) {
+    const old = Number(rec.accuracy);
+    return isFinite(old) ? Math.max(0, Math.min(100, Math.round(old))) : null;
+  }
+  return null;
 }
 
 // ---------- Settings / UI / Session / History ----------
+function enumNumber(v, allowed, fallback) {
+  if (v === null || v === undefined || typeof v === 'boolean') return fallback;
+  if (typeof v === 'string' && v.trim() === '') return fallback;
+  const n = Number(v);
+  return allowed.indexOf(n) >= 0 ? n : fallback;
+}
+
 // 统一收敛设置类型与枚举：坏备份/手工改 localStorage 不能让下拉框空白、字号 NaN 或主题失效。
 export function sanitizeSettings(raw) {
   const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
   const out = Object.assign({}, DEFAULT_SETTINGS);
-  const daily = Number(src.dailyGoal);
-  out.dailyGoal = [5, 10, 15, 20, 30, 40, 60].indexOf(daily) >= 0 ? daily : DEFAULT_SETTINGS.dailyGoal;
-  const size = Number(src.sessionSize);
-  out.sessionSize = [10, 20, 30, 50, 0].indexOf(size) >= 0 ? size : DEFAULT_SETTINGS.sessionSize;
+  out.dailyGoal = enumNumber(src.dailyGoal, [5, 10, 15, 20, 30, 40, 60], DEFAULT_SETTINGS.dailyGoal);
+  out.sessionSize = enumNumber(src.sessionSize, [10, 20, 30, 50, 0], DEFAULT_SETTINGS.sessionSize);
   out.shuffle = src.shuffle === true;
   out.showTimer = src.showTimer !== false;
   out.autoNext = src.autoNext === true;
-  const fs = Number(src.fontScale);
-  out.fontScale = [0.9, 1, 1.15, 1.3].indexOf(fs) >= 0 ? fs : DEFAULT_SETTINGS.fontScale;
+  out.fontScale = enumNumber(src.fontScale, [0.9, 1, 1.15, 1.3], DEFAULT_SETTINGS.fontScale);
   out.keyboard = src.keyboard !== false;
   out.theme = (src.theme === 'dark' || src.theme === 'system') ? src.theme : 'light';
   out.reduceMotion = src.reduceMotion === true;
@@ -584,9 +591,24 @@ export function studioExport() {
   };
 }
 
+export function isStudioBackup(obj) {
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj) || obj.app !== 'cuoti-studio') return false;
+  const hasProgress = Boolean(obj.progress && typeof obj.progress === 'object' && !Array.isArray(obj.progress) &&
+    obj.progress.cards && typeof obj.progress.cards === 'object' && !Array.isArray(obj.progress.cards));
+  const hasHistory = Array.isArray(obj.history);
+  const hasSettings = Boolean(obj.settings && typeof obj.settings === 'object' && !Array.isArray(obj.settings));
+  const hasUI = Boolean(obj.ui && typeof obj.ui === 'object' && !Array.isArray(obj.ui));
+  return hasProgress || hasHistory || hasSettings || hasUI;
+}
+
 export function studioImport(obj) {
-  if (!obj || typeof obj !== 'object' || obj.app !== 'cuoti-studio') throw new Error('bad-backup');
-  if (obj.progress && obj.progress.cards && typeof obj.progress.cards === 'object' && !Array.isArray(obj.progress.cards)) {
+  if (!isStudioBackup(obj)) throw new Error('bad-backup');
+  const hasProgress = Boolean(obj.progress && typeof obj.progress === 'object' && !Array.isArray(obj.progress) &&
+    obj.progress.cards && typeof obj.progress.cards === 'object' && !Array.isArray(obj.progress.cards));
+  const hasHistory = Array.isArray(obj.history);
+  const hasSettings = Boolean(obj.settings && typeof obj.settings === 'object' && !Array.isArray(obj.settings));
+  const hasUI = Boolean(obj.ui && typeof obj.ui === 'object' && !Array.isArray(obj.ui));
+  if (hasProgress) {
     const clean = { version: 1, cards: {} };
     Object.keys(obj.progress.cards).forEach((id) => {
       const v = obj.progress.cards[id];
@@ -594,9 +616,9 @@ export function studioImport(obj) {
     });
     saveProgress(clean);
   }
-  if (Array.isArray(obj.history)) saveHistory(obj.history);
-  if (obj.settings) saveSettings(obj.settings);
-  if (obj.ui) saveUI(obj.ui);
+  if (hasHistory) saveHistory(obj.history);
+  if (hasSettings) saveSettings(obj.settings);
+  if (hasUI) saveUI(obj.ui);
   return true;
 }
 

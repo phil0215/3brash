@@ -5,6 +5,7 @@ import { specialRowHtml, bindBoardCards, boardProgressPct } from '../boardcard.j
 import { emptyBlock, openModal } from '../ui.js';
 
 const GROUP_ICONS = { all: 'grid', cause: 'alert', domain: 'target', point: 'focus', source: 'source', mastery: 'award' };
+let searchTimer = null;
 
 export function renderSpecial(root, ctx) {
   const { data, progress, boardDefs, state, params } = ctx;
@@ -92,6 +93,7 @@ export function renderSpecial(root, ctx) {
   bindBoardCards(root, ctx);
   root.querySelectorAll('[data-special-group]').forEach((b) => {
     b.addEventListener('click', () => {
+      if (searchTimer) { clearTimeout(searchTimer); searchTimer = null; }
       state.specialGroup = b.getAttribute('data-special-group');
       state.specialQuery = '';
       if (window.location.hash.indexOf('group=') >= 0) {
@@ -102,10 +104,10 @@ export function renderSpecial(root, ctx) {
   });
   const search = root.querySelector('[data-special-search]');
   if (search) {
-    let timer = null;
     search.addEventListener('input', () => {
-      clearTimeout(timer);
-      timer = setTimeout(() => {
+      if (searchTimer) clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        searchTimer = null;
         state.specialQuery = search.value;
         const pos = search.selectionStart;
         renderSpecial(root, ctx);
@@ -116,6 +118,9 @@ export function renderSpecial(root, ctx) {
   }
   const sortSel = root.querySelector('[data-special-sort]');
   if (sortSel) sortSel.addEventListener('change', () => { state.specialSort = sortSel.value; renderSpecial(root, ctx); });
+  if (ctx.setCleanup) ctx.setCleanup(() => {
+    if (searchTimer) { clearTimeout(searchTimer); searchTimer = null; }
+  });
 
   // click a row (excluding start button) opens preview
   root.querySelectorAll('.special-row').forEach((row) => {

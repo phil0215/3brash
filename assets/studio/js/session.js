@@ -238,9 +238,11 @@ export function toggleMark(session) {
 }
 
 export function sessionStats(session) {
-  const out = { total: session.questionIds.length, answered: 0, unanswered: 0, correct: 0, wrong: 0, pending: 0, marked: 0, revealed: 0 };
-  session.questionIds.forEach((id) => {
-    const q = session.questions[id] || {};
+  const ids = session && Array.isArray(session.questionIds) ? session.questionIds : [];
+  const questions = session && session.questions && typeof session.questions === 'object' ? session.questions : {};
+  const out = { total: ids.length, answered: 0, unanswered: 0, correct: 0, wrong: 0, pending: 0, marked: 0, revealed: 0 };
+  ids.forEach((id) => {
+    const q = questions[id] && typeof questions[id] === 'object' ? questions[id] : {};
     if (q.marked) out.marked++;
     if (!q.submitted) out.unanswered++;
     else {
