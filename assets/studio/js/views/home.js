@@ -1,7 +1,7 @@
 // Cuoti Studio · 工作台首页
 import {
   escapeHtml, fmtRelative, fmtDateTime, dayKey, DAY, summarizeCards, getCardProgress,
-  cardStatus, computeStreak, loadHistory, isDue
+  cardStatus, computeStreak, loadHistory, isDue, recordAccuracy
 } from '../store.js';
 import { icon } from '../icons.js';
 import { boardCardHtml, bindBoardCards } from '../boardcard.js';
@@ -31,7 +31,8 @@ function buildWeek(history) {
     const recs = history.filter((r) => r && dayKey(r.finishedAt) === key);
     const total = recs.reduce((a, r) => a + (r.total || 0), 0);
     const correct = recs.reduce((a, r) => a + (r.correct || 0), 0);
-    out.push({ key, label: i === 0 ? '今天' : labels[d.getDay()], total, correct, sessions: recs.length });
+    const graded = recs.reduce((a, r) => a + (r.correct || 0) + (r.wrong || 0) + (r.pending || 0), 0);
+    out.push({ key, label: i === 0 ? '今天' : labels[d.getDay()], total, correct, graded, sessions: recs.length });
   }
   return out;
 }
@@ -59,7 +60,8 @@ export function renderHome(root, ctx) {
   const weekMax = Math.max(1, ...week.map((d) => d.total));
   const weekTotal = week.reduce((a, d) => a + d.total, 0);
   const weekCorrect = week.reduce((a, d) => a + d.correct, 0);
-  const weekAcc = weekTotal ? Math.round((weekCorrect / weekTotal) * 100) : null;
+  const weekGraded = week.reduce((a, d) => a + d.graded, 0);
+  const weekAcc = weekGraded ? Math.round((weekCorrect / weekGraded) * 100) : null;
 
   // causes
   const causeCount = {};
@@ -145,7 +147,7 @@ export function renderHome(root, ctx) {
                   '</div>';
                 }).join('') + '</div>' +
                 '<div class="due-foot"><span class="small muted">还有 ' + Math.max(0, dueIds.length - recentDue.length) + ' 道在队列中</span>' +
-                '<button class="btn primary" type="button" data-start-board="due">' + icon('play') + '<span>开始复习全部 ' + dueIds.length + ' 题</span></button></div>'
+                '<button class="btn primary" type="button" data-start-board="due" data-all="1">' + icon('play') + '<span>开始复习全部 ' + dueIds.length + ' 题</span></button></div>'
               : emptyBlock('checkCircle', '今天的队列清空了', cards.length ? '所有错题都已经完成复习，可以去做一组专项保持手感。' : '先到旧版错题本收录错题，训练队列会自动生成。',
                   '<button class="btn" type="button" data-go="special">' + '去专项训练' + '</button>')) +
           '</div>' +
@@ -199,13 +201,16 @@ export function renderHome(root, ctx) {
           '<div class="panel-head"><h2>最近练习</h2><button class="btn ghost sm" type="button" data-go="analytics">历次记录 ' + icon('chevronRight', 'sm') + '</button></div>' +
           '<div class="panel-body">' +
             (recentSessions.length
-              ? '<div class="hist-list">' + recentSessions.map((r) => '<div class="hist-row">' +
+              ? '<div class="hist-list">' + recentSessions.map((r) => {
+                  const ra = recordAccuracy(r);
+                  return '<div class="hist-row">' +
                   '<span class="hist-ic">' + icon(r.total ? 'drill' : 'note') + '</span>' +
                   '<div class="hist-main"><div class="hist-title">' + escapeHtml(r.boardTitle || '练习') + '</div>' +
-                    '<div class="hist-meta">' + fmtDateTime(r.finishedAt) + ' · ' + (r.total || 0) + ' 题 · ' + Math.round(r.accuracy || 0) + '% 正确率</div></div>' +
-                  '<span class="chip ' + (r.accuracy >= 80 ? 'green' : r.accuracy >= 50 ? 'amber' : 'red') + '">' + (r.correct || 0) + '/' + (r.total || 0) + '</span>' +
+                    '<div class="hist-meta">' + fmtDateTime(r.finishedAt) + ' · ' + (r.total || 0) + ' 题 · ' + ra + '% 正确率</div></div>' +
+                  '<span class="chip ' + (ra >= 80 ? 'green' : ra >= 50 ? 'amber' : 'red') + '">' + (r.correct || 0) + '/' + (r.total || 0) + '</span>' +
                   '<button class="btn ghost sm" type="button" data-view-session="' + escapeHtml(r.id) + '">详情</button>' +
-                '</div>').join('') + '</div>'
+                '</div>';
+                }).join('') + '</div>'
               : '<div class="mini-empty">完成第一场练习后，这里会记录每一场的正确率和用时。</div>') +
           '</div>' +
         '</section>' +

@@ -1,14 +1,18 @@
 // Cuoti Studio · 学习报告
 import {
   escapeHtml, dayKey, DAY, fmtDate, fmtDateTime, fmtDuration, summarizeCards,
-  getCardProgress, cardStatus, statusLabel, computeStreak
+  getCardProgress, cardStatus, statusLabel, computeStreak, recordAccuracy
 } from '../store.js';
 import { icon } from '../icons.js';
 import { emptyBlock, simpleDonut, downloadText, toast } from '../ui.js';
 
 function rangeHistory(history, range, now) {
-  const start = now - range * DAY;
-  return history.filter((r) => r && r.finishedAt && r.finishedAt >= start);
+  // 与下方按自然日分桶的活动图对齐：今天 + 前 range-1 天，而不是滚动的 range×24 小时
+  const start = new Date(now);
+  start.setHours(0, 0, 0, 0);
+  start.setDate(start.getDate() - (range - 1));
+  const from = start.getTime();
+  return history.filter((r) => r && r.finishedAt && r.finishedAt >= from);
 }
 
 function activityBuckets(history, range, now) {
@@ -38,7 +42,6 @@ export function renderAnalytics(root, ctx) {
   const now = Date.now();
   const range = Number(state.analyticsRange) || 30;
   const rh = rangeHistory(history, range, now);
-  const rangeDays = Math.max(1, Math.min(range, Math.max(1, Math.round((now - Math.min(now, ...rh.map((r) => r.finishedAt), now)) / DAY))));
   const cards = data.cards || [];
   const cardMap = new Map(cards.map((c) => [c.id, c]));
   const summary = summarizeCards(cards, progress, now);
@@ -125,8 +128,12 @@ export function renderAnalytics(root, ctx) {
   const topCause = causes.find((c) => c.count > 0);
   if (topCause) insights.push({ ic: 'tag', tone: 'violet', text: '出现最多的错因是「<b>' + escapeHtml(topCause.name) + '</b>」（' + topCause.count + ' 道题）' + ((topCause.correct + topCause.wrong) ? '，重做正确率 ' + Math.round((topCause.correct / (topCause.correct + topCause.wrong)) * 100) + '%。' : '，建议开一组错因专项。') });
   if (points.length) {
-    const weak = points.find((p) => p.attempts > 0 && p.mastery < 100) || points[0];
-    if (weak) insights.push({ ic: 'target', tone: 'blue', text: '当前最薄弱的考点是「<b>' + escapeHtml(weak.point) + '</b>」：掌握率 ' + weak.mastery + '%，共 ' + weak.cards.length + ' 道题。' });
+    const weak = points.find((p) => p.attempts > 0 && p.mastery < 100) || points.find((p) => p.mastery < 100);
+    if (weak) {
+      insights.push({ ic: 'target', tone: 'blue', text: '当前最薄弱的考点是「<b>' + escapeHtml(weak.point) + '</b>」：掌握率 ' + weak.mastery + '%，共 ' + weak.cards.length + ' 道题。' });
+    } else if (points.every((p) => p.mastery === 100)) {
+      insights.push({ ic: 'checkCircle', tone: 'green', text: '当前已标注考点都已掌握，隔几天抽查一次保持手感即可。' });
+    }
   }
   if (streak) insights.push({ ic: 'fire', tone: 'green', text: '已连续 <b>' + streak + '</b> 天保持练习，今天目标 ' + settings.dailyGoal + ' 题。' });
   if (!insights.length) insights.push({ ic: 'spark', tone: 'blue', text: '完成第一场练习后，这里会根据正确率、错因和掌握度生成针对性的学习建议。' });
@@ -232,12 +239,15 @@ export function renderAnalytics(root, ctx) {
           '<div class="panel-body">' +
             (rh.length
               ? '<div class="table-scroll"><table class="history-table"><thead><tr><th>时间</th><th>练习</th><th>题量</th><th>正确</th><th>又错</th><th>待自评</th><th>未答</th><th>正确率</th><th>用时</th><th></th></tr></thead><tbody>' +
-                  rh.map((r) => '<tr><td class="mono small">' + fmtDateTime(r.finishedAt) + '</td>' +
+                  rh.map((r) => {
+                    const ra = recordAccuracy(r);
+                    return '<tr><td class="mono small">' + fmtDateTime(r.finishedAt) + '</td>' +
                     '<td><b>' + escapeHtml(r.boardTitle || '练习') + '</b>' + (r.boardSub ? '<div class="small muted">' + escapeHtml(r.boardSub) + '</div>' : '') + '</td>' +
                     '<td>' + (r.total || 0) + '</td><td class="num-green">' + (r.correct || 0) + '</td><td class="num-red">' + (r.wrong || 0) + '</td><td>' + (r.pending || 0) + '</td><td>' + (r.blank || 0) + '</td>' +
-                    '<td><span class="chip ' + (r.accuracy >= 80 ? 'green' : r.accuracy >= 50 ? 'amber' : 'red') + '">' + (r.accuracy || 0) + '%</span></td>' +
+                    '<td><span class="chip ' + (ra >= 80 ? 'green' : ra >= 50 ? 'amber' : 'red') + '">' + ra + '%</span></td>' +
                     '<td class="small muted">' + fmtDuration(r.durationMs || 0) + '</td>' +
-                    '<td><button class="btn ghost sm" type="button" data-view-session="' + escapeHtml(r.id) + '">详情</button></td></tr>').join('') +
+                    '<td><button class="btn ghost sm" type="button" data-view-session="' + escapeHtml(r.id) + '">详情</button></td></tr>';
+                  }).join('') +
                 '</tbody></table></div>'
               : emptyBlock('chart', '所选时间范围内还没有练习记录', '完成一场训练后，这里会出现逐场成绩、正确率和用时。',
                   '<button class="btn primary" type="button" data-go="drill">去训练中心</button>')) +

@@ -135,7 +135,7 @@ export function renderPlan(root, ctx) {
       '<div class="plan-grid">' +
         '<section class="panel plan-queue span2">' +
           '<div class="panel-head"><div><h2>今日队列</h2><span class="hint">未练习 → 又错了 → 到期复习，共 ' + queue.length + ' 道</span></div>' +
-            (queue.length ? '<button class="btn sm primary" type="button" data-start-board="due">' + icon('play', 'sm') + '<span>全部开始</span></button>' : '') + '</div>' +
+            (queue.length ? '<button class="btn sm primary" type="button" data-start-board="due" data-all="1">' + icon('play', 'sm') + '<span>全部开始</span></button>' : '') + '</div>' +
           '<div class="panel-body">' +
             (queue.length
               ? '<div class="queue-list">' + queue.slice(0, 10).map((id, idx) => {
@@ -210,7 +210,10 @@ export function renderPlan(root, ctx) {
     '</section>';
 
   const startBoardBind = root.querySelectorAll('[data-start-board]');
-  startBoardBind.forEach((el) => el.addEventListener('click', () => ctx.startBoard(el.getAttribute('data-start-board'))));
+  startBoardBind.forEach((el) => el.addEventListener('click', () => {
+    const all = el.getAttribute('data-all') === '1';
+    ctx.startBoard(el.getAttribute('data-start-board'), all ? { limit: 0 } : undefined);
+  }));
   root.querySelectorAll('[data-start-card]').forEach((el) => el.addEventListener('click', () => ctx.startCard(el.getAttribute('data-start-card'))));
   const goalSel = root.querySelector('[data-daily-goal]');
   if (goalSel) goalSel.addEventListener('change', () => {

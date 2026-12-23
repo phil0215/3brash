@@ -468,6 +468,19 @@ export function statusLabel(st) {
   return { new: '未练习', wrong: '又错了', due: '待复习', mastered: '已掌握' }[st] || '未练习';
 }
 
+// 正确率统一口径：答对 ÷ 已作答（答对 + 又错 + 待自评），未作答不计；
+// 历史记录兼容：若三者都缺失，回退旧的 accuracy 字段。
+export function recordAccuracy(rec) {
+  if (!rec) return 0;
+  const c = Number(rec.correct) || 0;
+  const w = Number(rec.wrong) || 0;
+  const p = Number(rec.pending) || 0;
+  const answered = c + w + p;
+  if (answered > 0) return Math.round((c / answered) * 100);
+  const old = Number(rec.accuracy);
+  return isFinite(old) ? Math.max(0, Math.min(100, Math.round(old))) : 0;
+}
+
 // ---------- Settings / UI / Session / History ----------
 export function loadSettings() {
   return Object.assign({}, DEFAULT_SETTINGS, loadJSON(KEYS.settings, {}));

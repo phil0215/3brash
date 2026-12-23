@@ -1,6 +1,6 @@
 // Cuoti Studio · 检查作答 / 本场结果 / 历史场次详情
 import {
-  escapeHtml, fmtDate, fmtDateTime, fmtDuration, fmtClock, loadHistory
+  escapeHtml, fmtDate, fmtDateTime, fmtDuration, fmtClock, loadHistory, recordAccuracy
 } from '../store.js';
 import {
   sessionStats, goToQuestion, loadLastResult, loadOrHydrateSession
@@ -102,7 +102,7 @@ export function renderResult(root, ctx) {
   const wrong = result.wrong || 0;
   const blank = result.blank || 0;
   const pending = result.pending || 0;
-  const accuracy = result.accuracy != null ? result.accuracy : (total ? Math.round((correct / total) * 100) : 0);
+  const accuracy = recordAccuracy(result);
   const all = result.results || [];
   const wrongItems = all.filter((r) => r.grade !== 'correct');
   const shown = filter === 'wrong' ? wrongItems : all;
@@ -159,6 +159,7 @@ export function renderResult(root, ctx) {
           '<div class="rh-side-row"><span>标记</span><b>' + (result.marked || 0) + ' 题</b></div>' +
           '<div class="rh-side-row"><span>正确率</span><b>' + accuracy + '%</b></div>' +
           '<div class="bar ' + (accuracy >= 80 ? 'green' : accuracy >= 50 ? 'amber' : 'red') + '"><i style="width:' + accuracy + '%"></i></div>' +
+          (blank > 0 ? '<div class="small muted" style="margin-top:6px">按已作答 ' + Math.max(0, total - blank) + ' 题计算，未作答不计入</div>' : '') +
         '</div>' +
       '</div>' +
 
@@ -234,7 +235,7 @@ export function showSessionModal(ctx, sessionId) {
     '<div class="sess-modal">' +
       '<div class="sm-top">' +
         '<div class="sm-title">' + escapeHtml(rec.boardTitle || '练习') + '</div>' +
-        '<div class="small muted">' + fmtDateTime(rec.finishedAt) + ' · 用时 ' + fmtDuration(rec.durationMs || 0) + ' · ' + (rec.total || 0) + ' 题 · 正确率 ' + (rec.accuracy || 0) + '%</div>' +
+        '<div class="small muted">' + fmtDateTime(rec.finishedAt) + ' · 用时 ' + fmtDuration(rec.durationMs || 0) + ' · ' + (rec.total || 0) + ' 题 · 正确率 ' + recordAccuracy(rec) + '%</div>' +
       '</div>' +
       '<div class="sm-stats">' +
         '<span class="ok">答对 <b>' + (rec.correct || 0) + '</b></span>' +

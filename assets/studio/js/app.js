@@ -239,7 +239,7 @@ ctx.sessionSummary = function (s) {
   return { stats: sessionStats(s) };
 };
 
-async function startWithBoard(board) {
+async function startWithBoard(board, opts) {
   const existing = ctx.session || ctx.peekSession();
   const curKey = currentRouteKey;
   if (existing && (!isSessionRoute(curKey) || existing.questionIds.length)) {
@@ -262,7 +262,7 @@ async function startWithBoard(board) {
   }
   let sess;
   try {
-    sess = createSession(board, ctx.data, ctx.progress, ctx.settings, {});
+    sess = createSession(board, ctx.data, ctx.progress, ctx.settings, opts || {});
   } catch (e) {
     toast('这个板块还没有可练的题目');
     return;
@@ -278,10 +278,10 @@ async function startWithBoard(board) {
   }
 }
 
-ctx.startBoard = function (id) {
+ctx.startBoard = function (id, opts) {
   const b = ctx.boardDefs.byId.get(id);
   if (!b || !b.count) { toast('这个板块还没有题目'); return; }
-  startWithBoard(b);
+  startWithBoard(b, opts);
 };
 
 ctx.startCard = function (cardId) {
@@ -320,7 +320,7 @@ ctx.startCustom = function (cardIds, title, sub) {
   const ids = (cardIds || []).filter((id) => ctx.cardMap.has(id));
   if (!ids.length) { toast('没有可练的题目'); return; }
   const board = { id: 'custom:' + Date.now(), title: title || '自定义练习', sub: sub || '', kind: 'custom', cardIds: ids };
-  startWithBoard(board);
+  startWithBoard(board, { limit: 0 });
 };
 
 ctx.resumeActiveSession = function () {

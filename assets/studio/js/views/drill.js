@@ -1,5 +1,5 @@
 // Cuoti Studio · 训练中心（板块选择）
-import { escapeHtml, fmtDate, loadSettings } from '../store.js';
+import { escapeHtml, fmtDate, loadSettings, recordAccuracy } from '../store.js';
 import { icon } from '../icons.js';
 import { boardCardHtml, boardIcon, boardProgressPct, bindBoardCards, boardToneClass } from '../boardcard.js';
 import { loadOrHydrateSession, buildSessionSummary, loadLastResult } from '../session.js';
@@ -60,7 +60,7 @@ export function renderDrill(root, ctx) {
         : '') +
 
       (last
-        ? '<div class="last-result-strip"><span>' + icon('award', 'sm') + ' 上一场：<b>' + escapeHtml(last.boardTitle) + '</b> · ' + last.correct + '/' + last.total + ' 正确 · ' + last.accuracy + '%</span>' +
+        ? '<div class="last-result-strip"><span>' + icon('award', 'sm') + ' 上一场：<b>' + escapeHtml(last.boardTitle) + '</b> · ' + last.correct + '/' + last.total + ' 正确 · ' + recordAccuracy(last) + '%</span>' +
             '<button class="btn ghost sm" type="button" data-open-last-result>查看结果 ' + icon('arrowRight', 'sm') + '</button></div>'
         : '') +
 

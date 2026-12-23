@@ -291,7 +291,8 @@ export function finishSession(session, data, progress, extra) {
   });
   const durationMs = session.elapsedMs || 0;
   const total = session.questionIds.length;
-  const accuracy = total ? Math.round((stats.correct / total) * 100) : 0;
+  const answered = stats.correct + stats.wrong + stats.pending;
+  const accuracy = answered ? Math.round((stats.correct / answered) * 100) : 0;
   const rec = {
     id: session.id,
     boardId: session.boardId,

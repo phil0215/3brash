@@ -279,7 +279,7 @@
 .weak-row:last-child { border-bottom: 0; }
 .weak-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .weak-title { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.weak-title b { font-size: 13px; font-weight: 650; }
+.weak-title b { font-size: 13px; font-weight: 650; min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
 .weak-bar { display: flex; align-items: center; gap: 9px; }
 .weak-bar .bar { flex: 1 1 auto; height: 5px; max-width: 260px; }
 .weak-bar .small { white-space: nowrap; }
@@ -295,7 +295,7 @@
 .in-ic.blue { background: var(--blue-soft); color: var(--blue); }
 .in-ic.green { background: var(--green-soft); color: var(--green); }
 .in-ic.violet { background: var(--violet-soft); color: var(--violet); }
-.insight-row p { font-size: 12.5px; line-height: 1.6; color: var(--ink-2); }
+.insight-row p { flex: 1 1 auto; min-width: 0; font-size: 12.5px; line-height: 1.6; color: var(--ink-2); overflow-wrap: anywhere; word-break: break-word; }
 .insight-row p b { color: var(--ink); }
 .subject-grid { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 14px; align-items: stretch; }
 .subject-card { padding: 13px; border-radius: 13px; background: var(--surface-2); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 9px; }
