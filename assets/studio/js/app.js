@@ -21,7 +21,7 @@ import { renderSettings } from './views/settings.js';
 import { renderQuestion } from './views/question.js';
 import { renderCheck, renderResult, showSessionModal } from './views/review.js';
 import { openCardModal } from './views/cardmodal.js';
-import { renderNotebook } from './views/notebook.js';
+import { renderNotebook, notebookMetaText } from './views/notebook.js';
 
 const BUILD = window.__STUDIO_BUILD || 'studio';
 const ROUTE_TITLES = {
@@ -184,7 +184,7 @@ async function liveRefreshFromDisk() {
     if (currentRouteKey === 'notebook') {
       // 错题本 iframe 自己通过 BroadcastChannel 刷新，这里只同步外面的计数
       const meta = document.querySelector('[data-nb-meta]');
-      if (meta) meta.textContent = (data.cards || []).length + ' 道错题';
+      if (meta) meta.textContent = notebookMetaText(data);
       return;
     }
     if (changed && SOFT_RENDER_ROUTES.indexOf(currentRouteKey) >= 0 && canSoftRender()) {
@@ -320,11 +320,6 @@ ctx.applySettings = function (patch) {
 
 ctx.reloadProgress = function () {
   ctx.progress = loadProgress();
-  rebuild();
-};
-
-ctx.reloadHistory = function () {
-  ctx.history = loadHistory();
   rebuild();
 };
 
@@ -682,7 +677,7 @@ function globalHandlers() {
         ctx.history = loadHistory();
         rebuild();
         const meta = document.querySelector('[data-nb-meta]');
-        if (meta) meta.textContent = (data.cards || []).length + ' 道错题';
+        if (meta) meta.textContent = notebookMetaText(data);
       }).catch(() => {});
     }
   });

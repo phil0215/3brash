@@ -394,10 +394,10 @@ export function renderQuestion(root, ctx) {
         return;
       }
       if (mc) {
+        // 字母：大小写都按大写比对（a/A 都能选 A）；数字 1–8 选第 n 个选项
         const up = e.key.toUpperCase();
         if (options.indexOf(up) >= 0) { e.preventDefault(); selectChoice(up); }
         else if (/^[1-8]$/.test(e.key) && Number(e.key) <= options.length) { e.preventDefault(); selectChoice(options[Number(e.key) - 1]); }
-        else if (/^[a-h]$/.test(e.key)) { const u = e.key.toUpperCase(); if (options.indexOf(u) >= 0) { e.preventDefault(); selectChoice(u); } }
       }
     } else if (e.key === 'Enter') {
       e.preventDefault(); goNext();
@@ -817,7 +817,7 @@ function openCalculator() {
     '<div class="calc-box" tabindex="-1" aria-label="计算器" style="outline:none">' +
       '<div class="calc-display"><div class="calc-expr" data-calc-expr>0</div><div class="calc-preview" data-calc-preview></div></div>' +
       '<div class="calc-grid">' + keys.map(([k, t]) => '<button type="button" class="calc-key ' + t + '" data-calc-key="' + escapeHtml(k) + '"' + (calcAria[k] ? ' aria-label="' + calcAria[k] + '"' : '') + '>' + k + '</button>').join('') + '</div>' +
-      '<div class="small muted calc-hint">支持括号、幂、百分比与常用函数；键盘可直接输入数字与运算符。</div>' +
+      '<div class="small muted calc-hint">支持括号、幂、百分比与常用函数；键盘可直接输入数字与运算符，按 Enter 或 = 结算。</div>' +
     '</div>';
   let detachCalcKeys = null;
   openModal({

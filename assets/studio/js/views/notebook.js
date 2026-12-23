@@ -3,6 +3,16 @@
 // 这里不改动任何旧数据、不清空任何 localStorage / IndexedDB，只做壳与旧编辑器的桥接。
 import { icon } from '../icons.js';
 
+// 错题本顶栏的计数文案：
+// 错题本页面（旧版）自身的口径是「一篇错题 = 一页纸」（首页 KPI「N 道错题」「全部 N 道」都数文档），
+// 而 Studio 的口径是「一道 = 一张错题卡」。顶栏只写卡片数时，同一屏会出现「10 道错题」对「3 道错题」。
+// 这里把两个口径写在同一行：篇数与页面一致、道数（共 M 道）与工作台「已收录错题」一致。
+export function notebookMetaText(data) {
+  const docs = data && data.docs ? data.docs.length : 0;
+  const cards = data && data.cards ? data.cards.length : 0;
+  return cards ? docs + ' 篇错题 · 共 ' + cards + ' 道' : '0 篇错题';
+}
+
 export function renderNotebook(root, ctx) {
   const p = ctx.params || {};
   const mode = p.mode === 'read' || p.mode === 'reading' ? 'read' : 'math';
@@ -16,7 +26,6 @@ export function renderNotebook(root, ctx) {
     if (view === 'notes') src += '&v=notes';
     if (wantsNew) src += '&new=1';
   }
-  const total = (ctx.data && ctx.data.cards ? ctx.data.cards.length : 0);
 
   root.innerHTML =
     '<section class="notebook-view" data-nb-view="' + view + '">' +
@@ -29,7 +38,7 @@ export function renderNotebook(root, ctx) {
           '<button class="nb-tab" type="button" data-nb-cmd="settings">设置</button>' +
         '</div>' +
         '<div class="notebook-actions">' +
-          '<span class="notebook-meta" data-nb-meta>' + total + ' 道错题</span>' +
+          '<span class="notebook-meta" data-nb-meta>' + notebookMetaText(ctx.data) + '</span>' +
           '<button class="btn sm primary" type="button" data-nb-cmd="new"><span data-nb-new-label>' + '新建错题' + '</span></button>' +
           '<a class="btn sm ghost notebook-full" href="/cuoti/home/" target="_blank" rel="noopener" title="在新标签页打开旧版完整页面">独立打开</a>' +
         '</div>' +

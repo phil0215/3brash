@@ -90,7 +90,7 @@ export function renderSettings(root, ctx) {
             '<div><kbd>1</kbd>–<kbd>8</kbd> 或 <kbd>A</kbd>–<kbd>H</kbd><span>选择选项</span></div>' +
             '<div><kbd>M</kbd><span>标记 / 取消标记本题</span></div>' +
             '<div><kbd>S</kbd><span>打开草稿板（Esc 关闭）</span></div>' +
-            '<div><kbd>C</kbd><span>打开计算器（打开后按 C 清空）</span></div>' +
+            '<div><kbd>C</kbd><span>打开计算器（Enter 或 = 结算，C 清空）</span></div>' +
             '<div><kbd>Esc</kbd><span>关闭当前浮层</span></div>' +
           '</div>' +
         '</section>' +
