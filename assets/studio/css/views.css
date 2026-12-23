@@ -263,6 +263,9 @@
 .act-bar { width: 100%; min-height: 2px; background: var(--accent-soft); border-radius: 5px 5px 2px 2px; display: flex; align-items: flex-end; overflow: hidden; }
 .act-bar > i { display: block; width: 100%; background: var(--accent); border-radius: 2px 2px 0 0; }
 .act-chart.dense .act-col { min-width: 8px; }
+.act-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 172px; padding: 20px 12px; text-align: center; background: var(--surface-2); border-radius: 12px; }
+.act-empty b { font-size: 13.5px; font-weight: 650; color: var(--ink); }
+.act-empty span { font-size: 12.5px; line-height: 1.6; color: var(--muted); }
 .act-label { font-size: 9.5px; color: var(--muted); white-space: nowrap; height: 13px; overflow: visible; }
 .act-summary { display: flex; gap: 18px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
 .act-summary b { color: var(--ink); }
@@ -489,6 +492,8 @@ kbd { display: inline-grid; place-items: center; min-width: 24px; height: 23px; 
   .plan-grid .span2 { grid-column: span 2; }
   .plan-grid .plan-heat { grid-column: span 1; }
   .plan-grid .plan-rules { grid-column: span 1; }
+  /* 复习规则卡片在 861–1240 是半宽（两列布局），4 列会把每条规则挤到 70px 宽（一行只剩 3–4 个字）；改为 2×2 */
+  .rules-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .special-preview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .board-grid, .unit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .data-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
