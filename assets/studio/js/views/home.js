@@ -97,7 +97,7 @@ export function renderHome(root, ctx) {
         ? '<div class="banner warn" style="margin-bottom:16px">' + icon('alert') + '<span>当前浏览器没有开放本机存储，练习记录可能无法保存。请换用 Chrome / Edge / Safari 正常窗口打开。</span></div>'
         : '') +
       (cards.length === 0
-        ? '<div class="banner info" style="margin-bottom:16px">' + icon('info') + '<div><b>还没有读到错题。</b> Studio 会自动读取旧版错题本里的题目；如果还没有内容，请先点左下角「旧版错题本」新建几道错题，再回来开始训练。</div></div>'
+        ? '<div class="banner info" style="margin-bottom:16px">' + icon('info') + '<div><b>还没有读到错题。</b> Studio 会自动读取「错题本」里的题目；如果还没有内容，请先点左侧「错题本」或「录入第一道错题」新建几道错题，再回来开始训练。</div></div>'
         : '') +
       '<div class="home-hero">' +
         '<div class="hero-main">' +
@@ -109,7 +109,10 @@ export function renderHome(root, ctx) {
               : '<h1>' + greeting() + '，把每一道错题<em>真正弄懂</em>。</h1>') +
           '<p class="lede">这里是你的错题训练中枢：从今天该重做的题开始，用专项训练拆掉反复出错的考点，再用报告看清自己到底哪里在丢分。</p>' +
           '<div class="hero-actions">' +
-            '<button class="btn primary lg" type="button" data-start-board="due"' + (dueIds.length ? '' : ' disabled') + '>' + icon('play') + '<span>开始今日训练</span></button>' +
+            (cards.length
+              ? '<button class="btn primary lg" type="button" data-start-board="due">' + icon('play') + '<span>开始今日训练</span></button>' +
+                '<a class="btn lg" href="#/notebook">' + icon('edit') + '<span>错题本</span></a>'
+              : '<a class="btn primary lg" href="#/notebook">' + icon('edit') + '<span>录入第一道错题</span></a>') +
             '<button class="btn lg" type="button" data-go="drill">' + icon('drill') + '<span>训练中心</span></button>' +
             '<button class="btn lg ghost" type="button" data-go="special">' + icon('special') + '<span>专项突破</span></button>' +
           '</div>' +
@@ -159,10 +162,10 @@ export function renderHome(root, ctx) {
                   : '<span class="small muted">以上 ' + dueIds.length + ' 道题就是当前全部待重做</span>') +
                 '<button class="btn primary" type="button" data-start-board="due" data-all="1">' + icon('play') + '<span>开始复习全部 ' + dueIds.length + ' 题</span></button></div>'
               : emptyBlock('checkCircle', cards.length ? '今天的队列清空了' : '还没有待重做的错题',
-                  cards.length ? '当前没有到期或待重做的错题；已掌握的内容会在下次复习日自动回到队列，也可以去做一组专项保持手感。' : '先到旧版错题本收录错题，训练队列会自动生成。',
+                  cards.length ? '当前没有到期或待重做的错题；已掌握的内容会在下次复习日自动回到队列，也可以去做一组专项保持手感。' : '先到错题本收录错题，训练队列会自动生成。',
                   cards.length
                     ? '<button class="btn" type="button" data-go="special">' + '去专项训练' + '</button>'
-                    : '<a class="btn primary" href="/cuoti/home/">' + '去旧版添加错题' + '</a>')) +
+                    : '<a class="btn primary" href="#/notebook">' + '去错题本添加错题' + '</a>')) +
           '</div>' +
         '</section>' +
 
@@ -194,7 +197,7 @@ export function renderHome(root, ctx) {
             (causes.length
               ? '<div class="cause-bars">' + causes.map(([name, n]) => '<div class="cause-row"><span class="cause-name">' + escapeHtml(name) + '</span>' +
                   '<span class="bar accent"><i style="width:' + Math.round((n / causeMax) * 100) + '%"></i></span><b>' + n + '</b></div>').join('') + '</div>'
-              : '<div class="mini-empty">还没有错因标记。在旧版错题本里勾选错因后，这里会给出分布。</div>') +
+              : '<div class="mini-empty">还没有错因标记。在错题本里勾选错因后，这里会给出分布。</div>') +
           '</div>' +
         '</section>' +
 
@@ -230,14 +233,14 @@ export function renderHome(root, ctx) {
         '</section>' +
 
         '<section class="panel home-docs">' +
-          '<div class="panel-head"><h2>最近错题本</h2><a class="btn ghost sm" href="/cuoti/home/">旧版</a></div>' +
+          '<div class="panel-head"><h2>最近错题本</h2><a class="btn ghost sm" href="#/notebook">打开错题本</a></div>' +
           '<div class="panel-body">' +
             (recentDocs.length
-              ? '<div class="doc-mini-list">' + recentDocs.map((d) => '<a class="doc-mini" href="/cuoti/' + (d.mode === 'read' ? 'reading' : 'math') + '/?id=' + encodeURIComponent(d.id) + '">' +
+              ? '<div class="doc-mini-list">' + recentDocs.map((d) => '<a class="doc-mini" href="#/notebook?id=' + encodeURIComponent(d.id) + '&mode=' + (d.mode === 'read' ? 'read' : 'math') + '">' +
                   '<span class="doc-mini-ic">' + icon(d.mode === 'read' ? 'read' : 'book') + '</span>' +
                   '<span class="doc-mini-main"><b>' + escapeHtml(d.title) + '</b><small>' + d.cardCount + ' 道错题 · ' + fmtRelative(d.updatedAt) + '</small></span>' +
                   icon('chevronRight', 'sm') + '</a>').join('') + '</div>'
-              : '<div class="mini-empty">旧版错题本中新建的文档会自动同步到这里（只读展示）。</div>') +
+              : '<div class="mini-empty">在「错题本」中新建的错题本会自动同步到这里。</div>') +
           '</div>' +
         '</section>' +
       '</div>' +

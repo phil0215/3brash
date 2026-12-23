@@ -78,7 +78,7 @@ export function renderSettings(root, ctx) {
               '<button class="btn danger" type="button" data-reset-progress>' + icon('trash', 'sm') + '<span>重置全部复习进度</span></button>' +
             '</div>' +
             '<div class="banner info" style="margin-top:14px">' + icon('info') +
-              '<div>Studio 的进度和备份只包含练习记录、设置与历史，不会修改或删除旧版错题本里的题目、图片和回收站。要完整备份错题本体，请到旧版设置中使用「数据与备份」。</div></div>' +
+              '<div>Studio 的进度和备份只包含练习记录、设置与历史，不会修改或删除错题本里的题目、图片和回收站。要完整备份错题本体，请到错题本内的「设置 → 数据与备份」。</div></div>' +
           '</div>' +
         '</section>' +
 
@@ -99,10 +99,10 @@ export function renderSettings(root, ctx) {
           '<div class="panel-head"><div><h2>关于 Studio</h2><span class="hint">本机离线可用</span></div></div>' +
           '<div class="panel-body about-box">' +
             '<div class="about-brand"><span class="st-brand-mark">C</span><div><b>Cuoti Studio</b><small>错题训练工作台 · XiaoLi Studio</small></div></div>' +
-            '<p class="small muted">训练中心、专项训练、答题检查、草稿板、公式参考、科学计算器、学习报告、复习计划与资料库都在这一套界面里；旧版错题编辑与导出继续保留在原入口。</p>' +
+            '<p class="small muted">训练中心、专项训练、答题检查、草稿板、公式参考、科学计算器、学习报告、复习计划与资料库都在这一套界面里；错题录入、编辑与导出已并入「错题本」，所有原有错题、图片、文件夹与回收站都会保留。</p>' +
             '<div class="about-meta"><span>版本 <b class="mono">' + escapeHtml(version) + '</b></span><span>存储 <b>IndexedDB（只读）+ localStorage</b></span></div>' +
             '<div class="row wrap" style="margin-top:12px">' +
-              '<a class="btn sm" href="/cuoti/home/">打开旧版错题本 ' + icon('external', 'sm') + '</a>' +
+              '<a class="btn sm" href="#/notebook">打开错题本 ' + icon('edit', 'sm') + '</a>' +
               '<a class="btn sm" href="#/drill">训练中心</a>' +
               '<a class="btn sm" href="#/plan">复习计划</a>' +
             '</div>' +
@@ -151,7 +151,7 @@ export function renderSettings(root, ctx) {
       try {
         const obj = JSON.parse(String(reader.result || ''));
         if (!isStudioBackup(obj)) throw new Error('bad');
-        const ok = await confirmDialog({ title: '导入 Studio 备份？', message: '导入会覆盖当前的练习进度、历史记录与设置，并清除当前未完成的断点练习；不会改动旧版错题本里的题目。', confirmText: '导入并覆盖' });
+        const ok = await confirmDialog({ title: '导入 Studio 备份？', message: '导入会覆盖当前的练习进度、历史记录与设置，并清除当前未完成的断点练习；不会改动错题本里的题目。', confirmText: '导入并覆盖' });
         if (!ok) { imp.value = ''; return; }
         ctx.importStudio(obj);
         toast('备份已导入');

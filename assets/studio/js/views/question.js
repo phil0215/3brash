@@ -39,7 +39,7 @@ export function renderQuestion(root, ctx) {
   const options = mc ? 'ABCDEFGH'.slice(0, optionCount).split('') : [];
   const st = cardStatus(getCardProgress(ctx.progress, card.id), Date.now());
   const showTimer = live.showTimer !== false;
-  const oldHref = '/cuoti/' + (card.mode === 'read' ? 'reading' : 'math') + '/?id=' + encodeURIComponent(card.docId || '');
+  const oldHref = '#/notebook?id=' + encodeURIComponent(card.docId || '') + '&mode=' + (card.mode === 'read' ? 'read' : 'math');
   const isLast = idx >= total - 1;
 
   root.innerHTML =
@@ -65,7 +65,7 @@ export function renderQuestion(root, ctx) {
         '<button type="button" class="tool-pill" data-tool="calc">' + icon('calculator', 'sm') + '<span>计算器</span></button>' +
         '<button type="button" class="tool-pill" data-tool="trail">' + icon('route', 'sm') + '<span>做题轨迹</span></button>' +
         '<span class="spacer"></span>' +
-        '<a class="tool-pill ghost-link" href="' + oldHref + '" target="_blank" rel="noopener">' + icon('external', 'sm') + '<span>打开原题本</span></a>' +
+        '<a class="tool-pill ghost-link" href="' + oldHref + '&new=0">' + icon('edit', 'sm') + '<span>打开原题本</span></a>' +
       '</div>' +
 
       '<div class="q-layout">' +
@@ -94,7 +94,7 @@ export function renderQuestion(root, ctx) {
                   '<span class="q-noimg-ic">' + icon('note', 'lg') + '</span>' +
                   '<b>本题没有上传题目图片</b>' +
                   '<p>请根据考点「' + escapeHtml(card.point || card.title) + '」回忆题目并作答；需要补充原题图片，可以去' +
-                    '<a href="' + oldHref + '" target="_blank" rel="noopener">旧版补图</a>。</p>' +
+                    '<a href="' + oldHref + '">错题本补图</a>。</p>' +
                 '</div>') +
           '</div>' +
 
@@ -463,7 +463,7 @@ function renderFeedback(card, q, oldHref, ctx) {
     '<div class="fb-actions">' +
       '<button type="button" class="btn primary" data-next>' + icon('arrowRight', 'sm') + '<span>' + (ctx.session.index >= ctx.session.questionIds.length - 1 ? '去检查并交卷' : '下一题') + '</span></button>' +
       '<button type="button" class="btn" data-tool="trail">' + icon('route', 'sm') + '<span>做题轨迹</span></button>' +
-      '<a class="btn ghost" href="' + oldHref + '" target="_blank" rel="noopener">' + icon('external', 'sm') + '<span>旧版编辑</span></a>' +
+      '<a class="btn ghost" href="' + oldHref + '">' + icon('edit', 'sm') + '<span>错题本编辑</span></a>' +
     '</div>' +
   '</div>';
 }

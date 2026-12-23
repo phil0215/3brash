@@ -81,8 +81,8 @@ export function renderDrill(root, ctx) {
       (cards.length
         ? '' :
         '<div class="panel" style="margin-bottom:20px">' +
-          emptyBlock('book', '还没有可训练的错题', 'Studio 会实时读取旧版错题本。请先去旧版收录错题，再回到这里开始训练。',
-            '<div class="row" style="margin-top:8px"><a class="btn primary" href="/cuoti/home/">打开旧版错题本</a>' +
+          emptyBlock('book', '还没有可训练的错题', 'Studio 会实时读取「错题本」。请先去错题本收录错题，再回到这里开始训练。',
+            '<div class="row" style="margin-top:8px"><a class="btn primary" href="#/notebook">打开错题本</a>' +
             '<button class="btn" type="button" data-refresh-data>' + icon('refresh', 'sm') + '刷新数据</button></div>') +
         '</div>') +
 
@@ -99,7 +99,7 @@ export function renderDrill(root, ctx) {
             '<button type="button" class="' + (modeFilter === 'read' ? 'on' : '') + '" data-unit-mode="read">阅读</button>' +
           '</div></div>' +
         '<div class="unit-grid">' + unitToShow.map((u) => unitCardHtml(u, progress)).join('') +
-          '<a class="unit-add" href="/cuoti/home/"><span class="ua-ic">' + icon('edit') + '</span><b>管理错题本</b><span>去旧版新建、编辑或整理错题</span></a>' +
+          '<a class="unit-add" href="#/notebook"><span class="ua-ic">' + icon('edit') + '</span><b>进入错题本</b><span>新建、编辑或整理错题</span></a>' +
         '</div>' +
       '</section>' +
 

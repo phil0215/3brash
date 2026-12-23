@@ -5,9 +5,9 @@ import { openModal, closeModal, statusChip } from '../ui.js';
 
 export function openCardModal(ctx, cardId) {
   const card = ctx.cardMap.get(cardId);
-  if (!card) { openModal({ title: '错题详情', body: '<div class="mini-empty">这道题已经从旧版错题本中删除或暂时读不到。</div>' }); return; }
+  if (!card) { openModal({ title: '错题详情', body: '<div class="mini-empty">这道题已经从错题本中删除或暂时读不到。</div>' }); return; }
   const st = cardStatus(getCardProgress(ctx.progress, card.id), Date.now());
-  const oldHref = '/cuoti/' + (card.mode === 'read' ? 'reading' : 'math') + '/?id=' + encodeURIComponent(card.docId || '');
+  const oldHref = '#/notebook?id=' + encodeURIComponent(card.docId || '') + '&mode=' + (card.mode === 'read' ? 'read' : 'math');
   const qImgs = card.questionImages || [];
   const sImgs = card.solutionImages || [];
   const extra = [
@@ -36,10 +36,10 @@ export function openCardModal(ctx, cardId) {
       '<div class="cm-section"><h4>内容与解析</h4>' +
         (extra.length
           ? '<div class="cm-fields">' + extra.map(([k, v]) => '<div class="cm-field' + (k === '解析' ? ' wide' : '') + '"><small>' + k + '</small><p>' + escapeHtml(v) + '</p></div>').join('') + '</div>'
-          : '<div class="mini-empty">旧版中还没有填写这道题的考点、答案与解析。</div>') +
+          : '<div class="mini-empty">错题本里还没有填写这道题的考点、答案与解析。</div>') +
         (sImgs.length ? '<div class="cm-img-grid sol">' + sImgs.map((src, i) => '<button type="button" class="cm-img" data-cm-zoom="s:' + i + '"><img src="' + escapeHtml(src) + '" alt="解析图 ' + (i + 1) + '" loading="lazy"></button>').join('') + '</div>' : '') +
       '</div>' +
-      '<div class="cm-links"><a class="btn ghost sm" href="' + oldHref + '" target="_blank" rel="noopener">' + icon('external', 'sm') + '<span>在旧版中编辑</span></a></div>' +
+      '<div class="cm-links"><a class="btn ghost sm" href="' + oldHref + '" data-modal-close-link>' + icon('edit', 'sm') + '<span>在错题本中编辑</span></a></div>' +
     '</div>';
   openModal({
     title: '错题详情',

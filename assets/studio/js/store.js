@@ -1,5 +1,5 @@
 // Cuoti Studio · 数据层
-// 只读旧版错题本（IndexedDB `cuoti` / kv + localStorage）并兼容其数据；
+// 只读错题本（IndexedDB `cuoti` / kv + localStorage，旧版与 Studio 共用）并兼容其数据；
 // 练习进度、会话、历史、设置都存在独立的 `cuoti:studio:*` 命名空间里。
 
 export const DAY = 86400000;

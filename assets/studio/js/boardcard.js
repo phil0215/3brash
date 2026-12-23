@@ -92,7 +92,7 @@ export function bindBoardCards(root, ctx) {
       e.stopPropagation();
       const id = el.getAttribute('data-start-board');
       const b = ctx.boardDefs.byId.get(id);
-      if (!b || !b.count) { toast('这个板块还没有题目，先去旧版错题本收录错题吧'); return; }
+      if (!b || !b.count) { toast('这个板块还没有题目，先去错题本收录错题吧'); return; }
       ctx.startBoard(id, el.getAttribute('data-all') === '1' ? { limit: 0 } : undefined);
     });
   });

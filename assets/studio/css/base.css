@@ -519,3 +519,66 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
   .btn.primary:hover { opacity: 1; }
   .st-side-link:hover { background: transparent; }
 }
+
+/* ---------- 错题本视图：旧版录入/编辑器嵌入同一套 Studio 外壳 ---------- */
+body.notebook-open { overflow: hidden; }
+.st-app.notebook-mode { height: 100vh; height: 100dvh; overflow: hidden; }
+.st-app.notebook-mode .st-side { height: 100vh; height: 100dvh; }
+.st-app.notebook-mode .st-main { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+.st-app.notebook-mode .st-view {
+  max-width: none; height: 100%; min-height: 0; flex: 1 1 auto;
+  padding: 0; display: flex; flex-direction: column; overflow: hidden;
+}
+.notebook-view { flex: 1 1 auto; min-height: 0; height: 100%; display: flex; flex-direction: column; background: var(--bg); }
+.notebook-bar {
+  flex: none; min-height: 52px; padding: 8px 18px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  background: var(--surface); border-bottom: 1px solid var(--line);
+}
+.notebook-tabs { display: flex; align-items: center; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.notebook-tabs::-webkit-scrollbar { display: none; }
+.nb-tab {
+  display: inline-flex; align-items: center; gap: 6px; flex: none;
+  height: 34px; padding: 0 11px; border-radius: 9px; border: 1px solid transparent;
+  background: transparent; color: var(--muted); font-size: 13px; font-weight: 600;
+  white-space: nowrap; transition: background .15s, color .15s;
+}
+.nb-tab:hover { background: var(--surface-2); color: var(--ink); }
+.nb-tab.active { background: var(--accent-soft); color: var(--accent-strong); border-color: var(--line); font-weight: 650; }
+[data-theme="dark"] .nb-tab.active { color: var(--accent); }
+.nb-tab .ic { width: 15px; height: 15px; flex: 0 0 15px; }
+.notebook-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.notebook-meta { font-size: 12px; color: var(--muted); white-space: nowrap; padding-right: 4px; }
+.notebook-full { color: var(--muted); }
+.notebook-frame-wrap { flex: 1 1 auto; min-height: 0; position: relative; background: #f5f2ea; }
+[data-theme="dark"] .notebook-frame-wrap { background: #161513; }
+.notebook-frame { display: block; width: 100%; height: 100%; border: 0; background: transparent; }
+
+@media (max-width: 1020px) {
+  .notebook-bar { padding: 8px 13px; gap: 8px; }
+  .notebook-meta { display: none; }
+}
+@media (min-width: 621px) and (max-width: 860px) {
+  .st-side { overflow-y: auto; scrollbar-width: none; }
+  .st-side::-webkit-scrollbar { display: none; }
+}
+@media (min-width: 621px) and (max-width: 860px) and (max-height: 700px) {
+  .st-side { gap: 7px; padding-top: 10px; padding-bottom: 10px; }
+  .st-nav { gap: 2px; }
+  .st-nav-item { height: 42px; min-height: 42px; }
+  .st-side-foot { gap: 4px; padding-top: 6px; }
+  .st-side-link { height: 40px; min-height: 40px; }
+}
+@media (max-width: 620px) {
+  .st-app.notebook-mode .st-side { height: auto; }
+  .st-app.notebook-mode .st-main { height: auto; flex: 1 1 auto; min-height: 0; }
+  .notebook-bar { flex-wrap: wrap; row-gap: 6px; padding: 7px 11px; min-height: 0; }
+  .notebook-actions { order: 1; width: 100%; justify-content: flex-end; }
+  .notebook-meta { display: inline; margin-right: auto; }
+  .notebook-tabs { order: 2; width: 100%; flex: 1 1 100%; gap: 3px; }
+  .nb-tab { height: 34px; padding: 0 9px; font-size: 12.5px; }
+  .notebook-full { padding-left: 7px; padding-right: 7px; }
+}
+@media (pointer: coarse) {
+  .nb-tab { min-height: 38px; height: auto; }
+}

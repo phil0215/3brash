@@ -21,10 +21,11 @@ import { renderSettings } from './views/settings.js';
 import { renderQuestion } from './views/question.js';
 import { renderCheck, renderResult, showSessionModal } from './views/review.js';
 import { openCardModal } from './views/cardmodal.js';
+import { renderNotebook } from './views/notebook.js';
 
 const BUILD = window.__STUDIO_BUILD || 'studio';
 const ROUTE_TITLES = {
-  home: '工作台', drill: '训练中心', special: '专项训练', analytics: '学习报告',
+  home: '工作台', notebook: '错题本', drill: '训练中心', special: '专项训练', analytics: '学习报告',
   plan: '复习计划', library: '错题资料库', settings: '学习设置',
   'drill/session': '做题', 'drill/check': '检查作答', 'drill/result': '本场结果'
 };
@@ -68,6 +69,7 @@ function parseHash() {
 function shellHtml() {
   const nav = [
     ['home', '工作台', 'home'],
+    ['notebook', '错题本', 'note'],
     ['drill', '训练中心', 'drill'],
     ['special', '专项训练', 'special'],
     ['analytics', '学习报告', 'chart'],
@@ -83,15 +85,14 @@ function shellHtml() {
       '</a>' +
       '<nav class="st-nav" aria-label="主导航">' +
         '<div class="st-nav-label">学习</div>' +
-        nav.slice(0, 6).map(([r, label, ic]) => '<a class="st-nav-item" href="#/' + r + '" data-route="' + r + '" title="' + label + '" aria-label="' + label + '">' + icon(ic) + '<span>' + label + '</span>' +
+        nav.slice(0, 7).map(([r, label, ic]) => '<a class="st-nav-item" href="#/' + r + '" data-route="' + r + '" title="' + label + '" aria-label="' + label + '">' + icon(ic) + '<span>' + label + '</span>' +
           (r === 'drill' ? '<span class="st-nav-badge" data-nav-count="due" hidden>0</span>' : '') + '</a>').join('') +
         '<div class="st-nav-label">系统</div>' +
-        nav.slice(6).map(([r, label, ic]) => '<a class="st-nav-item" href="#/' + r + '" data-route="' + r + '" title="' + label + '" aria-label="' + label + '">' + icon(ic) + '<span>' + label + '</span></a>').join('') +
+        nav.slice(7).map(([r, label, ic]) => '<a class="st-nav-item" href="#/' + r + '" data-route="' + r + '" title="' + label + '" aria-label="' + label + '">' + icon(ic) + '<span>' + label + '</span></a>').join('') +
       '</nav>' +
       '<div class="st-side-foot">' +
-        '<a class="st-side-link" href="/cuoti/home/" title="旧版错题本" aria-label="旧版错题本">' + icon('external') + '<span>旧版错题本</span></a>' +
         '<button class="st-side-link" type="button" data-theme-toggle title="切换深浅色" aria-label="切换深浅色">' + icon('moon') + '<span data-theme-label>深色模式</span></button>' +
-        '<div class="st-side-meta"><span>Studio v2</span><span>本机存储</span></div>' +
+        '<div class="st-side-meta"><span>错题本 + Studio</span><span>本机存储</span></div>' +
       '</div>' +
     '</aside>' +
     '<main class="st-main"><div class="st-view" id="view"></div></main>' +
@@ -150,7 +151,7 @@ function renderRoute(opts) {
   const o = opts || {};
   const prevKey = currentRouteKey;
   const { route, params } = parseHash();
-  const known = ['home', 'drill', 'special', 'analytics', 'plan', 'library', 'settings', 'drill/session', 'drill/check', 'drill/result'];
+  const known = ['home', 'notebook', 'drill', 'special', 'analytics', 'plan', 'library', 'settings', 'drill/session', 'drill/check', 'drill/result'];
   const safeRoute = known.indexOf(route) >= 0 ? route : 'home';
   state.route = safeRoute;
   state.params = params;
@@ -180,12 +181,15 @@ function renderRoute(opts) {
   document.querySelectorAll('.st-nav-item').forEach((a) => {
     a.classList.toggle('active', a.getAttribute('data-route') === navKey);
   });
-  document.title = 'Cuoti Studio · ' + (ROUTE_TITLES[safeRoute] || '工作台');
+  const appShell = document.querySelector('.st-app');
+  if (appShell) appShell.classList.toggle('notebook-mode', safeRoute === 'notebook');
+  document.body.classList.toggle('notebook-open', safeRoute === 'notebook');
+  document.title = 'Cuoti · ' + (ROUTE_TITLES[safeRoute] || '工作台');
   updateNav();
 
   ctx.resetCleanup();
   const renderers = {
-    home: renderHome, drill: renderDrill, special: renderSpecial, analytics: renderAnalytics,
+    home: renderHome, notebook: renderNotebook, drill: renderDrill, special: renderSpecial, analytics: renderAnalytics,
     plan: renderPlan, library: renderLibrary, settings: renderSettings,
     'drill/session': renderQuestion, 'drill/check': renderCheck, 'drill/result': renderResult
   };
@@ -197,7 +201,7 @@ function renderRoute(opts) {
     rootEl.innerHTML = '<section style="padding:40px 0"><div class="panel" style="padding:24px"><h2>页面出了点问题</h2>' +
       '<p class="muted" style="margin:8px 0 16px">' + String(err && err.message || err) + '</p>' +
       '<div class="row"><button class="btn primary" onclick="location.reload()">重新加载</button>' +
-      '<a class="btn" href="/cuoti/home/">返回旧版错题本</a></div></div></section>';
+      '<a class="btn" href="/cuoti/home/">打开错题本</a></div></div></section>';
   }
   if (!o.keepScroll) window.scrollTo(0, 0);
 }
@@ -479,7 +483,52 @@ function globalHandlers() {
     const tool = document.querySelector('.tool-layer');
     if (tool) tool.remove();
   });
-  window.addEventListener('hashchange', () => renderRoute());
+  let routeRefreshToken = 0;
+  async function handleHashChange() {
+    const nextRoute = parseHash().route;
+    const leavingNotebook = currentRouteKey === 'notebook' && nextRoute !== 'notebook';
+    closeModal();
+    if (leavingNotebook) {
+      const token = ++routeRefreshToken;
+      try {
+        const data = await loadCuotiData();
+        const progress = loadProgress();
+        const history = loadHistory();
+        const lastResult = loadLastResult();
+        const settings = loadSettings();
+        if (token !== routeRefreshToken) return;
+        if (parseHash().route === 'notebook') return;
+        ctx.data = data;
+        ctx.progress = progress;
+        ctx.history = history;
+        ctx.lastResult = lastResult;
+        ctx.settings = settings;
+        applyTheme(ctx.settings.theme, ctx.settings.reduceMotion);
+        updateThemeButton();
+        rebuild();
+      } catch (e) { /* 读取失败也照常回到 Studio，数据仍在 IndexedDB 里 */ }
+    }
+    renderRoute();
+  }
+  window.addEventListener('hashchange', handleHashChange);
+  window.addEventListener('message', (e) => {
+    if (e.origin !== location.origin) return;
+    const d = e.data || {};
+    if (d.type === 'cuoti:go') {
+      const hash = typeof d.hash === 'string' && d.hash.indexOf('#/') === 0 ? d.hash : '#/home';
+      if (location.hash === hash) renderRoute();
+      else location.hash = hash;
+    } else if (d.type === 'cuoti:changed' && currentRouteKey === 'notebook') {
+      loadCuotiData().then((data) => {
+        ctx.data = data;
+        ctx.progress = loadProgress();
+        ctx.history = loadHistory();
+        rebuild();
+        const meta = document.querySelector('[data-nb-meta]');
+        if (meta) meta.textContent = (data.cards || []).length + ' 道错题';
+      }).catch(() => {});
+    }
+  });
   if (window.matchMedia) {
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
     const onSystemTheme = () => {
@@ -525,7 +574,7 @@ async function init() {
     console.error('[studio] boot failed', err);
     app.innerHTML = '<div class="studio-boot" data-boot-failed="1"><div class="boot-mark">!</div><b>Studio 启动失败</b><span>' + String(err && err.message || err) + '</span>' +
       '<div class="row" style="margin-top:12px"><button class="btn primary" onclick="location.reload()">重新加载</button>' +
-      '<a class="btn" href="/cuoti/home/">打开旧版错题本</a></div></div>';
+      '<a class="btn" href="/cuoti/home/">打开错题本兼容入口</a></div></div>';
   }
 }
 

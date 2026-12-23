@@ -158,8 +158,8 @@ export function renderPlan(root, ctx) {
                   '</div>';
                 }).join('') + '</div>' +
                 (queue.length > 10 ? '<div class="small muted" style="margin-top:10px">只显示前 10 道，剩余 ' + (queue.length - 10) + ' 道会在整组练习里出现。</div>' : '')
-              : emptyBlock('checkCircle', cards.length ? '队列已清空' : '还没有错题可计划', cards.length ? '今天该复习的题都做完了。可以去做专项训练，或者明天再来。' : '旧版错题本里还没有错题，先收录几道再来安排计划。',
-                  cards.length ? '<button class="btn" type="button" data-go="special">去专项训练</button>' : '<a class="btn primary" href="/cuoti/home/">去旧版添加错题</a>')) +
+              : emptyBlock('checkCircle', cards.length ? '队列已清空' : '还没有错题可计划', cards.length ? '今天该复习的题都做完了。可以去做专项训练，或者明天再来。' : '错题本里还没有错题，先收录几道再来安排计划。',
+                  cards.length ? '<button class="btn" type="button" data-go="special">去专项训练</button>' : '<a class="btn primary" href="#/notebook">去错题本添加错题</a>')) +
           '</div>' +
         '</section>' +
 

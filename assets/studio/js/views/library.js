@@ -57,9 +57,9 @@ export function renderLibrary(root, ctx) {
     '<section class="page library-view">' +
       '<div class="page-head">' +
         '<div><div class="eyebrow">LIBRARY</div><h1>错题资料库</h1>' +
-          '<p class="lede">所有错题按文档、学科、复习状态和关键词集中检索；点开可以看原题图片与解析，也可以直接单题重练或跳回旧版编辑。</p></div>' +
+          '<p class="lede">所有错题按文档、学科、复习状态和关键词集中检索；点开可以看原题图片与解析，也可以直接单题重练或跳回错题本编辑。</p></div>' +
         '<div class="page-actions">' +
-          '<a class="btn" href="/cuoti/home/">' + icon('edit', 'sm') + '<span>打开旧版错题本</span></a>' +
+          '<a class="btn" href="#/notebook">' + icon('edit', 'sm') + '<span>打开错题本</span></a>' +
         '</div>' +
       '</div>' +
 
@@ -74,7 +74,7 @@ export function renderLibrary(root, ctx) {
                   '<span class="ld-ic ' + (d.mode === 'read' ? 'blue' : '') + '">' + icon(d.mode === 'read' ? 'read' : 'book') + '</span>' +
                   '<div><b>' + escapeHtml(d.title) + '</b><small>' + d.cardCount + ' 道 · ' + fmtRelative(d.updatedAt) + '</small></div>' +
                 '</button>' +
-                '<a class="ld-open" href="/cuoti/' + (d.mode === 'read' ? 'reading' : 'math') + '/?id=' + encodeURIComponent(d.id) + '" title="在旧版中打开" target="_blank" rel="noopener">' + icon('external', 'sm') + '</a>' +
+                '<a class="ld-open" href="#/notebook?id=' + encodeURIComponent(d.id) + '&mode=' + (d.mode === 'read' ? 'read' : 'math') + '" title="在错题本中打开">' + icon('edit', 'sm') + '</a>' +
               '</div>').join('') +
             '</div>' +
           '</section>' : '') +
@@ -130,7 +130,7 @@ export function renderLibrary(root, ctx) {
             }).join('')
           : '<div class="panel">' + (cards.length
               ? emptyBlock('search', '没有符合条件的错题', '试试重置筛选，或换一个关键词。', '<button class="btn" type="button" data-lib-reset>重置筛选</button>')
-              : emptyBlock('book', '错题资料库还是空的', '在旧版错题本新增题目后，会自动出现在这里。', '<a class="btn primary" href="/cuoti/home/">去旧版添加错题</a>')) +
+              : emptyBlock('book', '错题资料库还是空的', '在错题本新增题目后，会自动出现在这里。', '<a class="btn primary" href="#/notebook">去错题本添加错题</a>')) +
             '</div>') +
       '</div>' +
 

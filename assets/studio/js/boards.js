@@ -99,7 +99,7 @@ export function buildBoards(data, progress, now) {
       units.push(board({
         id: 'unit:' + mode,
         title: mode === 'read' ? '阅读错题本' : '数学错题本',
-        sub: '暂未收录错题', desc: '打开旧版错题本添加题目后会出现在这里。',
+        sub: '暂未收录错题', desc: '打开错题本添加题目后会出现在这里。',
         icon: 'book', tone: mode === 'read' ? 'blue' : 'ink', kind: 'unit', cards: []
       }));
     }
