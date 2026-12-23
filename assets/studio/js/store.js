@@ -182,9 +182,22 @@ export function loadFolders() {
       if (typeof f === 'string') { out.push({ id: f, name: f, color: '#6b7280' }); return; }
       const id = String(f.id || f.key || '').trim();
       if (!id || out.some((x) => x.id === id)) return;
-      out.push({ id, name: String(f.name || f.title || id), color: String(f.color || '#6b7280') });
+      const parent = typeof f.parent === 'string' ? f.parent : '';
+      out.push({ id, name: String(f.name || f.title || id), color: String(f.color || '#6b7280'), parent });
     });
   }
+  out.forEach((f) => {
+    if (f.path) return;
+    const names = [];
+    const seen = new Set();
+    let cur = f;
+    while (cur && !seen.has(cur.id) && names.length < 24) {
+      seen.add(cur.id);
+      names.unshift(cur.name);
+      cur = cur.parent ? out.find((x) => x.id === cur.parent) : null;
+    }
+    f.path = names.join(' / ');
+  });
   return out;
 }
 
@@ -284,6 +297,7 @@ export function normalizeCard(raw, doc, item, folders) {
     mode,
     folderId,
     folderName: folder ? folder.name : (isRead ? '阅读错题本' : '数学错题本'),
+    folderPath: folder ? (folder.path || folder.name) : (isRead ? '阅读错题本' : '数学错题本'),
     folderColor: folder ? folder.color : (isRead ? '#486b8a' : '#9a5b3c'),
     docTitle,
     paper,

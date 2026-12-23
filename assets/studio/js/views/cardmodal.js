@@ -18,7 +18,7 @@ export function openCardModal(ctx, cardId) {
         '<div class="cm-meta">' +
           (card.mode === 'read' ? '<span class="chip blue">阅读</span>' : '<span class="chip accent">数学</span>') +
           statusChip(st) +
-          '<span class="chip">' + escapeHtml(card.folderName) + '</span>' +
+          '<span class="chip">' + escapeHtml(card.folderPath || card.folderName) + '</span>' +
           '<span class="small muted">' + escapeHtml(card.docTitle || '') + (card.paper ? ' · ' + escapeHtml(card.paper) : '') + '</span>' +
         '</div>' +
         ((card.reasons || []).length ? '<div class="cm-tags">' + card.reasons.map((r) => '<span class="chip red">' + escapeHtml(r) + '</span>').join('') + '</div>' : '') +
