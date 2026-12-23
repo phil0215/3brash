@@ -2739,3 +2739,16 @@ html[data-theme=dark] .embed-folder-rail .efr-search-clear:hover{background:rgba
   .embed-folder-rail .efr-search input{height:38px!important;font-size:13px!important}
   .embed-folder-rail .efr-search-clear{width:30px;height:30px;right:10px}
 }
+
+/* ===== 2026-12-23 2.4.3.9.9.8：平板/触屏文件夹热区（仅粗指针生效，不改配色与桌面密度） ===== */
+@media (pointer:coarse), (any-pointer:coarse){
+  html.cuoti-embed .embed-fold-open{height:44px!important;min-height:44px!important;padding:0 14px!important}
+  .embed-folder-rail .efr-head{padding-top:14px!important;padding-bottom:6px!important;min-height:52px!important}
+  .embed-folder-rail .efr-head .side-plus,.side .side-sect .side-plus{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}
+  .embed-folder-rail .efr-head .side-plus svg,.side .side-sect .side-plus svg{width:18px!important;height:18px!important}
+  .embed-folder-rail .efr-search input{height:44px!important;min-height:44px!important}
+  .embed-folder-rail .efr-search-clear{width:40px!important;height:40px!important;right:8px!important}
+  .embed-folder-rail .efr-body .fitem,.side .side-scroll .fitem{height:44px!important;min-height:44px!important}
+  .embed-folder-rail .zz-fchev,.side .zz-fchev{height:44px!important;min-height:44px!important}
+  .embed-folder-rail .zz-fchev:after,.side .zz-fchev:after{content:"";position:absolute;inset:-2px -7px}
+}
