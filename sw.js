@@ -4,7 +4,7 @@
    每次发布改 BUILD；activate 时清掉旧缓存。 */
 'use strict';
 
-var BUILD = '2026122309.1.1.0.0.0.2.4.3.9.9.9.1';
+var BUILD = '2026122309.1.1.0.0.0.2.4.3.9.9.9.2';
 var CACHE = 'cuoti-' + BUILD;
 var SHELL = [
   './',
