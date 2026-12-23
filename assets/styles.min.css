@@ -2651,3 +2651,76 @@ html[data-theme="dark"] .studio-entry{background:#f3efe6;color:#1b1915!important
 @media(max-width:520px){.studio-entry{height:30px;padding:0 10px;font-size:12px}}
 
 /* 第007轮后勤：手机抽屉内点设置时先收起抽屉，避免设置弹层压在未收起抽屉上；只修交互地基 */
+
+/* ===== 2026-12-23 2.4.3.9.2 文件夹多层嵌套 + 竖条树形 + 新建面板文件夹入口 ===== */
+#sideFixed,#sideFolders,.embed-folder-rail{--ft-guide:rgba(120,105,80,.24);--ft-chev:#8d8473}
+html[data-theme=dark] #sideFixed,html[data-theme=dark] #sideFolders,html[data-theme=dark] .embed-folder-rail{--ft-guide:rgba(255,255,255,.17);--ft-chev:#a79d8c}
+.zz-fnode{position:relative;min-width:0}
+.zz-fkids{margin-left:10px;padding-left:5px;border-left:1px solid var(--ft-guide)}
+.fitem i:empty{display:none!important}
+#sideFixed .zz-fwrap>.fitem,#sideFolders .zz-fwrap>.fitem,.embed-folder-rail .zz-fwrap>.fitem{padding-left:24px!important;width:100%!important}
+.zz-fchev{position:absolute!important;left:0;top:50%;transform:translateY(-50%);width:22px;height:30px;padding:0;border:0;background:transparent;color:var(--ft-chev);display:grid;place-items:center;cursor:pointer;border-radius:6px;z-index:2}
+.zz-fchev svg{width:13px;height:13px;display:block;transition:transform .15s ease;transform:rotate(0deg)}
+.zz-fchev.open svg{transform:rotate(90deg)}
+.zz-fchev:hover{background:rgba(0,0,0,.06);color:#3b342b}
+html[data-theme=dark] .zz-fchev:hover{background:rgba(255,255,255,.1);color:#e9e2d6}
+.zz-fchev-gap{position:absolute!important;left:0;top:0;width:22px;height:100%;pointer-events:none}
+.zz-fwrap.zz-renaming>.zz-fchev,.zz-fwrap.zz-renaming>.zz-fchev-gap{display:none!important}
+.zz-fwrap.zz-renaming>.zz-renrow{padding-left:9px}
+.fold-menu{max-height:min(72vh,540px);overflow-y:auto}
+.fold-menu .fm-mv-t{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fold-menu .fm-ck{margin-left:auto;font-style:normal;font-weight:600;font-size:12px;flex:0 0 auto}
+.fold-menu .fm-i[data-act="back"]{color:#8b8172}
+html[data-theme=dark] .fold-menu .fm-i[data-act="back"]{color:#a89f90!important}
+
+/* 嵌入 Studio 错题本时的竖条文件夹栏；独立旧版 /cuoti/home/ 不显示 */
+#embedFolderRail,.embed-fold-open,.embed-fold-mask{display:none!important}
+html.cuoti-embed #embedFolderRail{display:flex!important;flex-direction:column;flex:0 0 206px;width:206px;height:100%;min-height:0;background:#f6f4f0;border-right:1px solid #e6e1d7;box-sizing:border-box;z-index:60}
+html.cuoti-embed[data-theme="dark"] #embedFolderRail{background:#171512;border-right-color:#2b2722}
+.embed-folder-rail .efr-head{display:flex;align-items:center;justify-content:space-between;padding:24px 12px 8px 16px;flex:0 0 auto;font-size:10.5px;letter-spacing:.14em;color:#736b5c}
+html[data-theme="dark"] .embed-folder-rail .efr-head{color:#8d8474}
+.embed-folder-rail .efr-body{flex:1 1 auto;min-height:0;overflow-y:auto;padding:4px 8px 16px;scrollbar-width:thin;scrollbar-color:rgba(150,135,105,.28) transparent}
+.embed-folder-rail .efr-body::-webkit-scrollbar{width:9px}
+.embed-folder-rail .efr-body::-webkit-scrollbar-thumb{background:#96876942;border-radius:8px;border:3px solid transparent;background-clip:padding-box}
+.embed-folder-rail .zz-fkids{margin-left:8px;padding-left:4px}
+.embed-folder-rail .zz-fwrap>.fitem{height:36px!important;min-height:36px!important;padding:0 30px 0 22px!important;font-size:13px!important}
+.embed-folder-rail .zz-fwrap>.fold-more{right:2px!important}
+.embed-fold-open{align-items:center;gap:5px;height:32px;padding:0 10px;border:1px solid #e2d7c2;border-radius:9px;background:#fff;color:#4a4336;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;align-self:center;flex:0 0 auto;white-space:nowrap}
+.embed-fold-open svg{width:15px;height:15px;flex:0 0 auto}
+.embed-fold-open:hover{background:#faf7f2}
+html[data-theme="dark"] .embed-fold-open{background:#221d16;border-color:#332c23;color:#e9e2d6}
+html.cuoti-embed .m2-head{align-items:center}
+html.cuoti-embed #m2Count{margin-right:auto;align-self:center}
+@media (max-width:980px){
+  html.cuoti-embed .embed-fold-open{display:inline-flex!important}
+  html.cuoti-embed #embedFolderRail{position:fixed;left:0;top:0;bottom:0;width:238px;flex:0 0 238px;transform:translateX(-104%);transition:transform .2s ease;box-shadow:12px 0 34px rgba(0,0,0,.14)}
+  html.cuoti-embed body.efr-open #embedFolderRail{transform:translateX(0)}
+  html.cuoti-embed .embed-fold-mask{display:none!important}
+  html.cuoti-embed body.efr-open .embed-fold-mask{display:block!important;position:fixed;inset:0;background:rgba(0,0,0,.16);z-index:55!important}
+}
+@media (pointer:coarse){
+  .zz-fchev{width:30px;height:38px;left:-2px}
+  #sideFixed .zz-fwrap>.fitem,#sideFolders .zz-fwrap>.fitem,.embed-folder-rail .zz-fwrap>.fitem{padding-left:30px!important}
+  .zz-fchev-gap{width:30px}
+}
+
+/* 新建面板：文件夹模板与文件夹颜色/位置字段 */
+#newPanel .np-folder-only{display:none!important}
+#newPanel.folder-mode .np-folder-only{display:block!important}
+#newPanel.folder-mode #npFoldColorRow{display:flex!important}
+#newPanel .np-hide{display:none!important}
+.ntpl-folder .ntpl-folder-ico{display:grid;place-items:center;width:32px;height:38px;border:1px solid #e2d7c2;border-radius:5px;background:#f8f4ec;box-shadow:0 1px 3px #5a462812}
+.ntpl-folder .ntpl-folder-ico svg{width:22px;height:22px;color:#b06a4a}
+.ntpl-folder.on .ntpl-folder-ico{border-color:#d4b79a;background:#f3ebe0}
+html[data-theme=dark] .ntpl-folder .ntpl-folder-ico{background:#2a241c;border-color:#3a332a}
+html[data-theme=dark] .ntpl-folder .ntpl-folder-ico svg{color:#d9a279}
+#newPanel.folder-mode .np-left .np-folder-only.np-lab{margin-top:16px;display:block!important}
+#newPanel.folder-mode #npFoldColorRow{gap:8px!important;padding-top:2px}
+#newPanel #npFolderFields{padding-top:0}
+#newPanel #npFolderFields .np-lab{margin:18px 0 7px!important;display:block!important;width:100%}
+#newPanel .np-folder-sel{display:block!important;width:100%!important;max-width:560px!important;height:40px!important;padding:0 10px!important;border:1px solid #e3d8c2;border-radius:10px;background:#fff;font:inherit;font-size:14px;color:#1f1f1f;box-sizing:border-box;cursor:pointer}
+#newPanel .np-folder-sel:focus{outline:none;border-color:#b06a4a;box-shadow:0 0 0 3px #0000001f}
+html[data-theme=dark] #newPanel .np-folder-sel{background:#221d16!important;border-color:#332c23!important;color:#e9e2d6!important}
+#newPanel #npFolderHint{margin:8px 0 0;font-size:12px;line-height:1.6;color:#8b8172}
+html[data-theme=dark] #newPanel #npFolderHint{color:#a9a091!important}
+#newPanel.folder-mode .np-right #newFolderParent{max-width:560px!important}
