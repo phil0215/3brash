@@ -1,0 +1,170 @@
+// Cuoti Studio · 错题资料库
+import {
+  escapeHtml, fmtRelative, fmtDate, getCardProgress, cardStatus, statusLabel
+} from '../store.js';
+import { icon } from '../icons.js';
+import { emptyBlock } from '../ui.js';
+
+function matchQuery(card, q) {
+  if (!q) return true;
+  const hay = [
+    card.title, card.point, card.docTitle, card.paper, card.topic, card.skill,
+    card.answer, card.solution, card.cod, card.trans, card.right, card.wrongopt,
+    (card.reasons || []).join(' '), card.folderName
+  ].join(' ').toLowerCase();
+  return q.split(/\s+/).every((w) => hay.includes(w));
+}
+
+export function renderLibrary(root, ctx) {
+  const { data, progress, state, boardDefs } = ctx;
+  const now = Date.now();
+  const cards = data.cards || [];
+  const q = (state.libQuery || '').trim().toLowerCase();
+  const mode = state.libMode || 'all';
+  const status = state.libStatus || 'all';
+  const docId = state.libDoc || 'all';
+  const sort = state.libSort || 'recent';
+  const limit = state.libLimit || 30;
+
+  let list = cards.filter((c) => {
+    if (mode !== 'all' && c.mode !== mode) return false;
+    if (docId !== 'all' && c.docId !== docId) return false;
+    if (status !== 'all' && cardStatus(getCardProgress(progress, c.id), now) !== status) return false;
+    return matchQuery(c, q);
+  });
+  const rank = { new: 0, wrong: 1, due: 2, mastered: 3 };
+  if (sort === 'recent') list = list.slice().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  if (sort === 'oldest') list = list.slice().sort((a, b) => (a.updatedAt || 0) - (b.updatedAt || 0));
+  if (sort === 'title') list = list.slice().sort((a, b) => a.title.localeCompare(b.title, 'zh-CN'));
+  if (sort === 'status') list = list.slice().sort((a, b) => rank[cardStatus(getCardProgress(progress, a.id), now)] - rank[cardStatus(getCardProgress(progress, b.id), now)]);
+  if (sort === 'doc') list = list.slice().sort((a, b) => (a.docTitle || '').localeCompare(b.docTitle || '', 'zh-CN'));
+
+  const shown = list.slice(0, limit);
+  const docs = (data.docs || []).slice().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  const counts = {
+    all: cards.length,
+    math: cards.filter((c) => c.mode !== 'read').length,
+    read: cards.filter((c) => c.mode === 'read').length
+  };
+
+  root.innerHTML =
+    '<section class="page library-view">' +
+      '<div class="page-head">' +
+        '<div><div class="eyebrow">LIBRARY</div><h1>错题资料库</h1>' +
+          '<p class="lede">所有错题按文档、学科、复习状态和关键词集中检索；点开可以看原题图片与解析，也可以直接单题重练或跳回旧版编辑。</p></div>' +
+        '<div class="page-actions">' +
+          '<a class="btn" href="/cuoti/home/">' + icon('edit', 'sm') + '<span>打开旧版错题本</span></a>' +
+        '</div>' +
+      '</div>' +
+
+      (cards.length
+        ? '<section class="lib-docs">' +
+            '<div class="section-title"><h2>错题本文档</h2><span class="hint">' + docs.length + ' 个文档 · 点击卡片可筛选该文档</span></div>' +
+            '<div class="lib-doc-row">' +
+              '<button class="lib-doc' + (docId === 'all' ? ' active' : '') + '" type="button" data-lib-doc="all">' +
+                '<span class="ld-ic">' + icon('grid') + '</span><div><b>全部文档</b><small>' + cards.length + ' 道错题</small></div></button>' +
+              docs.map((d) => '<div class="lib-doc-wrap' + (docId === d.id ? ' active' : '') + '">' +
+                '<button class="lib-doc" type="button" data-lib-doc="' + escapeHtml(d.id) + '">' +
+                  '<span class="ld-ic ' + (d.mode === 'read' ? 'blue' : '') + '">' + icon(d.mode === 'read' ? 'read' : 'book') + '</span>' +
+                  '<div><b>' + escapeHtml(d.title) + '</b><small>' + d.cardCount + ' 道 · ' + fmtRelative(d.updatedAt) + '</small></div>' +
+                '</button>' +
+                '<a class="ld-open" href="/cuoti/' + (d.mode === 'read' ? 'reading' : 'math') + '/?id=' + encodeURIComponent(d.id) + '" title="在旧版中打开" target="_blank" rel="noopener">' + icon('external', 'sm') + '</a>' +
+              '</div>').join('') +
+            '</div>' +
+          '</section>' : '') +
+
+      '<div class="lib-toolbar panel">' +
+        '<div class="search-box grow"><span>' + icon('search', 'sm') + '</span>' +
+          '<input class="input" type="search" data-lib-search placeholder="搜索标题、考点、错因、解析…" value="' + escapeHtml(state.libQuery || '') + '"></div>' +
+        '<div class="seg" role="group" aria-label="学科筛选">' +
+          '<button type="button" class="' + (mode === 'all' ? 'on' : '') + '" data-lib-mode="all">全部 ' + counts.all + '</button>' +
+          '<button type="button" class="' + (mode === 'math' ? 'on' : '') + '" data-lib-mode="math">数学 ' + counts.math + '</button>' +
+          '<button type="button" class="' + (mode === 'read' ? 'on' : '') + '" data-lib-mode="read">阅读 ' + counts.read + '</button>' +
+        '</div>' +
+        '<select class="input lib-status" data-lib-status aria-label="状态筛选">' +
+          [['all', '全部状态'], ['new', '未练习'], ['wrong', '又错了'], ['due', '待复习'], ['mastered', '已掌握']].map(([v, l]) => '<option value="' + v + '"' + (status === v ? ' selected' : '') + '>' + l + '</option>').join('') +
+        '</select>' +
+        '<select class="input lib-sort" data-lib-sort aria-label="排序">' +
+          [['recent', '最近更新'], ['oldest', '最早更新'], ['status', '按掌握状态'], ['doc', '按错题本'], ['title', '按标题']].map(([v, l]) => '<option value="' + v + '"' + (sort === v ? ' selected' : '') + '>' + l + '</option>').join('') +
+        '</select>' +
+      '</div>' +
+
+      '<div class="lib-summary"><span>找到 <b>' + list.length + '</b> 道错题</span>' +
+        (docId !== 'all' ? '<span class="chip accent">已按文档筛选 <button type="button" data-lib-doc="all" class="chip-x" aria-label="清除文档筛选">×</button></span>' : '') +
+        (q ? '<span class="chip">关键词：' + escapeHtml(state.libQuery || '') + '</span>' : '') +
+        '<button class="btn ghost sm" type="button" data-lib-reset>重置筛选</button></div>' +
+
+      '<div class="lib-list">' +
+        (shown.length
+          ? shown.map((c) => {
+              const st = cardStatus(getCardProgress(progress, c.id), now);
+              const thumb = c.questionImages && c.questionImages[0];
+              return '<div class="lib-card panel" data-card-id="' + escapeHtml(c.id) + '">' +
+                '<div class="lc-thumb' + (thumb ? '' : ' no-img') + '">' + (thumb ? '<img src="' + escapeHtml(thumb) + '" alt="题目缩略图" loading="lazy">' : icon(c.mode === 'read' ? 'read' : 'book', 'lg')) + '</div>' +
+                '<div class="lc-main">' +
+                  '<div class="lc-title-row"><b>' + escapeHtml(c.title) + '</b>' +
+                    (c.mode === 'read' ? '<span class="chip blue">阅读</span>' : '<span class="chip accent">数学</span>') +
+                    '<span class="chip ' + (st === 'mastered' ? 'green' : st === 'wrong' ? 'red' : st === 'new' ? 'gray' : 'amber') + '">' + statusLabel(st) + '</span>' +
+                  '</div>' +
+                  '<div class="lc-meta">' + icon('folder', 'sm') + '<span>' + escapeHtml(c.docTitle) + '</span>' +
+                    (c.paper ? '<span>· ' + escapeHtml(c.paper) + '</span>' : '') +
+                    (c.srcLabel ? '<span>· ' + escapeHtml(c.srcLabel) + '</span>' : '') +
+                    (c.updatedAt ? '<span>· ' + fmtRelative(c.updatedAt) + '更新</span>' : '') + '</div>' +
+                  ((c.reasons || []).length || c.solutionText
+                    ? '<div class="lc-tags">' + (c.reasons || []).slice(0, 4).map((r) => '<span class="chip red">' + escapeHtml(r) + '</span>').join('') +
+                      (c.answer ? '<span class="chip">答案 ' + escapeHtml(c.answer.slice(0, 24)) + '</span>' : '') +
+                      (c.questionImages.length ? '<span class="chip gray">' + c.questionImages.length + ' 张题图</span>' : '') + '</div>'
+                    : '') +
+                '</div>' +
+                '<div class="lc-actions">' +
+                  '<button class="btn sm primary" type="button" data-start-card="' + escapeHtml(c.id) + '">' + icon('play', 'sm') + '<span>练这题</span></button>' +
+                  '<button class="btn sm" type="button" data-open-card="' + escapeHtml(c.id) + '">' + icon('eye', 'sm') + '<span>详情</span></button>' +
+                '</div>' +
+              '</div>';
+            }).join('')
+          : '<div class="panel">' + (cards.length
+              ? emptyBlock('search', '没有符合条件的错题', '试试重置筛选，或换一个关键词。', '<button class="btn" type="button" data-lib-reset>重置筛选</button>')
+              : emptyBlock('book', '错题资料库还是空的', '在旧版错题本新增题目后，会自动出现在这里。', '<a class="btn primary" href="/cuoti/home/">去旧版添加错题</a>')) +
+            '</div>') +
+      '</div>' +
+
+      (list.length > shown.length
+        ? '<div class="lib-more"><button class="btn" type="button" data-lib-more>再显示 30 道（还剩 ' + (list.length - shown.length) + ' 道）</button></div>'
+        : '') +
+    '</section>';
+
+  const rerender = () => renderLibrary(root, ctx);
+  const search = root.querySelector('[data-lib-search]');
+  if (search) {
+    let timer = null;
+    search.addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        state.libQuery = search.value;
+        state.libLimit = 30;
+        const pos = search.selectionStart;
+        rerender();
+        const n = root.querySelector('[data-lib-search]');
+        if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) { /* ignore */ } }
+      }, 160);
+    });
+  }
+  root.querySelectorAll('[data-lib-mode]').forEach((b) => b.addEventListener('click', () => {
+    state.libMode = b.getAttribute('data-lib-mode'); state.libLimit = 30; rerender();
+  }));
+  root.querySelectorAll('[data-lib-doc]').forEach((b) => b.addEventListener('click', () => {
+    state.libDoc = b.getAttribute('data-lib-doc'); state.libLimit = 30; rerender();
+  }));
+  const st = root.querySelector('[data-lib-status]');
+  if (st) st.addEventListener('change', () => { state.libStatus = st.value; state.libLimit = 30; rerender(); });
+  const so = root.querySelector('[data-lib-sort]');
+  if (so) so.addEventListener('change', () => { state.libSort = so.value; rerender(); });
+  root.querySelectorAll('[data-lib-reset]').forEach((b) => b.addEventListener('click', () => {
+    state.libQuery = ''; state.libMode = 'all'; state.libStatus = 'all'; state.libDoc = 'all'; state.libSort = 'recent'; state.libLimit = 30;
+    rerender();
+  }));
+  const more = root.querySelector('[data-lib-more]');
+  if (more) more.addEventListener('click', () => { state.libLimit = (state.libLimit || 30) + 30; rerender(); });
+  root.querySelectorAll('[data-start-card]').forEach((b) => b.addEventListener('click', () => ctx.startCard(b.getAttribute('data-start-card'))));
+  root.querySelectorAll('[data-open-card]').forEach((b) => b.addEventListener('click', () => ctx.openCardModal(b.getAttribute('data-open-card'))));
+}

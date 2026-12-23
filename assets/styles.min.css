@@ -2642,3 +2642,10 @@ html[data-theme=dark] .home2::after{background:rgba(2,6,14,.72)}
 }
 /* 第334轮（2026121909.9.9.1.9.4）：英文首屏/切换先挂 pending，翻译完成前隐藏静态中文，避免先闪中文再变英文；只做地基，不加配色/装饰 */
 html.lang-pending body{visibility:hidden!important}
+
+/* Cuoti Studio 入口（旧版首页/侧栏跳转） */
+.studio-entry{margin-left:auto;display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 13px;border-radius:999px;background:#1c1a16;color:#fff!important;font-size:13px;font-weight:600;line-height:1;text-decoration:none;white-space:nowrap;flex:none}
+.studio-entry:hover{opacity:.86}
+html[data-theme="dark"] .studio-entry{background:#f3efe6;color:#1b1915!important}
+.home2 .side-nav a.snrow{display:flex;text-decoration:none}
+@media(max-width:520px){.studio-entry{height:30px;padding:0 10px;font-size:12px}}

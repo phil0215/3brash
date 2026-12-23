@@ -1,0 +1,339 @@
+// Cuoti Studio · 练习会话引擎
+import {
+  loadJSON, saveJSON, loadActiveSession, saveActiveSession, clearActiveSession,
+  loadProgress, saveProgress, applyGrade, checkAnswer, parseAnswerLetters,
+  uid, DAY
+} from './store.js';
+
+const RESULT_KEY = 'cuoti:studio:result:v1';
+
+export function getCardMap(data) {
+  const m = new Map();
+  (data.cards || []).forEach((c) => m.set(c.id, c));
+  return m;
+}
+
+function shuffleArr(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+export function createSession(board, data, progress, settings, opts) {
+  const o = opts || {};
+  const cardMap = getCardMap(data);
+  let ids = (board.cardIds || []).filter((id) => cardMap.has(id));
+  ids = ids.filter((id, i) => ids.indexOf(id) === i);
+  if (!ids.length) throw new Error('empty-board');
+  if (o.shuffle || (settings && settings.shuffle)) ids = shuffleArr(ids);
+  const limit = o.limit != null ? o.limit : Number(settings && settings.sessionSize);
+  if (limit && limit > 0 && ids.length > limit) ids = ids.slice(0, limit);
+  const now = Date.now();
+  const state = {
+    version: 1,
+    id: uid('sess'),
+    boardId: board.id || 'custom',
+    boardTitle: board.title || '练习',
+    boardSub: board.sub || '',
+    boardKind: board.kind || 'featured',
+    createdAt: now,
+    updatedAt: now,
+    startedAt: now,
+    elapsedMs: 0,
+    runningSince: now,
+    index: 0,
+    questionIds: ids,
+    questions: {},
+    settings: {
+      showTimer: !settings || settings.showTimer !== false,
+      autoNext: !!(settings && settings.autoNext),
+      fontScale: (settings && settings.fontScale) || 1,
+      keyboard: !settings || settings.keyboard !== false
+    }
+  };
+  ids.forEach((id) => {
+    state.questions[id] = {
+      answer: '', submitted: false, revealed: false, grade: '',
+      autoGrade: '', marked: false, spentMs: 0, activeSince: 0,
+      trail: []
+    };
+  });
+  saveActiveSession(state);
+  return state;
+}
+
+export function createSingleSession(cardId, data, progress, settings, title) {
+  const card = (data.cards || []).find((c) => c.id === cardId);
+  if (!card) throw new Error('empty-board');
+  return createSession({
+    id: 'single:' + cardId, title: title || ('单题重练 · ' + card.title),
+    sub: card.folderName, kind: 'single', cardIds: [cardId]
+  }, data, progress, settings, { limit: 0, shuffle: false });
+}
+
+export function hydrateSession(raw) {
+  if (!raw || !Array.isArray(raw.questionIds) || !raw.questionIds.length) return null;
+  const t = Date.now();
+  if (raw.runningSince) {
+    const gap = Math.max(0, Math.min(4 * 3600 * 1000, t - raw.runningSince));
+    raw.elapsedMs = (raw.elapsedMs || 0) + gap;
+  }
+  raw.runningSince = t;
+  raw.questions = raw.questions || {};
+  raw.questionIds.forEach((id) => {
+    if (!raw.questions[id]) {
+      raw.questions[id] = {
+        answer: '', submitted: false, revealed: false, grade: '',
+        autoGrade: '', marked: false, spentMs: 0, activeSince: 0, trail: []
+      };
+    }
+    const q = raw.questions[id];
+    q.trail = Array.isArray(q.trail) ? q.trail : [];
+  });
+  return raw;
+}
+
+export function loadOrHydrateSession() {
+  const raw = loadActiveSession();
+  return raw ? hydrateSession(raw) : null;
+}
+
+export function touchSession(session) {
+  if (session) {
+    session.updatedAt = Date.now();
+    saveActiveSession(session);
+  }
+}
+
+export function pauseSession(session) {
+  if (!session) return;
+  const now = Date.now();
+  if (session.runningSince) {
+    session.elapsedMs = (session.elapsedMs || 0) + Math.max(0, now - session.runningSince);
+  }
+  session.runningSince = 0;
+  const q = currentQuestion(session);
+  if (q && q.activeSince) {
+    q.spentMs = (q.spentMs || 0) + Math.max(0, now - q.activeSince);
+    q.activeSince = 0;
+  }
+  touchSession(session);
+}
+
+export function resumeSession(session) {
+  if (!session) return;
+  const now = Date.now();
+  if (!session.runningSince) session.runningSince = now;
+  const q = currentQuestion(session);
+  if (q && !q.submitted && !q.activeSince) q.activeSince = now;
+  touchSession(session);
+}
+
+export function currentCardId(session) {
+  return session && session.questionIds ? session.questionIds[session.index] : null;
+}
+
+export function currentQuestion(session) {
+  const id = currentCardId(session);
+  return id ? session.questions[id] : null;
+}
+
+export function goToQuestion(session, index) {
+  const max = session.questionIds.length - 1;
+  const next = Math.max(0, Math.min(max, index));
+  if (next === session.index) return;
+  const now = Date.now();
+  const old = currentQuestion(session);
+  if (old && old.activeSince) {
+    old.spentMs = (old.spentMs || 0) + Math.max(0, now - old.activeSince);
+    old.activeSince = 0;
+  }
+  session.index = next;
+  const q = currentQuestion(session);
+  if (q && !q.submitted) q.activeSince = now;
+  touchSession(session);
+}
+
+export function setDraftAnswer(session, value) {
+  const q = currentQuestion(session);
+  if (!q || q.submitted) return;
+  q.answer = value;
+  touchSession(session);
+}
+
+export function submitAnswer(session, card, rawAnswer, opts) {
+  const q = currentQuestion(session);
+  if (!q) return null;
+  const o = opts || {};
+  const answer = String(rawAnswer == null ? q.answer : rawAnswer).trim();
+  if (!o.reveal && !answer) return { error: '请先写答案，或选择「不会，直接看解析」' };
+  if (q.submitted) return { already: true };
+  const reference = card.answer || '';
+  let grade = 'wrong';
+  let autoGrade = 'manual';
+  if (o.reveal) {
+    grade = 'wrong';
+    autoGrade = 'reveal';
+    q.revealed = true;
+  } else if (reference) {
+    const res = checkAnswer(answer, reference);
+    if (res === true) { grade = 'correct'; autoGrade = 'match'; }
+    else if (res === false) { grade = 'wrong'; autoGrade = 'mismatch'; }
+    else { grade = ''; autoGrade = 'self'; }
+  } else {
+    grade = '';
+    autoGrade = 'self';
+  }
+  q.answer = answer;
+  q.submitted = true;
+  q.grade = grade;
+  q.autoGrade = autoGrade;
+  if (q.activeSince) {
+    q.spentMs = (q.spentMs || 0) + Math.max(0, Date.now() - q.activeSince);
+    q.activeSince = 0;
+  }
+  q.trail.push({ at: Date.now(), type: o.reveal ? 'reveal' : 'submit', answer, grade });
+  touchSession(session);
+  return { grade, autoGrade, revealed: o.reveal };
+}
+
+export function setSelfGrade(session, grade) {
+  const q = currentQuestion(session);
+  if (!q || !q.submitted) return;
+  const g = grade === 'correct' ? 'correct' : 'wrong';
+  if (q.grade === g) return;
+  q.grade = g;
+  q.autoGrade = q.autoGrade || 'self';
+  q.trail.push({ at: Date.now(), type: 'self', grade: g });
+  touchSession(session);
+}
+
+export function toggleMark(session) {
+  const q = currentQuestion(session);
+  if (!q) return false;
+  q.marked = !q.marked;
+  touchSession(session);
+  return q.marked;
+}
+
+export function sessionStats(session) {
+  const out = { total: session.questionIds.length, answered: 0, unanswered: 0, correct: 0, wrong: 0, pending: 0, marked: 0, revealed: 0 };
+  session.questionIds.forEach((id) => {
+    const q = session.questions[id] || {};
+    if (q.marked) out.marked++;
+    if (!q.submitted) out.unanswered++;
+    else {
+      out.answered++;
+      if (q.grade === 'correct') out.correct++;
+      else if (q.grade === 'wrong') out.wrong++;
+      else out.pending++;
+      if (q.revealed) out.revealed++;
+    }
+  });
+  return out;
+}
+
+export function sessionElapsed(session) {
+  if (!session) return 0;
+  return (session.elapsedMs || 0) + (session.runningSince ? Math.max(0, Date.now() - session.runningSince) : 0);
+}
+
+export function loadLastResult() {
+  return loadJSON(RESULT_KEY, null);
+}
+
+export function saveLastResult(rec) {
+  return saveJSON(RESULT_KEY, rec);
+}
+
+export function finishSession(session, data, progress, extra) {
+  const now = Date.now();
+  if (session.runningSince) {
+    session.elapsedMs = (session.elapsedMs || 0) + Math.max(0, now - session.runningSince);
+    session.runningSince = 0;
+  }
+  const qCur = currentQuestion(session);
+  if (qCur && qCur.activeSince) {
+    qCur.spentMs = (qCur.spentMs || 0) + Math.max(0, now - qCur.activeSince);
+    qCur.activeSince = 0;
+  }
+  const cardMap = getCardMap(data);
+  const stats = sessionStats(session);
+  const results = [];
+  let updatedCards = 0;
+  session.questionIds.forEach((id) => {
+    const card = cardMap.get(id);
+    if (!card) return;
+    const q = session.questions[id] || {};
+    const grade = q.grade || '';
+    if (q.submitted && (grade === 'correct' || grade === 'wrong')) {
+      const prev = progress.cards[id] || null;
+      progress.cards[id] = applyGrade(prev, grade, now, q.spentMs || 0);
+      updatedCards++;
+    }
+    results.push({
+      cardId: id,
+      title: card.title,
+      mode: card.mode,
+      folderName: card.folderName,
+      answer: q.answer || '',
+      reference: card.answer || '',
+      grade: q.submitted ? (grade || 'pending') : 'blank',
+      revealed: !!q.revealed,
+      marked: !!q.marked,
+      spentMs: q.spentMs || 0,
+      reasons: card.reasons || [],
+      point: card.point || ''
+    });
+  });
+  const durationMs = session.elapsedMs || 0;
+  const total = session.questionIds.length;
+  const accuracy = total ? Math.round((stats.correct / total) * 100) : 0;
+  const rec = {
+    id: session.id,
+    boardId: session.boardId,
+    boardTitle: session.boardTitle,
+    boardSub: session.boardSub,
+    boardKind: session.boardKind,
+    startedAt: session.startedAt,
+    finishedAt: now,
+    durationMs,
+    total,
+    correct: stats.correct,
+    wrong: stats.wrong,
+    blank: stats.unanswered,
+    pending: stats.pending,
+    marked: stats.marked,
+    accuracy,
+    updatedCards,
+    results
+  };
+  if (extra && extra.partial) rec.partial = true;
+  saveProgress(progress);
+  const history = loadJSON('cuoti:studio:history:v1', []);
+  const list = Array.isArray(history) ? history : [];
+  list.unshift(rec);
+  saveJSON('cuoti:studio:history:v1', list.slice(0, 200));
+  saveLastResult(rec);
+  clearActiveSession();
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('cuoti:studio:data', { detail: { type: 'finish', session: rec } }));
+  }
+  return { result: rec, updatedCards };
+}
+
+export function buildSessionSummary(session, data) {
+  const cardMap = getCardMap(data);
+  const first = cardMap.get(session.questionIds[0]);
+  return {
+    id: session.id,
+    title: session.boardTitle || '练习',
+    sub: session.boardSub || (first ? first.folderName : ''),
+    count: session.questionIds.length,
+    stats: sessionStats(session),
+    elapsedMs: sessionElapsed(session)
+  };
+}

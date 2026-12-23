@@ -1,0 +1,152 @@
+// Cuoti Studio · 专项训练
+import { escapeHtml, getCardProgress, cardStatus, statusLabel, fmtRelative } from '../store.js';
+import { icon } from '../icons.js';
+import { specialRowHtml, bindBoardCards, boardProgressPct } from '../boardcard.js';
+import { emptyBlock, openModal } from '../ui.js';
+
+const GROUP_ICONS = { all: 'grid', cause: 'alert', domain: 'target', point: 'focus', source: 'source', mastery: 'award' };
+
+export function renderSpecial(root, ctx) {
+  const { data, progress, boardDefs, state, params } = ctx;
+  const groups = boardDefs.specialGroups || [];
+  const cardMap = new Map((data.cards || []).map((c) => [c.id, c]));
+
+  if (params && params.group && state.specialGroup !== params.group) {
+    state.specialGroup = params.group;
+  }
+  if (!state.specialGroup || (state.specialGroup !== 'all' && !groups.some((g) => g.id === state.specialGroup))) {
+    state.specialGroup = groups.length ? (groups[0].id === 'cause' && groups.length > 1 ? 'all' : groups[0].id) : 'all';
+  }
+  const activeGroup = state.specialGroup;
+  const query = (state.specialQuery || '').trim().toLowerCase();
+  const sort = state.specialSort || 'default';
+
+  let boards = [];
+  if (activeGroup === 'all') {
+    groups.forEach((g) => boards.push(...g.boards.map((b) => Object.assign({ _group: g.title }, b))));
+  } else {
+    const g = groups.find((x) => x.id === activeGroup);
+    if (g) boards = g.boards.map((b) => Object.assign({ _group: g.title }, b));
+  }
+  if (query) {
+    boards = boards.filter((b) => (b.title + ' ' + (b.sub || '') + ' ' + (b.desc || '') + ' ' + (b._group || '')).toLowerCase().includes(query));
+  }
+  // de-dup boards between groups by id when showing all
+  if (activeGroup === 'all') {
+    const seen = new Set();
+    boards = boards.filter((b) => { if (seen.has(b.id)) return false; seen.add(b.id); return true; });
+  }
+  if (sort === 'count') boards = boards.slice().sort((a, b) => b.count - a.count);
+  if (sort === 'weak') boards = boards.slice().sort((a, b) => boardProgressPct(a, progress, Date.now()) - boardProgressPct(b, progress, Date.now()));
+  if (sort === 'name') boards = boards.slice().sort((a, b) => a.title.localeCompare(b.title, 'zh-CN'));
+
+  const totalSpecial = groups.reduce((a, g) => a + g.boards.length, 0);
+  const totalTouches = groups.reduce((a, g) => a + g.boards.reduce((x, b) => x + b.count, 0), 0);
+  const activeDef = groups.find((g) => g.id === activeGroup);
+
+  root.innerHTML =
+    '<section class="page special-view">' +
+      '<div class="page-head">' +
+        '<div><div class="eyebrow">SPECIAL DRILLS</div><h1>专项训练</h1>' +
+          '<p class="lede">像 SAT-Math 的专项训练一样，把错题按错因、学科模块、考点、题源和掌握度拆成专项题组；选一个专项集中突破。</p></div>' +
+        '<div class="page-actions">' +
+          '<button class="btn" type="button" data-go="drill">' + icon('drill', 'sm') + '<span>训练中心</span></button>' +
+          '<button class="btn primary" type="button" data-start-board="due"' + (boardDefs.byId.get('due').count ? '' : ' disabled') + '>' + icon('play', 'sm') + '<span>今日待重做 ' + boardDefs.byId.get('due').count + '</span></button>' +
+        '</div>' +
+      '</div>' +
+
+      (totalSpecial
+        ? '<div class="special-layout">' +
+            '<aside class="special-side panel">' +
+              '<div class="ss-title">' + icon('layers', 'sm') + ' 专项目录</div>' +
+              '<button class="ss-item' + (activeGroup === 'all' ? ' active' : '') + '" type="button" data-special-group="all">' +
+                '<span class="ssi-ic">' + icon(GROUP_ICONS.all) + '</span><span class="ssi-main"><b>全部专项</b><small>' + totalSpecial + ' 个专项</small></span><span class="ssi-n">' + totalTouches + '</span></button>' +
+              groups.map((g) => '<button class="ss-item' + (activeGroup === g.id ? ' active' : '') + '" type="button" data-special-group="' + escapeHtml(g.id) + '">' +
+                '<span class="ssi-ic">' + icon(GROUP_ICONS[g.id] || 'tag') + '</span><span class="ssi-main"><b>' + escapeHtml(g.title) + '</b><small>' + g.boards.length + ' 个专项</small></span>' +
+                '<span class="ssi-n">' + g.boards.reduce((a, b) => a + b.count, 0) + '</span></button>').join('') +
+              '<div class="ss-foot"><div class="small muted">覆盖题次按专项累计，同一道题可能出现在多个专项里。</div></div>' +
+            '</aside>' +
+            '<div class="special-main">' +
+              '<div class="special-toolbar panel">' +
+                '<div class="search-box grow"><span>' + icon('search', 'sm') + '</span>' +
+                  '<input class="input" type="search" data-special-search placeholder="搜索专项、考点或错因…" value="' + escapeHtml(state.specialQuery || '') + '"></div>' +
+                '<select class="input sort-input" data-special-sort aria-label="专项排序">' +
+                  '<option value="default"' + (sort === 'default' ? ' selected' : '') + '>默认排序</option>' +
+                  '<option value="count"' + (sort === 'count' ? ' selected' : '') + '>按题量从多到少</option>' +
+                  '<option value="weak"' + (sort === 'weak' ? ' selected' : '') + '>先练掌握度最低</option>' +
+                  '<option value="name"' + (sort === 'name' ? ' selected' : '') + '>按名称排序</option>' +
+                '</select>' +
+              '</div>' +
+              '<div class="special-list-head"><div><h2>' + escapeHtml(activeGroup === 'all' ? '全部专项' : activeDef.title) + '</h2>' +
+                '<span class="small muted">' + escapeHtml(activeGroup === 'all' ? '把所有专项平铺展示，可按题量或掌握度排序。' : activeDef.desc) + ' · 当前 ' + boards.length + ' 个</span></div>' +
+                '<span class="chip gray">' + boards.reduce((a, b) => a + b.count, 0) + ' 题次</span></div>' +
+              (boards.length
+                ? '<div class="special-list">' + boards.map((b) => specialRowHtml(b, progress)).join('') + '</div>'
+                : '<div class="panel">' + emptyBlock('search', '没有匹配的专项', '换一个关键词，或切回「全部专项」看看。') + '</div>') +
+            '</div>' +
+          '</div>'
+        : '<div class="panel">' + emptyBlock('special', '还没有可用的专项训练', '专项会从你的错题自动生成：标记错因、填写考点、选择题源后就会出现对应的专项题组。',
+            '<a class="btn primary" href="/cuoti/home/">去旧版收录错题</a>') + '</div>') +
+    '</section>';
+
+  bindBoardCards(root, ctx);
+  root.querySelectorAll('[data-special-group]').forEach((b) => {
+    b.addEventListener('click', () => {
+      state.specialGroup = b.getAttribute('data-special-group');
+      state.specialQuery = '';
+      if (window.location.hash.indexOf('group=') >= 0) {
+        history.replaceState(null, '', '#/special?group=' + encodeURIComponent(state.specialGroup));
+      }
+      renderSpecial(root, ctx);
+    });
+  });
+  const search = root.querySelector('[data-special-search]');
+  if (search) {
+    let timer = null;
+    search.addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        state.specialQuery = search.value;
+        const pos = search.selectionStart;
+        renderSpecial(root, ctx);
+        const next = root.querySelector('[data-special-search]');
+        if (next) { next.focus(); try { next.setSelectionRange(pos, pos); } catch (e) { /* ignore */ } }
+      }, 160);
+    });
+  }
+  const sortSel = root.querySelector('[data-special-sort]');
+  if (sortSel) sortSel.addEventListener('change', () => { state.specialSort = sortSel.value; renderSpecial(root, ctx); });
+
+  // click a row (excluding start button) opens preview
+  root.querySelectorAll('.special-row').forEach((row) => {
+    row.addEventListener('click', (e) => {
+      if (e.target.closest('[data-start-board]')) return;
+      const id = row.getAttribute('data-special-id');
+      const b = boardDefs.byId.get(id);
+      if (b) openBoardPreview(b, cardMap, progress, ctx);
+    });
+  });
+}
+
+function openBoardPreview(board, cardMap, progress, ctx) {
+  const now = Date.now();
+  const cards = board.cardIds.map((id) => cardMap.get(id)).filter(Boolean);
+  const list = cards.slice(0, 40).map((c) => {
+    const st = cardStatus(getCardProgress(progress, c.id), now);
+    return '<div class="preview-row"><span class="pr-ic">' + icon(c.mode === 'read' ? 'read' : 'book') + '</span>' +
+      '<div class="pr-main"><b>' + escapeHtml(c.title) + '</b><small>' + escapeHtml(c.folderName) + ' · ' + escapeHtml(c.docTitle) + (c.reasons.length ? ' · ' + escapeHtml(c.reasons.join(' / ')) : '') + '</small></div>' +
+      '<span class="chip ' + (st === 'mastered' ? 'green' : st === 'wrong' ? 'red' : st === 'new' ? 'gray' : 'amber') + '">' + statusLabel(st) + '</span></div>';
+  }).join('');
+  openModal({
+    title: board.title + ' · ' + board.count + ' 题',
+    wide: true,
+    body: '<p class="small muted" style="margin-bottom:12px">' + escapeHtml(board.desc || '') + '</p><div class="preview-list">' + list +
+      (cards.length > 40 ? '<div class="small muted" style="padding:8px 2px">还有 ' + (cards.length - 40) + ' 道题未显示…</div>' : '') + '</div>',
+    foot: '<button class="btn ghost" data-modal-close type="button">关闭</button>' +
+      '<button class="btn primary" type="button" data-preview-start>' + icon('play', 'sm') + '<span>开始这个专项</span></button>',
+    onMount(modal, close) {
+      const btn = modal.querySelector('[data-preview-start]');
+      btn.addEventListener('click', () => { close(); ctx.startBoard(board.id); });
+    }
+  });
+}

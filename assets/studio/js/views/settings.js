@@ -1,0 +1,180 @@
+// Cuoti Studio · 学习设置
+import {
+  escapeHtml, loadProgress, loadHistory, loadActiveSession, loadUI, studioExport
+} from '../store.js';
+import { icon } from '../icons.js';
+import { confirmDialog, downloadText, toast, applyTheme } from '../ui.js';
+
+function toggleRow(key, title, desc, on) {
+  return '<div class="set-row"><div class="set-main"><b>' + title + '</b><small>' + desc + '</small></div>' +
+    '<button class="switch' + (on ? ' on' : '') + '" type="button" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" data-toggle="' + key + '"><i></i></button></div>';
+}
+
+export function renderSettings(root, ctx) {
+  const { settings, data, progress, history, boardDefs } = ctx;
+  const active = loadActiveSession();
+  const progCards = Object.keys(progress.cards || {}).length;
+  const bytesOf = (key) => { try { return (localStorage.getItem(key) || '').length; } catch (e) { return 0; } };
+  const lsUsage = ['cuoti:studio:progress:v1', 'cuoti:studio:history:v1', 'cuoti:studio:settings:v1', 'cuoti:studio:session:v1', 'cuoti:studio:ui:v1', 'cuoti:studio:result:v1'].reduce((a, k) => a + bytesOf(k), 0);
+  const version = ctx.version || '—';
+
+  root.innerHTML =
+    '<section class="page settings-view narrow">' +
+      '<div class="page-head">' +
+        '<div><div class="eyebrow">PREFERENCES</div><h1>学习设置</h1>' +
+          '<p class="lede">训练节奏、答题辅助与外观都在这里调整；所有设置保存在本机浏览器。</p></div>' +
+      '</div>' +
+
+      '<div class="settings-grid">' +
+        '<section class="panel set-section">' +
+          '<div class="panel-head"><div><h2>外观与主题</h2><span class="hint">同步到整个 Studio</span></div></div>' +
+          '<div class="panel-body">' +
+            '<div class="set-row"><div class="set-main"><b>界面主题</b><small>浅色纸张 / 深色夜间 / 跟随系统</small></div>' +
+              '<div class="seg" role="group" aria-label="主题">' +
+                [['light', '浅色'], ['dark', '深色'], ['system', '跟随系统']].map(([v, l]) => '<button type="button" class="' + (settings.theme === v ? 'on' : '') + '" data-theme-set="' + v + '">' + l + '</button>').join('') +
+              '</div></div>' +
+            toggleRow('reduceMotion', '减少动态效果', '关闭界面过渡与动画，适合低性能设备或晕动敏感。', settings.reduceMotion) +
+            '<div class="set-row"><div class="set-main"><b>题目字号</b><small>答题页题干的显示大小</small></div>' +
+              '<div class="seg" role="group" aria-label="题目字号">' +
+                [[0.9, '小'], [1, '标准'], [1.15, '大'], [1.3, '特大']].map(([v, l]) => '<button type="button" class="' + (Number(settings.fontScale) === v ? 'on' : '') + '" data-font-scale="' + v + '">' + l + '</button>').join('') +
+              '</div></div>' +
+          '</div>' +
+        '</section>' +
+
+        '<section class="panel set-section">' +
+          '<div class="panel-head"><div><h2>训练与计划</h2><span class="hint">影响新开始的练习</span></div></div>' +
+          '<div class="panel-body">' +
+            '<div class="set-row"><div class="set-main"><b>每日目标题量</b><small>用于工作台环形进度、热力图和复习计划</small></div>' +
+              '<select class="input set-select" data-setting-select="dailyGoal">' +
+                [5, 10, 15, 20, 30, 40, 60].map((n) => '<option value="' + n + '"' + (Number(settings.dailyGoal) === n ? ' selected' : '') + '>' + n + ' 题 / 天</option>').join('') +
+              '</select></div>' +
+            '<div class="set-row"><div class="set-main"><b>单次练习题量</b><small>板块练习默认抽取的数量，可选「全部」</small></div>' +
+              '<select class="input set-select" data-setting-select="sessionSize">' +
+                [10, 20, 30, 50, 0].map((n) => '<option value="' + n + '"' + (Number(settings.sessionSize) === n ? ' selected' : '') + '>' + (n ? n + ' 题' : '全部') + '</option>').join('') +
+              '</select></div>' +
+            toggleRow('shuffle', '随机打乱题目顺序', '关闭时按板块原有顺序出题（最近收录在前）。', settings.shuffle) +
+            toggleRow('showTimer', '显示练习计时器', '做题时在右上角显示本场用时。', settings.showTimer) +
+            toggleRow('autoNext', '答对后自动进入下一题', '仅对自动判定为正确的题生效，答错或待自评时停留查看解析。', settings.autoNext) +
+            toggleRow('keyboard', '启用键盘快捷键', '← → 切题，Enter 提交，M 标记，S 草稿板，Esc 关闭浮层。', settings.keyboard) +
+          '</div>' +
+        '</section>' +
+
+        '<section class="panel set-section span2">' +
+          '<div class="panel-head"><div><h2>数据与备份</h2><span class="hint">只保存在本机 · 不含账号与云同步</span></div></div>' +
+          '<div class="panel-body">' +
+            '<div class="data-stats">' +
+              '<div class="ds-item"><span>错题卡</span><b>' + (data.cards ? data.cards.length : 0) + '</b><small>' + (data.docs ? data.docs.length : 0) + ' 个文档</small></div>' +
+              '<div class="ds-item"><span>已产生进度</span><b>' + progCards + '</b><small>张卡片</small></div>' +
+              '<div class="ds-item"><span>历史场次</span><b>' + history.length + '</b><small>条记录</small></div>' +
+              '<div class="ds-item"><span>练习数据体积</span><b>' + (lsUsage > 1024 ? (lsUsage / 1024).toFixed(1) + ' KB' : lsUsage + ' B') + '</b><small>localStorage</small></div>' +
+              '<div class="ds-item"><span>断点练习</span><b>' + (active ? active.questionIds.length : 0) + '</b><small>' + (active ? '道待继续' : '没有断点') + '</small></div>' +
+            '</div>' +
+            '<div class="data-actions">' +
+              '<button class="btn primary" type="button" data-export-studio>' + icon('download', 'sm') + '<span>导出 Studio 备份</span></button>' +
+              '<label class="btn" for="importStudioFile">' + icon('upload', 'sm') + '<span>导入 Studio 备份</span>' +
+                '<input id="importStudioFile" type="file" accept="application/json,.json" hidden></label>' +
+              '<button class="btn" type="button" data-reset-session' + (active ? '' : ' disabled') + '>' + icon('refresh', 'sm') + '<span>清除断点练习</span></button>' +
+              '<button class="btn danger" type="button" data-clear-history>' + icon('trash', 'sm') + '<span>清空练习记录</span></button>' +
+              '<button class="btn danger" type="button" data-reset-progress>' + icon('trash', 'sm') + '<span>重置全部复习进度</span></button>' +
+            '</div>' +
+            '<div class="banner info" style="margin-top:14px">' + icon('info') +
+              '<div>Studio 的进度和备份只包含练习记录、设置与历史，不会修改或删除旧版错题本里的题目、图片和回收站。要完整备份错题本体，请到旧版设置中使用「数据与备份」。</div></div>' +
+          '</div>' +
+        '</section>' +
+
+        '<section class="panel set-section">' +
+          '<div class="panel-head"><div><h2>快捷键</h2><span class="hint">答题页生效</span></div></div>' +
+          '<div class="panel-body shortcut-list">' +
+            '<div><kbd>←</kbd><kbd>→</kbd><span>上一题 / 下一题</span></div>' +
+            '<div><kbd>Enter</kbd><span>提交答案 / 进入下一题</span></div>' +
+            '<div><kbd>1</kbd>–<kbd>8</kbd> 或 <kbd>A</kbd>–<kbd>H</kbd><span>选择选项</span></div>' +
+            '<div><kbd>M</kbd><span>标记 / 取消标记本题</span></div>' +
+            '<div><kbd>S</kbd><span>打开 / 关闭草稿板</span></div>' +
+            '<div><kbd>C</kbd><span>打开 / 关闭计算器</span></div>' +
+            '<div><kbd>Esc</kbd><span>关闭当前浮层</span></div>' +
+          '</div>' +
+        '</section>' +
+
+        '<section class="panel set-section">' +
+          '<div class="panel-head"><div><h2>关于 Studio</h2><span class="hint">本机离线可用</span></div></div>' +
+          '<div class="panel-body about-box">' +
+            '<div class="about-brand"><span class="st-brand-mark">C</span><div><b>Cuoti Studio</b><small>错题训练工作台 · XiaoLi Studio</small></div></div>' +
+            '<p class="small muted">训练中心、专项训练、答题检查、草稿板、公式参考、科学计算器、学习报告、复习计划与资料库都在这一套界面里；旧版错题编辑与导出继续保留在原入口。</p>' +
+            '<div class="about-meta"><span>版本 <b class="mono">' + escapeHtml(version) + '</b></span><span>存储 <b>IndexedDB（只读）+ localStorage</b></span></div>' +
+            '<div class="row wrap" style="margin-top:12px">' +
+              '<a class="btn sm" href="/cuoti/home/">打开旧版错题本 ' + icon('external', 'sm') + '</a>' +
+              '<a class="btn sm" href="#/drill">训练中心</a>' +
+              '<a class="btn sm" href="#/plan">复习计划</a>' +
+            '</div>' +
+          '</div>' +
+        '</section>' +
+      '</div>' +
+    '</section>';
+
+  const rerender = () => renderSettings(root, ctx);
+  root.querySelectorAll('[data-theme-set]').forEach((b) => b.addEventListener('click', () => {
+    ctx.applySettings({ theme: b.getAttribute('data-theme-set') });
+    applyTheme(ctx.settings.theme, ctx.settings.reduceMotion);
+    rerender();
+  }));
+  root.querySelectorAll('[data-font-scale]').forEach((b) => b.addEventListener('click', () => {
+    ctx.applySettings({ fontScale: Number(b.getAttribute('data-font-scale')) });
+    rerender();
+  }));
+  root.querySelectorAll('[data-toggle]').forEach((b) => b.addEventListener('click', () => {
+    const key = b.getAttribute('data-toggle');
+    const patch = {};
+    patch[key] = !ctx.settings[key];
+    ctx.applySettings(patch);
+    if (key === 'reduceMotion') applyTheme(ctx.settings.theme, ctx.settings.reduceMotion);
+    rerender();
+  }));
+  root.querySelectorAll('[data-setting-select]').forEach((sel) => sel.addEventListener('change', () => {
+    const key = sel.getAttribute('data-setting-select');
+    const patch = {};
+    patch[key] = Number(sel.value);
+    ctx.applySettings(patch);
+    toast(key === 'dailyGoal' ? '每日目标已设为 ' + sel.value + ' 题' : '单次题量已更新');
+  }));
+  const exp = root.querySelector('[data-export-studio]');
+  if (exp) exp.addEventListener('click', () => {
+    const rec = studioExport();
+    downloadText('cuoti-studio-backup-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(rec, null, 2), 'application/json');
+    toast('Studio 备份已导出');
+  });
+  const imp = root.querySelector('#importStudioFile');
+  if (imp) imp.addEventListener('change', () => {
+    const f = imp.files && imp.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const obj = JSON.parse(String(reader.result || ''));
+        if (!obj || obj.app !== 'cuoti-studio') throw new Error('bad');
+        const ok = await confirmDialog({ title: '导入 Studio 备份？', message: '导入会覆盖当前的练习进度、历史记录与设置，但不会改动旧版错题本里的题目。', confirmText: '导入并覆盖' });
+        if (!ok) { imp.value = ''; return; }
+        ctx.importStudio(obj);
+        toast('备份已导入');
+      } catch (e) {
+        toast('导入失败：这不是有效的 Studio 备份文件');
+      }
+      imp.value = '';
+    };
+    reader.readAsText(f);
+  });
+  const clearSess = root.querySelector('[data-reset-session]');
+  if (clearSess) clearSess.addEventListener('click', async () => {
+    const ok = await confirmDialog({ title: '清除断点练习？', message: '未提交的这次练习会被丢弃，已经完成的练习记录不受影响。', confirmText: '清除断点', danger: true });
+    if (ok) { ctx.dropActiveSession(); rerender(); toast('断点练习已清除'); }
+  });
+  const clearHist = root.querySelector('[data-clear-history]');
+  if (clearHist) clearHist.addEventListener('click', async () => {
+    const ok = await confirmDialog({ title: '清空练习记录？', message: '会删除全部历史练习记录与上一场结果，但保留每道题的掌握进度。', confirmText: '清空记录', danger: true });
+    if (ok) { ctx.clearHistory(); rerender(); toast('练习记录已清空'); }
+  });
+  const reset = root.querySelector('[data-reset-progress]');
+  if (reset) reset.addEventListener('click', async () => {
+    const ok = await confirmDialog({ title: '重置全部复习进度？', message: '会清空所有题目的掌握状态、复习间隔、历史记录和断点练习，错题本里的题目本身不受影响。此操作不可恢复。', confirmText: '确认重置', danger: true });
+    if (ok) { ctx.resetProgress(); rerender(); toast('复习进度已全部重置'); }
+  });
+}

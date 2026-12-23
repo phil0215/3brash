@@ -1,0 +1,785 @@
+// Cuoti Studio · 答题界面（做题视图 + 草稿板 / 公式参考 / 计算器 / 做题轨迹 / 答题卡）
+import {
+  escapeHtml, fmtClock, fmtDuration, fmtDateTime, parseAnswerLetters, getCardProgress, cardStatus
+} from '../store.js';
+import {
+  currentCardId, currentQuestion, sessionElapsed, goToQuestion, submitAnswer, setSelfGrade,
+  setDraftAnswer, toggleMark, touchSession, pauseSession, resumeSession, sessionStats
+} from '../session.js';
+import { icon } from '../icons.js';
+import { toast, openModal, closeModal, confirmDialog, statusChip } from '../ui.js';
+
+const FONT_STEPS = [0.9, 1, 1.15, 1.3];
+
+export function renderQuestion(root, ctx) {
+  if (ctx.resetCleanup) ctx.resetCleanup();
+  const session = ctx.session || ctx.loadSessionIntoMemory();
+  if (!session) { window.location.hash = '#/drill'; return; }
+  ctx.session = session;
+  const cardMap = ctx.cardMap;
+  let guard = 0;
+  while (guard < session.questionIds.length && !cardMap.get(session.questionIds[session.index])) {
+    session.index = Math.min(session.questionIds.length - 1, session.index + 1);
+    guard++;
+  }
+  const card = cardMap.get(currentCardId(session));
+  if (!card) { toast('找不到题目数据'); window.location.hash = '#/drill'; return; }
+  const q = currentQuestion(session);
+  if (q && !q.submitted && !q.activeSince) q.activeSince = Date.now();
+  const idx = session.index;
+  const total = session.questionIds.length;
+  const submitted = !!q.submitted;
+  const scale = session.settings.fontScale || 1;
+  const letters = submitted ? parseAnswerLetters(card.answer) : parseAnswerLetters(card.answer);
+  const mc = letters.length > 0;
+  const correctLetter = letters[0] || '';
+  const optionCount = mc ? Math.max(4, 'ABCDEFGH'.indexOf(correctLetter) + 1) : 0;
+  const options = mc ? 'ABCDEFGH'.slice(0, optionCount).split('') : [];
+  const st = cardStatus(getCardProgress(ctx.progress, card.id), Date.now());
+  const showTimer = session.settings.showTimer !== false;
+  const oldHref = '/cuoti/' + (card.mode === 'read' ? 'reading' : 'math') + '/?id=' + encodeURIComponent(card.docId || '');
+  const isLast = idx >= total - 1;
+
+  root.innerHTML =
+    '<section class="page session-view" style="--q-scale:' + scale + '" data-card-id="' + escapeHtml(card.id) + '">' +
+      '<div class="session-top panel">' +
+        '<button class="icon-btn" type="button" data-exit-session title="保存并退出练习" aria-label="保存并退出练习">' + icon('arrowLeft') + '</button>' +
+        '<div class="sp-title"><b>' + escapeHtml(session.boardTitle || '练习') + '</b>' +
+          '<span>' + escapeHtml(session.boardSub || card.folderName) + ' · 第 ' + (idx + 1) + ' / ' + total + ' 题</span></div>' +
+        '<div class="sp-meta">' +
+          (showTimer ? '<span class="timer-chip">' + icon('clock', 'sm') + '<b data-session-timer class="mono">' + fmtClock(sessionElapsed(session)) + '</b></span>' : '') +
+          '<span class="save-chip">' + icon('check', 'sm') + '<span>已自动保存</span></span>' +
+        '</div>' +
+        '<div class="sp-actions">' +
+          '<button class="tool-btn mark' + (q.marked ? ' on' : '') + '" type="button" data-mark title="标记本题 (M)">' + icon('flag', 'sm') + '<span data-mark-label>' + (q.marked ? '已标记' : '标记') + '</span></button>' +
+          '<button class="tool-btn" type="button" data-font title="切换题目字号">' + icon('type', 'sm') + '<span>Aa</span></button>' +
+          '<button class="tool-btn" type="button" data-tool="nav">' + icon('grid', 'sm') + '<span>答题卡</span></button>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="session-tools">' +
+        '<button type="button" class="tool-pill" data-tool="scratch">' + icon('pen', 'sm') + '<span>草稿板</span></button>' +
+        '<button type="button" class="tool-pill" data-tool="reference">' + icon('formula', 'sm') + '<span>公式参考</span></button>' +
+        '<button type="button" class="tool-pill" data-tool="calc">' + icon('calculator', 'sm') + '<span>计算器</span></button>' +
+        '<button type="button" class="tool-pill" data-tool="trail">' + icon('route', 'sm') + '<span>做题轨迹</span></button>' +
+        '<span class="spacer"></span>' +
+        '<a class="tool-pill ghost-link" href="' + oldHref + '" target="_blank" rel="noopener">' + icon('external', 'sm') + '<span>打开原题本</span></a>' +
+      '</div>' +
+
+      '<div class="q-layout">' +
+        '<article class="q-card panel">' +
+          '<div class="q-meta-row">' +
+            '<div class="q-meta-left">' +
+              (card.mode === 'read' ? '<span class="chip blue">阅读</span>' : '<span class="chip accent">数学</span>') +
+              '<span class="chip">' + escapeHtml(card.folderName) + '</span>' +
+              (card.docTitle ? '<span class="q-doc">' + escapeHtml(card.docTitle) + '</span>' : '') +
+              (card.paper && card.paper !== card.docTitle ? '<span class="q-doc">· ' + escapeHtml(card.paper) + '</span>' : '') +
+            '</div>' +
+            '<div class="q-meta-right">' + statusChip(st) + '</div>' +
+          '</div>' +
+          ((card.reasons && card.reasons.length)
+            ? '<div class="q-reasons">' + card.reasons.slice(0, 4).map((r) => '<span class="chip red">' + escapeHtml(r) + '</span>').join('') + '</div>'
+            : '') +
+
+          '<div class="q-prompt">' +
+            (card.point ? '<div class="q-point"><span class="q-point-label">考点</span><span>' + escapeHtml(card.point) + '</span></div>' : '') +
+            (card.questionImages.length
+              ? '<div class="qimg-grid n' + Math.min(card.questionImages.length, 4) + '">' +
+                  card.questionImages.map((src, i) => '<button type="button" class="qimg" data-zoom-q="' + i + '" title="点击放大">' +
+                    '<img src="' + escapeHtml(src) + '" alt="题目图片 ' + (i + 1) + '" loading="lazy"></button>').join('') +
+                '</div>'
+              : '<div class="q-noimg">' +
+                  '<span class="q-noimg-ic">' + icon('note', 'lg') + '</span>' +
+                  '<b>本题没有上传题目图片</b>' +
+                  '<p>请根据考点「' + escapeHtml(card.point || card.title) + '」回忆题目并作答；如果需要看原题，可以' +
+                    '<a href="' + oldHref + '" target="_blank" rel="noopener">打开原题本查看图片</a>。</p>' +
+                '</div>') +
+          '</div>' +
+
+          '<div class="q-answer-area">' +
+            (!submitted
+              ? renderAnswerWidget(card, q, mc, options)
+              : renderFeedback(card, q, oldHref, ctx)) +
+          '</div>' +
+        '</article>' +
+
+        '<aside class="q-side">' +
+          '<div class="q-side-card panel">' +
+            '<h3>本场进度</h3>' +
+            '<div class="qs-stats">' +
+              '<div><b>' + (idx + 1) + '<small>/' + total + '</small></b><span>当前题号</span></div>' +
+              '<div><b>' + sessionStats(session).answered + '</b><span>已作答</span></div>' +
+              '<div><b>' + sessionStats(session).marked + '</b><span>已标记</span></div>' +
+            '</div>' +
+            '<div class="bar accent"><i style="width:' + Math.round(((idx + 1) / total) * 100) + '%"></i></div>' +
+            '<div class="q-side-tip">' + icon('lightbulb', 'sm') + '<span>先独立写出答案再提交；提交后可用「做对了 / 又错了」校准判定，系统会据此安排下次复习。</span></div>' +
+          '</div>' +
+          '<div class="q-side-card panel">' +
+            '<h3>快捷操作</h3>' +
+            '<div class="q-side-links">' +
+              '<button type="button" class="qs-link" data-tool="scratch">' + icon('pen', 'sm') + '打开草稿板</button>' +
+              '<button type="button" class="qs-link" data-tool="calc">' + icon('calculator', 'sm') + '打开计算器</button>' +
+              '<button type="button" class="qs-link" data-tool="reference">' + icon('formula', 'sm') + '公式参考</button>' +
+              '<button type="button" class="qs-link" data-tool="trail">' + icon('route', 'sm') + '查看做题轨迹</button>' +
+              '<button type="button" class="qs-link" data-tool="nav">' + icon('grid', 'sm') + '打开答题卡</button>' +
+            '</div>' +
+          '</div>' +
+        '</aside>' +
+      '</div>' +
+
+      '<div class="session-foot panel">' +
+        '<button class="btn" type="button" data-prev' + (idx === 0 ? ' disabled' : '') + '>' + icon('chevronLeft', 'sm') + '<span>上一题</span></button>' +
+        '<div class="sf-center"><span class="small muted">第 ' + (idx + 1) + ' / ' + total + ' 题</span>' +
+          '<div class="sf-dots">' + Array.from({ length: Math.min(total, 14) }).map((_, i) => {
+            const qq = session.questions[session.questionIds[i]];
+            return '<i class="' + (i === idx ? 'cur' : '') + (qq && qq.submitted ? (qq.grade === 'correct' ? ' ok' : qq.grade === 'wrong' ? ' bad' : ' pend') : '') + '"></i>';
+          }).join('') + (total > 14 ? '<span class="small muted">…</span>' : '') + '</div>' +
+        '</div>' +
+        '<div class="sf-actions">' +
+          '<button class="btn ghost" type="button" data-check>' + icon('grid', 'sm') + '<span>检查作答</span></button>' +
+          '<button class="btn primary" type="button" data-next>' + icon(isLast ? 'checkCircle' : 'arrowRight', 'sm') + '<span>' + (isLast ? '检查并交卷' : '下一题') + '</span></button>' +
+        '</div>' +
+      '</div>' +
+    '</section>';
+
+  // ---- timers / save ----
+  let timerId = null;
+  if (showTimer) {
+    timerId = setInterval(() => {
+      const el = root.querySelector('[data-session-timer]');
+      if (el && ctx.session) el.textContent = fmtClock(sessionElapsed(ctx.session));
+    }, 500);
+  }
+  let draftSaveTimer = null;
+
+  // ---- basic navigation ----
+  const rerender = () => renderQuestion(root, ctx);
+  const goNext = () => {
+    if (!ctx.session) return;
+    if (isLast) { window.location.hash = '#/drill/check'; return; }
+    goToQuestion(ctx.session, ctx.session.index + 1);
+    rerender();
+  };
+  const goPrev = () => {
+    if (!ctx.session || ctx.session.index <= 0) return;
+    goToQuestion(ctx.session, ctx.session.index - 1);
+    rerender();
+  };
+
+  root.querySelector('[data-exit-session]').addEventListener('click', async () => {
+    const ok = await confirmDialog({
+      title: '暂时退出练习？',
+      message: '当前作答和草稿会自动保存，下次从训练中心点击「继续练习」即可接着做。',
+      confirmText: '保存并退出', cancelText: '继续做题'
+    });
+    if (ok) {
+      pauseSession(ctx.session);
+      window.location.hash = '#/drill';
+    }
+  });
+  root.querySelector('[data-prev]').addEventListener('click', goPrev);
+  root.querySelector('.session-foot [data-next]').addEventListener('click', () => {
+    if (ctx.session && ctx.session.questions[currentCardId(ctx.session)].submitted) { goNext(); return; }
+    if (ctx.session) {
+      const qq = currentQuestion(ctx.session);
+      if (!qq.submitted) {
+        toast(isLast ? '请先提交本题，再检查交卷' : '请先提交本题，或点「不会，直接看解析」');
+        return;
+      }
+    }
+    goNext();
+  });
+  root.querySelector('[data-check]').addEventListener('click', () => { window.location.hash = '#/drill/check'; });
+
+  // mark
+  root.querySelector('[data-mark]').addEventListener('click', () => {
+    const on = toggleMark(ctx.session);
+    const btn = root.querySelector('[data-mark]');
+    btn.classList.toggle('on', on);
+    btn.querySelector('[data-mark-label]').textContent = on ? '已标记' : '标记';
+    toast(on ? '已标记本题' : '已取消标记');
+  });
+  // font
+  root.querySelector('[data-font]').addEventListener('click', () => {
+    const cur = ctx.session.settings.fontScale || 1;
+    const ni = (FONT_STEPS.indexOf(cur) + 1) % FONT_STEPS.length;
+    const ns = FONT_STEPS[ni];
+    ctx.session.settings.fontScale = ns;
+    touchSession(ctx.session);
+    root.querySelector('.session-view').style.setProperty('--q-scale', ns);
+    toast('题目字号：' + ({ 0.9: '小', 1: '标准', 1.15: '大', 1.3: '特大' }[ns] || '标准'));
+  });
+  // tools
+  root.querySelectorAll('[data-tool]').forEach((b) => b.addEventListener('click', () => {
+    const which = b.getAttribute('data-tool');
+    if (which === 'nav') openQuestionNav(ctx, card, rerender);
+    else if (which === 'scratch') openScratch(ctx, card, q);
+    else if (which === 'reference') openReference();
+    else if (which === 'calc') openCalculator();
+    else if (which === 'trail') openTrail(ctx, card, q);
+  }));
+  // zoom question images
+  root.querySelectorAll('[data-zoom-q]').forEach((b) => b.addEventListener('click', () => {
+    ctx.openLightbox(card.questionImages, Number(b.getAttribute('data-zoom-q')) || 0);
+  }));
+
+  // ---- answer widget bindings (pre-submit) ----
+  if (!submitted) {
+    const choiceBtns = root.querySelectorAll('[data-choice]');
+    choiceBtns.forEach((b) => b.addEventListener('click', () => selectChoice(b.getAttribute('data-choice'))));
+    const input = root.querySelector('[data-answer-input]');
+    if (input) {
+      input.addEventListener('input', () => {
+        q.answer = input.value;
+        clearTimeout(draftSaveTimer);
+        draftSaveTimer = setTimeout(() => { if (ctx.session) touchSession(ctx.session); }, 260);
+      });
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          doSubmit();
+        }
+      });
+    }
+    const submitBtn = root.querySelector('[data-submit]');
+    if (submitBtn) submitBtn.addEventListener('click', doSubmit);
+    const revealBtn = root.querySelector('[data-reveal]');
+    if (revealBtn) revealBtn.addEventListener('click', doReveal);
+  } else {
+    root.querySelectorAll('[data-grade]').forEach((b) => b.addEventListener('click', () => {
+      setSelfGrade(ctx.session, b.getAttribute('data-grade'));
+      rerender();
+    }));
+    root.querySelectorAll('[data-zoom-s]').forEach((b) => b.addEventListener('click', () => {
+      ctx.openLightbox(card.solutionImages, Number(b.getAttribute('data-zoom-s')) || 0);
+    }));
+    const nextBtn = root.querySelector('.fb-actions [data-next]');
+    if (nextBtn) nextBtn.addEventListener('click', goNext);
+  }
+
+  function selectChoice(letter) {
+    if (!ctx.session) return;
+    const qq = currentQuestion(ctx.session);
+    if (!qq || qq.submitted) return;
+    qq.answer = letter;
+    touchSession(ctx.session);
+    root.querySelectorAll('[data-choice]').forEach((b) => b.classList.toggle('sel', b.getAttribute('data-choice') === letter));
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  }
+
+  function doSubmit() {
+    if (!ctx.session) return;
+    const qq = currentQuestion(ctx.session);
+    if (!qq || qq.submitted) return;
+    const input = root.querySelector('[data-answer-input]');
+    const raw = mc ? qq.answer : (input ? input.value : qq.answer);
+    if (!mc && !String(raw || '').trim()) { toast('请先输入答案，或选择「不会，直接看解析」'); if (input) input.focus(); return; }
+    if (mc && !raw) { toast('请选择一个选项'); return; }
+    const res = submitAnswer(ctx.session, card, raw, {});
+    if (!res || res.error) { toast(res && res.error || '提交失败'); return; }
+    if (res.grade === 'correct' && session.settings.autoNext && !isLast) {
+      toast('回答正确');
+      setTimeout(() => { if (ctx.session && window.location.hash.indexOf('/drill/session') >= 0) goNext(); }, 420);
+    }
+    rerender();
+  }
+
+  function doReveal() {
+    if (!ctx.session) return;
+    const qq = currentQuestion(ctx.session);
+    if (!qq || qq.submitted) return;
+    submitAnswer(ctx.session, card, qq.answer || '', { reveal: true });
+    rerender();
+  }
+
+  // ---- keyboard ----
+  const keyHandler = (e) => {
+    if (document.querySelector('.tool-layer') || document.querySelector('.st-modal-layer') || document.querySelector('.st-lightbox')) return;
+    const tag = (document.activeElement && document.activeElement.tagName) || '';
+    const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+    if (e.key === 'Escape') return;
+    if (typing) return;
+    if (!session.settings.keyboard) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); goPrev(); return; }
+    if (e.key === 'ArrowRight') { e.preventDefault(); goNext(); return; }
+    if (e.key === 'm' || e.key === 'M') { e.preventDefault(); root.querySelector('[data-mark]').click(); return; }
+    if (e.key === 's' || e.key === 'S') { e.preventDefault(); openScratch(ctx, card, q); return; }
+    if (e.key === 'c' || e.key === 'C') { e.preventDefault(); openCalculator(); return; }
+    const qq = currentQuestion(ctx.session);
+    if (!qq || !qq.submitted) {
+      if (e.key === 'Enter') {
+        if (!mc || qq.answer || (root.querySelector('[data-answer-input]') && root.querySelector('[data-answer-input]').value)) {
+          e.preventDefault(); doSubmit();
+        }
+        return;
+      }
+      if (mc) {
+        const up = e.key.toUpperCase();
+        if (options.indexOf(up) >= 0) { e.preventDefault(); selectChoice(up); }
+        else if (/^[1-8]$/.test(e.key) && Number(e.key) <= options.length) { e.preventDefault(); selectChoice(options[Number(e.key) - 1]); }
+        else if (/^[a-h]$/.test(e.key)) { const u = e.key.toUpperCase(); if (options.indexOf(u) >= 0) { e.preventDefault(); selectChoice(u); } }
+      }
+    } else if (e.key === 'Enter') {
+      e.preventDefault(); goNext();
+    }
+  };
+  document.addEventListener('keydown', keyHandler);
+
+  if (ctx.setCleanup) ctx.setCleanup(() => {
+    if (timerId) clearInterval(timerId);
+    clearTimeout(draftSaveTimer);
+    document.removeEventListener('keydown', keyHandler);
+  });
+}
+
+function renderAnswerWidget(card, q, mc, options) {
+  if (mc) {
+    return '<div class="answer-box">' +
+      '<div class="answer-head"><b>选择答案</b><span class="small muted">点击选项，或按键盘字母 / 数字选择</span></div>' +
+      '<div class="choice-list">' + options.map((l) => '<button type="button" class="choice-btn' + (q.answer === l ? ' sel' : '') + '" data-choice="' + l + '">' +
+        '<span class="choice-letter">' + l + '</span><span class="choice-text">选项 ' + l + '</span></button>').join('') + '</div>' +
+      '<div class="answer-actions">' +
+        '<button class="btn primary lg" type="button" data-submit>' + icon('check', 'sm') + '<span>提交答案</span></button>' +
+        '<button class="btn ghost" type="button" data-reveal>' + icon('eye', 'sm') + '<span>不会，直接看解析</span></button>' +
+        '<span class="small muted answer-tip">提交后才显示答案、解析与考点</span>' +
+      '</div></div>';
+  }
+  const long = (card.answer || '').length > 26;
+  return '<div class="answer-box">' +
+    '<div class="answer-head"><b>写出你的答案</b><span class="small muted">只写最终答案即可；提交后对照参考答案与解析自评</span></div>' +
+    (long
+      ? '<textarea class="input answer-input" data-answer-input rows="3" placeholder="输入你的答案…">' + escapeHtml(q.answer || '') + '</textarea>'
+      : '<input class="input answer-input" data-answer-input type="text" autocomplete="off" placeholder="例如 12、x=3、3/4、B" value="' + escapeHtml(q.answer || '') + '">') +
+    '<div class="answer-actions">' +
+      '<button class="btn primary lg" type="button" data-submit>' + icon('check', 'sm') + '<span>提交答案</span></button>' +
+      '<button class="btn ghost" type="button" data-reveal>' + icon('eye', 'sm') + '<span>不会，直接看解析</span></button>' +
+      '<span class="small muted answer-tip">按 Enter 也可以提交</span>' +
+    '</div></div>';
+}
+
+function renderFeedback(card, q, oldHref, ctx) {
+  const auto = q.autoGrade;
+  const grade = q.grade;
+  let tone = 'pending', title = '已提交，请自评', desc = '这道题的原错题没有可自动比对的参考答案，请对照解析判断自己是否做对。', ic = 'info';
+  if (grade === 'correct') {
+    tone = 'ok'; ic = 'checkCircle';
+    title = auto === 'match' ? '回答正确' : '已判定为做对了';
+    desc = auto === 'match' ? '与参考答案一致，本题按做对记录。' : '你已把本题改判为做对，复习间隔会正常延长。';
+  } else if (grade === 'wrong') {
+    tone = 'bad'; ic = 'xCircle';
+    if (auto === 'reveal') { title = '已查看解析，先记为又错了'; desc = '本题会回到复习队列；如果看解析后确认自己其实会做，可以改判为做对。'; }
+    else if (auto === 'mismatch') { title = '与参考答案不一致'; desc = '先按做错记录；对照解析后如果确认自己的写法等价，可以改判为做对。'; }
+    else if (auto === 'self') { title = '已自评：又错了'; desc = '本题会回到复习队列，明天继续重做。'; }
+    else { title = '已判定为又错了'; desc = '本题会回到复习队列，直到真正做对。'; }
+  }
+  const refAnswer = card.answer || '';
+  const solText = card.solutionText || '';
+  const hasSol = Boolean(solText || card.solutionImages.length);
+  const hasReadOpts = card.mode === 'read' && Boolean(card.right || card.wrongopt);
+  const hasExtras = Boolean((card.reasons && card.reasons.length) || card.wrong || card.improve || card.cod || card.trans || card.vocab);
+  return '<div class="feedback ' + tone + '">' +
+    '<div class="fb-banner"><span class="fb-ic">' + icon(ic) + '</span><div><b>' + title + '</b><p>' + desc + '</p></div></div>' +
+    '<div class="fb-compare">' +
+      '<div><small>你的答案</small><b>' + escapeHtml(q.answer || (q.revealed ? '未作答' : '—')) + '</b></div>' +
+      '<div><small>参考答案</small><b>' + (refAnswer ? escapeHtml(refAnswer) : '<span class="muted">原错题未填写</span>') + '</b></div>' +
+      '<div class="fb-spent"><small>本题用时</small><b>' + fmtClock(q.spentMs || 0) + '</b></div>' +
+    '</div>' +
+    '<div class="fb-grade">' +
+      '<span class="fb-grade-label">本题判定</span>' +
+      '<button type="button" class="grade-btn correct' + (grade === 'correct' ? ' on' : '') + '" data-grade="correct">' + icon('check', 'sm') + '做对了</button>' +
+      '<button type="button" class="grade-btn wrong' + (grade === 'wrong' ? ' on' : '') + '" data-grade="wrong">' + icon('close', 'sm') + '又错了</button>' +
+      '<span class="small muted">' + (grade ? '可随时点按钮改判' : '请选择一个判定，否则交卷时记为待自评') + '</span>' +
+    '</div>' +
+    (hasReadOpts
+      ? '<div class="fb-section">' +
+          '<h4>选项分析</h4>' +
+          '<div class="ref-split">' +
+            (card.right ? '<div class="ref-item ok"><small>正确选项</small><span>' + escapeHtml(card.right) + '</span></div>' : '') +
+            (card.wrongopt ? '<div class="ref-item bad"><small>错误选项</small><span>' + escapeHtml(card.wrongopt) + '</span></div>' : '') +
+          '</div>' +
+        '</div>'
+      : '') +
+    (hasSol
+      ? '<div class="fb-section">' +
+          '<h4>解析与解法</h4>' +
+          (solText ? '<div class="sol-text">' + escapeHtml(solText) + '</div>' : '') +
+          (card.solutionImages.length
+            ? '<div class="sol-img-grid">' + card.solutionImages.map((src, i) => '<button type="button" class="sol-img" data-zoom-s="' + i + '" title="点击放大">' +
+                '<img src="' + escapeHtml(src) + '" alt="解析图片 ' + (i + 1) + '" loading="lazy"></button>').join('') + '</div>'
+            : '') +
+        '</div>'
+      : '') +
+    (hasExtras
+      ? '<div class="fb-section">' +
+          '<h4>错因与复盘</h4>' +
+          ((card.reasons && card.reasons.length) ? '<div class="q-reasons">' + card.reasons.map((r) => '<span class="chip red">' + escapeHtml(r) + '</span>').join('') + '</div>' : '') +
+          '<div class="fb-extra-grid">' +
+            (card.wrong ? '<div class="fb-extra"><small>怎么做错的</small><p>' + escapeHtml(card.wrong) + '</p></div>' : '') +
+            (card.improve ? '<div class="fb-extra"><small>如何改进</small><p>' + escapeHtml(card.improve) + '</p></div>' : '') +
+            (card.cod ? '<div class="fb-extra"><small>COD</small><p>' + escapeHtml(card.cod) + '</p></div>' : '') +
+            (card.trans ? '<div class="fb-extra"><small>考点翻译</small><p>' + escapeHtml(card.trans) + '</p></div>' : '') +
+            (card.vocab ? '<div class="fb-extra"><small>生词</small><p>' + escapeHtml(card.vocab) + '</p></div>' : '') +
+          '</div>' +
+        '</div>'
+      : '') +
+    '<div class="fb-actions">' +
+      '<button type="button" class="btn primary" data-next>' + icon('arrowRight', 'sm') + '<span>' + (ctx.session.index >= ctx.session.questionIds.length - 1 ? '去检查并交卷' : '下一题') + '</span></button>' +
+      '<button type="button" class="btn" data-tool="trail">' + icon('route', 'sm') + '<span>做题轨迹</span></button>' +
+      '<a class="btn ghost" href="' + oldHref + '" target="_blank" rel="noopener">' + icon('external', 'sm') + '<span>旧版编辑</span></a>' +
+    '</div>' +
+  '</div>';
+}
+
+// ---------- Question nav overlay ----------
+function openQuestionNav(ctx, card, rerender) {
+  document.querySelectorAll('.tool-layer').forEach((n) => n.remove());
+  const session = ctx.session;
+  const stats = sessionStats(session);
+  const layer = document.createElement('div');
+  layer.className = 'tool-layer nav-layer';
+  layer.innerHTML =
+    '<div class="tool-backdrop" data-close-layer></div>' +
+    '<div class="nav-panel">' +
+      '<div class="np-head"><div><b>答题卡</b><span class="small muted">共 ' + session.questionIds.length + ' 题 · 已答 ' + stats.answered + ' · 未答 ' + stats.unanswered + ' · 标记 ' + stats.marked + '</span></div>' +
+        '<button class="icon-btn" type="button" data-close-layer aria-label="关闭">' + icon('close') + '</button></div>' +
+      '<div class="np-legend"><span><i class="dot cur"></i>当前</span><span><i class="dot ok"></i>做对</span><span><i class="dot bad"></i>又错了</span>' +
+        '<span><i class="dot pend"></i>待自评</span><span><i class="dot"></i>未答</span><span><i class="dot marked"></i>已标记</span></div>' +
+      '<div class="np-grid">' + session.questionIds.map((id, i) => {
+        const qq = session.questions[id] || {};
+        const c = ctx.cardMap.get(id);
+        let cls = i === session.index ? 'cur ' : '';
+        if (qq.marked) cls += 'marked ';
+        if (qq.submitted) cls += qq.grade === 'correct' ? 'ok ' : qq.grade === 'wrong' ? 'bad ' : 'pend ';
+        return '<button type="button" class="np-btn ' + cls.trim() + '" data-nav-index="' + i + '" title="' + escapeHtml(c ? c.title : '题目 ' + (i + 1)) + '">' + (i + 1) +
+          (qq.marked ? '<i class="np-flag"></i>' : '') + '</button>';
+      }).join('') + '</div>' +
+      '<div class="np-foot"><button class="btn" type="button" data-close-layer>继续做题</button>' +
+        '<button class="btn primary" type="button" data-nav-check>' + icon('grid', 'sm') + '<span>检查作答并交卷</span></button></div>' +
+    '</div>';
+  document.body.appendChild(layer);
+  layer.querySelectorAll('[data-close-layer]').forEach((b) => b.addEventListener('click', () => layer.remove()));
+  layer.querySelectorAll('[data-nav-index]').forEach((b) => b.addEventListener('click', () => {
+    goToQuestion(ctx.session, Number(b.getAttribute('data-nav-index')));
+    layer.remove();
+    rerender();
+  }));
+  layer.querySelector('[data-nav-check]').addEventListener('click', () => { layer.remove(); window.location.hash = '#/drill/check'; });
+}
+
+// ---------- Scratchpad ----------
+function openScratch(ctx, card, q) {
+  document.querySelectorAll('.tool-layer').forEach((n) => n.remove());
+  const layer = document.createElement('div');
+  layer.className = 'tool-layer scratch-layer';
+  layer.innerHTML =
+    '<div class="tool-backdrop" data-close-scratch></div>' +
+    '<aside class="tool-panel scratch-panel">' +
+      '<div class="tp-head"><div><b>草稿板</b><span class="small muted">' + escapeHtml(card.title || '当前题目') + '</span></div>' +
+        '<button class="icon-btn" type="button" data-close-scratch aria-label="关闭">' + icon('close') + '</button></div>' +
+      '<div class="scratch-tools">' +
+        '<div class="scratch-colors">' +
+          ['#2b2722', '#9a5b3c', '#3d6ea5', '#b4513f', '#3f7a5a'].map((c, i) => '<button type="button" class="scr-color' + (i === 0 ? ' on' : '') + '" data-scratch-color="' + c + '" style="background:' + c + '" aria-label="画笔颜色 ' + (i + 1) + '"></button>').join('') +
+        '</div>' +
+        '<div class="seg scratch-sizes" role="group" aria-label="画笔粗细">' +
+          [[2.2, '细'], [4, '中'], [7, '粗']].map(([s, l], i) => '<button type="button" class="' + (i === 0 ? 'on' : '') + '" data-scratch-size="' + s + '">' + l + '</button>').join('') +
+        '</div>' +
+        '<span class="spacer"></span>' +
+        '<button type="button" class="btn sm" data-scratch-undo>' + icon('refresh', 'sm') + '<span>撤销</span></button>' +
+        '<button type="button" class="btn sm danger" data-scratch-clear>' + icon('trash', 'sm') + '<span>清空</span></button>' +
+      '</div>' +
+      '<div class="scratch-wrap"><canvas id="scratchCanvas" width="900" height="620"></canvas></div>' +
+      '<div class="tp-foot small muted">草稿只保存在本次练习的当前题目中，可随时清空重画；支持鼠标、触控笔和手指。</div>' +
+    '</aside>';
+  document.body.appendChild(layer);
+  const canvas = layer.querySelector('#scratchCanvas');
+  const c2d = canvas.getContext('2d');
+  c2d.fillStyle = '#fffdf8';
+  c2d.fillRect(0, 0, canvas.width, canvas.height);
+  c2d.lineCap = 'round';
+  c2d.lineJoin = 'round';
+  let penColor = '#2b2722';
+  let penSize = 2.2;
+  let drawing = false;
+  let lastX = 0, lastY = 0;
+  let undoStack = [];
+  let saveTimer = null;
+  const persist = () => {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      try { q.scratch = canvas.toDataURL('image/jpeg', 0.62); touchSession(ctx.session); } catch (e) { /* ignore */ }
+    }, 380);
+  };
+  const pushUndo = () => {
+    try {
+      undoStack.push(canvas.toDataURL('image/png'));
+      if (undoStack.length > 12) undoStack.shift();
+    } catch (e) { /* ignore */ }
+  };
+
+  const close = () => {
+    clearTimeout(saveTimer);
+    try { if (ctx.session) { q.scratch = canvas.toDataURL('image/jpeg', 0.62); touchSession(ctx.session); } } catch (e) { /* ignore */ }
+    layer.remove();
+  };
+  layer.querySelectorAll('[data-close-scratch]').forEach((b) => b.addEventListener('click', close));
+  layer.querySelectorAll('[data-scratch-color]').forEach((b) => b.addEventListener('click', () => {
+    penColor = b.getAttribute('data-scratch-color');
+    layer.querySelectorAll('.scr-color').forEach((x) => x.classList.toggle('on', x === b));
+  }));
+  layer.querySelectorAll('[data-scratch-size]').forEach((b) => b.addEventListener('click', () => {
+    penSize = Number(b.getAttribute('data-scratch-size'));
+    layer.querySelectorAll('[data-scratch-size]').forEach((x) => x.classList.toggle('on', x === b));
+  }));
+  layer.querySelector('[data-scratch-undo]').addEventListener('click', () => {
+    const prev = undoStack.pop();
+    if (!prev) { toast('没有可以撤销的笔迹'); return; }
+    const img = new Image();
+    img.onload = () => { c2d.drawImage(img, 0, 0, canvas.width, canvas.height); persist(); };
+    img.src = prev;
+  });
+  layer.querySelector('[data-scratch-clear]').addEventListener('click', () => {
+    pushUndo();
+    c2d.fillStyle = '#fffdf8';
+    c2d.fillRect(0, 0, canvas.width, canvas.height);
+    persist();
+  });
+
+  const pos = (e) => {
+    const rect = canvas.getBoundingClientRect();
+    return { x: (e.clientX - rect.left) / rect.width * canvas.width, y: (e.clientY - rect.top) / rect.height * canvas.height };
+  };
+  canvas.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+    pushUndo();
+    drawing = true;
+    const p = pos(e);
+    lastX = p.x; lastY = p.y;
+    c2d.strokeStyle = penColor;
+    c2d.lineWidth = penSize;
+    c2d.beginPath();
+    c2d.arc(p.x, p.y, penSize / 2, 0, Math.PI * 2);
+    c2d.fillStyle = penColor;
+    c2d.fill();
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!drawing) return;
+    e.preventDefault();
+    const p = pos(e);
+    c2d.strokeStyle = penColor;
+    c2d.lineWidth = penSize;
+    c2d.beginPath();
+    c2d.moveTo(lastX, lastY);
+    c2d.lineTo(p.x, p.y);
+    c2d.stroke();
+    lastX = p.x; lastY = p.y;
+  });
+  const endDraw = () => {
+    if (!drawing) return;
+    drawing = false;
+    persist();
+  };
+  canvas.addEventListener('pointerup', endDraw);
+  canvas.addEventListener('pointercancel', endDraw);
+  canvas.addEventListener('pointerleave', (e) => { if (drawing && e.buttons === 0) endDraw(); });
+
+  if (q.scratch) {
+    const img = new Image();
+    img.onload = () => { c2d.drawImage(img, 0, 0, canvas.width, canvas.height); };
+    img.src = q.scratch;
+  }
+}
+
+// ---------- Reference sheet ----------
+function openReference() {
+  const body =
+    '<div class="ref-sheet">' +
+      '<section><h4>代数 Algebra</h4>' +
+        '<div class="formula-card"><b>二次方程求根公式</b><code>x = (−b ± √(b² − 4ac)) / 2a</code></div>' +
+        '<div class="formula-card"><b>判别式</b><code>Δ = b² − 4ac　Δ&gt;0 两实根 · Δ=0 一实根 · Δ&lt;0 无实根</code></div>' +
+        '<div class="formula-card"><b>韦达定理</b><code>x₁ + x₂ = −b/a　x₁x₂ = c/a</code></div>' +
+        '<div class="formula-card"><b>完全平方</b><code>(a ± b)² = a² ± 2ab + b²　a² − b² = (a+b)(a−b)</code></div>' +
+        '<div class="formula-card"><b>指数与根式</b><code>aᵐ·aⁿ = aᵐ⁺ⁿ　(aᵐ)ⁿ = aᵐⁿ　a^(−n) = 1/aⁿ　a^(1/2) = √a</code></div>' +
+        '<div class="formula-card"><b>百分比变化</b><code>新值 = 原值 × (1 ± r)　连续变化 = 原值 × (1+r₁)(1+r₂)</code></div>' +
+      '</section>' +
+      '<section><h4>几何 Geometry</h4>' +
+        '<div class="formula-card"><b>圆</b><code>面积 A = πr²　周长 C = 2πr　弧长 = (θ/360)·2πr</code></div>' +
+        '<div class="formula-card"><b>三角形与梯形</b><code>三角形面积 = ½bh　梯形面积 = ½(a+b)h</code></div>' +
+        '<div class="formula-card"><b>勾股定理</b><code>a² + b² = c²（c 为斜边）</code></div>' +
+        '<div class="formula-card"><b>特殊直角三角形</b><code>30°-60°-90°：1 : √3 : 2　45°-45°-90°：1 : 1 : √2</code></div>' +
+        '<div class="formula-card"><b>直角三角形三角比</b><code>sin θ = 对边/斜边　cos θ = 邻边/斜边　tan θ = 对边/邻边</code></div>' +
+        '<div class="formula-card"><b>立体体积</b><code>长方体 V = lwh　圆柱 V = πr²h　圆锥 V = ⅓πr²h　球 V = 4/3πr³</code></div>' +
+      '</section>' +
+      '<section><h4>统计与概率 Statistics</h4>' +
+        '<div class="formula-card"><b>平均数 / 中位数 / 众数</b><code>x̄ = Σx / n　中位数 = 排序后中间值　众数 = 出现最多</code></div>' +
+        '<div class="formula-card"><b>概率</b><code>P(A) = 有利结果数 / 总结果数　P(A∪B) = P(A)+P(B)−P(A∩B)</code></div>' +
+        '<div class="formula-card"><b>独立事件</b><code>P(A∩B) = P(A)·P(B)　条件概率 P(A|B) = P(A∩B)/P(B)</code></div>' +
+        '<div class="formula-card"><b>线性模型</b><code>y = mx + b　m = (y₂−y₁)/(x₂−x₁)　点斜式 y−y₁ = m(x−x₁)</code></div>' +
+        '<div class="formula-card"><b>指数增长 / 衰减</b><code>y = a(1 + r)ᵗ　r&gt;0 增长，r&lt;0 衰减</code></div>' +
+        '<div class="formula-card"><b>误差范围</b><code>置信区间约为 样本统计量 ± 误差范围</code></div>' +
+      '</section>' +
+      '<section><h4>阅读与答题策略 Reading</h4>' +
+        '<div class="formula-card"><b>证据题</b><code>先读结论 → 回原文定位 → 用「是否直接支持/削弱」逐一排除选项。</code></div>' +
+        '<div class="formula-card"><b>词汇题</b><code>把选项逐一代回原句，优先看上下文转折、解释和同义复现。</code></div>' +
+        '<div class="formula-card"><b>数学检查</b><code>单位是否一致？问题问的是哪个量？边界情况（0、负数、分数）代回验证。</code></div>' +
+        '<div class="formula-card"><b>时间分配</b><code>30 秒没思路先标记跳过，第二轮再回来；不要在一道题上耗尽整场时间。</code></div>' +
+      '</section>' +
+    '</div>';
+  openModal({
+    title: '公式参考 · Reference',
+    wide: true,
+    body,
+    foot: '<button class="btn primary" type="button" data-modal-close>关闭</button>'
+  });
+}
+
+// ---------- Calculator ----------
+function calcTransform(raw) {
+  let s = String(raw || '').trim();
+  if (!s) throw new Error('empty');
+  s = s.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-')
+    .replace(/π/g, 'PI').replace(/√/g, 'sqrt').replace(/\^/g, '**');
+  s = s.replace(/(\d+(?:\.\d+)?)%/g, '($1/100)');
+  // functions -> Math.*
+  s = s.replace(/\b(sin|cos|tan|sqrt|log10|log|ln)\b/g, (m) => {
+    if (m === 'ln') return 'Math.log';
+    if (m === 'log') return 'Math.log10';
+    return 'Math.' + m;
+  });
+  s = s.replace(/\bPI\b/g, 'Math.PI').replace(/\bE\b/g, 'Math.E');
+  // allow only safe tokens
+  const stripped = s.replace(/Math\.(sin|cos|tan|sqrt|log|log10|PI|E|abs|pow)/g, '');
+  if (/[a-zA-Z_]/.test(stripped) || /[^0-9+\-*/().%\s]/.test(stripped)) throw new Error('bad');
+  if (stripped.length > 240) throw new Error('long');
+  // eslint-disable-next-line no-new-func
+  const val = Function('"use strict"; return (' + s + ');')();
+  if (typeof val !== 'number' || !isFinite(val)) throw new Error('nan');
+  return val;
+}
+
+function fmtCalc(n) {
+  if (Object.is(n, -0)) n = 0;
+  if (Number.isInteger(n)) return String(n);
+  const abs = Math.abs(n);
+  if (abs >= 1e12 || abs < 1e-9) return n.toExponential(8).replace(/\.?0+e/, 'e');
+  return String(Number(n.toPrecision(12)));
+}
+
+function openCalculator() {
+  const keys = [
+    ['sin', 'fn'], ['cos', 'fn'], ['tan', 'fn'], ['ln', 'fn'], ['log', 'fn'],
+    ['√', 'fn'], ['x²', 'fn'], ['^', 'fn'], ['(', 'fn'], [')', 'fn'],
+    ['7', 'num'], ['8', 'num'], ['9', 'num'], ['÷', 'op'], ['C', 'clear'],
+    ['4', 'num'], ['5', 'num'], ['6', 'num'], ['×', 'op'], ['⌫', 'back'],
+    ['1', 'num'], ['2', 'num'], ['3', 'num'], ['−', 'op'], ['%', 'pct'],
+    ['0', 'num'], ['.', 'num'], ['π', 'const'], ['+', 'op'], ['=', 'eq']
+  ];
+  const body =
+    '<div class="calc-box">' +
+      '<div class="calc-display"><div class="calc-expr" data-calc-expr>0</div><div class="calc-preview" data-calc-preview></div></div>' +
+      '<div class="calc-grid">' + keys.map(([k, t]) => '<button type="button" class="calc-key ' + t + '" data-calc-key="' + escapeHtml(k) + '">' + k + '</button>').join('') + '</div>' +
+      '<div class="small muted calc-hint">支持括号、幂、百分比与常用函数；键盘可直接输入数字与运算符。</div>' +
+    '</div>';
+  openModal({
+    title: '科学计算器',
+    body,
+    foot: '<button class="btn" type="button" data-modal-close>关闭</button>',
+    onMount(modal) {
+      const exprEl = modal.querySelector('[data-calc-expr]');
+      const prevEl = modal.querySelector('[data-calc-preview]');
+      let expr = '';
+      let justEval = false;
+      let lastResult = null;
+      const render = () => {
+        exprEl.textContent = expr || '0';
+        exprEl.scrollLeft = exprEl.scrollWidth;
+        let preview = '';
+        if (expr) {
+          try { preview = '= ' + fmtCalc(calcTransform(expr)); } catch (e) { preview = ''; }
+        }
+        prevEl.textContent = preview;
+      };
+      const press = (k) => {
+        if (k === 'C') { expr = ''; justEval = false; render(); return; }
+        if (k === '⌫') { expr = expr.slice(0, -1); justEval = false; render(); return; }
+        if (k === '=') {
+          if (!expr) return;
+          try {
+            const v = calcTransform(expr);
+            lastResult = v;
+            expr = fmtCalc(v);
+            justEval = true;
+            exprEl.textContent = expr;
+            prevEl.textContent = '';
+          } catch (e) {
+            prevEl.textContent = '表达式无法计算';
+          }
+          return;
+        }
+        if (justEval) {
+          if (['+', '−', '×', '÷', '^', '%'].indexOf(k) >= 0) { justEval = false; }
+          else { expr = ''; justEval = false; }
+        }
+        if (k === 'x²') expr += '^2';
+        else if (k === '√') expr += '√(';
+        else if (['sin', 'cos', 'tan', 'ln', 'log'].indexOf(k) >= 0) expr += k + '(';
+        else expr += k;
+        render();
+      };
+      modal.querySelectorAll('[data-calc-key]').forEach((b) => b.addEventListener('click', () => {
+        press(b.getAttribute('data-calc-key'));
+        modal.querySelector('.calc-box').focus();
+      }));
+      // keyboard support while calc open
+      const onKey = (e) => {
+        if (!document.body.contains(modal)) { document.removeEventListener('keydown', onKey); return; }
+        const k = e.key;
+        if (/^[0-9.()+\-*/^%]$/.test(k)) { e.preventDefault(); press(k === '*' ? '×' : k === '/' ? '÷' : k === '-' ? '−' : k); }
+        else if (k === 'Enter') { e.preventDefault(); press('='); }
+        else if (k === 'Backspace') { e.preventDefault(); press('⌫'); }
+        else if (k === 'Escape') { e.preventDefault(); closeModal(); document.removeEventListener('keydown', onKey); }
+        else if (k.toLowerCase() === 'c') { e.preventDefault(); press('C'); }
+      };
+      document.addEventListener('keydown', onKey);
+      render();
+    }
+  });
+}
+
+// ---------- Trail ----------
+function openTrail(ctx, card, q) {
+  const session = ctx.session;
+  const trail = q.trail || [];
+  const labels = { submit: '提交答案', reveal: '查看解析', self: '手动改判' };
+  const gradeLabel = (g) => g === 'correct' ? '<span class="chip green">做对了</span>' : g === 'wrong' ? '<span class="chip red">又错了</span>' : '<span class="chip amber">待自评</span>';
+  const stats = sessionStats(session);
+  const body =
+    '<div class="trail-box">' +
+      '<div class="trail-summary">' +
+        '<div><span>当前题目</span><b>' + escapeHtml(card.title) + '</b></div>' +
+        '<div class="trail-mini-stats"><span>已答 <b>' + stats.answered + '</b> / ' + stats.total + '</span><span>标记 <b>' + stats.marked + '</b></span><span>本场用时 <b class="mono">' + fmtClock(sessionElapsed(session)) + '</b></span></div>' +
+      '</div>' +
+      '<h4 class="trail-h">本题轨迹</h4>' +
+      (trail.length
+        ? '<div class="trail-list">' + trail.map((t, i) => '<div class="trail-item">' +
+            '<span class="trail-dot ' + (t.grade || '') + '"></span>' +
+            '<div class="trail-main"><div><b>' + (labels[t.type] || t.type) + '</b>' + (t.grade ? gradeLabel(t.grade) : '') + '</div>' +
+              '<div class="small muted">' + fmtDateTime(t.at) + (t.answer ? ' · 答案：' + escapeHtml(t.answer) : '') + '</div></div>' +
+            '<span class="trail-n">#' + (i + 1) + '</span></div>').join('') + '</div>'
+        : '<div class="mini-empty">本题还没有提交、查看解析或改判记录。提交答案后会在这里留下轨迹。</div>') +
+      '<h4 class="trail-h">本场作答概览</h4>' +
+      '<div class="trail-overview">' + session.questionIds.map((id, i) => {
+        const qq = session.questions[id] || {};
+        const c = ctx.cardMap.get(id);
+        return '<div class="to-row"><span class="to-n">' + (i + 1) + '</span><span class="to-title">' + escapeHtml(c ? c.title : '题目 ' + (i + 1)) + '</span>' +
+          (qq.submitted ? (qq.grade === 'correct' ? '<span class="chip green">做对了</span>' : qq.grade === 'wrong' ? '<span class="chip red">又错了</span>' : '<span class="chip amber">待自评</span>') : '<span class="chip gray">未答</span>') +
+          (qq.marked ? '<span class="chip amber">标记</span>' : '') + '</div>';
+      }).join('') + '</div>' +
+    '</div>';
+  openModal({
+    title: '做题轨迹 · ' + card.title,
+    wide: true,
+    body,
+    foot: '<button class="btn primary" type="button" data-modal-close>关闭</button>'
+  });
+}

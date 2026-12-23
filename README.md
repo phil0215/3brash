@@ -24,14 +24,16 @@
 
 ```
 /
-├── index.html            入口（直接打开就是首页）
+├── index.html            入口（直接打开就是旧版首页）
 ├── home/index.html       首页路由
 ├── math/index.html       数学错题本
 ├── reading/index.html    阅读错题本
+├── studio/index.html     Cuoti Studio 训练工作台（独立入口，hash 路由）
 ├── 404.html              找不到页面时回首页
 ├── version.json          线上版本号，页面靠它判断有没有新版
 │
 ├── assets/               所有会被浏览器加载的东西
+│   ├── studio/          Studio 的 CSS / JS（store、boards、session、11 个视图模块）
 │   ├── app.min.js             主程序（由 src/js 拼成）
 │   ├── styles.min.css         样式（由 src/css 拼成）
 │   ├── print.min.css          打印/导出用（由 src/print 拼成）
@@ -73,6 +75,19 @@
 | 外观 / 排版 / 上次打开 | localStorage | `cuoti:look:v1` 等 |
 
 `本机` 这两个字是账户时代留下的命名空间。账户功能已经删了，但它是 key 前缀，**改它等于让所有已存的错题读不到**，所以保留原值。
+
+---
+
+## Cuoti Studio 训练工作台
+
+入口：<https://phil0215.github.io/cuoti/studio/>。旧版首页右上角和左侧栏都有「训练工作台」入口，旧入口 `/cuoti/`、`/cuoti/home/`、`/cuoti/math/`、`/cuoti/reading/` 与编辑器不变。
+
+Studio 是独立的纯静态多模块应用（`assets/studio/js/*`），包含工作台、训练中心、专项训练、答题会话（草稿板 / 公式参考 / 科学计算器 / 做题轨迹 / 答题卡）、检查与结果、学习报告、复习计划、错题资料库和学习设置。
+
+- 对旧数据只读：读取旧版 IndexedDB `cuoti` 的 `idx:本机` / `lib:本机` 与 `item:<id>`，不写旧库；旧版编辑器继续负责新建、修改、图片和回收站。
+- Studio 自己的间隔复习进度、历史、会话、设置存在 `localStorage` 的 `cuoti:studio:*` 命名空间里，不引入账号与云同步。
+- 专项训练按错因、学科模块、考点、题源、掌握度自动拆分板块；间隔复习为做对延长（1/3/7/14/30/60/120 天）、做错或不会回到次日队列。
+- `sw.js` 的 `SHELL` 已包含 Studio 入口、CSS 与全部 JS 模块，断网也可用。
 
 ---
 

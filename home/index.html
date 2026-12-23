@@ -31,7 +31,7 @@
   var ROOT = rootPath().replace(/\/$/, "");
   window.__ROOT = ROOT;
 
-  var BUILD = "2026121909.9.9.1.9.4";
+  var BUILD = "2026122310.1.0.0.0.1";
   window.__BUILD = BUILD;
   window.BUILD = BUILD;
   /* 第301轮 #277：装个 Service Worker —— 设置里写着「Works offline」，没有它断网就只剩浏览器错误页。
@@ -149,8 +149,8 @@ window.addEventListener("load", function () {
   } catch (e) {}
 });
 </script>
-<link rel="stylesheet" href="/cuoti/assets/styles.min.css?v=2026121909.9.9.1.9.4" onerror="__cssRetry(this)">
-<link rel="stylesheet" href="/cuoti/assets/print.min.css?v=2026121909.9.9.1.9.4" onerror="__cssRetry(this)">
+<link rel="stylesheet" href="/cuoti/assets/styles.min.css?v=2026122310.1.0.0.0.1" onerror="__cssRetry(this)">
+<link rel="stylesheet" href="/cuoti/assets/print.min.css?v=2026122310.1.0.0.0.1" onerror="__cssRetry(this)">
 <script>
 /* 英文首屏先挂 pending，主脚本翻译完成前不显示静态中文，避免先闪中文再变英文 */
 (function () {
@@ -228,6 +228,10 @@ window.__PRINT_CSS = (function () {
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 4.5h10l3 3v12h-13z"/><path d="M8 4.5v12M11 9h5"/></svg>
         <span>笔记</span>
       </button>
+      <a class="snrow" href="/cuoti/studio/" style="text-decoration:none" title="打开 Cuoti Studio 错题训练工作台">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.8 14.2 9l5.5.4-4.2 3.6 1.3 5.4L12 15.6 7.2 18.4l1.3-5.4L4.3 9.4 9.8 9z"/></svg>
+        <span>训练工作台</span>
+      </a>
     </div>
 
     <div class="side-scroll">
@@ -270,6 +274,7 @@ window.__PRINT_CSS = (function () {
     <div class="m2-head">
       <h2 id="m2Title">Cuoti</h2>
       <span id="m2Count"></span>
+      <a class="studio-entry" href="/cuoti/studio/" title="打开 Cuoti Studio 错题训练工作台">训练工作台 <span aria-hidden="true">→</span></a>
       <div class="m2-view" id="m2View" role="group" aria-label="怎么摆">
         <button class="mv on" type="button" data-view="list" aria-label="一行一道" title="一行一道">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
@@ -954,11 +959,11 @@ window.__PRINT_CSS = (function () {
 
 <input type="file" id="fileInput" accept="image/*" hidden>
 
-<script src="/cuoti/assets/config.points.min.js?v=2026121909.9.9.1.9.4" onerror="window.__cfgFail()"></script>
-<script src="/cuoti/assets/config.form.min.js?v=2026121909.9.9.1.9.4" onerror="window.__cfgFail()"></script>
-<script src="/cuoti/assets/config.read.min.js?v=2026121909.9.9.1.9.4" onerror="window.__cfgFail()"></script>
-<script id="appjs" src="/cuoti/assets/app.min.js?v=2026121909.9.9.1.9.4" onerror="window.__appFail()"></script>
-<script src="/cuoti/assets/pagesize.js?v=2026121909.9.9.1.9.4"></script>
+<script src="/cuoti/assets/config.points.min.js?v=2026122310.1.0.0.0.1" onerror="window.__cfgFail()"></script>
+<script src="/cuoti/assets/config.form.min.js?v=2026122310.1.0.0.0.1" onerror="window.__cfgFail()"></script>
+<script src="/cuoti/assets/config.read.min.js?v=2026122310.1.0.0.0.1" onerror="window.__cfgFail()"></script>
+<script id="appjs" src="/cuoti/assets/app.min.js?v=2026122310.1.0.0.0.1" onerror="window.__appFail()"></script>
+<script src="/cuoti/assets/pagesize.js?v=2026122310.1.0.0.0.1"></script>
 <script>
 /* 三个 config 都到位了，把重载计数清掉，下次真坏了还能再救一次 */
 try {

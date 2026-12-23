@@ -1,0 +1,600 @@
+// Cuoti Studio · 数据层
+// 只读旧版错题本（IndexedDB `cuoti` / kv + localStorage）并兼容其数据；
+// 练习进度、会话、历史、设置都存在独立的 `cuoti:studio:*` 命名空间里。
+
+export const DAY = 86400000;
+export const KEYS = {
+  progress: 'cuoti:studio:progress:v1',
+  history: 'cuoti:studio:history:v1',
+  session: 'cuoti:studio:session:v1',
+  settings: 'cuoti:studio:settings:v1',
+  ui: 'cuoti:studio:ui:v1'
+};
+
+export const INTERVALS = [1, 3, 7, 14, 30, 60, 120];
+export const SOURCE_LABELS = {
+  real: '真题模考', train: '专训题', high: '高频题', td: 'TD', paper: '卷子', other: '其他'
+};
+export const CAUSE_ORDER = ['读题/漏信息', '计算错误', '没思路', '知识点不清', '粗心', '时间不够'];
+
+export const DEFAULT_SETTINGS = {
+  dailyGoal: 10,
+  sessionSize: 20,
+  shuffle: false,
+  showTimer: true,
+  autoNext: false,
+  fontScale: 1,
+  keyboard: true,
+  theme: 'light',
+  reduceMotion: false
+};
+
+// ---------- localStorage helpers ----------
+export function loadJSON(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return clone(fallback);
+    const val = JSON.parse(raw);
+    return val == null ? clone(fallback) : val;
+  } catch (e) {
+    return clone(fallback);
+  }
+}
+
+export function saveJSON(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+export function clone(v) {
+  return JSON.parse(JSON.stringify(v));
+}
+
+export function uid(prefix) {
+  return (prefix || 's') + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3);
+}
+
+export function escapeHtml(v) {
+  return String(v == null ? '' : v)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+export function fmtDate(ts) {
+  if (!ts) return '—';
+  const d = new Date(ts);
+  const p = (n) => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+}
+
+export function fmtDateTime(ts) {
+  if (!ts) return '—';
+  const d = new Date(ts);
+  const p = (n) => String(n).padStart(2, '0');
+  return fmtDate(ts) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+
+export function dayKey(ts) {
+  return fmtDate(ts);
+}
+
+export function fmtDuration(ms) {
+  const total = Math.max(0, Math.round((ms || 0) / 1000));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  if (h > 0) return h + ' 小时 ' + m + ' 分';
+  if (m > 0) return m + ' 分 ' + s + ' 秒';
+  return s + ' 秒';
+}
+
+export function fmtClock(ms) {
+  const total = Math.max(0, Math.floor((ms || 0) / 1000));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  const p = (n) => String(n).padStart(2, '0');
+  return h > 0 ? h + ':' + p(m) + ':' + p(s) : p(m) + ':' + p(s);
+}
+
+export function fmtRelative(ts) {
+  if (!ts) return '—';
+  const diff = Date.now() - ts;
+  if (diff < 60000) return '刚刚';
+  if (diff < 3600000) return Math.max(1, Math.round(diff / 60000)) + ' 分钟前';
+  if (diff < DAY) return Math.round(diff / 3600000) + ' 小时前';
+  if (diff < 7 * DAY) return Math.round(diff / DAY) + ' 天前';
+  return fmtDate(ts);
+}
+
+// ---------- IndexedDB (old Cuoti store, read only) ----------
+let dbPromise = null;
+export function openCuotiDB() {
+  if (dbPromise) return dbPromise;
+  dbPromise = new Promise((resolve, reject) => {
+    if (!window.indexedDB) { reject(new Error('no-indexeddb')); return; }
+    let req;
+    try { req = indexedDB.open('cuoti', 1); } catch (e) { reject(e); return; }
+    req.onupgradeneeded = () => {
+      try {
+        const db = req.result;
+        if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+      } catch (e) { /* ignore */ }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error || new Error('idb-open-failed'));
+  });
+  return dbPromise;
+}
+
+function idbGet(db, key) {
+  return new Promise((resolve, reject) => {
+    try {
+      const rq = db.transaction('kv', 'readonly').objectStore('kv').get(key);
+      rq.onsuccess = () => resolve(rq.result);
+      rq.onerror = () => reject(rq.error || new Error('idb-get-failed'));
+    } catch (e) { reject(e); }
+  });
+}
+
+function idbKeys(db) {
+  return new Promise((resolve) => {
+    try {
+      const rq = db.transaction('kv', 'readonly').objectStore('kv').getAllKeys();
+      rq.onsuccess = () => resolve(Array.isArray(rq.result) ? rq.result : []);
+      rq.onerror = () => resolve([]);
+    } catch (e) { resolve([]); }
+  });
+}
+
+async function decodeKV(raw) {
+  if (raw && typeof raw === 'object' && raw.t === '__gzblob' && raw.b) {
+    if (typeof DecompressionStream !== 'function') return raw;
+    try {
+      const stream = new Blob([raw.b]).stream().pipeThrough(new DecompressionStream('gzip'));
+      const text = await new Response(stream).text();
+      return JSON.parse(text);
+    } catch (e) { return raw; }
+  }
+  return raw;
+}
+
+export function readKV(db, key) {
+  return idbGet(db, key).then(decodeKV);
+}
+
+// ---------- Folders ----------
+export function loadFolders() {
+  let raw = loadJSON('cuoti:folders:v1', []);
+  if (raw && !Array.isArray(raw) && Array.isArray(raw.list)) raw = raw.list;
+  const out = [
+    { id: 'math', name: '数学错题本', color: '#9a5b3c', builtin: true },
+    { id: 'read', name: '阅读错题本', color: '#486b8a', builtin: true }
+  ];
+  if (Array.isArray(raw)) {
+    raw.forEach((f) => {
+      if (!f) return;
+      if (typeof f === 'string') { out.push({ id: f, name: f, color: '#6b7280' }); return; }
+      const id = String(f.id || f.key || '').trim();
+      if (!id || out.some((x) => x.id === id)) return;
+      out.push({ id, name: String(f.name || f.title || id), color: String(f.color || '#6b7280') });
+    });
+  }
+  return out;
+}
+
+// ---------- Normalize old cards ----------
+function imgList(v) {
+  if (!Array.isArray(v)) return [];
+  const out = [];
+  v.forEach((it) => {
+    if (!it) return;
+    if (typeof it === 'string') out.push(it);
+    else if (typeof it === 'object' && typeof it.src === 'string') out.push(it.src);
+  });
+  return out.filter((s) => /^data:image\//i.test(s) || /^https?:/i.test(s) || /^blob:/i.test(s));
+}
+
+function normalizeImages(images) {
+  const src = images && typeof images === 'object' ? images : {};
+  const out = {};
+  ['draft', 'blank', 'board', 'solution', 'solution2'].forEach((k) => {
+    out[k] = imgList(src[k]);
+  });
+  return out;
+}
+
+export function cleanText(v) {
+  return String(v == null ? '' : v).replace(/\u200b/g, '').trim();
+}
+
+function cardHasContent(c) {
+  const t = c.text || {};
+  const keys = ['point', 'solution', 'solution2', 'improve', 'answer', 'wrong', 'cod', 'trans', 'right', 'wrongopt', 'vocab', 'reasonOther'];
+  if (keys.some((k) => cleanText(t[k]))) return true;
+  if (cleanText(c.draft)) return true;
+  if (Array.isArray(c.reasons) && c.reasons.length) return true;
+  const imgs = c.images || {};
+  for (const k of Object.keys(imgs)) if (Array.isArray(imgs[k]) && imgs[k].length) return true;
+  if (c.ink && Object.keys(c.ink).some((k) => String(c.ink[k] || '').length > 200)) return true;
+  return false;
+}
+
+export function normalizeCard(raw, doc, item, folders) {
+  const mode = item.mode === 'read' ? 'read' : 'math';
+  const txt = raw.text && typeof raw.text === 'object' ? raw.text : {};
+  const docMeta = Object.assign({}, doc || {}, raw.doc || {});
+  const images = normalizeImages(raw.images);
+  const isRead = mode === 'read';
+  const questionImages = isRead
+    ? images.board.concat(images.blank)
+    : images.draft.concat(images.blank);
+  const solutionImages = isRead ? images.solution.slice() : images.solution.concat(images.solution2);
+  const point = cleanText(txt.point);
+  const wrong = cleanText(txt.wrong);
+  const improve = cleanText(txt.improve);
+  const answer = cleanText(txt.answer);
+  const cod = cleanText(txt.cod);
+  const solution = cleanText(txt.solution);
+  const solution2 = cleanText(txt.solution2);
+  const reasons = (Array.isArray(raw.reasons) ? raw.reasons : []).map(cleanText).filter(Boolean);
+  const docTitle = cleanText(item.title) || cleanText(docMeta.paper) || '未命名错题本';
+  const folderId = item.folder || (isRead ? 'read' : 'math');
+  const folder = (folders || []).find((f) => f.id === folderId);
+  const paper = cleanText(docMeta.paper);
+  const topic = cleanText(docMeta.topic);
+  const srcType = cleanText(docMeta.srcType) || cleanText(doc.srcType) || 'real';
+  const promptBits = [];
+  if (point) promptBits.push(point);
+  else if (docTitle && docTitle !== '未命名错题本') promptBits.push(docTitle);
+  const title = point || wrong || cod || docTitle || '错题卡';
+  return {
+    id: String(raw.id || uid('c')),
+    docId: String(item.id || ''),
+    mode,
+    folderId,
+    folderName: folder ? folder.name : (isRead ? '阅读错题本' : '数学错题本'),
+    folderColor: folder ? folder.color : (isRead ? '#486b8a' : '#9a5b3c'),
+    docTitle,
+    paper,
+    topic,
+    skill: cleanText(docMeta.skill),
+    level: cleanText(docMeta.level),
+    srcType,
+    srcLabel: SOURCE_LABELS[srcType] || srcType || '其他',
+    year: cleanText(docMeta.year),
+    month: cleanText(docMeta.month),
+    unitNo: cleanText(docMeta.unitNo),
+    title,
+    point,
+    wrong,
+    improve,
+    answer,
+    cod,
+    solution,
+    solution2,
+    trans: cleanText(txt.trans),
+    right: cleanText(txt.right),
+    wrongopt: cleanText(txt.wrongopt),
+    vocab: cleanText(txt.vocab),
+    solutionText: [solution, solution2].filter(Boolean).join('\n\n'),
+    reasons,
+    questionImages,
+    solutionImages,
+    allImages: images,
+    solMode: raw.solMode || 'image',
+    updatedAt: Number(item.updated || item.updatedAt || 0),
+    createdAt: Number(item.created || item.createdAt || item.updated || 0),
+    hasAnswer: !!answer,
+    hasSolution: !!(solution || solution2 || solutionImages.length || improve || wrong)
+  };
+}
+
+async function loadItemsFromDB(db) {
+  let index = null;
+  for (const key of ['idx:本机', 'lib:本机']) {
+    try {
+      const v = await readKV(db, key);
+      if (v && Array.isArray(v.items)) { index = v; break; }
+    } catch (e) { /* continue */ }
+  }
+  let items = index ? index.items.slice() : [];
+  const causes = index && index.causes ? index.causes : null;
+  if (!items.length) {
+    try {
+      const keys = await idbKeys(db);
+      const libKeys = keys.filter((k) => typeof k === 'string' && k.indexOf('lib:') === 0 && k !== 'lib:本机');
+      const loaded = await Promise.all(libKeys.map((k) => readKV(db, k).catch(() => null)));
+      loaded.forEach((lib) => {
+        if (lib && Array.isArray(lib.items)) items = items.concat(lib.items);
+      });
+    } catch (e) { /* ignore */ }
+  }
+  // de-dup by id
+  const seen = new Set();
+  items = items.filter((it) => {
+    if (!it || !it.id || seen.has(it.id)) return false;
+    seen.add(it.id);
+    return true;
+  });
+  const docs = [];
+  for (const item of items) {
+    let data = item.data;
+    if (!data) {
+      try { data = await readKV(db, 'item:' + item.id); } catch (e) { data = null; }
+    }
+    if (!data || typeof data !== 'object' || !Array.isArray(data.cards)) continue;
+    docs.push({
+      id: String(item.id),
+      title: cleanText(item.title) || cleanText(data.paper) || '未命名错题本',
+      mode: item.mode === 'read' ? 'read' : 'math',
+      folder: item.folder || (item.mode === 'read' ? 'read' : 'math'),
+      tag: cleanText(item.tag),
+      updatedAt: Number(item.updated || 0),
+      createdAt: Number(item.created || item.updated || 0),
+      causes: Array.isArray(item.cz) ? item.cz : [],
+      data
+    });
+  }
+  return { docs, causes, tpl: index && index.tpl ? index.tpl : null };
+}
+
+export async function loadCuotiData() {
+  const folders = loadFolders();
+  let docs = [];
+  let causes = null;
+  let storageOk = false;
+  let storageError = '';
+  try {
+    const db = await openCuotiDB();
+    const res = await loadItemsFromDB(db);
+    docs = res.docs;
+    causes = res.causes;
+    storageOk = true;
+  } catch (e) {
+    storageError = String(e && e.message || e || 'indexeddb unavailable');
+  }
+  const cards = [];
+  const cleanDocs = [];
+  docs.forEach((d) => {
+    const items = [];
+    (d.data.cards || []).forEach((raw, idx) => {
+      if (!raw || !cardHasContent(raw)) return;
+      const card = normalizeCard(raw, d.data, { id: d.id, title: d.title, mode: d.mode, folder: d.folder, tag: d.tag, updated: d.updatedAt, created: d.createdAt }, folders);
+      card.order = idx;
+      items.push(card);
+      cards.push(card);
+    });
+    if (items.length) {
+      cleanDocs.push({
+        id: d.id, title: d.title, mode: d.mode, folder: d.folder,
+        folderName: (folders.find((f) => f.id === d.folder) || {}).name || (d.mode === 'read' ? '阅读错题本' : '数学错题本'),
+        updatedAt: d.updatedAt, createdAt: d.createdAt, cardCount: items.length,
+        cards: items
+      });
+    }
+  });
+  // causes from saved library or derived from cards
+  let causeDefs = null;
+  if (causes && typeof causes === 'object' && !Array.isArray(causes)) {
+    // old format may be object keyed by cause name; keep only keys
+    const list = Object.keys(causes).filter(Boolean);
+    if (list.length) causeDefs = list;
+  }
+  return {
+    storageOk, storageError,
+    folders,
+    docs: cleanDocs,
+    cards,
+    causes: causeDefs,
+    loadedAt: Date.now()
+  };
+}
+
+// ---------- Progress & scheduler ----------
+export function loadProgress() {
+  const raw = loadJSON(KEYS.progress, { version: 1, cards: {} });
+  if (!raw || typeof raw !== 'object' || !raw.cards || typeof raw.cards !== 'object') return { version: 1, cards: {} };
+  return raw;
+}
+
+export function saveProgress(p) {
+  return saveJSON(KEYS.progress, p);
+}
+
+export function getCardProgress(progress, cardId) {
+  return (progress && progress.cards && progress.cards[cardId]) || null;
+}
+
+export function applyGrade(prev, grade, now, durationMs) {
+  const t = now || Date.now();
+  const p = prev ? Object.assign({}, prev) : {
+    status: 'new', reps: 0, lapses: 0, streak: 0, interval: 0, dueAt: 0,
+    attempts: 0, correct: 0, wrong: 0, totalMs: 0, lastAt: 0, lastGrade: ''
+  };
+  p.attempts = (p.attempts || 0) + 1;
+  p.totalMs = (p.totalMs || 0) + Math.max(0, Math.min(30 * 60 * 1000, durationMs || 0));
+  p.lastAt = t;
+  p.lastGrade = grade === 'correct' ? 'correct' : 'wrong';
+  if (grade === 'correct') {
+    p.correct = (p.correct || 0) + 1;
+    p.status = 'correct';
+    p.reps = Math.min((p.reps || 0) + 1, 30);
+    p.streak = (p.streak || 0) + 1;
+    p.interval = INTERVALS[Math.min(p.reps - 1, INTERVALS.length - 1)];
+    p.dueAt = t + p.interval * DAY;
+  } else {
+    p.wrong = (p.wrong || 0) + 1;
+    p.status = 'wrong';
+    p.reps = 0;
+    p.streak = 0;
+    p.lapses = (p.lapses || 0) + 1;
+    p.interval = 1;
+    p.dueAt = t + DAY;
+  }
+  return p;
+}
+
+export function ensureProgressEntry(progress, cardId) {
+  if (!progress.cards[cardId]) {
+    progress.cards[cardId] = {
+      status: 'new', reps: 0, lapses: 0, streak: 0, interval: 0, dueAt: 0,
+      attempts: 0, correct: 0, wrong: 0, totalMs: 0, lastAt: 0, lastGrade: ''
+    };
+  }
+  return progress.cards[cardId];
+}
+
+export function isDue(p, now) {
+  const t = now || Date.now();
+  if (!p || p.status === 'new' || !p.attempts) return true;
+  if (p.status === 'wrong') return true;
+  return (p.dueAt || 0) <= t;
+}
+
+export function cardStatus(p, now) {
+  if (!p || !p.attempts || p.status === 'new') return 'new';
+  if (p.status === 'wrong') return 'wrong';
+  if ((p.dueAt || 0) <= (now || Date.now())) return 'due';
+  return 'mastered';
+}
+
+export function statusLabel(st) {
+  return { new: '未练习', wrong: '又错了', due: '待复习', mastered: '已掌握' }[st] || '未练习';
+}
+
+// ---------- Settings / UI / Session / History ----------
+export function loadSettings() {
+  return Object.assign({}, DEFAULT_SETTINGS, loadJSON(KEYS.settings, {}));
+}
+export function saveSettings(s) {
+  return saveJSON(KEYS.settings, Object.assign({}, DEFAULT_SETTINGS, s || {}));
+}
+export function loadUI() {
+  return Object.assign({ theme: 'light', sidebarCollapsed: false }, loadJSON(KEYS.ui, {}));
+}
+export function saveUI(u) {
+  return saveJSON(KEYS.ui, u || {});
+}
+export function loadActiveSession() {
+  const s = loadJSON(KEYS.session, null);
+  if (!s || !Array.isArray(s.questionIds) || !s.questionIds.length) return null;
+  return s;
+}
+export function saveActiveSession(s) {
+  return saveJSON(KEYS.session, s);
+}
+export function clearActiveSession() {
+  try { localStorage.removeItem(KEYS.session); } catch (e) { /* ignore */ }
+}
+export function loadHistory() {
+  const h = loadJSON(KEYS.history, []);
+  return Array.isArray(h) ? h : [];
+}
+export function saveHistory(h) {
+  return saveJSON(KEYS.history, (Array.isArray(h) ? h : []).slice(0, 200));
+}
+export function addHistory(rec) {
+  const h = loadHistory();
+  h.unshift(rec);
+  saveHistory(h);
+  return h;
+}
+
+// ---------- Aggregate helpers ----------
+export function computeStreak(history, now) {
+  const days = new Set();
+  (history || []).forEach((s) => { if (s && s.finishedAt) days.add(dayKey(s.finishedAt)); });
+  let streak = 0;
+  let d = new Date(now || Date.now());
+  d.setHours(0, 0, 0, 0);
+  // if today has no session, streak can still count up to yesterday? conventional: streak stops unless today done; we count today or yesterday-start
+  if (!days.has(dayKey(d.getTime()))) d.setTime(d.getTime() - DAY);
+  while (days.has(dayKey(d.getTime()))) {
+    streak++;
+    d.setTime(d.getTime() - DAY);
+  }
+  return streak;
+}
+
+export function todayMinutes(history, now) {
+  const key = dayKey(now || Date.now());
+  let ms = 0;
+  (history || []).forEach((s) => { if (s && dayKey(s.finishedAt) === key) ms += s.durationMs || 0; });
+  return ms;
+}
+
+export function summarizeCards(cards, progress, now) {
+  const t = now || Date.now();
+  const out = { total: cards.length, new: 0, wrong: 0, due: 0, mastered: 0, dueTotal: 0 };
+  cards.forEach((c) => {
+    const p = getCardProgress(progress, c.id);
+    const st = cardStatus(p, t);
+    out[st] = (out[st] || 0) + 1;
+    if (isDue(p, t)) out.dueTotal++;
+  });
+  return out;
+}
+
+export function studioExport() {
+  return {
+    app: 'cuoti-studio', version: 1, exportedAt: Date.now(),
+    progress: loadProgress(),
+    history: loadHistory(),
+    settings: loadSettings(),
+    ui: loadUI()
+  };
+}
+
+export function studioImport(obj) {
+  if (!obj || typeof obj !== 'object' || obj.app !== 'cuoti-studio') throw new Error('bad-backup');
+  if (obj.progress && obj.progress.cards) saveProgress(obj.progress);
+  if (Array.isArray(obj.history)) saveHistory(obj.history);
+  if (obj.settings) saveSettings(obj.settings);
+  if (obj.ui) saveUI(obj.ui);
+  return true;
+}
+
+export function resetStudioProgress() {
+  saveProgress({ version: 1, cards: {} });
+  saveHistory([]);
+  clearActiveSession();
+  try { localStorage.removeItem('cuoti:studio:result:v1'); } catch (e) { /* ignore */ }
+}
+
+export function parseAnswerLetters(answer) {
+  const a = cleanText(answer).toUpperCase();
+  if (!a) return [];
+  if (/^[A-H]$/.test(a)) return [a];
+  const m = /^([A-H])[\s.、:：)）]/.exec(a);
+  if (m && a.length <= 80) return [m[1]];
+  return [];
+}
+
+export function normalizeAnswer(s) {
+  return cleanText(s).toLowerCase()
+    .replace(/\s+/g, '')
+    .replace(/[，。；：]/g, (ch) => ({ '，': ',', '。': '.', '；': ';', '：': ':' }[ch] || ch))
+    .replace(/^\$+|\$+$/g, '')
+    .replace(/^(?:x|y|n|k|t)\s*=\s*/i, '');
+}
+
+export function checkAnswer(user, reference) {
+  const u = cleanText(user).toUpperCase();
+  const r = cleanText(reference).toUpperCase();
+  if (!u || !r) return null;
+  const letters = parseAnswerLetters(reference);
+  if (letters.length) {
+    const ul = parseAnswerLetters(user);
+    if (ul.length) return ul[0] === letters[0];
+    return u.replace(/[^A-H]/g, '') === letters[0] && u.replace(/[^A-H]/g, '').length === 1;
+  }
+  const nu = normalizeAnswer(user);
+  const nr = normalizeAnswer(reference);
+  if (!nu || !nr) return null;
+  return nu === nr;
+}

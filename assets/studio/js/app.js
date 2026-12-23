@@ -1,0 +1,511 @@
+// Cuoti Studio · app bootstrap & router
+import {
+  loadCuotiData, loadProgress, saveProgress, loadSettings, saveSettings, loadUI, saveUI,
+  loadHistory, saveHistory, clearActiveSession, computeStreak, loadJSON,
+  studioImport, resetStudioProgress, dayKey
+} from './store.js';
+import { buildBoards } from './boards.js';
+import {
+  createSession, createSingleSession, loadOrHydrateSession, pauseSession, resumeSession,
+  finishSession, loadLastResult, sessionStats
+} from './session.js';
+import { icon } from './icons.js';
+import { toast, closeModal, confirmDialog, applyTheme } from './ui.js';
+import { renderHome } from './views/home.js';
+import { renderDrill } from './views/drill.js';
+import { renderSpecial } from './views/special.js';
+import { renderAnalytics } from './views/analytics.js';
+import { renderPlan } from './views/plan.js';
+import { renderLibrary } from './views/library.js';
+import { renderSettings } from './views/settings.js';
+import { renderQuestion } from './views/question.js';
+import { renderCheck, renderResult, showSessionModal } from './views/review.js';
+import { openCardModal } from './views/cardmodal.js';
+
+const BUILD = window.__STUDIO_BUILD || 'studio';
+const ROUTE_TITLES = {
+  home: '工作台', drill: '训练中心', special: '专项训练', analytics: '学习报告',
+  plan: '复习计划', library: '错题资料库', settings: '学习设置',
+  'drill/session': '做题', 'drill/check': '检查作答', 'drill/result': '本场结果'
+};
+
+const state = {
+  route: 'home', params: {},
+  analyticsRange: 30, unitMode: 'all', specialGroup: null, specialQuery: '', specialSort: 'default',
+  libQuery: '', libMode: 'all', libStatus: 'all', libDoc: 'all', libSort: 'recent', libLimit: 30,
+  resultFilter: 'all'
+};
+
+let rootEl = null;
+let cleanupFn = null;
+let currentRouteKey = '';
+let booted = false;
+
+const ctx = {
+  state, version: BUILD,
+  data: null, progress: null, settings: null, ui: null, history: [], cardMap: new Map(),
+  boardDefs: { featured: [], units: [], specialGroups: [], all: [], byId: new Map() },
+  session: null, lastResult: null,
+  params: {},
+  resetCleanup() { if (cleanupFn) { try { cleanupFn(); } catch (e) { /* ignore */ } cleanupFn = null; } },
+  setCleanup(fn) { cleanupFn = fn; }
+};
+
+function parseHash() {
+  const raw = (window.location.hash || '').replace(/^#\/?/, '');
+  if (!raw) return { route: 'home', params: {} };
+  const qi = raw.indexOf('?');
+  const path = (qi >= 0 ? raw.slice(0, qi) : raw).replace(/\/+$/, '') || 'home';
+  const params = {};
+  if (qi >= 0) {
+    try {
+      new URLSearchParams(raw.slice(qi + 1)).forEach((v, k) => { params[k] = v; });
+    } catch (e) { /* ignore */ }
+  }
+  return { route: path, params };
+}
+
+function shellHtml() {
+  const nav = [
+    ['home', '工作台', 'home'],
+    ['drill', '训练中心', 'drill'],
+    ['special', '专项训练', 'special'],
+    ['analytics', '学习报告', 'chart'],
+    ['plan', '复习计划', 'calendar'],
+    ['library', '错题资料库', 'library'],
+    ['settings', '学习设置', 'settings']
+  ];
+  return '<div class="st-app">' +
+    '<aside class="st-side">' +
+      '<a class="st-brand" href="#/home">' +
+        '<span class="st-brand-mark">C</span>' +
+        '<span class="st-brand-text"><b>Cuoti Studio</b><span>错题工作台</span></span>' +
+      '</a>' +
+      '<nav class="st-nav" aria-label="主导航">' +
+        '<div class="st-nav-label">学习</div>' +
+        nav.slice(0, 6).map(([r, label, ic]) => '<a class="st-nav-item" href="#/' + r + '" data-route="' + r + '">' + icon(ic) + '<span>' + label + '</span>' +
+          (r === 'drill' ? '<span class="st-nav-badge" data-nav-count="due" hidden>0</span>' : '') + '</a>').join('') +
+        '<div class="st-nav-label">系统</div>' +
+        nav.slice(6).map(([r, label, ic]) => '<a class="st-nav-item" href="#/' + r + '" data-route="' + r + '">' + icon(ic) + '<span>' + label + '</span></a>').join('') +
+      '</nav>' +
+      '<div class="st-side-foot">' +
+        '<a class="st-side-link" href="/cuoti/home/">' + icon('external') + '<span>旧版错题本</span></a>' +
+        '<button class="st-side-link" type="button" data-theme-toggle>' + icon('moon') + '<span data-theme-label>深色模式</span></button>' +
+        '<div class="st-side-meta"><span>Studio v2</span><span>本机存储</span></div>' +
+      '</div>' +
+    '</aside>' +
+    '<main class="st-main"><div class="st-view" id="view"></div></main>' +
+  '</div>';
+}
+
+function mountShell() {
+  const app = document.getElementById('app');
+  app.innerHTML = shellHtml();
+  rootEl = document.getElementById('view');
+  app.querySelector('[data-theme-toggle]').addEventListener('click', () => {
+    const cur = ctx.settings.theme === 'system' ? (document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light') : ctx.settings.theme;
+    const next = cur === 'dark' ? 'light' : 'dark';
+    ctx.applySettings({ theme: next });
+    if (state.route === 'settings') renderRoute();
+  });
+  updateThemeButton();
+}
+
+function updateThemeButton() {
+  const resolved = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  const btn = document.querySelector('[data-theme-toggle]');
+  if (!btn) return;
+  const dark = resolved === 'dark';
+  btn.innerHTML = icon(dark ? 'sun' : 'moon') + '<span data-theme-label>' + (dark ? '浅色模式' : '深色模式') + '</span>';
+}
+
+function rebuild() {
+  ctx.cardMap = new Map((ctx.data.cards || []).map((c) => [c.id, c]));
+  ctx.boardDefs = buildBoards(ctx.data, ctx.progress, Date.now());
+  updateNav();
+}
+
+function updateNav() {
+  const due = ctx.boardDefs.byId.get('due');
+  const dueCount = due ? due.count : 0;
+  const badge = document.querySelector('[data-nav-count="due"]');
+  if (badge) {
+    badge.textContent = dueCount > 99 ? '99+' : String(dueCount);
+    badge.hidden = !dueCount;
+  }
+}
+
+function activeNavFor(route) {
+  if (route.indexOf('drill') === 0) return 'drill';
+  if (route === 'special') return 'special';
+  return route;
+}
+
+function isSessionRoute(route) {
+  return route === 'drill/session' || route === 'drill/check';
+}
+
+function renderRoute(opts) {
+  if (!rootEl) return;
+  const o = opts || {};
+  const prevKey = currentRouteKey;
+  const { route, params } = parseHash();
+  const known = ['home', 'drill', 'special', 'analytics', 'plan', 'library', 'settings', 'drill/session', 'drill/check', 'drill/result'];
+  const safeRoute = known.indexOf(route) >= 0 ? route : 'home';
+  state.route = safeRoute;
+  state.params = params;
+  ctx.params = params;
+  currentRouteKey = safeRoute;
+
+  // Leaving session family -> pause & persist
+  if (isSessionRoute(prevKey) && !isSessionRoute(safeRoute) && ctx.session) {
+    pauseSession(ctx.session);
+  }
+  // Entering session family from outside -> hydrate / resume
+  if (isSessionRoute(safeRoute)) {
+    if (!ctx.session) ctx.session = loadOrHydrateSession();
+    if (!ctx.session) {
+      toast('没有进行中的练习');
+      window.location.hash = '#/drill';
+      return;
+    }
+    if (!ctx.session.runningSince) resumeSession(ctx.session);
+  }
+  if (safeRoute === 'drill/session') {
+    // no special route timer here; question view manages display & activeSince
+  }
+
+  const navKey = activeNavFor(safeRoute);
+  document.querySelectorAll('.st-nav-item').forEach((a) => {
+    a.classList.toggle('active', a.getAttribute('data-route') === navKey);
+  });
+  document.title = 'Cuoti Studio · ' + (ROUTE_TITLES[safeRoute] || '工作台');
+  updateNav();
+
+  ctx.resetCleanup();
+  const renderers = {
+    home: renderHome, drill: renderDrill, special: renderSpecial, analytics: renderAnalytics,
+    plan: renderPlan, library: renderLibrary, settings: renderSettings,
+    'drill/session': renderQuestion, 'drill/check': renderCheck, 'drill/result': renderResult
+  };
+  const fn = renderers[safeRoute] || renderHome;
+  try {
+    fn(rootEl, ctx);
+  } catch (err) {
+    console.error('[studio] render error', err);
+    rootEl.innerHTML = '<section style="padding:40px 0"><div class="panel" style="padding:24px"><h2>页面出了点问题</h2>' +
+      '<p class="muted" style="margin:8px 0 16px">' + String(err && err.message || err) + '</p>' +
+      '<div class="row"><button class="btn primary" onclick="location.reload()">重新加载</button>' +
+      '<a class="btn" href="/cuoti/home/">返回旧版错题本</a></div></div></section>';
+  }
+  if (!o.keepScroll) window.scrollTo(0, 0);
+}
+
+// ---------- ctx actions ----------
+ctx.applySettings = function (patch) {
+  ctx.settings = Object.assign({}, ctx.settings, patch || {});
+  saveSettings(ctx.settings);
+  applyTheme(ctx.settings.theme, ctx.settings.reduceMotion);
+  updateThemeButton();
+  rebuild();
+};
+
+ctx.reloadProgress = function () {
+  ctx.progress = loadProgress();
+  rebuild();
+};
+
+ctx.reloadHistory = function () {
+  ctx.history = loadHistory();
+  rebuild();
+};
+
+ctx.peekSession = function () {
+  if (ctx.session) return ctx.session;
+  try {
+    const raw = loadJSON('cuoti:studio:session:v1', null);
+    if (raw && Array.isArray(raw.questionIds) && raw.questionIds.length) return raw;
+  } catch (e) { /* ignore */ }
+  return null;
+};
+
+ctx.loadSessionIntoMemory = function () {
+  if (ctx.session) return ctx.session;
+  ctx.session = loadOrHydrateSession();
+  return ctx.session;
+};
+
+ctx.sessionSummary = function (s) {
+  return { stats: sessionStats(s) };
+};
+
+async function startWithBoard(board) {
+  const existing = ctx.session || ctx.peekSession();
+  const curKey = currentRouteKey;
+  if (existing && (!isSessionRoute(curKey) || existing.questionIds.length)) {
+    if (!isSessionRoute(curKey)) {
+      // paused/disconnected session still has resume value
+      const ok = await confirmDialog({
+        title: '开始新的练习？',
+        message: '还有一场没有做完的练习（' + (existing.boardTitle || '练习') + '，' + (existing.questionIds || []).length + ' 题）。开始新练习会替换上次断点，已经交卷的记录不受影响。',
+        confirmText: '开始新练习', cancelText: '再想想'
+      });
+      if (!ok) return;
+    } else {
+      const ok = await confirmDialog({
+        title: '重新开始这一场？',
+        message: '当前正在做的这场练习会被新练习替换，当前未交卷的作答会丢失。',
+        confirmText: '替换并开始', cancelText: '取消'
+      });
+      if (!ok) return;
+    }
+  }
+  let sess;
+  try {
+    sess = createSession(board, ctx.data, ctx.progress, ctx.settings, {});
+  } catch (e) {
+    toast('这个板块还没有可练的题目');
+    return;
+  }
+  ctx.session = sess;
+  state.resultFilter = 'all';
+  if (sess.questions[sess.questionIds[0]]) sess.questions[sess.questionIds[0]].activeSince = Date.now();
+  if (window.location.hash === '#/drill/session') {
+    currentRouteKey = '';
+    renderRoute();
+  } else {
+    window.location.hash = '#/drill/session';
+  }
+}
+
+ctx.startBoard = function (id) {
+  const b = ctx.boardDefs.byId.get(id);
+  if (!b || !b.count) { toast('这个板块还没有题目'); return; }
+  startWithBoard(b);
+};
+
+ctx.startCard = function (cardId) {
+  const card = ctx.cardMap.get(cardId);
+  if (!card) { toast('找不到这道错题'); return; }
+  const existing = ctx.session || ctx.peekSession();
+  const curKey = currentRouteKey;
+  if (existing && !isSessionRoute(curKey)) {
+    confirmDialog({
+      title: '开始单题重练？',
+      message: '还有一场没有做完的练习（' + (existing.boardTitle || '练习') + '）。开始单题重练会替换上次断点。',
+      confirmText: '单题重练', cancelText: '再想想'
+    }).then((ok) => {
+      if (!ok) return;
+      try {
+        const sess = createSingleSession(cardId, ctx.data, ctx.progress, ctx.settings, '单题重练 · ' + card.title);
+        ctx.session = sess;
+        ctx.session.questions[cardId].activeSince = Date.now();
+        state.resultFilter = 'all';
+        window.location.hash = '#/drill/session';
+      } catch (e) { toast('无法开始单题重练'); }
+    });
+    return;
+  }
+  try {
+    const sess = createSingleSession(cardId, ctx.data, ctx.progress, ctx.settings, '单题重练 · ' + card.title);
+    ctx.session = sess;
+    if (sess.questions[cardId]) sess.questions[cardId].activeSince = Date.now();
+    state.resultFilter = 'all';
+    if (window.location.hash === '#/drill/session') { currentRouteKey = ''; renderRoute(); }
+    else window.location.hash = '#/drill/session';
+  } catch (e) { toast('无法开始单题重练'); }
+};
+
+ctx.startCustom = function (cardIds, title, sub) {
+  const ids = (cardIds || []).filter((id) => ctx.cardMap.has(id));
+  if (!ids.length) { toast('没有可练的题目'); return; }
+  const board = { id: 'custom:' + Date.now(), title: title || '自定义练习', sub: sub || '', kind: 'custom', cardIds: ids };
+  startWithBoard(board);
+};
+
+ctx.resumeActiveSession = function () {
+  let sess = ctx.session || loadOrHydrateSession();
+  if (!sess) { toast('没有可以继续的练习'); return; }
+  ctx.session = sess;
+  resumeSession(sess);
+  if (window.location.hash === '#/drill/session') { currentRouteKey = ''; renderRoute(); }
+  else window.location.hash = '#/drill/session';
+};
+
+ctx.dropActiveSession = function () {
+  ctx.session = null;
+  clearActiveSession();
+  updateNav();
+};
+
+ctx.finishSession = function () {
+  if (!ctx.session) { toast('当前没有进行中的练习'); return; }
+  let res;
+  try {
+    res = finishSession(ctx.session, ctx.data, ctx.progress);
+  } catch (e) {
+    console.error('[studio] finish error', e);
+    toast('交卷失败，请重试');
+    return;
+  }
+  ctx.progress = loadProgress();
+  ctx.history = loadHistory();
+  ctx.lastResult = res.result;
+  ctx.session = null;
+  state.resultFilter = 'all';
+  rebuild();
+  window.location.hash = '#/drill/result';
+  if (window.location.hash === '#/drill/result' && currentRouteKey === 'drill/result') {
+    currentRouteKey = '';
+    renderRoute();
+  }
+};
+
+ctx.showSessionModal = function (id) { showSessionModal(ctx, id); };
+ctx.openCardModal = function (id) { openCardModal(ctx, id); };
+
+ctx.openLightbox = function (images, start) {
+  const list = (images || []).filter(Boolean);
+  if (!list.length) return;
+  let idx = Math.max(0, Math.min(list.length - 1, Number(start) || 0));
+  const layer = document.createElement('div');
+  layer.className = 'st-lightbox';
+  layer.innerHTML = '<button type="button" class="btn ghost lb-close" aria-label="关闭">' + icon('close') + '</button>' +
+    (list.length > 1 ? '<button type="button" class="lb-nav prev" aria-label="上一张">' + icon('chevronLeft') + '</button><button type="button" class="lb-nav next" aria-label="下一张">' + icon('chevronRight') + '</button><div class="lb-count"></div>' : '') +
+    '<img alt="图片预览">';
+  document.body.appendChild(layer);
+  const img = layer.querySelector('img');
+  const count = layer.querySelector('.lb-count');
+  const render = () => { img.src = list[idx]; if (count) count.textContent = (idx + 1) + ' / ' + list.length; };
+  let keyHandler = null;
+  const close = () => {
+    layer.remove();
+    if (keyHandler) document.removeEventListener('keydown', keyHandler);
+  };
+  layer.querySelector('.lb-close').addEventListener('click', close);
+  layer.addEventListener('click', (e) => { if (e.target === layer) close(); });
+  const prev = layer.querySelector('.lb-nav.prev');
+  const next = layer.querySelector('.lb-nav.next');
+  if (prev) prev.addEventListener('click', () => { idx = (idx - 1 + list.length) % list.length; render(); });
+  if (next) next.addEventListener('click', () => { idx = (idx + 1) % list.length; render(); });
+  keyHandler = (e) => {
+    if (!document.body.contains(layer)) { document.removeEventListener('keydown', keyHandler); return; }
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowLeft' && list.length > 1) { idx = (idx - 1 + list.length) % list.length; render(); }
+    else if (e.key === 'ArrowRight' && list.length > 1) { idx = (idx + 1) % list.length; render(); }
+  };
+  document.addEventListener('keydown', keyHandler);
+  render();
+};
+
+ctx.reloadData = async function () {
+  try {
+    const data = await loadCuotiData();
+    ctx.data = data;
+    ctx.progress = loadProgress();
+    ctx.history = loadHistory();
+    ctx.settings = loadSettings();
+    applyTheme(ctx.settings.theme, ctx.settings.reduceMotion);
+    updateThemeButton();
+    rebuild();
+    if (currentRouteKey === 'drill/session' || currentRouteKey === 'drill/check') {
+      // session question data may have changed; just re-render current route
+    }
+    renderRoute();
+    toast('已重新读取错题本数据');
+  } catch (e) {
+    toast('读取数据失败：' + (e && e.message || e));
+  }
+};
+
+ctx.reloadAll = function () {
+  ctx.progress = loadProgress();
+  ctx.history = loadHistory();
+  ctx.settings = loadSettings();
+  ctx.ui = loadUI();
+  applyTheme(ctx.settings.theme, ctx.settings.reduceMotion);
+  updateThemeButton();
+  rebuild();
+  renderRoute();
+};
+
+ctx.importStudio = function (obj) {
+  studioImport(obj);
+  ctx.reloadAll();
+};
+
+ctx.clearHistory = function () {
+  saveHistory([]);
+  try { localStorage.removeItem('cuoti:studio:result:v1'); } catch (e) { /* ignore */ }
+  ctx.history = [];
+  rebuild();
+};
+
+ctx.resetProgress = function () {
+  resetStudioProgress();
+  ctx.progress = loadProgress();
+  ctx.history = [];
+  ctx.session = null;
+  state.resultFilter = 'all';
+  rebuild();
+};
+
+// ---------- global listeners ----------
+function globalHandlers() {
+  document.addEventListener('click', (e) => {
+    const go = e.target.closest && e.target.closest('[data-go]');
+    if (go) {
+      e.preventDefault();
+      const to = go.getAttribute('data-go');
+      if (to) window.location.hash = '#/' + to;
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const lb = document.querySelector('.st-lightbox');
+    if (lb) { const b = lb.querySelector('.lb-close'); if (b) b.click(); return; }
+    if (document.querySelector('.st-modal-layer')) { closeModal(); return; }
+    const tool = document.querySelector('.tool-layer');
+    if (tool) tool.remove();
+  });
+  window.addEventListener('hashchange', () => renderRoute());
+  document.addEventListener('visibilitychange', () => {
+    if (!ctx.session) return;
+    if (document.hidden) {
+      if (isSessionRoute(currentRouteKey)) pauseSession(ctx.session);
+    } else if (isSessionRoute(currentRouteKey) && !ctx.session.runningSince) {
+      resumeSession(ctx.session);
+    }
+  });
+  window.addEventListener('pagehide', () => {
+    if (ctx.session && isSessionRoute(currentRouteKey)) pauseSession(ctx.session);
+  });
+}
+
+// ---------- boot ----------
+async function init() {
+  const app = document.getElementById('app');
+  app.innerHTML = '<div class="studio-boot"><div class="boot-mark">C</div><b>正在打开 Cuoti Studio…</b><span>读取本机错题与学习记录</span></div>';
+  try {
+    ctx.data = await loadCuotiData();
+    ctx.progress = loadProgress();
+    ctx.settings = loadSettings();
+    ctx.ui = loadUI();
+    ctx.history = loadHistory();
+    ctx.lastResult = loadLastResult();
+    applyTheme(ctx.settings.theme, ctx.settings.reduceMotion);
+    rebuild();
+    mountShell();
+    globalHandlers();
+    booted = true;
+    renderRoute();
+  } catch (err) {
+    console.error('[studio] boot failed', err);
+    app.innerHTML = '<div class="studio-boot"><div class="boot-mark">!</div><b>Studio 启动失败</b><span>' + String(err && err.message || err) + '</span>' +
+      '<div class="row" style="margin-top:12px"><button class="btn primary" onclick="location.reload()">重新加载</button>' +
+      '<a class="btn" href="/cuoti/home/">打开旧版错题本</a></div></div>';
+  }
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();

@@ -4,7 +4,7 @@
    每次发布改 BUILD；activate 时清掉旧缓存。 */
 'use strict';
 
-var BUILD = '2026121909.9.9.1.9.4';
+var BUILD = '2026122310.1.0.0.0.1';
 var CACHE = 'cuoti-' + BUILD;
 var SHELL = [
   './',
@@ -27,6 +27,28 @@ var SHELL = [
   './assets/pagesize.js?v=' + BUILD,
   './assets/pdf.min.js?v=' + BUILD,
   './assets/pdf.worker.min.js?v=' + BUILD,
+  './studio/',
+  './studio/index.html',
+  './assets/studio/css/base.css?v=' + BUILD,
+  './assets/studio/css/views.css?v=' + BUILD,
+  './assets/studio/css/session.css?v=' + BUILD,
+  './assets/studio/js/app.js?v=' + BUILD,
+  './assets/studio/js/store.js',
+  './assets/studio/js/boards.js',
+  './assets/studio/js/session.js',
+  './assets/studio/js/icons.js',
+  './assets/studio/js/ui.js',
+  './assets/studio/js/boardcard.js',
+  './assets/studio/js/views/home.js',
+  './assets/studio/js/views/drill.js',
+  './assets/studio/js/views/special.js',
+  './assets/studio/js/views/analytics.js',
+  './assets/studio/js/views/plan.js',
+  './assets/studio/js/views/library.js',
+  './assets/studio/js/views/settings.js',
+  './assets/studio/js/views/question.js',
+  './assets/studio/js/views/review.js',
+  './assets/studio/js/views/cardmodal.js',
   './icon-192.png',
   './icon-512.png',
   './icon-maskable.png',
