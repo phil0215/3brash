@@ -119,7 +119,7 @@ export function renderPlan(root, ctx) {
             '<div class="row between"><span class="small">今日题量目标 <b>' + todayTotal + ' / ' + goal + '</b></span>' +
               '<div class="row"><span class="small muted">每日目标</span>' +
                 '<select class="input sm-input" data-daily-goal aria-label="每日目标">' +
-                  [5, 10, 15, 20, 30, 40].map((n) => '<option value="' + n + '"' + (goal === n ? ' selected' : '') + '>' + n + ' 题</option>').join('') +
+                  [5, 10, 15, 20, 30, 40, 60].map((n) => '<option value="' + n + '"' + (goal === n ? ' selected' : '') + '>' + n + ' 题</option>').join('') +
                 '</select></div></div>' +
             '<div class="bar accent"><i style="width:' + goalPct + '%"></i></div>' +
           '</div>' +

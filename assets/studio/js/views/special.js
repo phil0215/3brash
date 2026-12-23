@@ -48,7 +48,7 @@ export function renderSpecial(root, ctx) {
     '<section class="page special-view">' +
       '<div class="page-head">' +
         '<div><div class="eyebrow">SPECIAL DRILLS</div><h1>专项训练</h1>' +
-          '<p class="lede">像 SAT-Math 的专项训练一样，把错题按错因、学科模块、考点、题源和掌握度拆成专项题组；选一个专项集中突破。</p></div>' +
+          '<p class="lede">把错题按错因、学科模块、考点、题源和掌握度拆成专项题组；选一个专项集中突破。</p></div>' +
         '<div class="page-actions">' +
           '<button class="btn" type="button" data-go="drill">' + icon('drill', 'sm') + '<span>训练中心</span></button>' +
           '<button class="btn primary" type="button" data-start-board="due"' + (boardDefs.byId.get('due').count ? '' : ' disabled') + '>' + icon('play', 'sm') + '<span>今日待重做 ' + boardDefs.byId.get('due').count + '</span></button>' +

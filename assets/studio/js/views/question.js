@@ -91,8 +91,8 @@ export function renderQuestion(root, ctx) {
               : '<div class="q-noimg">' +
                   '<span class="q-noimg-ic">' + icon('note', 'lg') + '</span>' +
                   '<b>本题没有上传题目图片</b>' +
-                  '<p>请根据考点「' + escapeHtml(card.point || card.title) + '」回忆题目并作答；如果需要看原题，可以' +
-                    '<a href="' + oldHref + '" target="_blank" rel="noopener">打开原题本查看图片</a>。</p>' +
+                  '<p>请根据考点「' + escapeHtml(card.point || card.title) + '」回忆题目并作答；需要补充原题图片，可以去' +
+                    '<a href="' + oldHref + '" target="_blank" rel="noopener">旧版补图</a>。</p>' +
                 '</div>') +
           '</div>' +
 

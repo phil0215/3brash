@@ -31,7 +31,7 @@ export function renderCheck(root, ctx) {
           '<div class="cs-stat amber"><span>未作答</span><b>' + stats.unanswered + '</b></div>' +
           '<div class="cs-stat pink"><span>已标记</span><b>' + stats.marked + '</b></div>' +
           '<div class="cs-stat blue"><span>待自评</span><b>' + stats.pending + '</b></div>' +
-          '<div class="cs-stat green"><span>自动判对</span><b>' + stats.correct + '</b></div>' +
+          '<div class="cs-stat green"><span>做对</span><b>' + stats.correct + '</b></div>' +
           '<div class="cs-stat red"><span>记错</span><b>' + stats.wrong + '</b></div>' +
         '</div>' +
         '<div class="cs-legends">' +
@@ -149,7 +149,7 @@ export function renderResult(root, ctx) {
               ? '<button class="btn primary" type="button" data-result-again>' + icon('refresh', 'sm') + '<span>再练一场</span></button>'
               : '<button class="btn primary" type="button" data-go="drill">' + icon('refresh', 'sm') + '<span>再去练一组</span></button>') +
             (retryIds.length
-              ? '<button class="btn accent" type="button" data-result-wrong>' + icon('alert', 'sm') + '<span>只练本场错题 ' + retryIds.length + '</span></button>'
+              ? '<button class="btn accent" type="button" data-result-wrong>' + icon('alert', 'sm') + '<span>只练本场未做对 ' + retryIds.length + '</span></button>'
               : '') +
             '<button class="btn" type="button" data-go="plan">' + icon('calendar', 'sm') + '<span>查看复习计划</span></button>' +
           '</div>' +
@@ -164,7 +164,7 @@ export function renderResult(root, ctx) {
 
       '<div class="result-tabs">' +
         '<button type="button" class="' + (filter === 'all' ? 'active' : '') + '" data-result-filter="all">全部题目 <b>' + all.length + '</b></button>' +
-        '<button type="button" class="' + (filter === 'wrong' ? 'active' : '') + '" data-result-filter="wrong">只看错题 <b>' + wrongItems.length + '</b></button>' +
+        '<button type="button" class="' + (filter === 'wrong' ? 'active' : '') + '" data-result-filter="wrong">只看未做对 <b>' + wrongItems.length + '</b></button>' +
       '</div>' +
 
       '<div class="result-list">' +
@@ -255,7 +255,7 @@ export function showSessionModal(ctx, sessionId) {
     title: '练习详情',
     wide: true,
     body,
-    foot: (wrongIds.length ? '<button class="btn accent" type="button" data-sm-retry>' + icon('refresh', 'sm') + '<span>重练本场错题 ' + wrongIds.length + '</span></button>' : '') +
+    foot: (wrongIds.length ? '<button class="btn accent" type="button" data-sm-retry>' + icon('refresh', 'sm') + '<span>只练本场未做对 ' + wrongIds.length + '</span></button>' : '') +
       '<button class="btn primary" type="button" data-modal-close>关闭</button>',
     onMount(modal, close) {
       modal.querySelectorAll('[data-sm-open]').forEach((b) => b.addEventListener('click', () => {

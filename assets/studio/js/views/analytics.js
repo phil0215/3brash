@@ -231,10 +231,10 @@ export function renderAnalytics(root, ctx) {
             '<button class="btn ghost sm" type="button" data-go="plan">查看复习计划 ' + icon('chevronRight', 'sm') + '</button></div>' +
           '<div class="panel-body">' +
             (rh.length
-              ? '<div class="table-scroll"><table class="history-table"><thead><tr><th>时间</th><th>练习</th><th>题量</th><th>正确</th><th>又错</th><th>未答</th><th>正确率</th><th>用时</th><th></th></tr></thead><tbody>' +
+              ? '<div class="table-scroll"><table class="history-table"><thead><tr><th>时间</th><th>练习</th><th>题量</th><th>正确</th><th>又错</th><th>待自评</th><th>未答</th><th>正确率</th><th>用时</th><th></th></tr></thead><tbody>' +
                   rh.map((r) => '<tr><td class="mono small">' + fmtDateTime(r.finishedAt) + '</td>' +
                     '<td><b>' + escapeHtml(r.boardTitle || '练习') + '</b>' + (r.boardSub ? '<div class="small muted">' + escapeHtml(r.boardSub) + '</div>' : '') + '</td>' +
-                    '<td>' + (r.total || 0) + '</td><td class="num-green">' + (r.correct || 0) + '</td><td class="num-red">' + (r.wrong || 0) + '</td><td>' + (r.blank || 0) + '</td>' +
+                    '<td>' + (r.total || 0) + '</td><td class="num-green">' + (r.correct || 0) + '</td><td class="num-red">' + (r.wrong || 0) + '</td><td>' + (r.pending || 0) + '</td><td>' + (r.blank || 0) + '</td>' +
                     '<td><span class="chip ' + (r.accuracy >= 80 ? 'green' : r.accuracy >= 50 ? 'amber' : 'red') + '">' + (r.accuracy || 0) + '%</span></td>' +
                     '<td class="small muted">' + fmtDuration(r.durationMs || 0) + '</td>' +
                     '<td><button class="btn ghost sm" type="button" data-view-session="' + escapeHtml(r.id) + '">详情</button></td></tr>').join('') +

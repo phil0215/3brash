@@ -59,7 +59,13 @@ export function buildBoards(data, progress, now) {
   const cards = orderedCards(data.cards || []);
   const t = now || Date.now();
   const byStatus = (st) => cards.filter((c) => cardStatus(getCardProgress(progress, c.id), t) === st);
-  const dueCards = cards.filter((c) => isDue(getCardProgress(progress, c.id), t));
+  const dueRank = { new: 0, wrong: 1, due: 2 };
+  const dueCards = cards.filter((c) => isDue(getCardProgress(progress, c.id), t)).sort((a, b) => {
+    const ra = dueRank[cardStatus(getCardProgress(progress, a.id), t)];
+    const rb = dueRank[cardStatus(getCardProgress(progress, b.id), t)];
+    if (ra !== rb) return (ra == null ? 3 : ra) - (rb == null ? 3 : rb);
+    return (a.updatedAt || 0) - (b.updatedAt || 0);
+  });
 
   const featured = [
     board({ id: 'all', title: '全部题目', sub: '所有已收录错题', desc: '从全部错题中抽题练习，覆盖数学与阅读。', icon: 'layers', tone: 'ink', kind: 'featured', cards }),
@@ -162,7 +168,7 @@ export function buildBoards(data, progress, now) {
   // 掌握度专项
   const masteryBoards = [
     board({ id: 'mastery:due', title: '今日待复习', sub: '掌握度专项', desc: '新题、又错了、到期复习的合集。', icon: 'clock', tone: 'amber', kind: 'special', cards: dueCards }),
-    board({ id: 'mastery:wrong', title: '反复出错', sub: '掌握度专项', desc: '至少错两次或最近一次做错的题。', icon: 'alert', tone: 'red', kind: 'special', cards: cards.filter((c) => { const p = progress.cards[c.id]; return p && (p.wrong || 0) >= 2; }) }),
+    board({ id: 'mastery:wrong', title: '反复出错', sub: '掌握度专项', desc: '至少错两次的题。', icon: 'alert', tone: 'red', kind: 'special', cards: cards.filter((c) => { const p = progress.cards[c.id]; return p && (p.wrong || 0) >= 2; }) }),
     board({ id: 'mastery:new', title: '从未练习', sub: '掌握度专项', desc: '还没有开始重做的错题。', icon: 'spark', tone: 'blue', kind: 'special', cards: byStatus('new') }),
     board({ id: 'mastery:mastered', title: '已掌握', sub: '掌握度专项', desc: '复习间隔内在手的题目。', icon: 'check', tone: 'green', kind: 'special', cards: byStatus('mastered') })
   ].filter((b) => b.count > 0);
