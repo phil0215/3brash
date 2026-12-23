@@ -175,7 +175,7 @@ export function renderPlan(root, ctx) {
         '</section>' +
 
         '<section class="panel plan-heat span2">' +
-          '<div class="panel-head"><div><h2>学习热力图</h2><span class="hint">最近 17 周 · 每天完成题量相对于每日目标</span></div>' +
+          '<div class="panel-head"><div><h2>学习热力图</h2><span class="hint">最近 17 周 · 完成量相对每日目标</span></div>' +
             '<div class="hm-legend"><span>少</span><i class="lv0"></i><i class="lv1"></i><i class="lv2"></i><i class="lv3"></i><i class="lv4"></i><span>多</span></div></div>' +
           '<div class="panel-body">' +
             '<div class="heatmap-wrap">' +

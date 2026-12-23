@@ -114,6 +114,10 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
   background: var(--surface);
   border-right: 1px solid var(--line);
   z-index: 30;
+  /* 矮窗口（13 寸笔记本扣掉浏览器栏、分屏半高）时侧栏内容超出 100dvh 也要能滚到底，不能把「学习设置 / 深色模式」切掉 */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
 .st-brand {
   display: flex;
@@ -583,4 +587,14 @@ body.notebook-open { overflow: hidden; }
 }
 @media (pointer: coarse) {
   .nb-tab { min-height: 38px; height: auto; }
+}
+
+/* 桌面宽度的矮窗口（13 寸笔记本扣掉浏览器栏 / 上下分屏，高度 ≤640px）：
+   把侧栏间距收一点，常驻的导航 + 底部「深色模式」仍能整屏放下，不出现滚动条；
+   再矮（<527px）则由 .st-side 的 overflow-y:auto 兜底滚动，任何一项都够得着 */
+@media (min-width: 861px) and (max-height: 640px) {
+  .st-side { gap: 8px; padding-top: 12px; padding-bottom: 12px; }
+  .st-nav-item { padding-top: 7px; padding-bottom: 7px; }
+  .st-nav-label { padding-top: 8px; padding-bottom: 3px; }
+  .st-side-foot { gap: 4px; padding-top: 8px; }
 }

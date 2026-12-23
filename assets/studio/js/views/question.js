@@ -340,6 +340,8 @@ export function renderQuestion(root, ctx) {
   // ---- keyboard ----
   const keyHandler = (e) => {
     if (e.defaultPrevented || e.isComposing || e.keyCode === 229) return;
+    // 带 Ctrl / ⌘ / Alt 的组合键交还给浏览器和系统：Ctrl+C 复制、Ctrl+S 保存、Ctrl+← 后退不能被答题页单键快捷键吞掉
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (document.querySelector('.tool-layer') || document.querySelector('.st-modal-layer') || document.querySelector('.st-lightbox')) return;
     const tag = (document.activeElement && document.activeElement.tagName) || '';
     const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
@@ -837,6 +839,8 @@ function openCalculator() {
       // keyboard support while calc open
       const onKey = (e) => {
         if (!document.body.contains(modal)) { document.removeEventListener('keydown', onKey); return; }
+        // Ctrl/⌘/Alt 组合键不当作计算器输入：Ctrl+C 应该是复制，而不是把算式清空
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
         const k = e.key;
         if (/^[0-9.()+\-*/^%]$/.test(k)) { e.preventDefault(); press(k === '*' ? '×' : k === '/' ? '÷' : k === '-' ? '−' : k); }
         else if (k === 'Enter') { e.preventDefault(); press('='); }

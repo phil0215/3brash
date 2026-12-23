@@ -661,4 +661,19 @@ select.input.sort-input, select.input.lib-status, select.input.lib-sort, select.
   .hero-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-width: 420px; }
   .hero-actions > * { justify-content: center; min-width: 0; }
   .hero-actions .btn span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* 空错题本时只有 3 个按钮（录入第一道错题 / 训练中心 / 专项突破）：第三个占满第二行，不留半个空格子 */
+  .hero-actions > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+/* 861–1240（平板横屏 / 小笔记本）：复习计划是两列，「复习规则」只占其中一列（约 300–530px）时，
+   四条规则若仍排 4 列会被压成每列 56–77px 的竖排文字；这里改 2×2，和 834 竖屏的观感一致。
+   1240 以上复习规则整行横跨、宽度充足，保持 4 列不动 */
+@media (min-width: 861px) and (max-width: 1240px) {
+  .rules-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* 481–1240（错题本卡片两列排布）：训练中心「进入错题本」虚线块是 .unit-grid 的最后一个子项，
+   当它前面的卡片是偶数张时会单独落在新一行行首、右列空着；让它占满整行，不再留半行空洞 */
+@media (min-width: 481px) and (max-width: 1240px) {
+  .unit-grid .unit-add:nth-child(odd) { grid-column: 1 / -1; }
 }
