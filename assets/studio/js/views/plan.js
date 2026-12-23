@@ -62,7 +62,7 @@ function heatmap(history, goal, now) {
     }
     cells.push({ ts, key, future: ts > today, today: ts === today, total: c.total, correct: c.correct, lv, sessions: c.sessions });
   }
-  return { cells, weeks, start, end };
+  return { cells, weeks, start, end, today };
 }
 
 export function renderPlan(root, ctx) {
@@ -181,10 +181,10 @@ export function renderPlan(root, ctx) {
             '<div class="heatmap-wrap">' +
               '<div class="hm-days"><span>一</span><span></span><span>三</span><span></span><span>五</span><span></span><span>日</span></div>' +
               '<div class="hm-grid" style="grid-template-rows:repeat(7,14px);grid-template-columns:repeat(' + hm.weeks + ',14px)">' +
-                hm.cells.map((c) => '<span class="hm-cell lv' + c.lv + (c.future ? ' future' : '') + (c.today ? ' today' : '') + '" title="' + c.key + '：' + c.total + ' 题' + (c.total ? '，答对 ' + c.correct + ' 题' : '') + '"></span>').join('') +
+                hm.cells.map((c) => '<span class="hm-cell lv' + c.lv + (c.future ? ' future' : '') + (c.today ? ' today' : '') + '" title="' + c.key + (c.future ? '：还没到这一天，暂无记录' : '：' + c.total + ' 题' + (c.total ? '，答对 ' + c.correct + ' 题' : '')) + '"></span>').join('') +
               '</div>' +
             '</div>' +
-            '<div class="hm-foot"><span class="small muted">从 ' + fmtDate(hm.start) + ' 到 ' + fmtDate(hm.end) + '</span>' +
+            '<div class="hm-foot"><span class="small muted">从 ' + fmtDate(hm.start) + ' 到 ' + (hm.end > hm.today ? '今天' : fmtDate(hm.end)) + '</span>' +
               '<span class="small muted">已连续打卡 <b>' + streak + '</b> 天</span></div>' +
           '</div>' +
         '</section>' +

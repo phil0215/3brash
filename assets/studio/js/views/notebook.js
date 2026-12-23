@@ -63,6 +63,28 @@ export function renderNotebook(root, ctx) {
   });
 
   const NB_VIEWS = ['editor', 'notes', 'home', 'trash', 'causes', 'settings'];
+  // 地址栏跟着错题本的子视图走：停在编辑器时保留深链 id/mode；回到列表、笔记等视图时把 hash 收回干净值。
+  // 否则从深链编辑器点「错题列表」后刷新/前进后退会又跳回编辑页；用 replaceState 同步，不触发 hashchange 重渲染。
+  // 注意：带 ?id= 的深链刚加载时，旧页在读完题目进入编辑器之前会先报一次 home，那一次不能当成「退回列表」把深链抹掉。
+  let lastNbView = '';
+  const syncHashForView = (v) => {
+    const h = location.hash || '';
+    const from = lastNbView;
+    lastNbView = v;
+    if (!/^#\/notebook(\?|$)/.test(h)) return;
+    const hasParams = /[?&](id|mode|view|new)=/.test(h);
+    let want = '';
+    if (v === 'notes') want = '#/notebook?view=notes';
+    else if (v === 'editor') {
+      // 编辑器自身不占子视图参数：去掉 view/new，但保留 ?id=…&mode=… 深链
+      if (/[?&](view|new)=/.test(h)) want = '#/notebook';
+    } else if (v === 'home') {
+      if (from && from !== 'home' && hasParams) want = '#/notebook';
+    } else if (hasParams) want = '#/notebook'; // trash / causes / settings 不占 URL 参数
+    if (want && h !== want) {
+      try { history.replaceState(null, '', want); } catch (e) { /* ignore */ }
+    }
+  };
   const onMessage = (e) => {
     if (e.origin !== location.origin || e.source !== frame.contentWindow) return;
     const d = e.data || {};
@@ -71,6 +93,7 @@ export function renderNotebook(root, ctx) {
     if (viewEl) viewEl.setAttribute('data-nb-view', v);
     if (newLabel) newLabel.textContent = v === 'editor' ? '加一页' : '新建错题';
     setTab(v === 'editor' ? 'home' : v);
+    syncHashForView(v);
   };
   window.addEventListener('message', onMessage);
   ctx.setCleanup(() => window.removeEventListener('message', onMessage));

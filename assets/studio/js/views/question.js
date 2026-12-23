@@ -476,6 +476,40 @@ function closeToolLayers() {
   });
 }
 
+// 浮层焦点收口（与通用弹窗 / 灯箱同一套规则）：打开时焦点移进浮层，Tab / Shift+Tab 在浮层内循环，
+// 不让键盘焦点跑到遮罩后的答题页；浮层移除后焦点回到原触发按钮。
+function modalizeLayer(layer, preferSel) {
+  const prev = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
+  const SEL = 'button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+  const items = () => Array.from(layer.querySelectorAll(SEL)).filter((el) => !el.disabled && el.getClientRects().length > 0);
+  const onKey = (e) => {
+    if (!document.body.contains(layer)) { document.removeEventListener('keydown', onKey, true); return; }
+    if (e.key !== 'Tab') return;
+    const list = items();
+    if (!list.length) { e.preventDefault(); return; }
+    const first = list[0], last = list[list.length - 1];
+    const active = document.activeElement;
+    if (!layer.contains(active)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+    else if (e.shiftKey && active === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && active === last) { e.preventDefault(); first.focus(); }
+  };
+  document.addEventListener('keydown', onKey, true);
+  let released = false;
+  const release = () => {
+    if (released) return;
+    released = true;
+    document.removeEventListener('keydown', onKey, true);
+    if (prev && document.contains(prev) && typeof prev.focus === 'function') {
+      try { prev.focus({ preventScroll: true }); } catch (e) { /* 旧环境忽略焦点还原参数 */ }
+    }
+  };
+  const target = (preferSel && layer.querySelector(preferSel)) || items()[0];
+  if (target && typeof target.focus === 'function') {
+    try { target.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+  }
+  return release;
+}
+
 // ---------- Question nav overlay ----------
 function openQuestionNav(ctx, rerender) {
   closeToolLayers();
@@ -503,13 +537,15 @@ function openQuestionNav(ctx, rerender) {
         '<button class="btn primary" type="button" data-nav-check>' + icon('grid', 'sm') + '<span>检查作答并交卷</span></button></div>' +
     '</div>';
   document.body.appendChild(layer);
-  layer.querySelectorAll('[data-close-layer]').forEach((b) => b.addEventListener('click', () => layer.remove()));
+  const releaseNav = modalizeLayer(layer, '.np-btn.cur');
+  const closeNav = () => { layer.remove(); releaseNav(); };
+  layer.querySelectorAll('[data-close-layer]').forEach((b) => b.addEventListener('click', closeNav));
   layer.querySelectorAll('[data-nav-index]').forEach((b) => b.addEventListener('click', () => {
     goToQuestion(ctx.session, Number(b.getAttribute('data-nav-index')));
-    layer.remove();
+    closeNav();
     rerender(true);
   }));
-  layer.querySelector('[data-nav-check]').addEventListener('click', () => { layer.remove(); window.location.hash = '#/drill/check'; });
+  layer.querySelector('[data-nav-check]').addEventListener('click', () => { closeNav(); window.location.hash = '#/drill/check'; });
 }
 
 // ---------- Scratchpad ----------
@@ -538,6 +574,7 @@ function openScratch(ctx, card, q) {
       '<div class="tp-foot small muted">草稿只保存在本次练习的当前题目中，可随时清空重画；支持鼠标、触控笔和手指。</div>' +
     '</aside>';
   document.body.appendChild(layer);
+  const releaseScratch = modalizeLayer(layer);
   const canvas = layer.querySelector('#scratchCanvas');
   const c2d = canvas.getContext('2d');
   c2d.fillStyle = '#fffdf8';
@@ -576,6 +613,7 @@ function openScratch(ctx, card, q) {
       }
     } catch (e) { /* ignore */ }
     layer.remove();
+    releaseScratch();
   };
   layer.querySelectorAll('[data-close-scratch]').forEach((b) => b.addEventListener('click', close));
   layer.querySelectorAll('[data-scratch-color]').forEach((b) => b.addEventListener('click', () => {
