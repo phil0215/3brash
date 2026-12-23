@@ -7,8 +7,7 @@ export const KEYS = {
   progress: 'cuoti:studio:progress:v1',
   history: 'cuoti:studio:history:v1',
   session: 'cuoti:studio:session:v1',
-  settings: 'cuoti:studio:settings:v1',
-  ui: 'cuoti:studio:ui:v1'
+  settings: 'cuoti:studio:settings:v1'
 };
 
 export const INTERVALS = [1, 3, 7, 14, 30, 60, 120];
@@ -589,21 +588,6 @@ export function loadSettings() {
 export function saveSettings(s) {
   return saveJSON(KEYS.settings, sanitizeSettings(s));
 }
-export function loadUI() {
-  const raw = loadJSON(KEYS.ui, {});
-  const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
-  return {
-    theme: (src.theme === 'dark' || src.theme === 'system') ? src.theme : 'light',
-    sidebarCollapsed: src.sidebarCollapsed === true
-  };
-}
-export function saveUI(u) {
-  const src = u && typeof u === 'object' && !Array.isArray(u) ? u : {};
-  return saveJSON(KEYS.ui, {
-    theme: (src.theme === 'dark' || src.theme === 'system') ? src.theme : 'light',
-    sidebarCollapsed: src.sidebarCollapsed === true
-  });
-}
 export function loadActiveSession() {
   const s = loadJSON(KEYS.session, null);
   if (!s || !Array.isArray(s.questionIds) || !s.questionIds.length) return null;
@@ -725,8 +709,7 @@ export function studioExport() {
     app: 'cuoti-studio', version: 1, exportedAt: Date.now(),
     progress: loadProgress(),
     history: loadHistory(),
-    settings: loadSettings(),
-    ui: loadUI()
+    settings: loadSettings()
   };
 }
 
@@ -761,13 +744,13 @@ function backupParts(obj) {
   if (own('progress') && !isValidBackupProgress(obj.progress)) return null;
   if (own('history') && !isValidBackupHistory(obj.history)) return null;
   if (own('settings') && !isPlainObj(obj.settings)) return null;
+  // 旧版备份里可能带 ui 段（已废弃的侧栏折叠/旧主题镜像），只要不是对象就仍判非法；合法时导入阶段直接忽略
   if (own('ui') && !isPlainObj(obj.ui)) return null;
   const hasProgress = own('progress');
   const hasHistory = own('history');
   const hasSettings = own('settings') && SETTINGS_KEYS.some((k) => Object.prototype.hasOwnProperty.call(obj.settings, k));
-  const hasUI = own('ui') && (Object.prototype.hasOwnProperty.call(obj.ui, 'theme') || Object.prototype.hasOwnProperty.call(obj.ui, 'sidebarCollapsed'));
-  if (!hasProgress && !hasHistory && !hasSettings && !hasUI) return null;
-  return { progress: hasProgress, history: hasHistory, settings: hasSettings, ui: hasUI };
+  if (!hasProgress && !hasHistory && !hasSettings) return null;
+  return { progress: hasProgress, history: hasHistory, settings: hasSettings };
 }
 
 export function isStudioBackup(obj) {
@@ -786,7 +769,6 @@ export function studioImport(obj) {
     try { localStorage.removeItem('cuoti:studio:result:v1'); } catch (e) { /* ignore */ }
   }
   if (parts.settings) saveSettings(obj.settings);
-  if (parts.ui) saveUI(obj.ui);
   return true;
 }
 

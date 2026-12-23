@@ -1,6 +1,6 @@
 // Cuoti Studio · app bootstrap & router
 import {
-  loadCuotiData, loadProgress, loadSettings, saveSettings, loadUI,
+  loadCuotiData, loadProgress, loadSettings, saveSettings,
   loadHistory, saveHistory, clearActiveSession, loadActiveSession, saveActiveSession,
   studioImport, resetStudioProgress, sanitizeSettings
 } from './store.js';
@@ -44,7 +44,7 @@ let activeLightboxClose = null;
 
 const ctx = {
   state, version: BUILD,
-  data: null, progress: null, settings: null, ui: null, history: [], cardMap: new Map(),
+  data: null, progress: null, settings: null, history: [], cardMap: new Map(),
   boardDefs: { featured: [], units: [], specialGroups: [], all: [], byId: new Map() },
   session: null, lastResult: null,
   params: {},
@@ -187,9 +187,6 @@ function renderRoute(opts) {
     }
     // 只有真正进入答题页才恢复计时；检查作答页保持暂停
     if (safeRoute === 'drill/session' && !ctx.session.runningSince) resumeSession(ctx.session);
-  }
-  if (safeRoute === 'drill/session') {
-    // no special route timer here; question view manages display & activeSince
   }
 
   const navKey = activeNavFor(safeRoute);
@@ -412,11 +409,16 @@ ctx.openLightbox = function (images, start) {
   if (activeLightboxClose) activeLightboxClose();
   const list = (images || []).filter(Boolean);
   if (!list.length) return;
+  const prevFocus = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
   let idx = Math.max(0, Math.min(list.length - 1, Number(start) || 0));
   const layer = document.createElement('div');
   layer.className = 'st-lightbox';
+  // 灯箱是模态预览：补上 dialog 语义，打开后焦点进灯箱、Tab 锁在灯箱按钮内、关闭后回到原触发元素
+  layer.setAttribute('role', 'dialog');
+  layer.setAttribute('aria-modal', 'true');
+  layer.setAttribute('aria-label', '图片预览，共 ' + list.length + ' 张');
   layer.innerHTML = '<button type="button" class="btn ghost lb-close" aria-label="关闭">' + icon('close') + '</button>' +
-    (list.length > 1 ? '<button type="button" class="lb-nav prev" aria-label="上一张">' + icon('chevronLeft') + '</button><button type="button" class="lb-nav next" aria-label="下一张">' + icon('chevronRight') + '</button><div class="lb-count"></div>' : '') +
+    (list.length > 1 ? '<button type="button" class="lb-nav prev" aria-label="上一张">' + icon('chevronLeft') + '</button><button type="button" class="lb-nav next" aria-label="下一张">' + icon('chevronRight') + '</button><div class="lb-count" aria-live="polite"></div>' : '') +
     '<img alt="图片预览">';
   document.body.appendChild(layer);
   const img = layer.querySelector('img');
@@ -427,9 +429,13 @@ ctx.openLightbox = function (images, start) {
     layer.remove();
     if (keyHandler) document.removeEventListener('keydown', keyHandler);
     if (activeLightboxClose === close) activeLightboxClose = null;
+    if (prevFocus && document.contains(prevFocus) && typeof prevFocus.focus === 'function') {
+      try { prevFocus.focus({ preventScroll: true }); } catch (e) { /* 旧环境忽略焦点还原参数 */ }
+    }
   };
   activeLightboxClose = close;
-  layer.querySelector('.lb-close').addEventListener('click', close);
+  const closeBtn = layer.querySelector('.lb-close');
+  closeBtn.addEventListener('click', close);
   layer.addEventListener('click', (e) => { if (e.target === layer) close(); });
   const prev = layer.querySelector('.lb-nav.prev');
   const next = layer.querySelector('.lb-nav.next');
@@ -437,12 +443,24 @@ ctx.openLightbox = function (images, start) {
   if (next) next.addEventListener('click', () => { idx = (idx + 1) % list.length; render(); });
   keyHandler = (e) => {
     if (!document.body.contains(layer)) { document.removeEventListener('keydown', keyHandler); return; }
-    if (e.key === 'Escape') close();
-    else if (e.key === 'ArrowLeft' && list.length > 1) { idx = (idx - 1 + list.length) % list.length; render(); }
+    if (e.key === 'Escape') { close(); return; }
+    if (e.key === 'Tab') {
+      const btns = Array.from(layer.querySelectorAll('button')).filter((b) => !b.disabled);
+      if (!btns.length) { e.preventDefault(); return; }
+      const first = btns[0], last = btns[btns.length - 1];
+      const active = document.activeElement;
+      if (!layer.contains(active)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+      else if (e.shiftKey && active === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && active === last) { e.preventDefault(); first.focus(); }
+      return;
+    }
+    if (e.key === 'ArrowLeft' && list.length > 1) { idx = (idx - 1 + list.length) % list.length; render(); }
     else if (e.key === 'ArrowRight' && list.length > 1) { idx = (idx + 1) % list.length; render(); }
   };
   document.addEventListener('keydown', keyHandler);
   render();
+  // 打开即聚焦关闭按钮：键盘用户下一步就能 Tab 到上一张/下一张，或 Esc 直接退出
+  try { closeBtn.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
 };
 
 ctx.reloadData = async function () {
@@ -470,7 +488,6 @@ ctx.reloadAll = function () {
   ctx.progress = loadProgress();
   ctx.history = loadHistory();
   ctx.settings = loadSettings();
-  ctx.ui = loadUI();
   ctx.lastResult = loadLastResult();
   applyTheme(ctx.settings.theme, ctx.settings.reduceMotion);
   updateThemeButton();
@@ -603,10 +620,11 @@ async function init() {
   const app = document.getElementById('app');
   app.innerHTML = '<div class="studio-boot"><div class="boot-mark">C</div><b>正在打开 Cuoti Studio…</b><span>读取本机错题与学习记录</span></div>';
   try {
+    // 旧版遗留的 cuoti:studio:ui:v1（侧栏折叠/旧主题镜像）已无任何读取方，启动时顺手清掉，别占本机存储
+    try { localStorage.removeItem('cuoti:studio:ui:v1'); } catch (e) { /* 隐私模式下忽略 */ }
     ctx.data = await loadCuotiData();
     ctx.progress = loadProgress();
     ctx.settings = loadSettings();
-    ctx.ui = loadUI();
     ctx.history = loadHistory();
     ctx.lastResult = loadLastResult();
     applyTheme(ctx.settings.theme, ctx.settings.reduceMotion);

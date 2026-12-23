@@ -653,3 +653,12 @@ select.input.sort-input, select.input.lib-status, select.input.lib-sort, select.
   .analytics-grid .an-weak { grid-column: 1 / -1; grid-row: auto; }
   .analytics-grid .an-activity, .analytics-grid .an-subject, .analytics-grid .an-history { grid-column: 1 / -1; }
 }
+
+/* 首页主操作按钮：在 13 寸笔记本 / 平板主列和中窄屏里固定 2×2，
+   不再出现「三个一行、专项突破孤零零掉到第二行」的断点破版 */
+@media (min-width: 441px) and (max-width: 600px),
+       (min-width: 621px) and (max-width: 1110px) {
+  .hero-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-width: 420px; }
+  .hero-actions > * { justify-content: center; min-width: 0; }
+  .hero-actions .btn span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}

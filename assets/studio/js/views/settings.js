@@ -3,7 +3,7 @@ import {
   escapeHtml, studioExport, isStudioBackup
 } from '../store.js';
 import { icon } from '../icons.js';
-import { confirmDialog, downloadText, toast, applyTheme } from '../ui.js';
+import { confirmDialog, downloadText, toast } from '../ui.js';
 
 function toggleRow(key, title, desc, on) {
   return '<div class="set-row"><div class="set-main"><b>' + title + '</b><small>' + desc + '</small></div>' +
@@ -15,7 +15,7 @@ export function renderSettings(root, ctx) {
   const active = ctx.peekSession();
   const progCards = Object.keys(progress.cards || {}).length;
   const bytesOf = (key) => { try { return (localStorage.getItem(key) || '').length; } catch (e) { return 0; } };
-  const lsUsage = ['cuoti:studio:progress:v1', 'cuoti:studio:history:v1', 'cuoti:studio:settings:v1', 'cuoti:studio:session:v1', 'cuoti:studio:ui:v1', 'cuoti:studio:result:v1'].reduce((a, k) => a + bytesOf(k), 0);
+  const lsUsage = ['cuoti:studio:progress:v1', 'cuoti:studio:history:v1', 'cuoti:studio:settings:v1', 'cuoti:studio:session:v1', 'cuoti:studio:result:v1'].reduce((a, k) => a + bytesOf(k), 0);
   const version = ctx.version || '—';
 
   root.innerHTML =
@@ -113,8 +113,7 @@ export function renderSettings(root, ctx) {
 
   const rerender = () => renderSettings(root, ctx);
   root.querySelectorAll('[data-theme-set]').forEach((b) => b.addEventListener('click', () => {
-    ctx.applySettings({ theme: b.getAttribute('data-theme-set') });
-    applyTheme(ctx.settings.theme, ctx.settings.reduceMotion);
+    ctx.applySettings({ theme: b.getAttribute('data-theme-set') }); // 内部已同步 applyTheme + 侧栏按钮 + 断点，无须再调一次
     rerender();
   }));
   root.querySelectorAll('[data-font-scale]').forEach((b) => b.addEventListener('click', () => {
@@ -125,8 +124,7 @@ export function renderSettings(root, ctx) {
     const key = b.getAttribute('data-toggle');
     const patch = {};
     patch[key] = !ctx.settings[key];
-    ctx.applySettings(patch);
-    if (key === 'reduceMotion') applyTheme(ctx.settings.theme, ctx.settings.reduceMotion);
+    ctx.applySettings(patch); // applySettings 内部已对 reduceMotion 生效并同步断点
     rerender();
   }));
   root.querySelectorAll('[data-setting-select]').forEach((sel) => sel.addEventListener('change', () => {

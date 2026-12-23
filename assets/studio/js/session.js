@@ -260,13 +260,6 @@ export function goToQuestion(session, index) {
   touchSession(session);
 }
 
-export function setDraftAnswer(session, value) {
-  const q = currentQuestion(session);
-  if (!q || q.submitted) return;
-  q.answer = value;
-  touchSession(session);
-}
-
 export function submitAnswer(session, card, rawAnswer, opts) {
   const q = currentQuestion(session);
   if (!q) return null;
@@ -430,17 +423,4 @@ export function finishSession(session, data, progress, extra) {
     window.dispatchEvent(new CustomEvent('cuoti:studio:data', { detail: { type: 'finish', session: rec } }));
   }
   return { result: rec, updatedCards };
-}
-
-export function buildSessionSummary(session, data) {
-  const cardMap = getCardMap(data);
-  const first = cardMap.get(session.questionIds[0]);
-  return {
-    id: session.id,
-    title: session.boardTitle || '练习',
-    sub: session.boardSub || (first ? first.folderName : ''),
-    count: session.questionIds.length,
-    stats: sessionStats(session),
-    elapsedMs: sessionElapsed(session)
-  };
 }
