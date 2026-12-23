@@ -395,6 +395,21 @@
       var p = defaultParentForNew();
       if (window.__CUOTI_NEW_FOLDER) window.__CUOTI_NEW_FOLDER(p);
     });
+    rail.addEventListener('pointerdown', function (e) {
+      var t = e.target;
+      var more = t && t.closest ? t.closest('[data-more]') : null;
+      if (!more) return;
+      e.preventDefault(); e.stopPropagation();
+      var id = more.getAttribute('data-more') || '';
+      var open = document.querySelector('.fold-menu:not([hidden])');
+      if (open && more.getAttribute('aria-expanded') === 'true') {
+        open.hidden = true;
+        more.setAttribute('aria-expanded', 'false');
+        return;
+      }
+      $$('#embedFolderRail [data-more][aria-expanded="true"]').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
+      if (window.__CUOTI_FOLDER_MENU) window.__CUOTI_FOLDER_MENU(id, more);
+    }, true);
     rail.addEventListener('click', function (e) {
       var t = e.target;
       var more = t && t.closest ? t.closest('[data-more]') : null;
