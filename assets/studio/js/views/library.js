@@ -68,10 +68,10 @@ export function renderLibrary(root, ctx) {
         ? '<section class="lib-docs">' +
             '<div class="section-title"><h2>错题本文档</h2><span class="hint">' + docs.length + ' 个文档 · 点击卡片可筛选该文档</span></div>' +
             '<div class="lib-doc-row">' +
-              '<button class="lib-doc' + (docId === 'all' ? ' active' : '') + '" type="button" data-lib-doc="all">' +
+              '<button class="lib-doc' + (docId === 'all' ? ' active' : '') + '" type="button" aria-pressed="' + (docId === 'all' ? 'true' : 'false') + '" data-lib-doc="all">' +
                 '<span class="ld-ic">' + icon('grid') + '</span><div><b>全部文档</b><small>' + cards.length + ' 道错题</small></div></button>' +
               docs.map((d) => '<div class="lib-doc-wrap' + (docId === d.id ? ' active' : '') + '">' +
-                '<button class="lib-doc" type="button" data-lib-doc="' + escapeHtml(d.id) + '">' +
+                '<button class="lib-doc" type="button" aria-pressed="' + (docId === d.id ? 'true' : 'false') + '" data-lib-doc="' + escapeHtml(d.id) + '">' +
                   '<span class="ld-ic ' + (d.mode === 'read' ? 'blue' : '') + '">' + icon(d.mode === 'read' ? 'read' : 'book') + '</span>' +
                   '<div><b>' + escapeHtml(d.title) + '</b><small>' + d.cardCount + ' 道 · ' + fmtRelative(d.updatedAt) + '</small></div>' +
                 '</button>' +
@@ -84,9 +84,9 @@ export function renderLibrary(root, ctx) {
         '<div class="search-box grow"><span>' + icon('search', 'sm') + '</span>' +
           '<input class="input" type="search" data-lib-search placeholder="搜索标题、考点、错因、解析、复盘…" value="' + escapeHtml(state.libQuery || '') + '"></div>' +
         '<div class="seg" role="group" aria-label="学科筛选">' +
-          '<button type="button" class="' + (mode === 'all' ? 'on' : '') + '" data-lib-mode="all">全部 ' + counts.all + '</button>' +
-          '<button type="button" class="' + (mode === 'math' ? 'on' : '') + '" data-lib-mode="math">数学 ' + counts.math + '</button>' +
-          '<button type="button" class="' + (mode === 'read' ? 'on' : '') + '" data-lib-mode="read">阅读 ' + counts.read + '</button>' +
+          '<button type="button" class="' + (mode === 'all' ? 'on' : '') + '" aria-pressed="' + (mode === 'all' ? 'true' : 'false') + '" data-lib-mode="all">全部 ' + counts.all + '</button>' +
+          '<button type="button" class="' + (mode === 'math' ? 'on' : '') + '" aria-pressed="' + (mode === 'math' ? 'true' : 'false') + '" data-lib-mode="math">数学 ' + counts.math + '</button>' +
+          '<button type="button" class="' + (mode === 'read' ? 'on' : '') + '" aria-pressed="' + (mode === 'read' ? 'true' : 'false') + '" data-lib-mode="read">阅读 ' + counts.read + '</button>' +
         '</div>' +
         '<select class="input lib-status" data-lib-status aria-label="状态筛选">' +
           [['all', '全部状态'], ['new', '未练习'], ['wrong', '又错了'], ['due', '待复习'], ['mastered', '已掌握']].map(([v, l]) => '<option value="' + v + '"' + (status === v ? ' selected' : '') + '>' + l + '</option>').join('') +

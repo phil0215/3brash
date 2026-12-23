@@ -149,7 +149,7 @@ export function renderAnalytics(root, ctx) {
           '<p class="lede">从正确率、题量趋势、错因分布到考点掌握度，看清每一道错题背后的丢分原因。</p></div>' +
         '<div class="page-actions">' +
           '<div class="seg" role="group" aria-label="统计范围">' +
-            [7, 30, 90].map((n) => '<button type="button" class="' + (range === n ? 'on' : '') + '" data-analytics-range="' + n + '">近 ' + n + ' 天</button>').join('') +
+            [7, 30, 90].map((n) => '<button type="button" class="' + (range === n ? 'on' : '') + '" aria-pressed="' + (range === n ? 'true' : 'false') + '" data-analytics-range="' + n + '">近 ' + n + ' 天</button>').join('') +
           '</div>' +
           '<button class="btn sm" type="button" data-export-report>' + icon('download', 'sm') + '<span>导出报告</span></button>' +
         '</div>' +

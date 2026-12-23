@@ -6,8 +6,8 @@ import { icon } from '../icons.js';
 import { confirmDialog, downloadText, toast } from '../ui.js';
 
 function toggleRow(key, title, desc, on) {
-  return '<div class="set-row"><div class="set-main"><b>' + title + '</b><small>' + desc + '</small></div>' +
-    '<button class="switch' + (on ? ' on' : '') + '" type="button" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" data-toggle="' + key + '"><i></i></button></div>';
+  return '<div class="set-row"><div class="set-main"><b id="set-lbl-' + key + '">' + title + '</b><small>' + desc + '</small></div>' +
+    '<button class="switch' + (on ? ' on' : '') + '" type="button" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" aria-labelledby="set-lbl-' + key + '" data-toggle="' + key + '"><i></i></button></div>';
 }
 
 export function renderSettings(root, ctx) {
@@ -31,12 +31,12 @@ export function renderSettings(root, ctx) {
           '<div class="panel-body">' +
             '<div class="set-row"><div class="set-main"><b>界面主题</b><small>浅色纸张 / 深色夜间 / 跟随系统</small></div>' +
               '<div class="seg" role="group" aria-label="主题">' +
-                [['light', '浅色'], ['dark', '深色'], ['system', '跟随系统']].map(([v, l]) => '<button type="button" class="' + (settings.theme === v ? 'on' : '') + '" data-theme-set="' + v + '">' + l + '</button>').join('') +
+                [['light', '浅色'], ['dark', '深色'], ['system', '跟随系统']].map(([v, l]) => '<button type="button" class="' + (settings.theme === v ? 'on' : '') + '" aria-pressed="' + (settings.theme === v ? 'true' : 'false') + '" data-theme-set="' + v + '">' + l + '</button>').join('') +
               '</div></div>' +
             toggleRow('reduceMotion', '减少动态效果', '关闭界面过渡与动画，适合低性能设备或晕动敏感。', settings.reduceMotion) +
             '<div class="set-row"><div class="set-main"><b>题目字号</b><small>答题页题干的显示大小</small></div>' +
               '<div class="seg" role="group" aria-label="题目字号">' +
-                [[0.9, '小'], [1, '标准'], [1.15, '大'], [1.3, '特大']].map(([v, l]) => '<button type="button" class="' + (Number(settings.fontScale) === v ? 'on' : '') + '" data-font-scale="' + v + '">' + l + '</button>').join('') +
+                [[0.9, '小'], [1, '标准'], [1.15, '大'], [1.3, '特大']].map(([v, l]) => '<button type="button" class="' + (Number(settings.fontScale) === v ? 'on' : '') + '" aria-pressed="' + (Number(settings.fontScale) === v ? 'true' : 'false') + '" data-font-scale="' + v + '">' + l + '</button>').join('') +
               '</div></div>' +
           '</div>' +
         '</section>' +
@@ -45,11 +45,11 @@ export function renderSettings(root, ctx) {
           '<div class="panel-head"><div><h2>训练与计划</h2><span class="hint">即时生效，进行中的练习也会同步</span></div></div>' +
           '<div class="panel-body">' +
             '<div class="set-row"><div class="set-main"><b>每日目标题量</b><small>用于工作台环形进度、热力图和复习计划</small></div>' +
-              '<select class="input set-select" data-setting-select="dailyGoal">' +
+              '<select class="input set-select" data-setting-select="dailyGoal" aria-label="每日目标题量">' +
                 [5, 10, 15, 20, 30, 40, 60].map((n) => '<option value="' + n + '"' + (Number(settings.dailyGoal) === n ? ' selected' : '') + '>' + n + ' 题 / 天</option>').join('') +
               '</select></div>' +
             '<div class="set-row"><div class="set-main"><b>单次练习题量</b><small>板块练习默认抽取的数量，可选「全部」</small></div>' +
-              '<select class="input set-select" data-setting-select="sessionSize">' +
+              '<select class="input set-select" data-setting-select="sessionSize" aria-label="单次练习题量">' +
                 [10, 20, 30, 50, 0].map((n) => '<option value="' + n + '"' + (Number(settings.sessionSize) === n ? ' selected' : '') + '>' + (n ? n + ' 题' : '全部') + '</option>').join('') +
               '</select></div>' +
             toggleRow('shuffle', '随机打乱题目顺序', '关闭时按板块原有顺序出题（最近收录在前）。', settings.shuffle) +

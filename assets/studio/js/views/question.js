@@ -605,10 +605,10 @@ function openScratch(ctx, card, q) {
         '<button class="icon-btn" type="button" data-close-scratch aria-label="关闭">' + icon('close') + '</button></div>' +
       '<div class="scratch-tools">' +
         '<div class="scratch-colors">' +
-          ['#2b2722', '#9a5b3c', '#3d6ea5', '#b4513f', '#3f7a5a'].map((c, i) => '<button type="button" class="scr-color' + (i === 0 ? ' on' : '') + '" data-scratch-color="' + c + '" style="background:' + c + '" aria-label="画笔颜色 ' + (i + 1) + '"></button>').join('') +
+          ['#2b2722', '#9a5b3c', '#3d6ea5', '#b4513f', '#3f7a5a'].map((c, i) => '<button type="button" class="scr-color' + (i === 0 ? ' on' : '') + '" aria-pressed="' + (i === 0 ? 'true' : 'false') + '" data-scratch-color="' + c + '" style="background:' + c + '" aria-label="画笔颜色 ' + (i + 1) + '"></button>').join('') +
         '</div>' +
         '<div class="seg scratch-sizes" role="group" aria-label="画笔粗细">' +
-          [[2.2, '细'], [4, '中'], [7, '粗']].map(([s, l], i) => '<button type="button" class="' + (i === 0 ? 'on' : '') + '" data-scratch-size="' + s + '">' + l + '</button>').join('') +
+          [[2.2, '细'], [4, '中'], [7, '粗']].map(([s, l], i) => '<button type="button" class="' + (i === 0 ? 'on' : '') + '" aria-pressed="' + (i === 0 ? 'true' : 'false') + '" data-scratch-size="' + s + '">' + l + '</button>').join('') +
         '</div>' +
         '<span class="spacer"></span>' +
         '<button type="button" class="btn sm" data-scratch-undo>' + icon('refresh', 'sm') + '<span>撤销</span></button>' +
@@ -662,11 +662,11 @@ function openScratch(ctx, card, q) {
   layer.querySelectorAll('[data-close-scratch]').forEach((b) => b.addEventListener('click', close));
   layer.querySelectorAll('[data-scratch-color]').forEach((b) => b.addEventListener('click', () => {
     penColor = b.getAttribute('data-scratch-color');
-    layer.querySelectorAll('.scr-color').forEach((x) => x.classList.toggle('on', x === b));
+    layer.querySelectorAll('.scr-color').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
   }));
   layer.querySelectorAll('[data-scratch-size]').forEach((b) => b.addEventListener('click', () => {
     penSize = Number(b.getAttribute('data-scratch-size'));
-    layer.querySelectorAll('[data-scratch-size]').forEach((x) => x.classList.toggle('on', x === b));
+    layer.querySelectorAll('[data-scratch-size]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
   }));
   layer.querySelector('[data-scratch-undo]').addEventListener('click', () => {
     const prev = undoStack.pop();

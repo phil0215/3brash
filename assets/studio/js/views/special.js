@@ -72,9 +72,9 @@ export function renderSpecial(root, ctx) {
         ? '<div class="special-layout">' +
             '<aside class="special-side panel">' +
               '<div class="ss-title">' + icon('layers', 'sm') + ' 专项目录</div>' +
-              '<button class="ss-item' + (activeGroup === 'all' ? ' active' : '') + '" type="button" data-special-group="all">' +
+              '<button class="ss-item' + (activeGroup === 'all' ? ' active' : '') + '" type="button" aria-pressed="' + (activeGroup === 'all' ? 'true' : 'false') + '" data-special-group="all">' +
                 '<span class="ssi-ic">' + icon(GROUP_ICONS.all) + '</span><span class="ssi-main"><b>全部专项</b><small>' + totalSpecial + ' 个专项</small></span><span class="ssi-n">' + totalTouches + '</span></button>' +
-              groups.map((g) => '<button class="ss-item' + (activeGroup === g.id ? ' active' : '') + '" type="button" data-special-group="' + escapeHtml(g.id) + '">' +
+              groups.map((g) => '<button class="ss-item' + (activeGroup === g.id ? ' active' : '') + '" type="button" aria-pressed="' + (activeGroup === g.id ? 'true' : 'false') + '" data-special-group="' + escapeHtml(g.id) + '">' +
                 '<span class="ssi-ic">' + icon(GROUP_ICONS[g.id] || 'tag') + '</span><span class="ssi-main"><b>' + escapeHtml(g.title) + '</b><small>' + g.boards.length + ' 个专项</small></span>' +
                 '<span class="ssi-n">' + g.boards.reduce((a, b) => a + b.count, 0) + '</span></button>').join('') +
               '<div class="ss-foot"><div class="small muted">覆盖题次按专项累计，同一道题可能出现在多个专项里。</div></div>' +

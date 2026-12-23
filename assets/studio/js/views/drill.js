@@ -51,8 +51,8 @@ export function renderDrill(root, ctx) {
           '</select></div>' +
         '<div class="to-item"><span class="to-label">' + icon('refresh', 'sm') + ' 出题顺序</span>' +
           '<div class="seg" role="group" aria-label="出题顺序">' +
-            '<button type="button" class="' + (!settings.shuffle ? 'on' : '') + '" data-set-shuffle="0">按顺序</button>' +
-            '<button type="button" class="' + (settings.shuffle ? 'on' : '') + '" data-set-shuffle="1">随机打乱</button>' +
+            '<button type="button" class="' + (!settings.shuffle ? 'on' : '') + '" aria-pressed="' + (!settings.shuffle ? 'true' : 'false') + '" data-set-shuffle="0">按顺序</button>' +
+            '<button type="button" class="' + (settings.shuffle ? 'on' : '') + '" aria-pressed="' + (settings.shuffle ? 'true' : 'false') + '" data-set-shuffle="1">随机打乱</button>' +
           '</div></div>' +
         '<div class="to-item grow"><span class="to-label">' + icon('info', 'sm') + ' 规则</span>' +
           '<span class="small muted">答对进入下一轮间隔复习，答错或不会会自动回到明日队列；作答前不会显示答案与解析。</span></div>' +
@@ -94,9 +94,9 @@ export function renderDrill(root, ctx) {
       '<section class="section-block">' +
         '<div class="section-title"><h2>错题本</h2>' +
           '<div class="seg" role="group" aria-label="学科筛选">' +
-            '<button type="button" class="' + (modeFilter === 'all' ? 'on' : '') + '" data-unit-mode="all">全部</button>' +
-            '<button type="button" class="' + (modeFilter === 'math' ? 'on' : '') + '" data-unit-mode="math">数学</button>' +
-            '<button type="button" class="' + (modeFilter === 'read' ? 'on' : '') + '" data-unit-mode="read">阅读</button>' +
+            '<button type="button" class="' + (modeFilter === 'all' ? 'on' : '') + '" aria-pressed="' + (modeFilter === 'all' ? 'true' : 'false') + '" data-unit-mode="all">全部</button>' +
+            '<button type="button" class="' + (modeFilter === 'math' ? 'on' : '') + '" aria-pressed="' + (modeFilter === 'math' ? 'true' : 'false') + '" data-unit-mode="math">数学</button>' +
+            '<button type="button" class="' + (modeFilter === 'read' ? 'on' : '') + '" aria-pressed="' + (modeFilter === 'read' ? 'true' : 'false') + '" data-unit-mode="read">阅读</button>' +
           '</div></div>' +
         '<div class="unit-grid">' + unitToShow.map((u) => unitCardHtml(u, progress)).join('') +
           '<a class="unit-add" href="#/notebook"><span class="ua-ic">' + icon('edit') + '</span><b>进入错题本</b><span>新建、编辑或整理错题</span></a>' +
