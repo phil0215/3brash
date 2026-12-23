@@ -214,7 +214,7 @@ export function renderHome(root, ctx) {
             '<button class="btn sm primary" type="button" data-go="special">' + icon('special', 'sm') + '<span>进入</span></button></div>' +
           '<div class="panel-body">' +
             (specialGroups.length
-              ? '<div class="special-mini">' + specialGroups.slice(0, 4).map((g) => '<button class="sm-group" type="button" data-go="special">' +
+              ? '<div class="special-mini">' + specialGroups.map((g) => '<button class="sm-group" type="button" data-go="special">' +
                   '<span>' + escapeHtml(g.title) + '</span><b>' + g.boards.length + '</b></button>').join('') + '</div>' +
                 '<div class="special-tip">按错因、学科模块、高频考点、题源和掌握度拆分的专项题组，即点即练。</div>'
               : '<div class="mini-empty">有错题后会自动生成错因、考点、题源等专项。</div>') +

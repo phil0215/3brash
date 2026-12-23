@@ -23,6 +23,14 @@ export function renderSpecial(root, ctx) {
     state.specialGroup = groups.length ? (groups[0].id === 'cause' && groups.length > 1 ? 'all' : groups[0].id) : 'all';
   }
   const activeGroup = state.specialGroup;
+  // 分组写进地址栏（replaceState：不新增历史、不触发 hashchange）：刷新 / 前进后退 / 分享都停在同一个分组，
+  // 从侧栏「专项训练」进来时也把上次记住的分组带回来。
+  if (state.route === 'special') {
+    const wantHash = '#/special?group=' + encodeURIComponent(activeGroup);
+    if (window.location.hash !== wantHash) {
+      try { history.replaceState(null, '', wantHash); } catch (e) { /* ignore */ }
+    }
+  }
   const query = (state.specialQuery || '').trim().toLowerCase();
   const sort = state.specialSort || 'default';
 
@@ -100,9 +108,6 @@ export function renderSpecial(root, ctx) {
       clearSearchTimer();
       state.specialGroup = b.getAttribute('data-special-group');
       state.specialQuery = '';
-      if (window.location.hash.indexOf('group=') >= 0) {
-        history.replaceState(null, '', '#/special?group=' + encodeURIComponent(state.specialGroup));
-      }
       renderSpecial(root, ctx);
     });
   });

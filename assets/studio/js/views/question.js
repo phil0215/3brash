@@ -1,6 +1,7 @@
 // Cuoti Studio · 答题界面（做题视图 + 草稿板 / 公式参考 / 计算器 / 做题轨迹 / 答题卡）
 import {
-  escapeHtml, fmtClock, fmtDateTime, parseAnswerLetters, getCardProgress, cardStatus, cardDetailFields
+  escapeHtml, fmtClock, fmtDateTime, parseAnswerLetters, getCardProgress, cardStatus, cardDetailFields,
+  lastSaveFailed
 } from '../store.js';
 import {
   currentCardId, currentQuestion, sessionElapsed, goToQuestion, submitAnswer, setSelfGrade,
@@ -10,6 +11,24 @@ import { icon } from '../icons.js';
 import { toast, openModal, closeModal, confirmDialog, statusChip } from '../ui.js';
 
 const FONT_STEPS = [0.9, 1, 1.15, 1.3];
+let saveWarned = false;
+
+// 保存状态胶囊：写本机成功才敢说「已自动保存」；写失败（配额满/隐私模式）显示真实状态。
+function saveChipHtml(failed) {
+  return '<span class="save-chip' + (failed ? ' fail' : '') + '" data-save-chip title="' +
+    (failed ? '本机存储空间不足，最近的作答没有写进本机；请先清理浏览器存储或导出备份' : '作答会自动保存在这台设备的浏览器里') + '">' +
+    icon(failed ? 'alert' : 'check', 'sm') + '<span>' + (failed ? '未保存：本机存储不足' : '已自动保存') + '</span></span>';
+}
+
+// 同一段「写盘失败」只提示一次；成功落盘一次后才重新武装
+function warnSaveFailure(failed) {
+  if (failed && !saveWarned) {
+    saveWarned = true;
+    toast('本机存储空间不足，刚才的作答没有保存成功');
+  } else if (!failed) {
+    saveWarned = false;
+  }
+}
 
 export function renderQuestion(root, ctx) {
   if (ctx.resetCleanup) ctx.resetCleanup();
@@ -43,6 +62,8 @@ export function renderQuestion(root, ctx) {
   const showTimer = live.showTimer !== false;
   const oldHref = '#/notebook?id=' + encodeURIComponent(card.docId || '') + '&mode=' + (card.mode === 'read' ? 'read' : 'math');
   const isLast = idx >= total - 1;
+  const saveFailed = lastSaveFailed();
+  warnSaveFailure(saveFailed);
 
   root.innerHTML =
     '<section class="page session-view" style="--q-scale:' + scale + '" data-card-id="' + escapeHtml(card.id) + '">' +
@@ -52,7 +73,7 @@ export function renderQuestion(root, ctx) {
           '<span>' + escapeHtml(session.boardSub || card.folderName) + ' · 第 ' + (idx + 1) + ' / ' + total + ' 题</span></div>' +
         '<div class="sp-meta">' +
           (showTimer ? '<span class="timer-chip">' + icon('clock', 'sm') + '<b data-session-timer class="mono">' + fmtClock(sessionElapsed(session)) + '</b></span>' : '') +
-          '<span class="save-chip">' + icon('check', 'sm') + '<span>已自动保存</span></span>' +
+          saveChipHtml(saveFailed) +
         '</div>' +
         '<div class="sp-actions">' +
           '<button class="tool-btn mark' + (q.marked ? ' on' : '') + '" type="button" data-mark title="标记本题 (M)">' + icon('flag', 'sm') + '<span data-mark-label>' + (q.marked ? '已标记' : '标记') + '</span></button>' +
@@ -164,6 +185,13 @@ export function renderQuestion(root, ctx) {
   }
   let draftSaveTimer = null;
   let autoNextTimer = null;
+  // 保存胶囊就地刷新（不重绘整页）：每次 touchSession 落盘之后调用，失败立刻变成红色警示态
+  const refreshSaveChip = () => {
+    const failed = lastSaveFailed();
+    const chip = root.querySelector('[data-save-chip]');
+    if (chip) chip.outerHTML = saveChipHtml(failed);
+    warnSaveFailure(failed);
+  };
 
   // ---- basic navigation ----
   const rerender = (toTop) => {
@@ -215,6 +243,7 @@ export function renderQuestion(root, ctx) {
     const btn = root.querySelector('[data-mark]');
     btn.classList.toggle('on', on);
     btn.querySelector('[data-mark-label]').textContent = on ? '已标记' : '标记';
+    refreshSaveChip();
     toast(on ? '已标记本题' : '已取消标记');
   });
   // font
@@ -226,6 +255,7 @@ export function renderQuestion(root, ctx) {
     ctx.session.settings.fontScale = ns;
     if (typeof ctx.applySettings === 'function') ctx.applySettings({ fontScale: ns });
     touchSession(ctx.session);
+    refreshSaveChip();
     root.querySelector('.session-view').style.setProperty('--q-scale', ns);
     toast('题目字号：' + ({ 0.9: '小', 1: '标准', 1.15: '大', 1.3: '特大' }[ns] || '标准'));
   });
@@ -252,7 +282,7 @@ export function renderQuestion(root, ctx) {
       input.addEventListener('input', () => {
         q.answer = input.value;
         clearTimeout(draftSaveTimer);
-        draftSaveTimer = setTimeout(() => { if (ctx.session) touchSession(ctx.session); }, 260);
+        draftSaveTimer = setTimeout(() => { if (ctx.session) { touchSession(ctx.session); refreshSaveChip(); } }, 260);
       });
       input.addEventListener('keydown', (e) => {
         if (e.isComposing || e.keyCode === 229) return;
@@ -285,6 +315,7 @@ export function renderQuestion(root, ctx) {
     if (!qq || qq.submitted) return;
     qq.answer = letter;
     touchSession(ctx.session);
+    refreshSaveChip();
     // 选中后保留按钮焦点：键盘用户按 Space 选中再 Tab 能继续停在选项上；Enter 仍由页面快捷键提交
     const activeChoice = document.activeElement && document.activeElement.closest ? document.activeElement.closest('[data-choice]') : null;
     let nextChoiceBtn = null;

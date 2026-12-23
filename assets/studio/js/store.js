@@ -39,13 +39,23 @@ export function loadJSON(key, fallback) {
   }
 }
 
+// 最近一次写入本机存储是否成功：localStorage 写满（QuotaExceeded）时 saveJSON 会静默返回 false，
+// 界面不能还挂着「已自动保存」骗人 —— 答题页的保存胶囊据此显示「未保存：本机存储不足」。
+let lastSaveOk = true;
+
 export function saveJSON(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
+    lastSaveOk = true;
     return true;
   } catch (e) {
+    lastSaveOk = false;
     return false;
   }
+}
+
+export function lastSaveFailed() {
+  return !lastSaveOk;
 }
 
 export function clone(v) {

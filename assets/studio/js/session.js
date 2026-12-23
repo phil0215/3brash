@@ -82,11 +82,12 @@ function hydrateSession(raw) {
   if (!raw.questionIds.length) return null;
   const t = Date.now();
   const prevRunning = Number(raw.runningSince) || 0;
+  let awayGap = 0;
   raw.elapsedMs = Math.max(0, Number(raw.elapsedMs) || 0);
   if (prevRunning > 0) {
     // 上次关闭/刷新时仍在计时：补齐离屏时间（最多 4 小时），随后继续计时
-    const gap = Math.max(0, Math.min(4 * 3600 * 1000, t - prevRunning));
-    raw.elapsedMs += gap;
+    awayGap = Math.max(0, Math.min(4 * 3600 * 1000, t - prevRunning));
+    raw.elapsedMs += awayGap;
     raw.runningSince = t;
   } else {
     // 主动暂停的断点保持暂停，等用户点「继续练习」再恢复计时
@@ -125,6 +126,9 @@ function hydrateSession(raw) {
     q.marked = q.marked === true;
     q.spentMs = Math.max(0, Number(q.spentMs) || 0);
     q.activeSince = Number(q.activeSince) || 0;
+    // 崩溃/强关后恢复：本题计时只补与整场同一段限幅（≤4h）后的离屏时间，
+    // 否则「整场用时」封顶 4 小时，「本题用时」却会把关机的几天全算进去。
+    if (awayGap > 0 && q.activeSince > 0) q.activeSince = Math.min(t, Math.max(q.activeSince, t - awayGap));
     q.scratch = typeof q.scratch === 'string' && /^data:image\//.test(q.scratch) && q.scratch.length <= 2 * 1024 * 1024
       ? q.scratch : '';
     q.trail = (Array.isArray(q.trail) ? q.trail : []).map((item) => {

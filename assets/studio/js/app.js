@@ -42,6 +42,16 @@ let cleanupFn = null;
 let currentRouteKey = '';
 let activeLightboxClose = null;
 
+// ---- 跨标签页联动 ----
+// 错题本（旧版应用）或另一个 Studio 标签页改了题目 / 进度 / 设置，本页不手动刷新也会即时跟上。
+const SOFT_RENDER_ROUTES = ['home', 'drill', 'special', 'analytics', 'plan', 'library', 'settings'];
+let tabDataSig = '';
+let tabProgressSig = '';
+let tabHistorySig = '';
+let tabRefreshBusy = false;
+let tabRefreshTimer = null;
+let pendingTabRender = false;
+
 const ctx = {
   state, version: BUILD,
   data: null, progress: null, settings: null, history: [], cardMap: new Map(),
@@ -120,10 +130,68 @@ function updateThemeButton() {
   btn.innerHTML = icon(dark ? 'sun' : 'moon') + '<span data-theme-label>' + (dark ? '浅色模式' : '深色模式') + '</span>';
 }
 
+function dataSignature(data) {
+  const cards = (data && data.cards) || [];
+  return cards.length + '|' + cards.map((c) => c.id + '~' + (c.updatedAt || 0) + '~' + (c.title || '')).join('|');
+}
+
 function rebuild() {
   ctx.cardMap = new Map((ctx.data.cards || []).map((c) => [c.id, c]));
   ctx.boardDefs = buildBoards(ctx.data, ctx.progress, Date.now());
+  tabDataSig = dataSignature(ctx.data);
+  tabProgressSig = JSON.stringify(ctx.progress || {});
+  tabHistorySig = JSON.stringify(ctx.history || []);
   updateNav();
+}
+
+function canSoftRender() {
+  if (document.hidden) return false;
+  if (document.querySelector('.st-modal-layer, .tool-layer, .st-lightbox')) return false;
+  const ae = document.activeElement;
+  if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName || '')) return false;
+  return true;
+}
+
+function scheduleTabRefresh(delay) {
+  if (tabRefreshTimer) clearTimeout(tabRefreshTimer);
+  tabRefreshTimer = setTimeout(() => { tabRefreshTimer = null; liveRefreshFromDisk(); }, delay == null ? 260 : delay);
+}
+
+async function liveRefreshFromDisk() {
+  if (tabRefreshBusy) { pendingTabRender = true; scheduleTabRefresh(300); return; }
+  // 答题/检查作答期间、页面上有弹窗浮层或正在输入时先不打扰：记下待刷新，等安全时再补
+  if (isSessionRoute(currentRouteKey) || !canSoftRender()) {
+    pendingTabRender = true;
+    if (!document.hidden) scheduleTabRefresh(900);
+    return;
+  }
+  tabRefreshBusy = true;
+  try {
+    let data;
+    try { data = await loadCuotiData(); } catch (e) { pendingTabRender = false; return; }
+    const progress = loadProgress();
+    const history = loadHistory();
+    const lastResult = loadLastResult();
+    const changed = dataSignature(data) !== tabDataSig ||
+      JSON.stringify(progress || {}) !== tabProgressSig ||
+      JSON.stringify(history || []) !== tabHistorySig;
+    ctx.data = data;
+    ctx.progress = progress;
+    ctx.history = history;
+    ctx.lastResult = lastResult;
+    pendingTabRender = false;
+    if (changed) rebuild();
+    if (currentRouteKey === 'notebook') {
+      // 错题本 iframe 自己通过 BroadcastChannel 刷新，这里只同步外面的计数
+      const meta = document.querySelector('[data-nb-meta]');
+      if (meta) meta.textContent = (data.cards || []).length + ' 道错题';
+      return;
+    }
+    if (changed && SOFT_RENDER_ROUTES.indexOf(currentRouteKey) >= 0 && canSoftRender()) {
+      renderRoute({ keepScroll: true });
+      toast('错题本有更新，已自动刷新');
+    }
+  } finally { tabRefreshBusy = false; }
 }
 
 function updateNav() {
@@ -216,6 +284,10 @@ function renderRoute(opts) {
       '<a class="btn" href="/cuoti/home/">打开错题本</a></div></div></section>';
   }
   if (!o.keepScroll) window.scrollTo(0, 0);
+  // 后台有待刷新的跨标签页更新：切到可安全重绘的页面后立刻补上
+  if (pendingTabRender && !isSessionRoute(safeRoute) && safeRoute !== 'notebook' && !tabRefreshTimer) {
+    scheduleTabRefresh(80);
+  }
 }
 
 // ---------- ctx actions ----------
@@ -566,6 +638,31 @@ function globalHandlers() {
     renderRoute();
   }
   window.addEventListener('hashchange', handleHashChange);
+  // 跨标签页：错题本（旧版应用）改题后经 BroadcastChannel 通知；Studio 自己的写入走 storage 事件
+  let tabChannel = null;
+  try { if (typeof BroadcastChannel === 'function') tabChannel = new BroadcastChannel('cuoti:tab301'); } catch (e) { tabChannel = null; }
+  if (tabChannel) {
+    tabChannel.onmessage = (ev) => {
+      const d = ev.data || {};
+      if (d.t === 'changed') { pendingTabRender = true; scheduleTabRefresh(260); }
+    };
+  }
+  window.addEventListener('storage', (e) => {
+    const key = e && e.key;
+    if (!key) return;
+    if (key === 'cuoti:studio:settings:v1') {
+      // 另一个标签页改了设置（主题/字号/计时器/键盘/每日目标…）：本页立刻生效，设置页开着就就地重绘
+      const next = loadSettings();
+      if (JSON.stringify(next) === JSON.stringify(ctx.settings)) return;
+      ctx.applySettings(next);
+      if (currentRouteKey === 'settings') renderRoute({ keepScroll: true });
+      return;
+    }
+    // 进度 / 历史 / 交卷结果有变：数据联动刷新（进行中的断点由各标签页自己持有，不跟随）
+    if (key.indexOf('cuoti:studio:') !== 0 || key === 'cuoti:studio:session:v1') return;
+    pendingTabRender = true;
+    scheduleTabRefresh(320);
+  });
   window.addEventListener('message', (e) => {
     if (e.origin !== location.origin) return;
     const d = e.data || {};
@@ -600,6 +697,7 @@ function globalHandlers() {
     else if (mq.addListener) mq.addListener(onSystemTheme);
   }
   document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && pendingTabRender && !tabRefreshTimer) scheduleTabRefresh(150);
     if (!ctx.session) return;
     if (document.hidden) {
       if (currentRouteKey === 'drill/session') pauseSession(ctx.session);

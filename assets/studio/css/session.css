@@ -18,6 +18,9 @@
 .timer-chip b { font-weight: 650; }
 .save-chip { display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; color: var(--muted); white-space: nowrap; }
 .save-chip .ic { color: var(--green); }
+/* 本机写入失败（存储配额满 / 隐私模式）：胶囊变成红色警示，不再假装「已自动保存」 */
+.save-chip.fail { color: var(--red); font-weight: 600; cursor: help; }
+.save-chip.fail .ic { color: var(--red); }
 .sp-actions { display: flex; align-items: center; gap: 4px; flex: none; }
 .tool-btn { display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 9px; border-radius: 9px; font-size: 12px; font-weight: 600; color: var(--ink-2); border: 1px solid transparent; transition: background .15s, border-color .15s; white-space: nowrap; }
 .tool-btn:hover { background: var(--surface-2); border-color: var(--line); }
