@@ -1,5 +1,5 @@
 // Cuoti Studio · 错题详情弹窗
-import { escapeHtml, getCardProgress, cardStatus, statusLabel } from '../store.js';
+import { escapeHtml, getCardProgress, cardStatus, statusLabel, cardDetailFields } from '../store.js';
 import { icon } from '../icons.js';
 import { openModal, closeModal, statusChip } from '../ui.js';
 
@@ -10,12 +10,7 @@ export function openCardModal(ctx, cardId) {
   const oldHref = '#/notebook?id=' + encodeURIComponent(card.docId || '') + '&mode=' + (card.mode === 'read' ? 'read' : 'math');
   const qImgs = card.questionImages || [];
   const sImgs = card.solutionImages || [];
-  const extra = [
-    ['考点', card.point], ['参考答案', card.answer],
-    ['怎么做错的', card.wrong], ['如何改进', card.improve],
-    ['解析', card.solutionText], ['COD', card.cod], ['考点翻译', card.trans],
-    ['正确选项', card.right], ['错误选项', card.wrongopt], ['生词', card.vocab]
-  ].filter(([k, v]) => v && !(k === '正确选项' && card.right === card.answer));
+  const extra = cardDetailFields(card);
   const body =
     '<div class="card-modal">' +
       '<div class="cm-head">' +
@@ -35,7 +30,7 @@ export function openCardModal(ctx, cardId) {
       '</div>' +
       '<div class="cm-section"><h4>内容与解析</h4>' +
         (extra.length
-          ? '<div class="cm-fields">' + extra.map(([k, v]) => '<div class="cm-field' + (k === '解析' ? ' wide' : '') + '"><small>' + k + '</small><p>' + escapeHtml(v) + '</p></div>').join('') + '</div>'
+          ? '<div class="cm-fields">' + extra.map((f) => '<div class="cm-field' + (f.wide ? ' wide' : '') + '" data-cm-field="' + f.key + '"><small>' + f.label + '</small><p>' + escapeHtml(f.value) + '</p></div>').join('') + '</div>'
           : '<div class="mini-empty">错题本里还没有填写这道题的考点、答案与解析。</div>') +
         (sImgs.length ? '<div class="cm-img-grid sol">' + sImgs.map((src, i) => '<button type="button" class="cm-img" data-cm-zoom="s:' + i + '"><img src="' + escapeHtml(src) + '" alt="解析图 ' + (i + 1) + '" loading="lazy"></button>').join('') + '</div>' : '') +
       '</div>' +
@@ -43,7 +38,7 @@ export function openCardModal(ctx, cardId) {
     '</div>';
   openModal({
     title: '错题详情',
-    wide: true,
+    xwide: true,
     body,
     foot: '<button class="btn ghost" type="button" data-modal-close>关闭</button>' +
       '<button class="btn primary" type="button" data-cm-start>' + icon('play', 'sm') + '<span>单题重练</span></button>',

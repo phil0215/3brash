@@ -22,7 +22,7 @@ function encodeId(s) {
 }
 
 function matchDomain(card, domains) {
-  const hay = [card.point, card.topic, card.skill, card.title, card.docTitle, card.cod, card.trans].filter(Boolean).join(' ');
+  const hay = [card.point, card.topic, card.skill, card.title, card.docTitle, card.cod, card.trans, card.plain].filter(Boolean).join(' ');
   for (const d of domains) if (d.re.test(hay)) return d;
   return domains[domains.length - 1];
 }

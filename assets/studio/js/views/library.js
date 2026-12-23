@@ -14,7 +14,7 @@ function matchQuery(card, q) {
   if (!q) return true;
   const hay = [
     card.title, card.point, card.docTitle, card.paper, card.topic, card.skill,
-    card.answer, card.solutionText || card.solution, card.cod, card.trans, card.right, card.wrongopt,
+    card.answer, card.solutionText || card.solution, card.cod, card.trans, card.plain, card.right, card.wrongopt,
     (card.reasons || []).join(' '), card.folderName
   ].join(' ').toLowerCase();
   return q.split(/\s+/).every((w) => hay.includes(w));

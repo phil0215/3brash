@@ -215,9 +215,33 @@ export function cleanText(v) {
   return String(v == null ? '' : v).replace(/\u200b/g, '').trim();
 }
 
+// 错题详情/训练反馈统一字段顺序：数学/阅读共用同一套结构；
+// 「考点翻译」和「人话」都占整行，保证「人话」始终紧贴在「考点翻译」正下方。
+export function cardDetailFields(card, opts) {
+  const c = card || {};
+  const skip = new Set((opts && opts.skip) || []);
+  const right = c.right && c.right !== c.answer ? c.right : '';
+  const defs = [
+    ['point', '考点', c.point, ''],
+    ['answer', '参考答案', c.answer, ''],
+    ['wrong', '怎么做错的', c.wrong, ''],
+    ['improve', '如何改进', c.improve, ''],
+    ['solution', '解析', c.solutionText, 'wide'],
+    ['cod', 'COD', c.cod, 'wide'],
+    ['trans', '考点翻译', c.trans, 'wide'],
+    ['plain', '人话', c.plain, 'wide'],
+    ['right', '正确选项', right, ''],
+    ['wrongopt', '错误选项', c.wrongopt, ''],
+    ['vocab', '生词', c.vocab, '']
+  ];
+  return defs
+    .filter(([key, , val]) => !skip.has(key) && val)
+    .map(([key, label, val, cls]) => ({ key, label, value: val, wide: cls === 'wide' }));
+}
+
 function cardHasContent(c) {
   const t = c.text || {};
-  const keys = ['point', 'solution', 'solution2', 'improve', 'answer', 'wrong', 'cod', 'trans', 'right', 'wrongopt', 'vocab', 'reasonOther'];
+  const keys = ['point', 'solution', 'solution2', 'improve', 'answer', 'wrong', 'cod', 'trans', 'plain', 'right', 'wrongopt', 'vocab', 'reasonOther'];
   if (keys.some((k) => cleanText(t[k]))) return true;
   if (cleanText(c.draft)) return true;
   if (Array.isArray(c.reasons) && c.reasons.length) return true;
@@ -282,6 +306,7 @@ export function normalizeCard(raw, doc, item, folders) {
     solution,
     solution2,
     trans: cleanText(txt.trans),
+    plain: cleanText(txt.plain),
     right,
     wrongopt: cleanText(txt.wrongopt),
     vocab: cleanText(txt.vocab),

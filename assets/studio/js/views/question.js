@@ -1,6 +1,6 @@
 // Cuoti Studio · 答题界面（做题视图 + 草稿板 / 公式参考 / 计算器 / 做题轨迹 / 答题卡）
 import {
-  escapeHtml, fmtClock, fmtDuration, fmtDateTime, parseAnswerLetters, getCardProgress, cardStatus
+  escapeHtml, fmtClock, fmtDuration, fmtDateTime, parseAnswerLetters, getCardProgress, cardStatus, cardDetailFields
 } from '../store.js';
 import {
   currentCardId, currentQuestion, sessionElapsed, goToQuestion, submitAnswer, setSelfGrade,
@@ -413,7 +413,8 @@ function renderFeedback(card, q, oldHref, ctx) {
   const solText = card.solutionText || '';
   const hasSol = Boolean(solText || card.solutionImages.length);
   const hasReadOpts = card.mode === 'read' && Boolean(rightOpt || card.wrongopt);
-  const hasTextExtras = Boolean(card.wrong || card.improve || card.cod || card.trans || card.vocab);
+  const textExtras = cardDetailFields(card, { skip: ['point', 'answer', 'solution', 'right', 'wrongopt'] });
+  const hasTextExtras = textExtras.length > 0;
   const hasExtras = Boolean((card.reasons && card.reasons.length) || hasTextExtras);
   return '<div class="feedback ' + tone + '">' +
     '<div class="fb-banner"><span class="fb-ic">' + icon(ic) + '</span><div><b>' + title + '</b><p>' + desc + '</p></div></div>' +
@@ -452,11 +453,7 @@ function renderFeedback(card, q, oldHref, ctx) {
           '<h4>错因与复盘</h4>' +
           ((card.reasons && card.reasons.length) ? '<div class="q-reasons">' + card.reasons.map((r) => '<span class="chip red">' + escapeHtml(r) + '</span>').join('') + '</div>' : '') +
           (hasTextExtras ? '<div class="fb-extra-grid">' +
-            (card.wrong ? '<div class="fb-extra"><small>怎么做错的</small><p>' + escapeHtml(card.wrong) + '</p></div>' : '') +
-            (card.improve ? '<div class="fb-extra"><small>如何改进</small><p>' + escapeHtml(card.improve) + '</p></div>' : '') +
-            (card.cod ? '<div class="fb-extra"><small>COD</small><p>' + escapeHtml(card.cod) + '</p></div>' : '') +
-            (card.trans ? '<div class="fb-extra"><small>考点翻译</small><p>' + escapeHtml(card.trans) + '</p></div>' : '') +
-            (card.vocab ? '<div class="fb-extra"><small>生词</small><p>' + escapeHtml(card.vocab) + '</p></div>' : '') +
+            textExtras.map((f) => '<div class="fb-extra' + (f.wide || card.mode === 'read' ? ' wide' : '') + '" data-fb-field="' + f.key + '"><small>' + f.label + '</small><p>' + escapeHtml(f.value) + '</p></div>').join('') +
           '</div>' : '') +
         '</div>'
       : '') +

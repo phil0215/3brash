@@ -111,6 +111,7 @@ textarea.answer-input { height: auto; min-height: 84px; padding: 10px 13px; line
 .sol-img img { display: block; width: 100%; max-height: 420px; object-fit: contain; background: #fff; }
 .fb-extra-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .fb-extra { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; }
+.fb-extra.wide { grid-column: 1 / -1; }
 .fb-extra small { font-size: 10.5px; color: var(--muted); font-weight: 700; }
 .fb-extra p { font-size: 12.5px; line-height: 1.6; margin-top: 2px; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink-2); }
 .fb-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 4px; }

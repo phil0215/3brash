@@ -44,7 +44,7 @@ export function openModal(opts) {
   const layer = document.createElement('div');
   layer.className = 'st-modal-layer';
   layer.innerHTML =
-    '<div class="st-modal ' + (o.wide ? 'wide' : '') + '" role="dialog" aria-modal="true">' +
+    '<div class="st-modal ' + (o.wide ? 'wide' : '') + (o.xwide ? ' xwide' : '') + '" role="dialog" aria-modal="true">' +
       '<div class="st-modal-head"><h3>' + escapeHtml(o.title || '') + '</h3>' +
         '<button class="icon-btn" data-modal-close type="button" aria-label="关闭">' + icon('close') + '</button></div>' +
       '<div class="st-modal-body">' + (o.body || '') + '</div>' +
