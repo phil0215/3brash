@@ -1010,6 +1010,12 @@ try {
     try { if (pRoot && pRoot.getAttribute('data-theme') === 'dark') t = 'dark'; } catch (e) {}
     try {
       if (document.documentElement.getAttribute('data-theme') !== t) document.documentElement.setAttribute('data-theme', t);
+      // 嵌入时主题由工作台决定：设置面板里的「浅色 / 深色」高亮跟着实际生效的主题走，不再停留在旧页面自己的 auto 上
+      var opts = document.querySelectorAll('[data-theme-opt]');
+      for (var i = 0; i < opts.length; i++) {
+        var on = opts[i].getAttribute('data-theme-opt') === t;
+        if (opts[i].classList.contains('on') !== on) opts[i].classList.toggle('on', on);
+      }
     } catch (e) {}
   }
   syncThemeFromParent();

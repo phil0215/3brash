@@ -788,10 +788,14 @@ function openCalculator() {
       '<div class="calc-grid">' + keys.map(([k, t]) => '<button type="button" class="calc-key ' + t + '" data-calc-key="' + escapeHtml(k) + '"' + (calcAria[k] ? ' aria-label="' + calcAria[k] + '"' : '') + '>' + k + '</button>').join('') + '</div>' +
       '<div class="small muted calc-hint">支持括号、幂、百分比与常用函数；键盘可直接输入数字与运算符。</div>' +
     '</div>';
+  let detachCalcKeys = null;
   openModal({
     title: '科学计算器',
     body,
     foot: '<button class="btn" type="button" data-modal-close>关闭</button>',
+    // 计算器退出（点关闭 / 点遮罩 / Esc / 被别的弹窗顶掉）时立刻摘掉键盘监听；
+    // 之前没有 onClose，监听器要等「下一次按键」才自清，期间一直挂在 document 上
+    onClose() { if (detachCalcKeys) { detachCalcKeys(); detachCalcKeys = null; } },
     onMount(modal) {
       const exprEl = modal.querySelector('[data-calc-expr]');
       const prevEl = modal.querySelector('[data-calc-preview]');
@@ -838,16 +842,16 @@ function openCalculator() {
       }));
       // keyboard support while calc open
       const onKey = (e) => {
-        if (!document.body.contains(modal)) { document.removeEventListener('keydown', onKey); return; }
         // Ctrl/⌘/Alt 组合键不当作计算器输入：Ctrl+C 应该是复制，而不是把算式清空
         if (e.ctrlKey || e.metaKey || e.altKey) return;
         const k = e.key;
         if (/^[0-9.()+\-*/^%]$/.test(k)) { e.preventDefault(); press(k === '*' ? '×' : k === '/' ? '÷' : k === '-' ? '−' : k); }
-        else if (k === 'Enter') { e.preventDefault(); press('='); }
+        else if (k === 'Enter' || k === '=') { e.preventDefault(); press('='); }
         else if (k === 'Backspace') { e.preventDefault(); press('⌫'); }
-        else if (k === 'Escape') { e.preventDefault(); closeModal(); document.removeEventListener('keydown', onKey); }
+        else if (k === 'Escape') { e.preventDefault(); closeModal(); }
         else if (k.toLowerCase() === 'c') { e.preventDefault(); press('C'); }
       };
+      detachCalcKeys = () => document.removeEventListener('keydown', onKey);
       document.addEventListener('keydown', onKey);
       render();
     }

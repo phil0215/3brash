@@ -263,6 +263,9 @@
 .act-bar { width: 100%; min-height: 2px; background: var(--accent-soft); border-radius: 5px 5px 2px 2px; display: flex; align-items: flex-end; overflow: hidden; }
 .act-bar > i { display: block; width: 100%; background: var(--accent); border-radius: 2px 2px 0 0; }
 .act-chart.dense .act-col { min-width: 8px; }
+.act-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 172px; padding: 20px 12px; text-align: center; background: var(--surface-2); border-radius: 12px; }
+.act-empty b { font-size: 13.5px; font-weight: 650; color: var(--ink); }
+.act-empty span { font-size: 12.5px; line-height: 1.6; color: var(--muted); }
 .act-label { font-size: 9.5px; color: var(--muted); white-space: nowrap; height: 13px; overflow: visible; }
 .act-summary { display: flex; gap: 18px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
 .act-summary b { color: var(--ink); }
@@ -489,6 +492,8 @@ kbd { display: inline-grid; place-items: center; min-width: 24px; height: 23px; 
   .plan-grid .span2 { grid-column: span 2; }
   .plan-grid .plan-heat { grid-column: span 1; }
   .plan-grid .plan-rules { grid-column: span 1; }
+  /* 复习规则卡片在 861–1240 是半宽（两列布局），4 列会把每条规则挤到 70px 宽（一行只剩 3–4 个字）；改为 2×2 */
+  .rules-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .special-preview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .board-grid, .unit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .data-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -665,12 +670,7 @@ select.input.sort-input, select.input.lib-status, select.input.lib-sort, select.
   .hero-actions > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 
-/* 861–1240（平板横屏 / 小笔记本）：复习计划是两列，「复习规则」只占其中一列（约 300–530px）时，
-   四条规则若仍排 4 列会被压成每列 56–77px 的竖排文字；这里改 2×2，和 834 竖屏的观感一致。
-   1240 以上复习规则整行横跨、宽度充足，保持 4 列不动 */
-@media (min-width: 861px) and (max-width: 1240px) {
-  .rules-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
+/* 注：861–1240 的 .rules-grid 2×2 已由「max-width:1240」块内的同名规则覆盖（2fb56657 / 2.4.3.9.4），此处不重复声明 */
 
 /* 481–1240（错题本卡片两列排布）：训练中心「进入错题本」虚线块是 .unit-grid 的最后一个子项，
    当它前面的卡片是偶数张时会单独落在新一行行首、右列空着；让它占满整行，不再留半行空洞 */

@@ -58,6 +58,7 @@ export function renderAnalytics(root, ctx) {
   const buckets = activityBuckets(history, range, now);
   const bMax = Math.max(1, ...buckets.map((b) => b.total));
   const activeDays = buckets.filter((b) => b.total > 0).length;
+  const actTotal = buckets.reduce((a, b) => a + b.total, 0);
 
   // mastery donut
   const segs = [
@@ -165,20 +166,23 @@ export function renderAnalytics(root, ctx) {
 
       '<div class="analytics-grid">' +
         '<section class="panel an-activity span2">' +
-          '<div class="panel-head"><div><h2>每日题量趋势</h2><span class="hint">近 ' + range + ' 天 · 柱高为题量，深色为答对部分</span></div>' +
-            '<div class="legend"><span><i class="lg-total"></i>题量</span><span><i class="lg-correct"></i>答对</span></div></div>' +
+          '<div class="panel-head"><div><h2>每日题量趋势</h2><span class="hint">近 ' + range + ' 天' + (actTotal ? ' · 柱高为题量，深色为答对部分' : '') + '</span></div>' +
+            (actTotal ? '<div class="legend"><span><i class="lg-total"></i>题量</span><span><i class="lg-correct"></i>答对</span></div>' : '') + '</div>' +
           '<div class="panel-body">' +
-            '<div class="act-scroll"><div class="act-chart' + (range > 45 ? ' dense' : '') + '" style="min-width:' + (range > 45 ? '900px' : '0') + '">' +
-              buckets.map((b) => {
-                const h = b.total ? Math.max(5, Math.round((b.total / bMax) * 100)) : 2;
-                const cp = b.total ? Math.round((b.correct / b.total) * 100) : 0;
-                return '<div class="act-col" title="' + b.key + '：' + b.total + ' 题，答对 ' + b.correct + ' 题' + (b.minutes ? '，' + b.minutes + ' 分钟' : '') + '">' +
-                  '<div class="act-bar-wrap"><div class="act-bar" style="height:' + h + '%"><i style="height:' + cp + '%"></i></div></div>' +
-                  '<span class="act-label">' + (b.showLabel ? b.label : '') + '</span></div>';
-              }).join('') +
-            '</div></div>' +
-            '<div class="act-summary"><span>本段共作答 <b>' + buckets.reduce((a, b) => a + b.total, 0) + '</b> 题</span>' +
-              '<span>活跃 <b>' + activeDays + '</b> 天</span><span>日均 <b>' + (activeDays ? Math.round(buckets.reduce((a, b) => a + b.total, 0) / activeDays) : 0) + '</b> 题</span></div>' +
+            (actTotal
+              ? '<div class="act-scroll"><div class="act-chart' + (range > 45 ? ' dense' : '') + '" style="min-width:' + (range > 45 ? '900px' : '0') + '">' +
+                  buckets.map((b) => {
+                    const h = b.total ? Math.max(5, Math.round((b.total / bMax) * 100)) : 2;
+                    const cp = b.total ? Math.round((b.correct / b.total) * 100) : 0;
+                    return '<div class="act-col" title="' + b.key + '：' + b.total + ' 题，答对 ' + b.correct + ' 题' + (b.minutes ? '，' + b.minutes + ' 分钟' : '') + '">' +
+                      '<div class="act-bar-wrap"><div class="act-bar" style="height:' + h + '%"><i style="height:' + cp + '%"></i></div></div>' +
+                      '<span class="act-label">' + (b.showLabel ? b.label : '') + '</span></div>';
+                  }).join('') +
+                '</div></div>' +
+                '<div class="act-summary"><span>本段共作答 <b>' + actTotal + '</b> 题</span>' +
+                  '<span>活跃 <b>' + activeDays + '</b> 天</span><span>日均 <b>' + (activeDays ? Math.round(actTotal / activeDays) : 0) + '</b> 题</span></div>'
+              // 区间内没有任何作答时，30 根 2% 高的空柱 + 大片留白看起来像图表没加载出来；改为明确空态（高度与图表一致，切范围不跳动）
+              : '<div class="act-empty"><b>近 ' + range + ' 天还没有作答记录</b><span>完成一场训练后，这里会按天显示题量和答对比例。</span></div>') +
           '</div>' +
         '</section>' +
 
