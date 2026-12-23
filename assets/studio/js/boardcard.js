@@ -28,7 +28,7 @@ export function boardToneClass(tone) {
   return ['ink', 'amber', 'red', 'blue', 'green', 'violet', 'gray'].indexOf(t) >= 0 ? t : 'ink';
 }
 
-export function boardProgressText(board, progress, now) {
+function boardProgressText(board, progress, now) {
   if (!board.count) return '';
   let mastered = 0;
   board.cardIds.forEach((id) => {

@@ -650,9 +650,13 @@ select.input.sort-input, select.input.lib-status, select.input.lib-sort, select.
   .board-card { min-height: 120px; }
 }
 
-/* 平板横屏 / 小笔记本：把学习报告的右列两张短卡叠在掌握度旁，填平留白 */
+/* 平板横屏 / 小笔记本：把学习报告的右列两张短卡叠在掌握度旁，填平留白。
+   .analytics-grid 是 align-items:start，跨两行的掌握度卡如果不单独拉伸，
+   卡片会在第二行中途提前收底，左列下方反而空出一大块；这里让它纵向撑满两行，
+   圆环 + 图例在卡内垂直居中 */
 @media (min-width: 760px) and (max-width: 1240px) {
-  .analytics-grid .an-mastery { grid-column: 1; grid-row: 2 / span 2; }
+  .analytics-grid .an-mastery { grid-column: 1; grid-row: 2 / span 2; align-self: stretch; display: flex; flex-direction: column; }
+  .analytics-grid .an-mastery .mastery-body { flex: 1 1 auto; justify-content: center; }
   .analytics-grid .an-causes { grid-column: 2; grid-row: 2; }
   .analytics-grid .an-insights { grid-column: 2; grid-row: 3; }
   .analytics-grid .an-weak { grid-column: 1 / -1; grid-row: auto; }

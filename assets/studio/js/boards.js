@@ -184,7 +184,7 @@ export function buildBoards(data, progress, now) {
   ].filter((b) => b.count > 0);
 
   const specialGroups = [
-    { id: 'cause', title: '错因专项', desc: '把同一种死因的错题放在一起练，逐个击破。', boards: causeBoards },
+    { id: 'cause', title: '错因专项', desc: '把同一种错因的错题放在一起练，逐个击破。', boards: causeBoards },
     { id: 'domain', title: '学科专项', desc: '数学按知识模块、阅读按题型拆分。', boards: mathBoards.concat(readBoards) },
     { id: 'point', title: '考点专项', desc: '高频考点聚合，适合考前定点突破。', boards: pointBoards },
     { id: 'source', title: '题源专项', desc: '真题、专训、TD、卷子分开刷。', boards: srcBoards },

@@ -474,9 +474,6 @@ ctx.reloadData = async function () {
     applyTheme(ctx.settings.theme, ctx.settings.reduceMotion);
     updateThemeButton();
     rebuild();
-    if (currentRouteKey === 'drill/session' || currentRouteKey === 'drill/check') {
-      // session question data may have changed; just re-render current route
-    }
     renderRoute();
     toast('已重新读取错题本数据');
   } catch (e) {

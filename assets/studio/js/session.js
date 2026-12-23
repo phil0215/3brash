@@ -7,7 +7,7 @@ import {
 
 const RESULT_KEY = 'cuoti:studio:result:v1';
 
-export function getCardMap(data) {
+function getCardMap(data) {
   const m = new Map();
   (data.cards || []).forEach((c) => m.set(c.id, c));
   return m;
@@ -74,7 +74,7 @@ export function createSingleSession(cardId, data, progress, settings, title) {
   }, data, progress, settings, { limit: 0, shuffle: false });
 }
 
-export function hydrateSession(raw) {
+function hydrateSession(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw) || !Array.isArray(raw.questionIds)) return null;
   const BAD_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
   raw.questionIds = raw.questionIds.filter((id, i, arr) =>
@@ -347,7 +347,7 @@ export function loadLastResult() {
   return sanitizeSessionRecord(raw);
 }
 
-export function saveLastResult(rec) {
+function saveLastResult(rec) {
   return saveJSON(RESULT_KEY, sanitizeSessionRecord(rec));
 }
 
