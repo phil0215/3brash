@@ -2725,7 +2725,7 @@ html[data-theme=dark] #newPanel .np-folder-sel{background:#221d16!important;bord
 html[data-theme=dark] #newPanel #npFolderHint{color:#a9a091!important}
 #newPanel.folder-mode .np-right #newFolderParent{max-width:560px!important}
 
-/* ===== 2026-12-23 2.4.3.9.9.3：嵌入竖栏搜索、动作可见性、抽屉与长名地基 ===== */
+/* ===== 2026-12-23 2.4.3.9.9.6：嵌入竖栏搜索、动作可见性、抽屉与长名地基 ===== */
 .embed-folder-rail .efr-search{padding:0 8px 10px;flex:0 0 auto;position:relative}
 .embed-folder-rail .efr-search .side-search-ico{position:absolute;left:19px;top:9px;bottom:auto;margin:0;width:15px;height:15px}
 .embed-folder-rail .efr-search input{display:block;width:100%!important;height:34px!important;padding:0 30px 0 32px!important;border-radius:9px!important;font-size:12.5px!important;box-sizing:border-box}

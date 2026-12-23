@@ -461,6 +461,7 @@
     if (mask) mask.addEventListener('click', function () { setOpen(false); });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' || e.key === 'Esc') {
+        if (document.querySelector('.fold-menu:not([hidden])')) return; /* 顶层菜单先关，抽屉保持 */
         if (isOpen()) { setOpen(false); }
         return;
       }
@@ -503,6 +504,47 @@
       }
       if (window.__CUOTI_FOLDER_MENU) window.__CUOTI_FOLDER_MENU(id, more);
     }
+
+    /* 文件夹「⋯」是 role=button 的键盘入口：Enter/空格开合，Esc 还给触发器 */
+    window.addEventListener('keydown', function (e) {
+      var menu = document.querySelector('.fold-menu:not([hidden])');
+      if (menu) {
+        if (e.key === 'Escape' || e.key === 'Esc') {
+          e.preventDefault(); e.stopPropagation();
+          var mid = menu.getAttribute('data-for'), trig = null;
+          if (mid) {
+            var cand = document.querySelectorAll('[data-more]');
+            for (var ci = 0; ci < cand.length; ci++) {
+              if (cand[ci].getAttribute('data-more') === mid && cand[ci].getClientRects().length && !(cand[ci].closest && cand[ci].closest('[inert]'))) { trig = cand[ci]; break; }
+            }
+          }
+          if (window.__CUOTI_CLOSE_FOLDER_MENU) window.__CUOTI_CLOSE_FOLDER_MENU();
+          else menu.hidden = true;
+          if (trig) { try { trig.focus({ preventScroll: true }); } catch (x) {} }
+          return;
+        }
+      }
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+        var t = e.target, more = t && t.closest ? t.closest('[data-more]') : null;
+        if (!more) return;
+        e.preventDefault(); e.stopPropagation();
+        var id2 = more.getAttribute('data-more');
+        var openNow = document.querySelector('.fold-menu:not([hidden])');
+        if (openNow && openNow.getAttribute('data-for') === id2) {
+          if (window.__CUOTI_CLOSE_FOLDER_MENU) window.__CUOTI_CLOSE_FOLDER_MENU();
+          else openNow.hidden = true;
+          try { more.focus({ preventScroll: true }); } catch (x) {}
+        } else if (window.__CUOTI_FOLDER_MENU) {
+          window.__CUOTI_FOLDER_MENU(id2, more);
+          setTimeout(function () {
+            var m = document.querySelector('.fold-menu:not([hidden])');
+            if (!m) return;
+            var first = m.querySelector('button:not([hidden])');
+            if (first && first.getClientRects().length) { try { first.focus({ preventScroll: true }); } catch (x) {} }
+          }, 20);
+        }
+      }
+    }, true);
     rail.addEventListener('pointerdown', function (e) {
       var more = e.target && e.target.closest ? e.target.closest('[data-more]') : null;
       if (!more) return;
