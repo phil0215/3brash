@@ -134,6 +134,8 @@ export function normalizeTheme(theme) {
 export function applyTheme(theme, reduceMotion) {
   const resolved = normalizeTheme(theme);
   document.documentElement.setAttribute('data-theme', resolved);
+  // head 里的 boot-reduce 只负责首屏防闪；运行后交给 body.reduce-motion，才能即时关闭
+  document.documentElement.classList.remove('boot-reduce');
   document.body.classList.toggle('reduce-motion', !!reduceMotion);
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', resolved === 'dark' ? '#161513' : '#f5f2ec');

@@ -23,7 +23,7 @@ function forecast(progress, cards, now) {
       const p = progress.cards[c.id];
       if (i === 0) {
         if (isDue(p, now)) count++;
-      } else if (p && p.attempts && p.status === 'correct' && p.dueAt >= from && p.dueAt < to) {
+      } else if (p && p.attempts && (p.status === 'correct' || p.status === 'wrong') && p.dueAt >= from && p.dueAt < to) {
         count++;
       }
     });

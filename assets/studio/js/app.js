@@ -469,6 +469,16 @@ function globalHandlers() {
     if (tool) tool.remove();
   });
   window.addEventListener('hashchange', () => renderRoute());
+  if (window.matchMedia) {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const onSystemTheme = () => {
+      if (!ctx.settings || ctx.settings.theme !== 'system') return;
+      applyTheme('system', ctx.settings.reduceMotion);
+      updateThemeButton();
+    };
+    if (mq.addEventListener) mq.addEventListener('change', onSystemTheme);
+    else if (mq.addListener) mq.addListener(onSystemTheme);
+  }
   document.addEventListener('visibilitychange', () => {
     if (!ctx.session) return;
     if (document.hidden) {

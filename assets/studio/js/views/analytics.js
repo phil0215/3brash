@@ -71,17 +71,19 @@ export function renderAnalytics(root, ctx) {
   // Cause distribution + accuracy
   const causeMap = new Map();
   cards.forEach((c) => (c.reasons || []).forEach((r) => {
-    if (!causeMap.has(r)) causeMap.set(r, { name: r, count: 0, correct: 0, wrong: 0 });
+    if (!causeMap.has(r)) causeMap.set(r, { name: r, count: 0, correct: 0, wrong: 0, pending: 0 });
     causeMap.get(r).count++;
   }));
   rh.forEach((r) => (r.results || []).forEach((res) => {
-    if (res.grade !== 'correct' && res.grade !== 'wrong') return;
+    if (res.grade !== 'correct' && res.grade !== 'wrong' && res.grade !== 'pending') return;
     const c = cardMap.get(res.cardId);
     if (!c) return;
     (c.reasons || []).forEach((name) => {
-      if (!causeMap.has(name)) causeMap.set(name, { name, count: 0, correct: 0, wrong: 0 });
+      if (!causeMap.has(name)) causeMap.set(name, { name, count: 0, correct: 0, wrong: 0, pending: 0 });
       const m = causeMap.get(name);
-      if (res.grade === 'correct') m.correct++; else m.wrong++;
+      if (res.grade === 'correct') m.correct++;
+      else if (res.grade === 'wrong') m.wrong++;
+      else m.pending++;
     });
   }));
   const causes = Array.from(causeMap.values()).sort((a, b) => b.count - a.count).slice(0, 8);
@@ -126,7 +128,8 @@ export function renderAnalytics(root, ctx) {
   if (dueCount) insights.push({ ic: 'clock', tone: 'amber', text: '今日待重做队列还有 <b>' + dueCount + '</b> 道题，先清队列再开新题。' });
   if (summary.wrong) insights.push({ ic: 'alert', tone: 'red', text: '有 <b>' + summary.wrong + '</b> 道题最近一次重做仍出错，建议 48 小时内再做一遍。' });
   const topCause = causes.find((c) => c.count > 0);
-  if (topCause) insights.push({ ic: 'tag', tone: 'violet', text: '出现最多的错因是「<b>' + escapeHtml(topCause.name) + '</b>」（' + topCause.count + ' 道题）' + ((topCause.correct + topCause.wrong) ? '，重做正确率 ' + Math.round((topCause.correct / (topCause.correct + topCause.wrong)) * 100) + '%。' : '，建议开一组错因专项。') });
+  const topCauseAnswered = topCause ? topCause.correct + topCause.wrong + topCause.pending : 0;
+  if (topCause) insights.push({ ic: 'tag', tone: 'violet', text: '出现最多的错因是「<b>' + escapeHtml(topCause.name) + '</b>」（' + topCause.count + ' 道题）' + (topCauseAnswered ? '，重做正确率 ' + Math.round((topCause.correct / topCauseAnswered) * 100) + '%' + (topCause.pending ? '（含 ' + topCause.pending + ' 题待自评）' : '') + '。' : '，建议开一组错因专项。') });
   if (points.length) {
     const weak = points.find((p) => p.attempts > 0 && p.mastery < 100) || points.find((p) => p.mastery < 100);
     if (weak) {
@@ -209,8 +212,11 @@ export function renderAnalytics(root, ctx) {
           '<div class="panel-head"><h2>错因分析</h2><span class="hint">题数 + 重做正确率</span></div>' +
           '<div class="panel-body">' +
             (causes.length
-              ? '<div class="cause-analytics">' + causes.map((c) => '<div class="ca-row"><div class="ca-top"><b>' + escapeHtml(c.name) + '</b><span class="small muted">' + c.count + ' 题 · ' + ((c.correct + c.wrong) ? '正确率 ' + Math.round((c.correct / (c.correct + c.wrong)) * 100) + '%' : '未重做') + '</span></div>' +
-                  '<div class="bar accent"><i style="width:' + Math.round((c.count / causeMax) * 100) + '%"></i></div></div>').join('') + '</div>'
+              ? '<div class="cause-analytics">' + causes.map((c) => {
+                  const causeAnswered = c.correct + c.wrong + c.pending;
+                  return '<div class="ca-row"><div class="ca-top"><b>' + escapeHtml(c.name) + '</b><span class="small muted">' + c.count + ' 题 · ' + (causeAnswered ? '正确率 ' + Math.round((c.correct / causeAnswered) * 100) + '%' + (c.pending ? ' · 待自评 ' + c.pending : '') : '未重做') + '</span></div>' +
+                  '<div class="bar accent"><i style="width:' + Math.round((c.count / causeMax) * 100) + '%"></i></div></div>';
+                }).join('') + '</div>'
               : '<div class="mini-empty">错题本中还没有错因标记。</div>') +
           '</div>' +
         '</section>' +

@@ -45,6 +45,11 @@ export function renderHome(root, ctx) {
   const dueBoard = boardDefs.byId.get('due');
   const dueIds = dueBoard ? dueBoard.cardIds : [];
   const recentDue = dueIds.slice(0, 4).map((id) => cardMap.get(id)).filter(Boolean);
+  const dueNow = Date.now();
+  const dueStatus = (id) => cardStatus(getCardProgress(progress, id), dueNow);
+  const dueWrong = dueIds.filter((id) => dueStatus(id) === 'wrong').length;
+  const dueNew = dueIds.filter((id) => dueStatus(id) === 'new').length;
+  const dueReview = dueIds.length - dueWrong - dueNew;
 
   const todayKey = dayKey(Date.now());
   const todayRecs = history.filter((r) => r && dayKey(r.finishedAt) === todayKey);
@@ -121,7 +126,7 @@ export function renderHome(root, ctx) {
 
       '<div class="kpi-grid">' +
         '<div class="kpi"><span class="kpi-ic ink">' + icon('layers') + '</span><div><span class="kpi-label">已收录错题</span><b class="kpi-val">' + summary.total + '</b><span class="kpi-sub">数学 ' + cards.filter((c) => c.mode !== 'read').length + ' · 阅读 ' + cards.filter((c) => c.mode === 'read').length + '</span></div></div>' +
-        '<div class="kpi"><span class="kpi-ic amber">' + icon('clock') + '</span><div><span class="kpi-label">今日待重做</span><b class="kpi-val">' + dueIds.length + '</b><span class="kpi-sub">又错了 ' + summary.wrong + ' · 未练习 ' + summary.new + '</span></div></div>' +
+        '<div class="kpi"><span class="kpi-ic amber">' + icon('clock') + '</span><div><span class="kpi-label">今日待重做</span><b class="kpi-val">' + dueIds.length + '</b><span class="kpi-sub">又错了 ' + dueWrong + ' · 未练习 ' + dueNew + (dueReview ? ' · 到期 ' + dueReview : '') + '</span></div></div>' +
         '<div class="kpi"><span class="kpi-ic green">' + icon('checkCircle') + '</span><div><span class="kpi-label">已掌握</span><b class="kpi-val">' + summary.mastered + '</b><span class="kpi-sub">掌握率 ' + (summary.total ? Math.round((summary.mastered / summary.total) * 100) : 0) + '%</span></div></div>' +
         '<div class="kpi"><span class="kpi-ic blue">' + icon('target') + '</span><div><span class="kpi-label">累计正确率</span><b class="kpi-val">' + (accuracy == null ? '—' : accuracy + '%') + '</b><span class="kpi-sub">共完成 ' + history.length + ' 场练习</span></div></div>' +
         '<div class="kpi"><span class="kpi-ic red">' + icon('fire') + '</span><div><span class="kpi-label">连续打卡</span><b class="kpi-val">' + streak + '<small>天</small></b><span class="kpi-sub">' + (streak ? '今天继续保持' : '今天练一场就点亮') + '</span></div></div>' +
@@ -213,7 +218,7 @@ export function renderHome(root, ctx) {
                   '<span class="hist-ic">' + icon(r.total ? 'drill' : 'note') + '</span>' +
                   '<div class="hist-main"><div class="hist-title">' + escapeHtml(r.boardTitle || '练习') + '</div>' +
                     '<div class="hist-meta">' + fmtDateTime(r.finishedAt) + ' · ' + (r.total || 0) + ' 题 · ' + ra + '% 正确率</div></div>' +
-                  '<span class="chip ' + (ra >= 80 ? 'green' : ra >= 50 ? 'amber' : 'red') + '">' + (r.correct || 0) + '/' + (r.total || 0) + '</span>' +
+                  '<span class="chip ' + (ra >= 80 ? 'green' : ra >= 50 ? 'amber' : 'red') + '">答对 ' + (r.correct || 0) + '</span>' +
                   '<button class="btn ghost sm" type="button" data-view-session="' + escapeHtml(r.id) + '">详情</button>' +
                 '</div>';
                 }).join('') + '</div>'

@@ -453,7 +453,8 @@ export function ensureProgressEntry(progress, cardId) {
 export function isDue(p, now) {
   const t = now || Date.now();
   if (!p || p.status === 'new' || !p.attempts) return true;
-  if (p.status === 'wrong') return true;
+  // 答错/看解析后 applyGrade 会把 dueAt 设为次日；旧数据没有 dueAt 时仍按待重做处理
+  if (p.status === 'wrong') return !p.dueAt || p.dueAt <= t;
   return (p.dueAt || 0) <= t;
 }
 
