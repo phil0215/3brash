@@ -27,7 +27,7 @@ export function renderSettings(root, ctx) {
 
       '<div class="settings-grid">' +
         '<section class="panel set-section">' +
-          '<div class="panel-head"><div><h2>外观与主题</h2><span class="hint">同步到整个 Studio</span></div></div>' +
+          '<div class="panel-head"><div><h2>外观与主题</h2><span class="hint">主题会同步到内嵌的错题本</span></div></div>' +
           '<div class="panel-body">' +
             '<div class="set-row"><div class="set-main"><b>界面主题</b><small>浅色纸张 / 深色夜间 / 跟随系统</small></div>' +
               '<div class="seg" role="group" aria-label="主题">' +
