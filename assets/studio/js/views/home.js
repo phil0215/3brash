@@ -110,7 +110,7 @@ export function renderHome(root, ctx) {
           '<p class="lede">这里是你的错题训练中枢：从今天该重做的题开始，用专项训练拆掉反复出错的考点，再用报告看清自己到底哪里在丢分。</p>' +
           '<div class="hero-actions">' +
             (cards.length
-              ? '<button class="btn primary lg" type="button" data-start-board="due">' + icon('play') + '<span>开始今日训练</span></button>' +
+              ? '<button class="btn primary lg" type="button" data-start-board="due"' + (dueIds.length ? '' : ' disabled') + '>' + icon('play') + '<span>开始今日训练</span></button>' +
                 '<a class="btn lg" href="#/notebook">' + icon('edit') + '<span>错题本</span></a>'
               : '<a class="btn primary lg" href="#/notebook">' + icon('edit') + '<span>录入第一道错题</span></a>') +
             '<button class="btn lg" type="button" data-go="drill">' + icon('drill') + '<span>训练中心</span></button>' +
