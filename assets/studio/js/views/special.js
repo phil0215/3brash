@@ -6,8 +6,12 @@ import { emptyBlock, openModal } from '../ui.js';
 
 const GROUP_ICONS = { all: 'grid', cause: 'alert', domain: 'target', point: 'focus', source: 'source', mastery: 'award' };
 let searchTimer = null;
+function clearSearchTimer() {
+  if (searchTimer) { clearTimeout(searchTimer); searchTimer = null; }
+}
 
 export function renderSpecial(root, ctx) {
+  clearSearchTimer();
   const { data, progress, boardDefs, state, params } = ctx;
   const groups = boardDefs.specialGroups || [];
   const cardMap = new Map((data.cards || []).map((c) => [c.id, c]));
@@ -93,7 +97,7 @@ export function renderSpecial(root, ctx) {
   bindBoardCards(root, ctx);
   root.querySelectorAll('[data-special-group]').forEach((b) => {
     b.addEventListener('click', () => {
-      if (searchTimer) { clearTimeout(searchTimer); searchTimer = null; }
+      clearSearchTimer();
       state.specialGroup = b.getAttribute('data-special-group');
       state.specialQuery = '';
       if (window.location.hash.indexOf('group=') >= 0) {
@@ -104,27 +108,48 @@ export function renderSpecial(root, ctx) {
   });
   const search = root.querySelector('[data-special-search]');
   if (search) {
-    search.addEventListener('input', () => {
-      if (searchTimer) clearTimeout(searchTimer);
+    let composing = false;
+    const schedule = (pos) => {
+      clearSearchTimer();
+      const expect = state.specialQuery;
       searchTimer = setTimeout(() => {
         searchTimer = null;
-        state.specialQuery = search.value;
-        const pos = search.selectionStart;
+        if (state.route !== 'special' || state.specialQuery !== expect) return;
         renderSpecial(root, ctx);
         const next = root.querySelector('[data-special-search]');
-        if (next) { next.focus(); try { next.setSelectionRange(pos, pos); } catch (e) { /* ignore */ } }
+        if (next) {
+          next.focus();
+          try { next.setSelectionRange(pos, pos); } catch (e) { /* ignore */ }
+        }
       }, 160);
+    };
+    const commit = () => { state.specialQuery = search.value; };
+    search.addEventListener('compositionstart', () => {
+      composing = true;
+      clearSearchTimer();
+    });
+    search.addEventListener('input', () => {
+      commit();
+      if (composing) return;
+      const pos = search.selectionStart;
+      schedule(typeof pos === 'number' ? pos : state.specialQuery.length);
+    });
+    search.addEventListener('compositionend', () => {
+      composing = false;
+      commit();
+      const pos = search.selectionStart;
+      schedule(typeof pos === 'number' ? pos : state.specialQuery.length);
     });
   }
   const sortSel = root.querySelector('[data-special-sort]');
   if (sortSel) sortSel.addEventListener('change', () => { state.specialSort = sortSel.value; renderSpecial(root, ctx); });
-  if (ctx.setCleanup) ctx.setCleanup(() => {
-    if (searchTimer) { clearTimeout(searchTimer); searchTimer = null; }
-  });
+  root.querySelectorAll('button, a, select').forEach((el) => el.addEventListener('click', clearSearchTimer));
+  if (ctx.setCleanup) ctx.setCleanup(clearSearchTimer);
 
   // click a row (excluding start button) opens preview
   root.querySelectorAll('.special-row').forEach((row) => {
     row.addEventListener('click', (e) => {
+      clearSearchTimer();
       if (e.target.closest('[data-start-board]')) return;
       const id = row.getAttribute('data-special-id');
       const b = boardDefs.byId.get(id);

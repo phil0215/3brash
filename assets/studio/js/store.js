@@ -397,14 +397,55 @@ export async function loadCuotiData() {
 }
 
 // ---------- Progress & scheduler ----------
+function toNonNegInt(v, max) {
+  const n = Number(v);
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  const out = Math.floor(n);
+  return max != null ? Math.min(out, max) : out;
+}
+
+function toTimestamp(v) {
+  const n = Number(v);
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+}
+
+function normalizeProgressCard(v) {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+  return {
+    status: v.status === 'correct' || v.status === 'wrong' ? v.status : 'new',
+    reps: toNonNegInt(v.reps, 30),
+    lapses: toNonNegInt(v.lapses),
+    streak: toNonNegInt(v.streak),
+    interval: toNonNegInt(v.interval, 3650),
+    dueAt: toTimestamp(v.dueAt),
+    attempts: toNonNegInt(v.attempts),
+    correct: toNonNegInt(v.correct),
+    wrong: toNonNegInt(v.wrong),
+    totalMs: toNonNegInt(v.totalMs),
+    lastAt: toTimestamp(v.lastAt),
+    lastGrade: v.lastGrade === 'correct' || v.lastGrade === 'wrong' ? v.lastGrade : ''
+  };
+}
+
+// 统一收敛每道题的学习进度：坏备份/旧缓存里的字符串或对象不能让 attempts+1 变成字符串拼接、dueAt 变 Invalid Date
+export function sanitizeProgress(raw) {
+  const out = { version: 1, cards: {} };
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw) || !raw.cards ||
+    typeof raw.cards !== 'object' || Array.isArray(raw.cards)) return out;
+  Object.keys(raw.cards).forEach((id) => {
+    if (!id || id === '__proto__' || id === 'prototype' || id === 'constructor') return;
+    const card = normalizeProgressCard(raw.cards[id]);
+    if (card) out.cards[id] = card;
+  });
+  return out;
+}
+
 export function loadProgress() {
-  const raw = loadJSON(KEYS.progress, { version: 1, cards: {} });
-  if (!raw || typeof raw !== 'object' || !raw.cards || typeof raw.cards !== 'object' || Array.isArray(raw.cards)) return { version: 1, cards: {} };
-  return raw;
+  return sanitizeProgress(loadJSON(KEYS.progress, { version: 1, cards: {} }));
 }
 
 export function saveProgress(p) {
-  return saveJSON(KEYS.progress, p);
+  return saveJSON(KEYS.progress, sanitizeProgress(p));
 }
 
 export function getCardProgress(progress, cardId) {
@@ -473,24 +514,26 @@ export function statusLabel(st) {
 // 历史记录兼容：若三者都缺失，回退旧的 accuracy 字段。
 export function recordAccuracy(rec) {
   if (!rec) return null;
-  const c = Number(rec.correct) || 0;
-  const w = Number(rec.wrong) || 0;
-  const p = Number(rec.pending) || 0;
+  const c = toNonNegInt(rec.correct);
+  const w = toNonNegInt(rec.wrong);
+  const p = toNonNegInt(rec.pending);
   const answered = c + w + p;
   if (answered > 0) return Math.round((c / answered) * 100);
   if (rec.correct === undefined && rec.wrong === undefined && rec.pending === undefined) {
+    if (rec.accuracy === null || rec.accuracy === undefined || rec.accuracy === '') return null;
     const old = Number(rec.accuracy);
-    return isFinite(old) ? Math.max(0, Math.min(100, Math.round(old))) : null;
+    return Number.isFinite(old) ? Math.max(0, Math.min(100, Math.round(old))) : null;
   }
   return null;
 }
 
 // ---------- Settings / UI / Session / History ----------
 function enumNumber(v, allowed, fallback) {
-  if (v === null || v === undefined || typeof v === 'boolean') return fallback;
-  if (typeof v === 'string' && v.trim() === '') return fallback;
-  const n = Number(v);
-  return allowed.indexOf(n) >= 0 ? n : fallback;
+  let n;
+  if (typeof v === 'number') n = v;
+  else if (typeof v === 'string' && v.trim() !== '') n = Number(v);
+  else return fallback;
+  return Number.isFinite(n) && allowed.indexOf(n) >= 0 ? n : fallback;
 }
 
 // 统一收敛设置类型与枚举：坏备份/手工改 localStorage 不能让下拉框空白、字号 NaN 或主题失效。
@@ -516,10 +559,19 @@ export function saveSettings(s) {
   return saveJSON(KEYS.settings, sanitizeSettings(s));
 }
 export function loadUI() {
-  return Object.assign({ theme: 'light', sidebarCollapsed: false }, loadJSON(KEYS.ui, {}));
+  const raw = loadJSON(KEYS.ui, {});
+  const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  return {
+    theme: (src.theme === 'dark' || src.theme === 'system') ? src.theme : 'light',
+    sidebarCollapsed: src.sidebarCollapsed === true
+  };
 }
 export function saveUI(u) {
-  return saveJSON(KEYS.ui, u || {});
+  const src = u && typeof u === 'object' && !Array.isArray(u) ? u : {};
+  return saveJSON(KEYS.ui, {
+    theme: (src.theme === 'dark' || src.theme === 'system') ? src.theme : 'light',
+    sidebarCollapsed: src.sidebarCollapsed === true
+  });
 }
 export function loadActiveSession() {
   const s = loadJSON(KEYS.session, null);
@@ -532,12 +584,65 @@ export function saveActiveSession(s) {
 export function clearActiveSession() {
   try { localStorage.removeItem(KEYS.session); } catch (e) { /* ignore */ }
 }
+function sanitizeHistoryResult(r) {
+  if (!r || typeof r !== 'object' || Array.isArray(r)) return null;
+  const grade = r.grade === 'correct' || r.grade === 'wrong' || r.grade === 'pending' || r.grade === 'blank' ? r.grade : 'blank';
+  return {
+    cardId: typeof r.cardId === 'string' ? r.cardId : '',
+    title: typeof r.title === 'string' ? r.title : '',
+    mode: typeof r.mode === 'string' ? r.mode : '',
+    folderName: typeof r.folderName === 'string' ? r.folderName : '',
+    answer: typeof r.answer === 'string' ? r.answer : '',
+    reference: typeof r.reference === 'string' ? r.reference : '',
+    grade,
+    revealed: r.revealed === true,
+    marked: r.marked === true,
+    spentMs: toNonNegInt(r.spentMs),
+    reasons: (Array.isArray(r.reasons) ? r.reasons : []).filter((x) => typeof x === 'string'),
+    point: typeof r.point === 'string' ? r.point : ''
+  };
+}
+
+function sanitizeHistoryRecord(r) {
+  if (!r || typeof r !== 'object' || Array.isArray(r)) return null;
+  const out = {
+    id: typeof r.id === 'string' ? r.id : '',
+    boardId: typeof r.boardId === 'string' ? r.boardId : '',
+    boardTitle: typeof r.boardTitle === 'string' ? r.boardTitle : '',
+    boardSub: typeof r.boardSub === 'string' ? r.boardSub : '',
+    boardKind: typeof r.boardKind === 'string' ? r.boardKind : '',
+    startedAt: toTimestamp(r.startedAt),
+    finishedAt: toTimestamp(r.finishedAt),
+    durationMs: toNonNegInt(r.durationMs),
+    total: toNonNegInt(r.total),
+    blank: toNonNegInt(r.blank),
+    marked: toNonNegInt(r.marked),
+    updatedCards: toNonNegInt(r.updatedCards),
+    partial: r.partial === true,
+    results: (Array.isArray(r.results) ? r.results : []).map(sanitizeHistoryResult).filter(Boolean)
+  };
+  // 旧记录可能只有 accuracy 没有三项计数：保留缺省状态，让 recordAccuracy 能回退旧口径
+  if (r.correct !== undefined || r.wrong !== undefined || r.pending !== undefined) {
+    out.correct = toNonNegInt(r.correct);
+    out.wrong = toNonNegInt(r.wrong);
+    out.pending = toNonNegInt(r.pending);
+  }
+  if (r.accuracy !== undefined && r.accuracy !== null && r.accuracy !== '') {
+    const old = Number(r.accuracy);
+    if (Number.isFinite(old)) out.accuracy = Math.max(0, Math.min(100, Math.round(old)));
+  }
+  return out;
+}
+
+export function sanitizeHistory(raw) {
+  return (Array.isArray(raw) ? raw : []).map(sanitizeHistoryRecord).filter(Boolean);
+}
+
 export function loadHistory() {
-  const h = loadJSON(KEYS.history, []);
-  return Array.isArray(h) ? h : [];
+  return sanitizeHistory(loadJSON(KEYS.history, []));
 }
 export function saveHistory(h) {
-  return saveJSON(KEYS.history, (Array.isArray(h) ? h : []).slice(0, 200));
+  return saveJSON(KEYS.history, sanitizeHistory(h).slice(0, 200));
 }
 export function addHistory(rec) {
   const h = loadHistory();
@@ -591,34 +696,38 @@ export function studioExport() {
   };
 }
 
-export function isStudioBackup(obj) {
-  if (!obj || typeof obj !== 'object' || Array.isArray(obj) || obj.app !== 'cuoti-studio') return false;
+const SETTINGS_KEYS = ['dailyGoal', 'sessionSize', 'shuffle', 'showTimer', 'autoNext', 'fontScale', 'keyboard', 'theme', 'reduceMotion'];
+
+function backupParts(obj) {
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj) || obj.app !== 'cuoti-studio') return null;
   const hasProgress = Boolean(obj.progress && typeof obj.progress === 'object' && !Array.isArray(obj.progress) &&
     obj.progress.cards && typeof obj.progress.cards === 'object' && !Array.isArray(obj.progress.cards));
   const hasHistory = Array.isArray(obj.history);
-  const hasSettings = Boolean(obj.settings && typeof obj.settings === 'object' && !Array.isArray(obj.settings));
-  const hasUI = Boolean(obj.ui && typeof obj.ui === 'object' && !Array.isArray(obj.ui));
-  return hasProgress || hasHistory || hasSettings || hasUI;
+  const hasSettings = Boolean(obj.settings && typeof obj.settings === 'object' && !Array.isArray(obj.settings) &&
+    SETTINGS_KEYS.some((k) => Object.prototype.hasOwnProperty.call(obj.settings, k)));
+  const hasUI = Boolean(obj.ui && typeof obj.ui === 'object' && !Array.isArray(obj.ui) &&
+    (Object.prototype.hasOwnProperty.call(obj.ui, 'theme') || Object.prototype.hasOwnProperty.call(obj.ui, 'sidebarCollapsed')));
+  if (!hasProgress && !hasHistory && !hasSettings && !hasUI) return null;
+  return { progress: hasProgress, history: hasHistory, settings: hasSettings, ui: hasUI };
+}
+
+export function isStudioBackup(obj) {
+  return backupParts(obj) !== null;
 }
 
 export function studioImport(obj) {
-  if (!isStudioBackup(obj)) throw new Error('bad-backup');
-  const hasProgress = Boolean(obj.progress && typeof obj.progress === 'object' && !Array.isArray(obj.progress) &&
-    obj.progress.cards && typeof obj.progress.cards === 'object' && !Array.isArray(obj.progress.cards));
-  const hasHistory = Array.isArray(obj.history);
-  const hasSettings = Boolean(obj.settings && typeof obj.settings === 'object' && !Array.isArray(obj.settings));
-  const hasUI = Boolean(obj.ui && typeof obj.ui === 'object' && !Array.isArray(obj.ui));
-  if (hasProgress) {
-    const clean = { version: 1, cards: {} };
-    Object.keys(obj.progress.cards).forEach((id) => {
-      const v = obj.progress.cards[id];
-      if (id && v && typeof v === 'object' && !Array.isArray(v)) clean.cards[id] = v;
-    });
-    saveProgress(clean);
+  const parts = backupParts(obj);
+  if (!parts) throw new Error('bad-backup');
+  if (parts.progress) {
+    saveProgress(obj.progress);
+    clearActiveSession();
   }
-  if (hasHistory) saveHistory(obj.history);
-  if (hasSettings) saveSettings(obj.settings);
-  if (hasUI) saveUI(obj.ui);
+  if (parts.history) {
+    saveHistory(obj.history);
+    try { localStorage.removeItem('cuoti:studio:result:v1'); } catch (e) { /* ignore */ }
+  }
+  if (parts.settings) saveSettings(obj.settings);
+  if (parts.ui) saveUI(obj.ui);
   return true;
 }
 

@@ -1,8 +1,8 @@
 // Cuoti Studio · app bootstrap & router
 import {
-  loadCuotiData, loadProgress, saveProgress, loadSettings, saveSettings, loadUI, saveUI,
-  loadHistory, saveHistory, clearActiveSession, computeStreak, loadJSON,
-  studioImport, resetStudioProgress, dayKey, sanitizeSettings
+  loadCuotiData, loadProgress, loadSettings, saveSettings, loadUI,
+  loadHistory, saveHistory, clearActiveSession,
+  studioImport, resetStudioProgress, sanitizeSettings
 } from './store.js';
 import { buildBoards } from './boards.js';
 import {
@@ -429,6 +429,7 @@ ctx.reloadAll = function () {
 
 ctx.importStudio = function (obj) {
   studioImport(obj);
+  ctx.session = null;
   ctx.reloadAll();
 };
 

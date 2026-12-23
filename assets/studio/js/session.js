@@ -1,7 +1,7 @@
 // Cuoti Studio · 练习会话引擎
 import {
   loadJSON, saveJSON, loadActiveSession, saveActiveSession, clearActiveSession,
-  loadProgress, saveProgress, applyGrade, checkAnswer, parseAnswerLetters,
+  loadProgress, saveProgress, applyGrade, checkAnswer, parseAnswerLetters, addHistory,
   uid, DAY
 } from './store.js';
 
@@ -334,10 +334,7 @@ export function finishSession(session, data, progress, extra) {
   };
   if (extra && extra.partial) rec.partial = true;
   saveProgress(progress);
-  const history = loadJSON('cuoti:studio:history:v1', []);
-  const list = Array.isArray(history) ? history : [];
-  list.unshift(rec);
-  saveJSON('cuoti:studio:history:v1', list.slice(0, 200));
+  addHistory(rec);
   saveLastResult(rec);
   clearActiveSession();
   if (typeof window !== 'undefined') {

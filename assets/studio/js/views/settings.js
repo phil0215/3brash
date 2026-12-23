@@ -151,7 +151,7 @@ export function renderSettings(root, ctx) {
       try {
         const obj = JSON.parse(String(reader.result || ''));
         if (!isStudioBackup(obj)) throw new Error('bad');
-        const ok = await confirmDialog({ title: '导入 Studio 备份？', message: '导入会覆盖当前的练习进度、历史记录与设置，但不会改动旧版错题本里的题目。', confirmText: '导入并覆盖' });
+        const ok = await confirmDialog({ title: '导入 Studio 备份？', message: '导入会覆盖当前的练习进度、历史记录与设置，并清除当前未完成的断点练习；不会改动旧版错题本里的题目。', confirmText: '导入并覆盖' });
         if (!ok) { imp.value = ''; return; }
         ctx.importStudio(obj);
         toast('备份已导入');

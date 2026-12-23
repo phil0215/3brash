@@ -89,7 +89,9 @@ export function renderCheck(root, ctx) {
 // ---------- Result ----------
 export function renderResult(root, ctx) {
   if (ctx.resetCleanup) ctx.resetCleanup();
-  const result = loadLastResult();
+  const rawResult = loadLastResult();
+  const result = rawResult && typeof rawResult === 'object' && !Array.isArray(rawResult) && Array.isArray(rawResult.results)
+    ? rawResult : null;
   if (!result) {
     root.innerHTML = '<section class="page result-view narrow">' +
       '<div class="panel">' + emptyBlock('award', '还没有练习结果', '完成一场练习并提交后，这里会展示正确率、逐题结果和错题回顾。',
@@ -97,14 +99,16 @@ export function renderResult(root, ctx) {
     return;
   }
   const filter = ctx.state.resultFilter || 'all';
-  const total = result.total || result.results.length || 0;
-  const correct = result.correct || 0;
-  const wrong = result.wrong || 0;
-  const blank = result.blank || 0;
-  const pending = result.pending || 0;
+  const num = (v) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0; };
+  const all = Array.isArray(result.results)
+    ? result.results.filter((r) => r && typeof r === 'object' && !Array.isArray(r)) : [];
+  const total = num(result.total) || all.length;
+  const correct = num(result.correct);
+  const wrong = num(result.wrong);
+  const blank = num(result.blank);
+  const pending = num(result.pending);
   const accuracy = recordAccuracy(result);
   const accText = accuracy == null ? '—' : accuracy + '%';
-  const all = result.results || [];
   const wrongItems = all.filter((r) => r.grade !== 'correct');
   const shown = filter === 'wrong' ? wrongItems : all;
   const donut = simpleDonut([
@@ -230,7 +234,8 @@ export function showSessionModal(ctx, sessionId) {
     if (g === 'pending') return '<span class="chip amber">待自评</span>';
     return '<span class="chip gray">未作答</span>';
   };
-  const results = rec.results || [];
+  const results = Array.isArray(rec.results)
+    ? rec.results.filter((r) => r && typeof r === 'object' && !Array.isArray(r)) : [];
   const wrongIds = results.filter((r) => r.grade !== 'correct' && ctx.cardMap.has(r.cardId)).map((r) => r.cardId);
   const recAcc = recordAccuracy(rec);
   const recAccText = recAcc == null ? '—' : recAcc + '%';

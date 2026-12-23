@@ -6,6 +6,9 @@ import { icon } from '../icons.js';
 import { emptyBlock } from '../ui.js';
 
 let searchTimer = null;
+function clearSearchTimer() {
+  if (searchTimer) { clearTimeout(searchTimer); searchTimer = null; }
+}
 
 function matchQuery(card, q) {
   if (!q) return true;
@@ -18,6 +21,7 @@ function matchQuery(card, q) {
 }
 
 export function renderLibrary(root, ctx) {
+  clearSearchTimer();
   const { data, progress, state, boardDefs } = ctx;
   const now = Date.now();
   const cards = data.cards || [];
@@ -138,17 +142,40 @@ export function renderLibrary(root, ctx) {
   const rerender = () => renderLibrary(root, ctx);
   const search = root.querySelector('[data-lib-search]');
   if (search) {
-    search.addEventListener('input', () => {
-      if (searchTimer) clearTimeout(searchTimer);
+    let composing = false;
+    const schedule = (pos) => {
+      clearSearchTimer();
+      const expect = state.libQuery;
       searchTimer = setTimeout(() => {
         searchTimer = null;
-        state.libQuery = search.value;
-        state.libLimit = 30;
-        const pos = search.selectionStart;
-        rerender();
+        if (state.route !== 'library' || state.libQuery !== expect) return;
+        renderLibrary(root, ctx);
         const n = root.querySelector('[data-lib-search]');
-        if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) { /* ignore */ } }
+        if (n) {
+          n.focus();
+          try { n.setSelectionRange(pos, pos); } catch (e) { /* ignore */ }
+        }
       }, 160);
+    };
+    const commit = () => {
+      state.libQuery = search.value;
+      state.libLimit = 30;
+    };
+    search.addEventListener('compositionstart', () => {
+      composing = true;
+      clearSearchTimer();
+    });
+    search.addEventListener('input', () => {
+      commit();
+      if (composing) return;
+      const pos = search.selectionStart;
+      schedule(typeof pos === 'number' ? pos : state.libQuery.length);
+    });
+    search.addEventListener('compositionend', () => {
+      composing = false;
+      commit();
+      const pos = search.selectionStart;
+      schedule(typeof pos === 'number' ? pos : state.libQuery.length);
     });
   }
   root.querySelectorAll('[data-lib-mode]').forEach((b) => b.addEventListener('click', () => {
@@ -162,15 +189,20 @@ export function renderLibrary(root, ctx) {
   const so = root.querySelector('[data-lib-sort]');
   if (so) so.addEventListener('change', () => { state.libSort = so.value; rerender(); });
   root.querySelectorAll('[data-lib-reset]').forEach((b) => b.addEventListener('click', () => {
-    if (searchTimer) { clearTimeout(searchTimer); searchTimer = null; }
+    clearSearchTimer();
     state.libQuery = ''; state.libMode = 'all'; state.libStatus = 'all'; state.libDoc = 'all'; state.libSort = 'recent'; state.libLimit = 30;
     rerender();
   }));
   const more = root.querySelector('[data-lib-more]');
   if (more) more.addEventListener('click', () => { state.libLimit = (state.libLimit || 30) + 30; rerender(); });
-  root.querySelectorAll('[data-start-card]').forEach((b) => b.addEventListener('click', () => ctx.startCard(b.getAttribute('data-start-card'))));
-  root.querySelectorAll('[data-open-card]').forEach((b) => b.addEventListener('click', () => ctx.openCardModal(b.getAttribute('data-open-card'))));
-  if (ctx.setCleanup) ctx.setCleanup(() => {
-    if (searchTimer) { clearTimeout(searchTimer); searchTimer = null; }
-  });
+  root.querySelectorAll('[data-start-card]').forEach((b) => b.addEventListener('click', () => {
+    clearSearchTimer();
+    ctx.startCard(b.getAttribute('data-start-card'));
+  }));
+  root.querySelectorAll('[data-open-card]').forEach((b) => b.addEventListener('click', () => {
+    clearSearchTimer();
+    ctx.openCardModal(b.getAttribute('data-open-card'));
+  }));
+  root.querySelectorAll('button, a, select').forEach((el) => el.addEventListener('click', clearSearchTimer));
+  if (ctx.setCleanup) ctx.setCleanup(clearSearchTimer);
 }
