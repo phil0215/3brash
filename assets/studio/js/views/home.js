@@ -5,7 +5,7 @@ import {
 } from '../store.js';
 import { icon } from '../icons.js';
 import { boardCardHtml, bindBoardCards } from '../boardcard.js';
-import { emptyBlock, modeChip } from '../ui.js';
+import { emptyBlock, modeChip, confirmDialog, toast } from '../ui.js';
 
 function greeting() {
   const h = new Date().getHours();
@@ -38,6 +38,9 @@ export function renderHome(root, ctx) {
   const cards = data.cards || [];
   const cardMap = new Map(cards.map((c) => [c.id, c]));
   const summary = summarizeCards(cards, progress, Date.now());
+  // 未交卷的断点练习：工作台是用户最常落地的首页，必须一眼看到「还有一场没做完」并能直接继续，不能只藏在训练中心
+  const activeSess = typeof ctx.peekSession === 'function' ? ctx.peekSession() : null;
+  const activeAnswered = activeSess ? ctx.sessionSummary(activeSess).stats.answered : 0;
   const dueBoard = boardDefs.byId.get('due');
   const dueIds = dueBoard ? dueBoard.cardIds : [];
   const recentDue = dueIds.slice(0, 4).map((id) => cardMap.get(id)).filter(Boolean);
@@ -94,6 +97,15 @@ export function renderHome(root, ctx) {
         : '') +
       (cards.length === 0
         ? '<div class="banner info" style="margin-bottom:16px">' + icon('info') + '<div><b>还没有读到错题。</b> Studio 会自动读取「错题本」里的题目；如果还没有内容，请先点左侧「错题本」或「录入第一道错题」新建几道错题，再回来开始训练。</div></div>'
+        : '') +
+      (activeSess
+        ? '<div class="resume-banner" data-home-resume>' +
+            '<div class="rb-main"><span class="rb-ic">' + icon('play') + '</span>' +
+              '<div><b>上次练习还没做完：' + escapeHtml(activeSess.boardTitle || '练习') + '</b>' +
+                '<span class="small muted">已作答 ' + activeAnswered + ' / ' + activeSess.questionIds.length + ' 题 · 自动保存</span></div></div>' +
+            '<div class="row"><button class="btn primary" type="button" data-home-resume-go>' + icon('play', 'sm') + '<span>继续练习</span></button>' +
+              '<button class="btn ghost" type="button" data-home-resume-drop>放弃</button></div>' +
+          '</div>'
         : '') +
       '<div class="home-hero">' +
         '<div class="hero-main">' +
@@ -243,6 +255,21 @@ export function renderHome(root, ctx) {
     '</section>';
 
   bindBoardCards(root, ctx);
+  const resumeGo = root.querySelector('[data-home-resume-go]');
+  if (resumeGo) resumeGo.addEventListener('click', () => ctx.resumeActiveSession());
+  const resumeDrop = root.querySelector('[data-home-resume-drop]');
+  if (resumeDrop) resumeDrop.addEventListener('click', async () => {
+    const ok = await confirmDialog({
+      title: '放弃上次练习？',
+      message: '当前未提交的作答记录会被丢弃，已经交卷的练习不受影响。',
+      confirmText: '放弃练习',
+      danger: true
+    });
+    if (!ok) return;
+    ctx.dropActiveSession();
+    toast('已放弃上次练习');
+    renderHome(root, ctx);
+  });
   root.querySelectorAll('[data-start-card]').forEach((el) => {
     el.addEventListener('click', () => ctx.startCard(el.getAttribute('data-start-card')));
   });

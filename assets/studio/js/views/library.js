@@ -14,7 +14,8 @@ function matchQuery(card, q) {
   if (!q) return true;
   const hay = [
     card.title, card.point, card.docTitle, card.paper, card.topic, card.skill,
-    card.answer, card.solutionText || card.solution, card.cod, card.trans, card.plain, card.right, card.wrongopt,
+    card.answer, card.solutionText || card.solution, card.solution2, card.cod, card.trans, card.plain, card.right, card.wrongopt,
+    card.wrong, card.improve, card.vocab, card.srcLabel,
     (card.reasons || []).join(' '), card.folderName
   ].join(' ').toLowerCase();
   return q.split(/\s+/).every((w) => hay.includes(w));
@@ -81,7 +82,7 @@ export function renderLibrary(root, ctx) {
 
       '<div class="lib-toolbar panel">' +
         '<div class="search-box grow"><span>' + icon('search', 'sm') + '</span>' +
-          '<input class="input" type="search" data-lib-search placeholder="搜索标题、考点、错因、解析…" value="' + escapeHtml(state.libQuery || '') + '"></div>' +
+          '<input class="input" type="search" data-lib-search placeholder="搜索标题、考点、错因、解析、复盘…" value="' + escapeHtml(state.libQuery || '') + '"></div>' +
         '<div class="seg" role="group" aria-label="学科筛选">' +
           '<button type="button" class="' + (mode === 'all' ? 'on' : '') + '" data-lib-mode="all">全部 ' + counts.all + '</button>' +
           '<button type="button" class="' + (mode === 'math' ? 'on' : '') + '" data-lib-mode="math">数学 ' + counts.math + '</button>' +

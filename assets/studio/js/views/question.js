@@ -285,8 +285,19 @@ export function renderQuestion(root, ctx) {
     if (!qq || qq.submitted) return;
     qq.answer = letter;
     touchSession(ctx.session);
-    root.querySelectorAll('[data-choice]').forEach((b) => b.classList.toggle('sel', b.getAttribute('data-choice') === letter));
-    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    // 选中后保留按钮焦点：键盘用户按 Space 选中再 Tab 能继续停在选项上；Enter 仍由页面快捷键提交
+    const activeChoice = document.activeElement && document.activeElement.closest ? document.activeElement.closest('[data-choice]') : null;
+    let nextChoiceBtn = null;
+    root.querySelectorAll('[data-choice]').forEach((b) => {
+      const on = b.getAttribute('data-choice') === letter;
+      b.classList.toggle('sel', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (on) nextChoiceBtn = b;
+    });
+    // 焦点本来就在选项按钮上时，用字母/数字切到另一个选项要把焦点一起带过去，避免随后按 Space 又落回旧选项
+    if (activeChoice && nextChoiceBtn && activeChoice !== nextChoiceBtn) {
+      try { nextChoiceBtn.focus({ preventScroll: true }); } catch (e) { /* 旧环境忽略 preventScroll */ }
+    }
   }
 
   function doSubmit() {
@@ -374,7 +385,7 @@ function renderAnswerWidget(card, q, mc, options) {
   if (mc) {
     return '<div class="answer-box">' +
       '<div class="answer-head"><b>选择答案</b><span class="small muted">点击选项，或按键盘字母 / 数字选择</span></div>' +
-      '<div class="choice-list">' + options.map((l) => '<button type="button" class="choice-btn' + (q.answer === l ? ' sel' : '') + '" data-choice="' + l + '">' +
+      '<div class="choice-list" role="group" aria-label="答案选项">' + options.map((l) => '<button type="button" class="choice-btn' + (q.answer === l ? ' sel' : '') + '" data-choice="' + l + '" aria-pressed="' + (q.answer === l ? 'true' : 'false') + '">' +
         '<span class="choice-letter">' + l + '</span><span class="choice-text">选项 ' + l + '</span></button>').join('') + '</div>' +
       '<div class="answer-actions">' +
         '<button class="btn primary lg" type="button" data-submit>' + icon('check', 'sm') + '<span>提交答案</span></button>' +
@@ -768,10 +779,11 @@ function openCalculator() {
     ['1', 'num'], ['2', 'num'], ['3', 'num'], ['−', 'op'], ['%', 'pct'],
     ['0', 'num'], ['.', 'num'], ['π', 'const'], ['+', 'op'], ['=', 'eq']
   ];
+  const calcAria = { 'C': '清空', '⌫': '退格', '=': '等于', '√': '平方根', 'x²': '平方', 'π': '圆周率', '÷': '除以', '×': '乘以', '−': '减', '+': '加', '%': '百分号' };
   const body =
-    '<div class="calc-box">' +
+    '<div class="calc-box" tabindex="-1" aria-label="计算器" style="outline:none">' +
       '<div class="calc-display"><div class="calc-expr" data-calc-expr>0</div><div class="calc-preview" data-calc-preview></div></div>' +
-      '<div class="calc-grid">' + keys.map(([k, t]) => '<button type="button" class="calc-key ' + t + '" data-calc-key="' + escapeHtml(k) + '">' + k + '</button>').join('') + '</div>' +
+      '<div class="calc-grid">' + keys.map(([k, t]) => '<button type="button" class="calc-key ' + t + '" data-calc-key="' + escapeHtml(k) + '"' + (calcAria[k] ? ' aria-label="' + calcAria[k] + '"' : '') + '>' + k + '</button>').join('') + '</div>' +
       '<div class="small muted calc-hint">支持括号、幂、百分比与常用函数；键盘可直接输入数字与运算符。</div>' +
     '</div>';
   openModal({

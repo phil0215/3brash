@@ -5,6 +5,27 @@ import { icon } from './icons.js';
 let modalLayer = null;
 let modalOnClose = null;
 let modalPrevFocus = null;
+let modalSeq = 0;
+let pageScrollLock = null;
+
+// 模态层打开期间锁住背景页面滚动（平板/触屏拖拽不会把弹窗后面的页面带着走）；
+// 桌面端同时补上滚动条宽度，避免弹窗一开页面左右抖一下。
+function lockPageScroll() {
+  if (pageScrollLock) return;
+  const gap = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
+  pageScrollLock = { overflow: document.body.style.overflow, paddingRight: document.body.style.paddingRight };
+  document.body.style.overflow = 'hidden';
+  if (gap > 0) {
+    const cur = parseFloat(window.getComputedStyle(document.body).paddingRight) || 0;
+    document.body.style.paddingRight = (cur + gap) + 'px';
+  }
+}
+function unlockPageScroll() {
+  if (!pageScrollLock) return;
+  document.body.style.overflow = pageScrollLock.overflow;
+  document.body.style.paddingRight = pageScrollLock.paddingRight;
+  pageScrollLock = null;
+}
 
 export function toast(msg, ms) {
   let wrap = document.querySelector('.st-toast-wrap');
@@ -34,6 +55,7 @@ export function closeModal() {
     modalLayer = null;
     modalOnClose = null;
     modalPrevFocus = null;
+    unlockPageScroll();
     layer.remove();
     if (prev && document.contains(prev) && typeof prev.focus === 'function') {
       try { prev.focus({ preventScroll: true }); } catch (e) { /* 旧浏览器忽略焦点恢复 */ }
@@ -47,12 +69,15 @@ export function closeModal() {
 export function openModal(opts) {
   const o = opts || {};
   closeModal();
+  lockPageScroll();
   modalPrevFocus = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
   const layer = document.createElement('div');
   layer.className = 'st-modal-layer';
+  // 对话框必须有可访问名称：用标题 h3 作为 aria-labelledby，读屏才会播报「对话框 · 标题」而不是只念「对话框」
+  const titleId = 'st-modal-title-' + (++modalSeq);
   layer.innerHTML =
-    '<div class="st-modal ' + (o.wide ? 'wide' : '') + (o.xwide ? ' xwide' : '') + '" role="dialog" aria-modal="true" tabindex="-1">' +
-      '<div class="st-modal-head"><h3>' + escapeHtml(o.title || '') + '</h3>' +
+    '<div class="st-modal ' + (o.wide ? 'wide' : '') + (o.xwide ? ' xwide' : '') + '" role="dialog" aria-modal="true" aria-labelledby="' + titleId + '" tabindex="-1">' +
+      '<div class="st-modal-head"><h3 id="' + titleId + '">' + escapeHtml(o.title || '') + '</h3>' +
         '<button class="icon-btn" data-modal-close type="button" aria-label="关闭">' + icon('close') + '</button></div>' +
       '<div class="st-modal-body">' + (o.body || '') + '</div>' +
       (o.foot ? '<div class="st-modal-foot">' + o.foot + '</div>' : '') +
@@ -85,8 +110,11 @@ export function openModal(opts) {
     }
   });
   const modal = layer.querySelector('.st-modal');
-  if (modal && typeof modal.focus === 'function') {
-    try { modal.focus({ preventScroll: true }); } catch (e) { /* 忽略老环境参数差异 */ }
+  // 可选的首选焦点：确认框等有明确主操作的弹窗直接把焦点放到按钮上，键盘用户不用先 Tab 过关闭按钮
+  const preferred = o.initialFocus ? modal.querySelector(o.initialFocus) : null;
+  const focusTarget = preferred || modal;
+  if (focusTarget && typeof focusTarget.focus === 'function') {
+    try { focusTarget.focus({ preventScroll: true }); } catch (e) { /* 忽略老环境参数差异 */ }
   }
   if (typeof o.onMount === 'function') o.onMount(modal, closeModal);
   return layer;
@@ -98,6 +126,8 @@ export function confirmDialog(opts) {
     let settled = false;
     openModal({
       title: o.title || '确认操作',
+      // 危险操作默认聚焦「取消」，普通操作默认聚焦主按钮；按 Enter 即可完成最常用选择，又不会误删数据
+      initialFocus: o.danger ? '[data-act="no"]' : '[data-act="yes"]',
       body: '<p style="font-size:14px;line-height:1.65;color:var(--ink-2)">' + (o.html || escapeHtml(o.message || '')) + '</p>',
       foot: '<button class="btn ghost" data-act="no" type="button">' + escapeHtml(o.cancelText || '取消') + '</button>' +
         '<button class="btn ' + (o.danger ? 'danger' : 'primary') + '" data-act="yes" type="button">' + escapeHtml(o.confirmText || '确定') + '</button>',
