@@ -95,7 +95,9 @@ export function renderHome(root, ctx) {
       '<div class="home-hero">' +
         '<div class="hero-main">' +
           '<div class="eyebrow">STUDY DESK · ' + new Date().getFullYear() + ' 年 ' + (new Date().getMonth() + 1) + ' 月 ' + new Date().getDate() + ' 日</div>' +
-          '<h1>' + greeting() + '，今天把 <em>' + dueIds.length + ' 道</em>错题真正弄懂。</h1>' +
+          (cards.length === 0
+            ? '<h1>欢迎来到 Cuoti Studio，<em>先把错题收进来</em>。</h1>'
+            : '<h1>' + greeting() + '，今天把 <em>' + dueIds.length + ' 道</em>错题真正弄懂。</h1>') +
           '<p class="lede">这里是你的错题训练中枢：从今天该重做的题开始，用专项训练拆掉反复出错的考点，再用报告看清自己到底哪里在丢分。</p>' +
           '<div class="hero-actions">' +
             '<button class="btn primary lg" type="button" data-start-board="due"' + (dueIds.length ? '' : ' disabled') + '>' + icon('play') + '<span>开始今日训练</span></button>' +

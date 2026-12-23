@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" href="/cuoti/apple-touch-icon.png">
   <script>
     (function () {
-      var BUILD = "2026122309.1.1.0.0.0.2.1";
+      var BUILD = "2026122309.1.1.0.0.0.2.2";
       window.__STUDIO_BUILD = BUILD;
       window.__BUILD = BUILD;
       try {
@@ -27,9 +27,9 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="/cuoti/assets/studio/css/base.css?v=2026122309.1.1.0.0.0.2.1">
-  <link rel="stylesheet" href="/cuoti/assets/studio/css/views.css?v=2026122309.1.1.0.0.0.2.1">
-  <link rel="stylesheet" href="/cuoti/assets/studio/css/session.css?v=2026122309.1.1.0.0.0.2.1">
+  <link rel="stylesheet" href="/cuoti/assets/studio/css/base.css?v=2026122309.1.1.0.0.0.2.2">
+  <link rel="stylesheet" href="/cuoti/assets/studio/css/views.css?v=2026122309.1.1.0.0.0.2.2">
+  <link rel="stylesheet" href="/cuoti/assets/studio/css/session.css?v=2026122309.1.1.0.0.0.2.2">
   <style>
     html { background: #f5f2ec; }
     html[data-theme="dark"] { background: #161513; }
@@ -58,6 +58,30 @@
       });
     }
   </script>
-  <script type="module" src="/cuoti/assets/studio/js/app.js?v=2026122309.1.1.0.0.0.2.1"></script>
+  <script>
+    (function () {
+      var failed = false;
+      window.__studioBootFail = function () {
+        if (failed || window.__STUDIO_OK) return;
+        var app = document.getElementById('app');
+        if (!app || !app.querySelector('.studio-boot') || app.querySelector('[data-boot-failed]')) return;
+        failed = true;
+        app.innerHTML = '<div class="studio-boot" data-boot-failed="1"><div class="boot-mark">!</div>' +
+          '<b>Studio 没能加载起来</b>' +
+          '<span>多半是网络不稳，或某个脚本没下载成功。错题都存在本机，不会丢。</span>' +
+          '<div class="row" style="margin-top:12px">' +
+          '<button class="btn primary" type="button" id="bootRetry">重新加载</button>' +
+          '<a class="btn" href="/cuoti/home/">打开旧版错题本</a></div></div>';
+        var btn = document.getElementById('bootRetry');
+        if (btn) btn.addEventListener('click', function () { location.reload(); });
+      };
+      window.addEventListener('error', function (e) {
+        var t = e && e.target;
+        if (t && t.tagName === 'SCRIPT') window.__studioBootFail();
+      }, true);
+      setTimeout(function () { window.__studioBootFail(); }, 8000);
+    })();
+  </script>
+  <script type="module" src="/cuoti/assets/studio/js/app.js?v=2026122309.1.1.0.0.0.2.2" onerror="window.__studioBootFail()"></script>
 </body>
 </html>

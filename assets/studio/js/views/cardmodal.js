@@ -15,7 +15,7 @@ export function openCardModal(ctx, cardId) {
     ['怎么做错的', card.wrong], ['如何改进', card.improve],
     ['解析', card.solutionText], ['COD', card.cod], ['考点翻译', card.trans],
     ['正确选项', card.right], ['错误选项', card.wrongopt], ['生词', card.vocab]
-  ].filter(([, v]) => v);
+  ].filter(([k, v]) => v && !(k === '正确选项' && card.right === card.answer));
   const body =
     '<div class="card-modal">' +
       '<div class="cm-head">' +

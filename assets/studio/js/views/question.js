@@ -30,7 +30,7 @@ export function renderQuestion(root, ctx) {
   const total = session.questionIds.length;
   const submitted = !!q.submitted;
   const scale = session.settings.fontScale || 1;
-  const letters = submitted ? parseAnswerLetters(card.answer) : parseAnswerLetters(card.answer);
+  const letters = parseAnswerLetters(card.answer);
   const mc = letters.length > 0;
   const correctLetter = letters[0] || '';
   const optionCount = mc ? Math.max(4, 'ABCDEFGH'.indexOf(correctLetter) + 1) : 0;
@@ -237,6 +237,7 @@ export function renderQuestion(root, ctx) {
       input.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' && !e.shiftKey) {
           e.preventDefault();
+          e.stopPropagation();
           doSubmit();
         }
       });
@@ -294,6 +295,7 @@ export function renderQuestion(root, ctx) {
 
   // ---- keyboard ----
   const keyHandler = (e) => {
+    if (e.defaultPrevented) return;
     if (document.querySelector('.tool-layer') || document.querySelector('.st-modal-layer') || document.querySelector('.st-lightbox')) return;
     const tag = (document.activeElement && document.activeElement.tagName) || '';
     const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
@@ -373,9 +375,10 @@ function renderFeedback(card, q, oldHref, ctx) {
     else { title = '已判定为又错了'; desc = '本题会回到复习队列，直到真正做对。'; }
   }
   const refAnswer = card.answer || '';
+  const rightOpt = card.right && card.right !== card.answer ? card.right : '';
   const solText = card.solutionText || '';
   const hasSol = Boolean(solText || card.solutionImages.length);
-  const hasReadOpts = card.mode === 'read' && Boolean(card.right || card.wrongopt);
+  const hasReadOpts = card.mode === 'read' && Boolean(rightOpt || card.wrongopt);
   const hasExtras = Boolean((card.reasons && card.reasons.length) || card.wrong || card.improve || card.cod || card.trans || card.vocab);
   return '<div class="feedback ' + tone + '">' +
     '<div class="fb-banner"><span class="fb-ic">' + icon(ic) + '</span><div><b>' + title + '</b><p>' + desc + '</p></div></div>' +
@@ -394,7 +397,7 @@ function renderFeedback(card, q, oldHref, ctx) {
       ? '<div class="fb-section">' +
           '<h4>选项分析</h4>' +
           '<div class="ref-split">' +
-            (card.right ? '<div class="ref-item ok"><small>正确选项</small><span>' + escapeHtml(card.right) + '</span></div>' : '') +
+            (rightOpt ? '<div class="ref-item ok"><small>正确选项</small><span>' + escapeHtml(rightOpt) + '</span></div>' : '') +
             (card.wrongopt ? '<div class="ref-item bad"><small>错误选项</small><span>' + escapeHtml(card.wrongopt) + '</span></div>' : '') +
           '</div>' +
         '</div>'

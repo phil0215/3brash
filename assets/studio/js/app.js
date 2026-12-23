@@ -498,10 +498,11 @@ async function init() {
     mountShell();
     globalHandlers();
     booted = true;
+    window.__STUDIO_OK = true;
     renderRoute();
   } catch (err) {
     console.error('[studio] boot failed', err);
-    app.innerHTML = '<div class="studio-boot"><div class="boot-mark">!</div><b>Studio 启动失败</b><span>' + String(err && err.message || err) + '</span>' +
+    app.innerHTML = '<div class="studio-boot" data-boot-failed="1"><div class="boot-mark">!</div><b>Studio 启动失败</b><span>' + String(err && err.message || err) + '</span>' +
       '<div class="row" style="margin-top:12px"><button class="btn primary" onclick="location.reload()">重新加载</button>' +
       '<a class="btn" href="/cuoti/home/">打开旧版错题本</a></div></div>';
   }

@@ -372,6 +372,17 @@ textarea.answer-input { height: auto; min-height: 84px; padding: 10px 13px; line
   .session-tools { gap: 5px; }
   .tool-pill { padding: 0 9px; font-size: 12px; height: 34px; }
   .tool-pill.ghost-link { display: none; }
+  .session-tools { margin-bottom: 8px; }
+  .q-meta-row { margin-bottom: 6px; }
+  .q-reasons { margin-bottom: 8px; }
+  .q-prompt { padding-top: 10px; }
+  .q-point { margin-bottom: 8px; }
+  .q-noimg { padding: 12px 12px; gap: 3px; }
+  .q-noimg-ic { width: 34px; height: 34px; border-radius: 9px; margin-bottom: 0; }
+  .q-noimg-ic .ic { width: 19px; height: 19px; }
+  .q-noimg p { line-height: 1.5; }
+  .q-answer-area { margin-top: 10px; padding-top: 10px; }
+  .answer-box { gap: 8px; }
   .choice-list { grid-template-columns: 1fr; }
   .fb-compare > div { flex-basis: 100%; }
   .fb-spent { max-width: none; }

@@ -237,7 +237,8 @@ export function normalizeCard(raw, doc, item, folders) {
   const point = cleanText(txt.point);
   const wrong = cleanText(txt.wrong);
   const improve = cleanText(txt.improve);
-  const answer = cleanText(txt.answer);
+  const right = cleanText(txt.right);
+  const answer = cleanText(txt.answer) || (isRead ? right : '');
   const cod = cleanText(txt.cod);
   const solution = cleanText(txt.solution);
   const solution2 = cleanText(txt.solution2);
@@ -278,7 +279,7 @@ export function normalizeCard(raw, doc, item, folders) {
     solution,
     solution2,
     trans: cleanText(txt.trans),
-    right: cleanText(txt.right),
+    right,
     wrongopt: cleanText(txt.wrongopt),
     vocab: cleanText(txt.vocab),
     solutionText: [solution, solution2].filter(Boolean).join('\n\n'),
