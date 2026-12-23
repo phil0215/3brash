@@ -2,7 +2,7 @@
 import {
   loadJSON, saveJSON, loadActiveSession, saveActiveSession, clearActiveSession,
   loadProgress, saveProgress, applyGrade, checkAnswer, parseAnswerLetters, addHistory,
-  uid, DAY
+  uid, DAY, sanitizeSessionRecord
 } from './store.js';
 
 const RESULT_KEY = 'cuoti:studio:result:v1';
@@ -75,20 +75,33 @@ export function createSingleSession(cardId, data, progress, settings, title) {
 }
 
 export function hydrateSession(raw) {
-  if (!raw || !Array.isArray(raw.questionIds)) return null;
-  raw.questionIds = raw.questionIds.filter((id, i, arr) => typeof id === 'string' && id && arr.indexOf(id) === i);
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw) || !Array.isArray(raw.questionIds)) return null;
+  const BAD_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
+  raw.questionIds = raw.questionIds.filter((id, i, arr) =>
+    typeof id === 'string' && id && !BAD_KEYS.has(id) && arr.indexOf(id) === i);
   if (!raw.questionIds.length) return null;
   const t = Date.now();
-  raw.runningSince = Number(raw.runningSince) || 0;
+  const prevRunning = Number(raw.runningSince) || 0;
   raw.elapsedMs = Math.max(0, Number(raw.elapsedMs) || 0);
-  if (raw.runningSince) {
-    const gap = Math.max(0, Math.min(4 * 3600 * 1000, t - raw.runningSince));
+  if (prevRunning > 0) {
+    // 上次关闭/刷新时仍在计时：补齐离屏时间（最多 4 小时），随后继续计时
+    const gap = Math.max(0, Math.min(4 * 3600 * 1000, t - prevRunning));
     raw.elapsedMs += gap;
+    raw.runningSince = t;
+  } else {
+    // 主动暂停的断点保持暂停，等用户点「继续练习」再恢复计时
+    raw.runningSince = 0;
   }
-  raw.runningSince = t;
   const maxIndex = raw.questionIds.length - 1;
   raw.index = Math.max(0, Math.min(maxIndex, Math.floor(Number(raw.index) || 0)));
-  raw.boardTitle = raw.boardTitle || '练习';
+  raw.id = typeof raw.id === 'string' ? raw.id : '';
+  raw.boardId = typeof raw.boardId === 'string' ? raw.boardId : 'custom';
+  raw.boardTitle = (typeof raw.boardTitle === 'string' && raw.boardTitle.trim()) ? raw.boardTitle : '练习';
+  raw.boardSub = typeof raw.boardSub === 'string' ? raw.boardSub : '';
+  raw.boardKind = typeof raw.boardKind === 'string' ? raw.boardKind : 'featured';
+  const started = Number(raw.startedAt);
+  raw.startedAt = Number.isFinite(started) && started > 0 ? Math.floor(started) : t;
+  raw.updatedAt = Number.isFinite(Number(raw.updatedAt)) ? Math.floor(Number(raw.updatedAt)) : t;
   const st = raw.settings && typeof raw.settings === 'object' && !Array.isArray(raw.settings) ? raw.settings : {};
   const fs = Number(st.fontScale);
   raw.settings = {
@@ -99,7 +112,8 @@ export function hydrateSession(raw) {
   };
   raw.questions = raw.questions && typeof raw.questions === 'object' && !Array.isArray(raw.questions) ? raw.questions : {};
   raw.questionIds.forEach((id) => {
-    const q = raw.questions[id] && typeof raw.questions[id] === 'object' ? raw.questions[id] : {};
+    const rawQ = raw.questions[id];
+    const q = rawQ && typeof rawQ === 'object' && !Array.isArray(rawQ) ? rawQ : {};
     q.answer = typeof q.answer === 'string' ? q.answer : '';
     q.submitted = q.submitted === true;
     q.revealed = q.revealed === true;
@@ -108,7 +122,20 @@ export function hydrateSession(raw) {
     q.marked = q.marked === true;
     q.spentMs = Math.max(0, Number(q.spentMs) || 0);
     q.activeSince = Number(q.activeSince) || 0;
-    q.trail = Array.isArray(q.trail) ? q.trail : [];
+    q.scratch = typeof q.scratch === 'string' && /^data:image\//.test(q.scratch) && q.scratch.length <= 2 * 1024 * 1024
+      ? q.scratch : '';
+    q.trail = (Array.isArray(q.trail) ? q.trail : []).map((item) => {
+      if (!item || typeof item !== 'object' || Array.isArray(item)) return null;
+      const type = item.type === 'submit' || item.type === 'reveal' || item.type === 'self' ? item.type : '';
+      if (!type) return null;
+      const at = Number(item.at);
+      return {
+        at: Number.isFinite(at) && at > 0 ? Math.floor(at) : t,
+        type,
+        answer: typeof item.answer === 'string' ? item.answer.slice(0, 2000) : '',
+        grade: item.grade === 'correct' || item.grade === 'wrong' ? item.grade : ''
+      };
+    }).filter(Boolean).slice(-50);
     raw.questions[id] = q;
   });
   return raw;
@@ -262,14 +289,15 @@ export function sessionElapsed(session) {
 }
 
 export function loadLastResult() {
-  const r = loadJSON(RESULT_KEY, null);
-  if (!r || typeof r !== 'object' || Array.isArray(r)) return null;
-  if (!Array.isArray(r.results)) r.results = [];
-  return r;
+  const raw = loadJSON(RESULT_KEY, null);
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  if (!Array.isArray(raw.results)) raw.results = [];
+  if (!raw.id && !raw.finishedAt && !raw.total && raw.results.length === 0) return null;
+  return sanitizeSessionRecord(raw);
 }
 
 export function saveLastResult(rec) {
-  return saveJSON(RESULT_KEY, rec);
+  return saveJSON(RESULT_KEY, sanitizeSessionRecord(rec));
 }
 
 export function finishSession(session, data, progress, extra) {

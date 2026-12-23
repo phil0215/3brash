@@ -115,7 +115,7 @@ export function fmtRelative(ts) {
 let dbPromise = null;
 export function openCuotiDB() {
   if (dbPromise) return dbPromise;
-  dbPromise = new Promise((resolve, reject) => {
+  const p = new Promise((resolve, reject) => {
     if (!window.indexedDB) { reject(new Error('no-indexeddb')); return; }
     let req;
     try { req = indexedDB.open('cuoti', 1); } catch (e) { reject(e); return; }
@@ -128,7 +128,10 @@ export function openCuotiDB() {
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error || new Error('idb-open-failed'));
   });
-  return dbPromise;
+  dbPromise = p;
+  // 失败不永久缓存：浏览器稍后恢复存储权限时，重新读取数据还能重试
+  p.catch(() => { if (dbPromise === p) dbPromise = null; });
+  return p;
 }
 
 function idbGet(db, key) {
@@ -297,14 +300,19 @@ export function normalizeCard(raw, doc, item, folders) {
 
 async function loadItemsFromDB(db) {
   let index = null;
+  let meta = null;
   for (const key of ['idx:本机', 'lib:本机']) {
     try {
       const v = await readKV(db, key);
-      if (v && Array.isArray(v.items)) { index = v; break; }
+      if (v && Array.isArray(v.items)) {
+        if (!meta) meta = v;
+        // 索引为空数组时继续看下一个键，避免空壳索引挡住真正的错题清单
+        if (v.items.length) { index = v; break; }
+      }
     } catch (e) { /* continue */ }
   }
   let items = index ? index.items.slice() : [];
-  const causes = index && index.causes ? index.causes : null;
+  const causes = (index && index.causes) || (meta && meta.causes) || null;
   if (!items.length) {
     try {
       const keys = await idbKeys(db);
@@ -341,7 +349,7 @@ async function loadItemsFromDB(db) {
       data
     });
   }
-  return { docs, causes, tpl: index && index.tpl ? index.tpl : null };
+  return { docs, causes, tpl: (index && index.tpl) || (meta && meta.tpl) || null };
 }
 
 export async function loadCuotiData() {
@@ -611,7 +619,7 @@ function sanitizeHistoryResult(r) {
   };
 }
 
-function sanitizeHistoryRecord(r) {
+export function sanitizeSessionRecord(r) {
   if (!r || typeof r !== 'object' || Array.isArray(r)) return null;
   const out = {
     id: typeof r.id === 'string' ? r.id : '',
@@ -643,7 +651,7 @@ function sanitizeHistoryRecord(r) {
 }
 
 export function sanitizeHistory(raw) {
-  return (Array.isArray(raw) ? raw : []).map(sanitizeHistoryRecord).filter((r) => r && r.finishedAt > 0);
+  return (Array.isArray(raw) ? raw : []).map(sanitizeSessionRecord).filter((r) => r && r.finishedAt > 0);
 }
 
 export function loadHistory() {

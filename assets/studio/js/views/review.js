@@ -21,7 +21,7 @@ export function renderCheck(root, ctx) {
     '<section class="page check-view narrow">' +
       '<div class="page-head">' +
         '<div><div class="eyebrow">REVIEW ANSWERS</div><h1>检查作答</h1>' +
-          '<p class="lede">交卷前确认一下：已答、未答和标记的题目都在这里。点题号可以回到那道题重新检查或修改。</p></div>' +
+          '<p class="lede">交卷前确认一下：已答、未答和标记的题目都在这里。点题号可以回到那道题重新检查、校准判定或查看解析。</p></div>' +
         '<div class="page-actions"><button class="btn" type="button" data-back-session>' + icon('arrowLeft', 'sm') + '<span>返回做题</span></button></div>' +
       '</div>' +
 

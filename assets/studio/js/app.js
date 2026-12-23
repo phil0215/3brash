@@ -157,11 +157,11 @@ function renderRoute(opts) {
   ctx.params = params;
   currentRouteKey = safeRoute;
 
-  // Leaving session family -> pause & persist
-  if (isSessionRoute(prevKey) && !isSessionRoute(safeRoute) && ctx.session) {
+  // 离开答题页（包括进入检查作答）就暂停计时，检查页停留时间不计入题目用时
+  if (prevKey === 'drill/session' && safeRoute !== 'drill/session' && ctx.session) {
     pauseSession(ctx.session);
   }
-  // Entering session family from outside -> hydrate / resume
+  // 进入练习家族 -> hydrate（暂停的断点保持暂停）
   if (isSessionRoute(safeRoute)) {
     if (!ctx.session) ctx.session = loadOrHydrateSession();
     if (!ctx.session) {
@@ -169,7 +169,8 @@ function renderRoute(opts) {
       window.location.hash = '#/drill';
       return;
     }
-    if (!ctx.session.runningSince) resumeSession(ctx.session);
+    // 只有真正进入答题页才恢复计时；检查作答页保持暂停
+    if (safeRoute === 'drill/session' && !ctx.session.runningSince) resumeSession(ctx.session);
   }
   if (safeRoute === 'drill/session') {
     // no special route timer here; question view manages display & activeSince
@@ -205,6 +206,13 @@ function renderRoute(opts) {
 ctx.applySettings = function (patch) {
   ctx.settings = sanitizeSettings(Object.assign({}, ctx.settings, patch || {}));
   saveSettings(ctx.settings);
+  // 进行中的练习同步一份最新设置，避免旧快照在恢复时读到过期开关
+  if (ctx.session && ctx.session.settings) {
+    ctx.session.settings.showTimer = ctx.settings.showTimer !== false;
+    ctx.session.settings.autoNext = ctx.settings.autoNext === true;
+    ctx.session.settings.fontScale = ctx.settings.fontScale;
+    ctx.session.settings.keyboard = ctx.settings.keyboard !== false;
+  }
   applyTheme(ctx.settings.theme, ctx.settings.reduceMotion);
   updateThemeButton();
   rebuild();
@@ -429,6 +437,8 @@ ctx.reloadAll = function () {
 
 ctx.importStudio = function (obj) {
   studioImport(obj);
+  // 导入面板明确提示会清除断点；即使备份只含设置/历史，也不能留下旧断点继续弹出
+  clearActiveSession();
   ctx.session = null;
   ctx.reloadAll();
 };
@@ -483,8 +493,8 @@ function globalHandlers() {
   document.addEventListener('visibilitychange', () => {
     if (!ctx.session) return;
     if (document.hidden) {
-      if (isSessionRoute(currentRouteKey)) pauseSession(ctx.session);
-    } else if (isSessionRoute(currentRouteKey) && !ctx.session.runningSince) {
+      if (currentRouteKey === 'drill/session') pauseSession(ctx.session);
+    } else if (currentRouteKey === 'drill/session' && !ctx.session.runningSince) {
       resumeSession(ctx.session);
     }
   });

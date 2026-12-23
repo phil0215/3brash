@@ -161,19 +161,25 @@ export function renderQuestion(root, ctx) {
     }, 500);
   }
   let draftSaveTimer = null;
+  let autoNextTimer = null;
 
   // ---- basic navigation ----
-  const rerender = () => renderQuestion(root, ctx);
+  const rerender = (toTop) => {
+    renderQuestion(root, ctx);
+    if (toTop) window.scrollTo(0, 0);
+  };
   const goNext = () => {
     if (!ctx.session) return;
+    if (autoNextTimer) { clearTimeout(autoNextTimer); autoNextTimer = null; }
     if (isLast) { window.location.hash = '#/drill/check'; return; }
     goToQuestion(ctx.session, ctx.session.index + 1);
-    rerender();
+    rerender(true);
   };
   const goPrev = () => {
     if (!ctx.session || ctx.session.index <= 0) return;
+    if (autoNextTimer) { clearTimeout(autoNextTimer); autoNextTimer = null; }
     goToQuestion(ctx.session, ctx.session.index - 1);
-    rerender();
+    rerender(true);
   };
 
   root.querySelector('[data-exit-session]').addEventListener('click', async () => {
@@ -294,8 +300,17 @@ export function renderQuestion(root, ctx) {
     const autoNext = ctx.settings ? ctx.settings.autoNext === true : session.settings.autoNext === true;
     if (res.grade === 'correct' && autoNext && !isLast) {
       toast('回答正确');
-      setTimeout(() => {
-        if (ctx.session && ctx.session.index === idx && window.location.hash.indexOf('/drill/session') >= 0) goNext();
+      const mySession = ctx.session;
+      if (autoNextTimer) clearTimeout(autoNextTimer);
+      autoNextTimer = setTimeout(() => {
+        autoNextTimer = null;
+        // 只推进同一场、同一题、仍为自动判定正确的题；浮层打开或改判后不抢切题
+        if (!ctx.session || ctx.session !== mySession || ctx.session.index !== idx) return;
+        if (window.location.hash.indexOf('/drill/session') < 0) return;
+        if (document.querySelector('.tool-layer, .st-modal-layer, .st-lightbox')) return;
+        const cur = currentQuestion(ctx.session);
+        if (!cur || !cur.submitted || cur.grade !== 'correct' || cur.autoGrade !== 'match') return;
+        goNext();
       }, 420);
     }
     rerender();
@@ -347,6 +362,8 @@ export function renderQuestion(root, ctx) {
   if (ctx.setCleanup) ctx.setCleanup(() => {
     if (timerId) clearInterval(timerId);
     clearTimeout(draftSaveTimer);
+    // autoNextTimer 不在这里清：提交后的重绘会先触发上一轮回调，清掉就等于取消自动下一题；
+    // 定时器自身会校验场次/题号/路由/浮层状态后安全退出。
     document.removeEventListener('keydown', keyHandler);
   });
 }
@@ -396,7 +413,8 @@ function renderFeedback(card, q, oldHref, ctx) {
   const solText = card.solutionText || '';
   const hasSol = Boolean(solText || card.solutionImages.length);
   const hasReadOpts = card.mode === 'read' && Boolean(rightOpt || card.wrongopt);
-  const hasExtras = Boolean((card.reasons && card.reasons.length) || card.wrong || card.improve || card.cod || card.trans || card.vocab);
+  const hasTextExtras = Boolean(card.wrong || card.improve || card.cod || card.trans || card.vocab);
+  const hasExtras = Boolean((card.reasons && card.reasons.length) || hasTextExtras);
   return '<div class="feedback ' + tone + '">' +
     '<div class="fb-banner"><span class="fb-ic">' + icon(ic) + '</span><div><b>' + title + '</b><p>' + desc + '</p></div></div>' +
     '<div class="fb-compare">' +
@@ -433,13 +451,13 @@ function renderFeedback(card, q, oldHref, ctx) {
       ? '<div class="fb-section">' +
           '<h4>错因与复盘</h4>' +
           ((card.reasons && card.reasons.length) ? '<div class="q-reasons">' + card.reasons.map((r) => '<span class="chip red">' + escapeHtml(r) + '</span>').join('') + '</div>' : '') +
-          '<div class="fb-extra-grid">' +
+          (hasTextExtras ? '<div class="fb-extra-grid">' +
             (card.wrong ? '<div class="fb-extra"><small>怎么做错的</small><p>' + escapeHtml(card.wrong) + '</p></div>' : '') +
             (card.improve ? '<div class="fb-extra"><small>如何改进</small><p>' + escapeHtml(card.improve) + '</p></div>' : '') +
             (card.cod ? '<div class="fb-extra"><small>COD</small><p>' + escapeHtml(card.cod) + '</p></div>' : '') +
             (card.trans ? '<div class="fb-extra"><small>考点翻译</small><p>' + escapeHtml(card.trans) + '</p></div>' : '') +
             (card.vocab ? '<div class="fb-extra"><small>生词</small><p>' + escapeHtml(card.vocab) + '</p></div>' : '') +
-          '</div>' +
+          '</div>' : '') +
         '</div>'
       : '') +
     '<div class="fb-actions">' +
@@ -481,7 +499,7 @@ function openQuestionNav(ctx, card, rerender) {
   layer.querySelectorAll('[data-nav-index]').forEach((b) => b.addEventListener('click', () => {
     goToQuestion(ctx.session, Number(b.getAttribute('data-nav-index')));
     layer.remove();
-    rerender();
+    rerender(true);
   }));
   layer.querySelector('[data-nav-check]').addEventListener('click', () => { layer.remove(); window.location.hash = '#/drill/check'; });
 }
@@ -782,8 +800,8 @@ function openTrail(ctx, card, q) {
       '<h4 class="trail-h">本题轨迹</h4>' +
       (trail.length
         ? '<div class="trail-list">' + trail.map((t, i) => '<div class="trail-item">' +
-            '<span class="trail-dot ' + (t.grade || '') + '"></span>' +
-            '<div class="trail-main"><div><b>' + (labels[t.type] || t.type) + '</b>' + (t.grade ? gradeLabel(t.grade) : '') + '</div>' +
+            '<span class="trail-dot ' + (t.grade === 'correct' || t.grade === 'wrong' ? t.grade : '') + '"></span>' +
+            '<div class="trail-main"><div><b>' + escapeHtml(labels[t.type] || t.type || '记录') + '</b>' + (t.grade ? gradeLabel(t.grade) : '') + '</div>' +
               '<div class="small muted">' + fmtDateTime(t.at) + (t.answer ? ' · 答案：' + escapeHtml(t.answer) : '') + '</div></div>' +
             '<span class="trail-n">#' + (i + 1) + '</span></div>').join('') + '</div>'
         : '<div class="mini-empty">本题还没有提交、查看解析或改判记录。提交答案后会在这里留下轨迹。</div>') +

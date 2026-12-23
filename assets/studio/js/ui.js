@@ -3,6 +3,7 @@ import { escapeHtml } from './store.js';
 import { icon } from './icons.js';
 
 let modalLayer = null;
+let modalOnClose = null;
 
 export function toast(msg, ms) {
   let wrap = document.querySelector('.st-toast-wrap');
@@ -26,8 +27,14 @@ export function toast(msg, ms) {
 
 export function closeModal() {
   if (modalLayer) {
-    modalLayer.remove();
+    const layer = modalLayer;
+    const cb = modalOnClose;
     modalLayer = null;
+    modalOnClose = null;
+    layer.remove();
+    if (typeof cb === 'function') {
+      try { cb(); } catch (e) { /* 关闭回调失败不影响浮层移除 */ }
+    }
   }
 }
 
@@ -45,6 +52,7 @@ export function openModal(opts) {
     '</div>';
   document.body.appendChild(layer);
   modalLayer = layer;
+  modalOnClose = typeof o.onClose === 'function' ? o.onClose : null;
   layer.addEventListener('click', (e) => {
     if (e.target === layer || e.target.closest('[data-modal-close]')) closeModal();
   });
@@ -56,20 +64,26 @@ export function confirmDialog(opts) {
   const o = opts || {};
   return new Promise((resolve) => {
     let settled = false;
-    const done = (val) => {
-      if (settled) return;
-      settled = true;
-      closeModal();
-      resolve(val);
-    };
     openModal({
       title: o.title || '确认操作',
       body: '<p style="font-size:14px;line-height:1.65;color:var(--ink-2)">' + (o.html || escapeHtml(o.message || '')) + '</p>',
       foot: '<button class="btn ghost" data-act="no" type="button">' + escapeHtml(o.cancelText || '取消') + '</button>' +
         '<button class="btn ' + (o.danger ? 'danger' : 'primary') + '" data-act="yes" type="button">' + escapeHtml(o.confirmText || '确定') + '</button>',
+      // 点 ×、遮罩或按 Esc 也必须结束等待，不能让调用方永远挂起
+      onClose() {
+        if (settled) return;
+        settled = true;
+        resolve(false);
+      },
       onMount(modal, close) {
-        modal.querySelector('[data-act="no"]').addEventListener('click', () => { settled = true; close(); resolve(false); });
-        modal.querySelector('[data-act="yes"]').addEventListener('click', () => { settled = true; close(); resolve(true); });
+        modal.querySelector('[data-act="no"]').addEventListener('click', () => {
+          if (settled) return;
+          settled = true; close(); resolve(false);
+        });
+        modal.querySelector('[data-act="yes"]').addEventListener('click', () => {
+          if (settled) return;
+          settled = true; close(); resolve(true);
+        });
       }
     });
   });
