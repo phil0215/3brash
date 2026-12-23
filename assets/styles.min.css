@@ -2649,3 +2649,5 @@ html.lang-pending body{visibility:hidden!important}
 html[data-theme="dark"] .studio-entry{background:#f3efe6;color:#1b1915!important}
 .home2 .side-nav a.snrow{display:flex;text-decoration:none}
 @media(max-width:520px){.studio-entry{height:30px;padding:0 10px;font-size:12px}}
+
+/* 第007轮后勤：手机抽屉内点设置时先收起抽屉，避免设置弹层压在未收起抽屉上；只修交互地基 */
