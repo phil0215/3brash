@@ -2640,5 +2640,5 @@ html[data-theme=dark] .home2::after{background:rgba(2,6,14,.72)}
 .m2-empty{max-width:none!important;width:calc(100% + 32px)!important;margin-left:-16px!important;margin-right:-16px!important}
 .m2-empty span{max-width:none!important;text-wrap:balance}
 }
-/* 第334轮（2026121909.9.9.1.9.3）：英文首屏/切换先挂 pending，翻译完成前隐藏静态中文，避免先闪中文再变英文；只做地基，不加配色/装饰 */
+/* 第334轮（2026121909.9.9.1.9.4）：英文首屏/切换先挂 pending，翻译完成前隐藏静态中文，避免先闪中文再变英文；只做地基，不加配色/装饰 */
 html.lang-pending body{visibility:hidden!important}
