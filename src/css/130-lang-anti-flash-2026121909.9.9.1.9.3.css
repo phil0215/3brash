@@ -1,0 +1,6 @@
+/* 第334轮：英文界面首屏/切换不再先闪中文。
+   只做地基：head 先按存储语言挂上 lang-pending；主脚本翻译完成后移除。
+   不新增配色、模板或装饰样式。 */
+html.lang-pending body {
+  visibility: hidden !important;
+}
