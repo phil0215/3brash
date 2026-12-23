@@ -4,6 +4,7 @@ import { icon } from './icons.js';
 
 let modalLayer = null;
 let modalOnClose = null;
+let modalPrevFocus = null;
 
 export function toast(msg, ms) {
   let wrap = document.querySelector('.st-toast-wrap');
@@ -29,9 +30,14 @@ export function closeModal() {
   if (modalLayer) {
     const layer = modalLayer;
     const cb = modalOnClose;
+    const prev = modalPrevFocus;
     modalLayer = null;
     modalOnClose = null;
+    modalPrevFocus = null;
     layer.remove();
+    if (prev && document.contains(prev) && typeof prev.focus === 'function') {
+      try { prev.focus({ preventScroll: true }); } catch (e) { /* 旧浏览器忽略焦点恢复 */ }
+    }
     if (typeof cb === 'function') {
       try { cb(); } catch (e) { /* 关闭回调失败不影响浮层移除 */ }
     }
@@ -41,10 +47,11 @@ export function closeModal() {
 export function openModal(opts) {
   const o = opts || {};
   closeModal();
+  modalPrevFocus = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
   const layer = document.createElement('div');
   layer.className = 'st-modal-layer';
   layer.innerHTML =
-    '<div class="st-modal ' + (o.wide ? 'wide' : '') + (o.xwide ? ' xwide' : '') + '" role="dialog" aria-modal="true">' +
+    '<div class="st-modal ' + (o.wide ? 'wide' : '') + (o.xwide ? ' xwide' : '') + '" role="dialog" aria-modal="true" tabindex="-1">' +
       '<div class="st-modal-head"><h3>' + escapeHtml(o.title || '') + '</h3>' +
         '<button class="icon-btn" data-modal-close type="button" aria-label="关闭">' + icon('close') + '</button></div>' +
       '<div class="st-modal-body">' + (o.body || '') + '</div>' +
@@ -56,7 +63,32 @@ export function openModal(opts) {
   layer.addEventListener('click', (e) => {
     if (e.target === layer || e.target.closest('[data-modal-close]')) closeModal();
   });
-  if (typeof o.onMount === 'function') o.onMount(layer.querySelector('.st-modal'), closeModal);
+  // 键盘焦点锁在弹窗内：Tab / Shift+Tab 不会跑到遮罩后的页面上
+  layer.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const modal = layer.querySelector('.st-modal');
+    const list = Array.from(layer.querySelectorAll('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])'))
+      .filter((el) => !el.disabled && el.getAttribute('aria-hidden') !== 'true' && el.getClientRects().length > 0);
+    if (!list.length) { e.preventDefault(); return; }
+    const first = list[0];
+    const last = list[list.length - 1];
+    const active = document.activeElement;
+    if (!layer.contains(active) || active === modal) {
+      e.preventDefault();
+      (e.shiftKey ? last : first).focus();
+    } else if (e.shiftKey && active === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && active === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  });
+  const modal = layer.querySelector('.st-modal');
+  if (modal && typeof modal.focus === 'function') {
+    try { modal.focus({ preventScroll: true }); } catch (e) { /* 忽略老环境参数差异 */ }
+  }
+  if (typeof o.onMount === 'function') o.onMount(modal, closeModal);
   return layer;
 }
 

@@ -1,6 +1,6 @@
 // Cuoti Studio · 学习设置
 import {
-  escapeHtml, loadActiveSession, studioExport, isStudioBackup
+  escapeHtml, studioExport, isStudioBackup
 } from '../store.js';
 import { icon } from '../icons.js';
 import { confirmDialog, downloadText, toast, applyTheme } from '../ui.js';
@@ -12,7 +12,7 @@ function toggleRow(key, title, desc, on) {
 
 export function renderSettings(root, ctx) {
   const { settings, data, progress, history } = ctx;
-  const active = loadActiveSession();
+  const active = ctx.peekSession();
   const progCards = Object.keys(progress.cards || {}).length;
   const bytesOf = (key) => { try { return (localStorage.getItem(key) || '').length; } catch (e) { return 0; } };
   const lsUsage = ['cuoti:studio:progress:v1', 'cuoti:studio:history:v1', 'cuoti:studio:settings:v1', 'cuoti:studio:session:v1', 'cuoti:studio:ui:v1', 'cuoti:studio:result:v1'].reduce((a, k) => a + bytesOf(k), 0);

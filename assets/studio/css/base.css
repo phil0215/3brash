@@ -387,6 +387,7 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
   animation: modalIn .18s ease;
 }
 .st-modal.wide { width: min(880px, 100%); }
+.st-modal:focus { outline: none; }
 .st-modal.xwide { width: min(1080px, 100%); }
 .st-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px; border-bottom: 1px solid var(--line); }
 .st-modal-head h3 { font-size: 16px; font-weight: 750; letter-spacing: -.01em; }

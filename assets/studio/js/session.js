@@ -1,6 +1,6 @@
 // Cuoti Studio · 练习会话引擎
 import {
-  loadJSON, saveJSON, loadActiveSession, saveActiveSession, clearActiveSession,
+  loadJSON, saveJSON, loadSettings, loadActiveSession, saveActiveSession, clearActiveSession,
   saveProgress, applyGrade, checkAnswer, addHistory,
   uid, sanitizeSessionRecord
 } from './store.js';
@@ -111,6 +111,9 @@ export function hydrateSession(raw) {
     keyboard: st.keyboard !== false
   };
   raw.questions = raw.questions && typeof raw.questions === 'object' && !Array.isArray(raw.questions) ? raw.questions : {};
+  // 丢掉已被过滤掉的非法/重复题号留下的孤儿作答记录，避免断点文件越滚越大
+  const validIds = new Set(raw.questionIds);
+  Object.keys(raw.questions).forEach((id) => { if (!validIds.has(id)) delete raw.questions[id]; });
   raw.questionIds.forEach((id) => {
     const rawQ = raw.questions[id];
     const q = rawQ && typeof rawQ === 'object' && !Array.isArray(rawQ) ? rawQ : {};
@@ -143,7 +146,18 @@ export function hydrateSession(raw) {
 
 export function loadOrHydrateSession() {
   const raw = loadActiveSession();
-  return raw ? hydrateSession(raw) : null;
+  if (!raw) return null;
+  const sess = hydrateSession(raw);
+  if (!sess) { clearActiveSession(); return null; }
+  // 断点快照必须以当前设置为准：重开页面后从设置页改开关，恢复练习时不能读到旧快照
+  const cur = loadSettings();
+  sess.settings = {
+    showTimer: cur.showTimer !== false,
+    autoNext: cur.autoNext === true,
+    fontScale: cur.fontScale,
+    keyboard: cur.keyboard !== false
+  };
+  return sess;
 }
 
 // 错题本与 Studio 统一后，断点里可能包含已被删除的错题：

@@ -1,7 +1,7 @@
 // Cuoti Studio · app bootstrap & router
 import {
   loadCuotiData, loadProgress, loadSettings, saveSettings, loadUI,
-  loadHistory, saveHistory, clearActiveSession, saveActiveSession,
+  loadHistory, saveHistory, clearActiveSession, loadActiveSession, saveActiveSession,
   studioImport, resetStudioProgress, sanitizeSettings
 } from './store.js';
 import { buildBoards } from './boards.js';
@@ -222,16 +222,27 @@ function renderRoute(opts) {
 }
 
 // ---------- ctx actions ----------
+function syncSessionSettings(sess, settings) {
+  if (!sess) return false;
+  if (!sess.settings || typeof sess.settings !== 'object' || Array.isArray(sess.settings)) sess.settings = {};
+  sess.settings.showTimer = settings.showTimer !== false;
+  sess.settings.autoNext = settings.autoNext === true;
+  sess.settings.fontScale = settings.fontScale;
+  sess.settings.keyboard = settings.keyboard !== false;
+  return true;
+}
+
 ctx.applySettings = function (patch) {
   ctx.settings = sanitizeSettings(Object.assign({}, ctx.settings, patch || {}));
   saveSettings(ctx.settings);
-  // 进行中的练习同步一份最新设置，避免旧快照在恢复时读到过期开关
-  if (ctx.session && ctx.session.settings) {
-    ctx.session.settings.showTimer = ctx.settings.showTimer !== false;
-    ctx.session.settings.autoNext = ctx.settings.autoNext === true;
-    ctx.session.settings.fontScale = ctx.settings.fontScale;
-    ctx.session.settings.keyboard = ctx.settings.keyboard !== false;
+  // 进行中的练习、以及尚未载入内存的本机断点，都同步一份最新设置，避免恢复时读到过期开关
+  if (ctx.session && syncSessionSettings(ctx.session, ctx.settings)) {
     saveActiveSession(ctx.session);
+  } else {
+    try {
+      const saved = loadActiveSession();
+      if (saved && syncSessionSettings(saved, ctx.settings)) saveActiveSession(saved);
+    } catch (e) { /* 断点损坏交给 peekSession 清理，不影响设置保存 */ }
   }
   applyTheme(ctx.settings.theme, ctx.settings.reduceMotion);
   updateThemeButton();

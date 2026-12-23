@@ -122,6 +122,7 @@ export function renderLibrary(root, ctx) {
                   (hasTags
                     ? '<div class="lc-tags">' + extraReasons.slice(0, 4).map((r) => '<span class="chip red">' + escapeHtml(r) + '</span>').join('') +
                       (c.answer ? '<span class="chip">答案 ' + escapeHtml(c.answer.slice(0, 24)) + '</span>' : '') +
+                      (c.solutionText ? '<span class="chip gray">含解析</span>' : '') +
                       (qImgs.length ? '<span class="chip gray">' + qImgs.length + ' 张题图</span>' : '') + '</div>'
                     : '') +
                 '</div>' +
