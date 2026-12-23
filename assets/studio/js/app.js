@@ -548,6 +548,9 @@ function globalHandlers() {
       const hash = typeof d.hash === 'string' && d.hash.indexOf('#/') === 0 ? d.hash : '#/home';
       if (location.hash === hash) renderRoute();
       else location.hash = hash;
+    } else if (d.type === 'cuoti:theme' && currentRouteKey === 'notebook' &&
+      (d.theme === 'light' || d.theme === 'dark' || d.theme === 'system')) {
+      ctx.applySettings({ theme: d.theme });
     } else if (d.type === 'cuoti:changed' && currentRouteKey === 'notebook') {
       const token = ++changedToken;
       loadCuotiData().then((data) => {

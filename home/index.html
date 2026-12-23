@@ -31,7 +31,7 @@
   var ROOT = rootPath().replace(/\/$/, "");
   window.__ROOT = ROOT;
 
-  var BUILD = "2026122309.1.1.0.0.0.2.4.3.8";
+  var BUILD = "2026122309.1.1.0.0.0.2.4.3.9";
   window.__BUILD = BUILD;
   window.BUILD = BUILD;
   /* 第301轮 #277：装个 Service Worker —— 设置里写着「Works offline」，没有它断网就只剩浏览器错误页。
@@ -149,8 +149,8 @@ window.addEventListener("load", function () {
   } catch (e) {}
 });
 </script>
-<link rel="stylesheet" href="/cuoti/assets/styles.min.css?v=2026122309.1.1.0.0.0.2.4.3.8" onerror="__cssRetry(this)">
-<link rel="stylesheet" href="/cuoti/assets/print.min.css?v=2026122309.1.1.0.0.0.2.4.3.8" onerror="__cssRetry(this)">
+<link rel="stylesheet" href="/cuoti/assets/styles.min.css?v=2026122309.1.1.0.0.0.2.4.3.9" onerror="__cssRetry(this)">
+<link rel="stylesheet" href="/cuoti/assets/print.min.css?v=2026122309.1.1.0.0.0.2.4.3.9" onerror="__cssRetry(this)">
 <script>
 /* 英文首屏先挂 pending，主脚本翻译完成前不显示静态中文，避免先闪中文再变英文 */
 (function () {
@@ -199,6 +199,11 @@ window.__PRINT_CSS = (function () {
   if (q || named) {
     window.__CUOTI_EMBED__ = true;
     document.documentElement.classList.add('cuoti-embed');
+    try {
+      if (window.parent && window.parent !== window && window.parent.document && window.parent.document.documentElement) {
+        document.documentElement.setAttribute('data-theme', window.parent.document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+      }
+    } catch (e) {}
   }
 })();
 </script>
@@ -979,11 +984,11 @@ html.cuoti-embed .studio-entry { display: none !important; }
 
 <input type="file" id="fileInput" accept="image/*" hidden>
 
-<script src="/cuoti/assets/config.points.min.js?v=2026122309.1.1.0.0.0.2.4.3.8" onerror="window.__cfgFail()"></script>
-<script src="/cuoti/assets/config.form.min.js?v=2026122309.1.1.0.0.0.2.4.3.8" onerror="window.__cfgFail()"></script>
-<script src="/cuoti/assets/config.read.min.js?v=2026122309.1.1.0.0.0.2.4.3.8" onerror="window.__cfgFail()"></script>
-<script id="appjs" src="/cuoti/assets/app.min.js?v=2026122309.1.1.0.0.0.2.4.3.8" onerror="window.__appFail()"></script>
-<script src="/cuoti/assets/pagesize.js?v=2026122309.1.1.0.0.0.2.4.3.8"></script>
+<script src="/cuoti/assets/config.points.min.js?v=2026122309.1.1.0.0.0.2.4.3.9" onerror="window.__cfgFail()"></script>
+<script src="/cuoti/assets/config.form.min.js?v=2026122309.1.1.0.0.0.2.4.3.9" onerror="window.__cfgFail()"></script>
+<script src="/cuoti/assets/config.read.min.js?v=2026122309.1.1.0.0.0.2.4.3.9" onerror="window.__cfgFail()"></script>
+<script id="appjs" src="/cuoti/assets/app.min.js?v=2026122309.1.1.0.0.0.2.4.3.9" onerror="window.__appFail()"></script>
+<script src="/cuoti/assets/pagesize.js?v=2026122309.1.1.0.0.0.2.4.3.9"></script>
 <script>
 /* 三个 config 都到位了，把重载计数清掉，下次真坏了还能再救一次 */
 try {
@@ -995,6 +1000,23 @@ try {
   if (!window.__CUOTI_EMBED__ || window.__CUOTI_EMBED_HELPER__) return;
   window.__CUOTI_EMBED_HELPER__ = true;
   var origin = location.origin;
+  // 嵌入统一工作台时，深浅色以 Studio 外壳为准；旧页面自己的主题设置也反向同步给外壳
+  var pRoot = null;
+  try {
+    if (window.parent && window.parent !== window && window.parent.document) pRoot = window.parent.document.documentElement;
+  } catch (e) {}
+  function syncThemeFromParent() {
+    var t = 'light';
+    try { if (pRoot && pRoot.getAttribute('data-theme') === 'dark') t = 'dark'; } catch (e) {}
+    try {
+      if (document.documentElement.getAttribute('data-theme') !== t) document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  }
+  syncThemeFromParent();
+  try {
+    if (pRoot && window.MutationObserver) new MutationObserver(syncThemeFromParent).observe(pRoot, { attributes: true, attributeFilter: ['data-theme'] });
+    if (window.MutationObserver) new MutationObserver(syncThemeFromParent).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  } catch (e) {}
   function send(type, extra) {
     var msg = { type: type };
     if (extra) for (var k in extra) msg[k] = extra[k];
@@ -1121,6 +1143,12 @@ try {
       if (openNew() || tries > 24) clearInterval(timer);
     }, 250);
   }
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-theme-opt]') : null;
+    if (!b) return;
+    var v = b.getAttribute('data-theme-opt');
+    send('cuoti:theme', { theme: v === 'dark' ? 'dark' : v === 'light' ? 'light' : 'system' });
+  }, true);
   window.addEventListener('load', function () { setTimeout(sendState, 200); });
   setTimeout(sendState, 300);
   ['#saveBtn', '#newOk', '.ask-yes', '#trDelete', '#trRestoreAll', '#clearBtn'].forEach(function (sel) {
