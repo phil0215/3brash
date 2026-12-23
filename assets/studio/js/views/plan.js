@@ -109,9 +109,9 @@ export function renderPlan(root, ctx) {
       '<div class="plan-hero panel">' +
         '<div class="ph-main">' +
           '<div class="ph-kicker">' + icon('calendar', 'sm') + ' 今日计划 · ' + fmtDate(now) + '</div>' +
-          '<h2>' + (queue.length ? '今天还有 <em>' + queue.length + '</em> 道错题等你重做' : '今天的复习队列已经清空') + '</h2>' +
+          '<h2>' + (queue.length ? '今天还有 <em>' + queue.length + '</em> 道错题等你重做' : (cards.length ? '今天的复习队列已经清空' : '还没有可安排复习的错题')) + '</h2>' +
           '<div class="ph-meta">' +
-            '<span>' + icon('clock', 'sm') + ' 预计 ' + (estMin ? '约 ' + estMin + ' 分钟' : '已完成') + '</span>' +
+            '<span>' + icon('clock', 'sm') + ' 预计 ' + (estMin ? '约 ' + estMin + ' 分钟' : (cards.length ? '已完成' : '暂无安排')) + '</span>' +
             '<span>' + icon('fire', 'sm') + ' 连续打卡 ' + streak + ' 天</span>' +
             '<span>' + icon('layers', 'sm') + ' 已掌握 ' + summary.mastered + ' / ' + summary.total + '</span>' +
           '</div>' +
@@ -155,8 +155,8 @@ export function renderPlan(root, ctx) {
                   '</div>';
                 }).join('') + '</div>' +
                 (queue.length > 10 ? '<div class="small muted" style="margin-top:10px">只显示前 10 道，剩余 ' + (queue.length - 10) + ' 道会在整组练习里出现。</div>' : '')
-              : emptyBlock('checkCircle', '队列已清空', cards.length ? '今天该复习的题都做完了。可以去做专项训练，或者明天再来。' : '旧版错题本里还没有错题，先收录几道再来安排计划。',
-                  '<button class="btn" type="button" data-go="special">去专项训练</button>')) +
+              : emptyBlock('checkCircle', cards.length ? '队列已清空' : '还没有错题可计划', cards.length ? '今天该复习的题都做完了。可以去做专项训练，或者明天再来。' : '旧版错题本里还没有错题，先收录几道再来安排计划。',
+                  cards.length ? '<button class="btn" type="button" data-go="special">去专项训练</button>' : '<a class="btn primary" href="/cuoti/home/">去旧版添加错题</a>')) +
           '</div>' +
         '</section>' +
 

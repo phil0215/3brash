@@ -146,10 +146,16 @@ export function renderHome(root, ctx) {
                     '<button class="btn sm" type="button" data-start-card="' + escapeHtml(c.id) + '">' + icon('play', 'sm') + '<span>练这题</span></button>' +
                   '</div>';
                 }).join('') + '</div>' +
-                '<div class="due-foot"><span class="small muted">还有 ' + Math.max(0, dueIds.length - recentDue.length) + ' 道在队列中</span>' +
+                '<div class="due-foot">' +
+                (dueIds.length > recentDue.length
+                  ? '<span class="small muted">还有 ' + (dueIds.length - recentDue.length) + ' 道在队列中</span>'
+                  : '<span class="small muted">以上 ' + dueIds.length + ' 道题就是当前全部待重做</span>') +
                 '<button class="btn primary" type="button" data-start-board="due" data-all="1">' + icon('play') + '<span>开始复习全部 ' + dueIds.length + ' 题</span></button></div>'
-              : emptyBlock('checkCircle', '今天的队列清空了', cards.length ? '所有错题都已经完成复习，可以去做一组专项保持手感。' : '先到旧版错题本收录错题，训练队列会自动生成。',
-                  '<button class="btn" type="button" data-go="special">' + '去专项训练' + '</button>')) +
+              : emptyBlock('checkCircle', cards.length ? '今天的队列清空了' : '还没有待重做的错题',
+                  cards.length ? '当前没有到期或待重做的错题；已掌握的内容会在下次复习日自动回到队列，也可以去做一组专项保持手感。' : '先到旧版错题本收录错题，训练队列会自动生成。',
+                  cards.length
+                    ? '<button class="btn" type="button" data-go="special">' + '去专项训练' + '</button>'
+                    : '<a class="btn primary" href="/cuoti/home/">' + '去旧版添加错题' + '</a>')) +
           '</div>' +
         '</section>' +
 
