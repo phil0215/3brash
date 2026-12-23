@@ -83,14 +83,14 @@ function shellHtml() {
       '</a>' +
       '<nav class="st-nav" aria-label="主导航">' +
         '<div class="st-nav-label">学习</div>' +
-        nav.slice(0, 6).map(([r, label, ic]) => '<a class="st-nav-item" href="#/' + r + '" data-route="' + r + '">' + icon(ic) + '<span>' + label + '</span>' +
+        nav.slice(0, 6).map(([r, label, ic]) => '<a class="st-nav-item" href="#/' + r + '" data-route="' + r + '" title="' + label + '" aria-label="' + label + '">' + icon(ic) + '<span>' + label + '</span>' +
           (r === 'drill' ? '<span class="st-nav-badge" data-nav-count="due" hidden>0</span>' : '') + '</a>').join('') +
         '<div class="st-nav-label">系统</div>' +
-        nav.slice(6).map(([r, label, ic]) => '<a class="st-nav-item" href="#/' + r + '" data-route="' + r + '">' + icon(ic) + '<span>' + label + '</span></a>').join('') +
+        nav.slice(6).map(([r, label, ic]) => '<a class="st-nav-item" href="#/' + r + '" data-route="' + r + '" title="' + label + '" aria-label="' + label + '">' + icon(ic) + '<span>' + label + '</span></a>').join('') +
       '</nav>' +
       '<div class="st-side-foot">' +
-        '<a class="st-side-link" href="/cuoti/home/">' + icon('external') + '<span>旧版错题本</span></a>' +
-        '<button class="st-side-link" type="button" data-theme-toggle>' + icon('moon') + '<span data-theme-label>深色模式</span></button>' +
+        '<a class="st-side-link" href="/cuoti/home/" title="旧版错题本" aria-label="旧版错题本">' + icon('external') + '<span>旧版错题本</span></a>' +
+        '<button class="st-side-link" type="button" data-theme-toggle title="切换深浅色" aria-label="切换深浅色">' + icon('moon') + '<span data-theme-label>深色模式</span></button>' +
         '<div class="st-side-meta"><span>Studio v2</span><span>本机存储</span></div>' +
       '</div>' +
     '</aside>' +
