@@ -117,7 +117,8 @@
 .hist-title { font-size: 13px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hist-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
-.doc-mini-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+/* 最近错题本最多 4 个：用 auto-fit 按实际数量铺满整行（只有 2–3 个本子时 4 列会空掉右半排） */
+.doc-mini-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px; }
 .doc-mini { display: flex; align-items: center; gap: 9px; padding: 10px 11px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); transition: border-color .15s, background .15s; min-width: 0; }
 .doc-mini:hover { border-color: var(--accent); background: var(--accent-soft); }
 .doc-mini-ic { width: 32px; height: 32px; border-radius: 9px; background: var(--surface); display: grid; place-items: center; color: var(--accent); flex: none; }
@@ -487,6 +488,8 @@ kbd { display: inline-grid; place-items: center; min-width: 24px; height: 23px; 
   .home-grid .home-history { grid-column: span 2; }
   .home-grid .home-docs { grid-column: 1 / -1; }
   .doc-mini-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* 861–1240 两列时「最近错题本」只有 1 或 3 个（奇数）：最后一个占满整行，不留右半格空洞；≤759 为单列，1 / -1 仍是整行无副作用 */
+  .doc-mini-list > :last-child:nth-child(odd) { grid-column: 1 / -1; }
   .analytics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .analytics-grid .span2 { grid-column: span 2; }
   .analytics-grid .an-causes { grid-column: span 1; }
