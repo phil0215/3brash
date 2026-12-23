@@ -562,14 +562,6 @@
         }
       }
     }, true);
-    rail.addEventListener('pointerdown', function (e) {
-      var more = e.target && e.target.closest ? e.target.closest('[data-more]') : null;
-      if (!more) return;
-      e.preventDefault();
-      e.stopPropagation();
-      activateMore(more);
-    });
-
     /* 嵌入时的搜索：独立竖栏没有旧侧栏的 #homeSearch，这里同步到同一个搜索状态 */
     var embSearch = document.getElementById('embedSearch');
     var embClear = document.getElementById('embedSearchClear');
