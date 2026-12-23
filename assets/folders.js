@@ -394,6 +394,23 @@
     var openBtn = document.getElementById('embedFoldOpen');
     var mask = document.getElementById('embedFoldMask');
     var addBtn = document.getElementById('embedFoldAdd');
+    /* 英文界面：静态 HTML 的 aria-label/title 不在应用旧词典内，在这里按当前语言统一补齐 */
+    (function localizeRail() {
+      var ob = document.getElementById('embedFoldOpen');
+      if (ob) { ob.setAttribute('aria-label', T('打开文件夹', 'Open folders')); ob.setAttribute('title', T('打开文件夹', 'Open folders')); }
+      var ab = document.getElementById('embedFoldAdd');
+      if (ab) { ab.setAttribute('aria-label', T('新建文件夹', 'New folder')); ab.setAttribute('title', T('新建文件夹', 'New folder')); }
+      var cl = document.getElementById('embedSearchClear');
+      if (cl) cl.setAttribute('aria-label', T('清空搜索', 'Clear search'));
+      var rl = document.getElementById('embedFolderRail');
+      if (rl) {
+        rl.setAttribute('aria-label', T('文件夹', 'Folders'));
+        var hd = rl.querySelector('.efr-head>span');
+        if (hd) hd.textContent = T('文件夹', 'Folders');
+      }
+      var es = document.getElementById('embedSearch');
+      if (es) { es.placeholder = T('搜索错题', 'Search mistakes'); es.setAttribute('aria-label', T('搜索错题', 'Search mistakes')); }
+    })();
     var mq = window.matchMedia ? window.matchMedia('(max-width: 980px)') : null;
     function isNarrow() { return !!(mq && mq.matches); }
     function isOpen() { return document.body.classList.contains('efr-open'); }
