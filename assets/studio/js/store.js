@@ -278,9 +278,9 @@ export function normalizeCard(raw, doc, item, folders) {
   const docMeta = Object.assign({}, doc || {}, raw.doc || {});
   const images = normalizeImages(raw.images);
   const isRead = mode === 'read';
-  const questionImages = isRead
-    ? images.board.concat(images.blank)
-    : images.draft.concat(images.blank);
+  // 原题 / 训练题目图只取「空题」格里的图片：数学的 draft 是草稿、阅读的 board 是原题照片，
+  // 都不再拼进题目图，避免一道题在训练界面出现两张图。
+  const questionImages = images.blank.slice();
   const solutionImages = isRead ? images.solution.slice() : images.solution.concat(images.solution2);
   const point = cleanText(txt.point);
   const wrong = cleanText(txt.wrong);
