@@ -31,7 +31,7 @@
   var ROOT = rootPath().replace(/\/$/, "");
   window.__ROOT = ROOT;
 
-  var BUILD = "2026122309.1.1.0.0.0.2.4.3.7";
+  var BUILD = "2026122309.1.1.0.0.0.2.4.3.8";
   window.__BUILD = BUILD;
   window.BUILD = BUILD;
   /* 第301轮 #277：装个 Service Worker —— 设置里写着「Works offline」，没有它断网就只剩浏览器错误页。
@@ -149,8 +149,8 @@ window.addEventListener("load", function () {
   } catch (e) {}
 });
 </script>
-<link rel="stylesheet" href="/cuoti/assets/styles.min.css?v=2026122309.1.1.0.0.0.2.4.3.7" onerror="__cssRetry(this)">
-<link rel="stylesheet" href="/cuoti/assets/print.min.css?v=2026122309.1.1.0.0.0.2.4.3.7" onerror="__cssRetry(this)">
+<link rel="stylesheet" href="/cuoti/assets/styles.min.css?v=2026122309.1.1.0.0.0.2.4.3.8" onerror="__cssRetry(this)">
+<link rel="stylesheet" href="/cuoti/assets/print.min.css?v=2026122309.1.1.0.0.0.2.4.3.8" onerror="__cssRetry(this)">
 <script>
 /* 英文首屏先挂 pending，主脚本翻译完成前不显示静态中文，避免先闪中文再变英文 */
 (function () {
@@ -979,11 +979,11 @@ html.cuoti-embed .studio-entry { display: none !important; }
 
 <input type="file" id="fileInput" accept="image/*" hidden>
 
-<script src="/cuoti/assets/config.points.min.js?v=2026122309.1.1.0.0.0.2.4.3.7" onerror="window.__cfgFail()"></script>
-<script src="/cuoti/assets/config.form.min.js?v=2026122309.1.1.0.0.0.2.4.3.7" onerror="window.__cfgFail()"></script>
-<script src="/cuoti/assets/config.read.min.js?v=2026122309.1.1.0.0.0.2.4.3.7" onerror="window.__cfgFail()"></script>
-<script id="appjs" src="/cuoti/assets/app.min.js?v=2026122309.1.1.0.0.0.2.4.3.7" onerror="window.__appFail()"></script>
-<script src="/cuoti/assets/pagesize.js?v=2026122309.1.1.0.0.0.2.4.3.7"></script>
+<script src="/cuoti/assets/config.points.min.js?v=2026122309.1.1.0.0.0.2.4.3.8" onerror="window.__cfgFail()"></script>
+<script src="/cuoti/assets/config.form.min.js?v=2026122309.1.1.0.0.0.2.4.3.8" onerror="window.__cfgFail()"></script>
+<script src="/cuoti/assets/config.read.min.js?v=2026122309.1.1.0.0.0.2.4.3.8" onerror="window.__cfgFail()"></script>
+<script id="appjs" src="/cuoti/assets/app.min.js?v=2026122309.1.1.0.0.0.2.4.3.8" onerror="window.__appFail()"></script>
+<script src="/cuoti/assets/pagesize.js?v=2026122309.1.1.0.0.0.2.4.3.8"></script>
 <script>
 /* 三个 config 都到位了，把重载计数清掉，下次真坏了还能再救一次 */
 try {
@@ -1016,6 +1016,11 @@ try {
   function editorOpen() { return !document.body.classList.contains('at-home'); }
   function currentView() {
     if (editorOpen()) return 'editor';
+    if (visible(document.querySelector('#setPanel'))) return 'settings';
+    if (visible(document.querySelector('#czPanel')) || visible(document.querySelector('#causePanel'))) return 'causes';
+    var trPanel = document.querySelector('#libPanel');
+    var trBar = document.querySelector('#trBar');
+    if (trPanel && visible(trPanel) && ((trBar && !trBar.hidden) || trPanel.classList.contains('is-trash'))) return 'trash';
     try { if (/(^|[?&])v=notes(?:&|$)/.test(location.search)) return 'notes'; } catch (e) {}
     var btn = document.querySelector('[data-nav="notes"]');
     if (btn && (btn.classList.contains('on') || btn.getAttribute('aria-current') === 'page')) return 'notes';
@@ -1036,9 +1041,11 @@ try {
     for (var i = 0; i < els.length; i++) { if (visible(els[i])) return true; }
     return false;
   }
-  function closePanels(done) {
+  var cmdSeq = 0;
+  function closePanels(seq, done) {
     var n = 0;
     (function step() {
+      if (seq !== cmdSeq) return;
       if (!anyPanelOpen() || n >= 6) { done(); return; }
       n++;
       try { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); } catch (e) {}
@@ -1071,10 +1078,16 @@ try {
       openNew();
       setTimeout(sendState, 350);
     }
+    setTimeout(sendState, 500);
   }
   function handle(cmd) {
-    if (cmd === 'new') { execCmd(cmd); return; }
-    closePanels(function () { execCmd(cmd); });
+    var seq = ++cmdSeq;
+    if (cmd === 'new') {
+      if (!editorOpen() && anyPanelOpen()) { closePanels(seq, function () { execCmd(cmd); }); }
+      else execCmd(cmd);
+      return;
+    }
+    closePanels(seq, function () { execCmd(cmd); });
   }
   window.addEventListener('message', function (e) {
     if (e.origin !== origin) return;

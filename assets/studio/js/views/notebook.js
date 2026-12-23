@@ -55,21 +55,22 @@ export function renderNotebook(root, ctx) {
 
   root.querySelectorAll('[data-nb-cmd]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const cmd = btn.getAttribute('data-nb-cmd');
-      if (cmd === 'home' || cmd === 'notes') setTab(cmd);
+      const tab = btn.getAttribute('data-nb-cmd');
+      const cmd = tab;
+      if (tab === 'home' || tab === 'notes' || tab === 'trash' || tab === 'causes' || tab === 'settings') setTab(tab);
       post({ type: 'cuoti:cmd', cmd });
     });
   });
 
+  const NB_VIEWS = ['editor', 'notes', 'home', 'trash', 'causes', 'settings'];
   const onMessage = (e) => {
     if (e.origin !== location.origin || e.source !== frame.contentWindow) return;
     const d = e.data || {};
     if (d.type !== 'cuoti:state' && d.type !== 'cuoti:ready') return;
-    const v = d.view === 'editor' ? 'editor' : (d.view === 'notes' ? 'notes' : 'home');
+    const v = NB_VIEWS.indexOf(d.view) >= 0 ? d.view : 'home';
     if (viewEl) viewEl.setAttribute('data-nb-view', v);
     if (newLabel) newLabel.textContent = v === 'editor' ? '加一页' : '新建错题';
-    if (v === 'notes') setTab('notes');
-    else if (v === 'home' || v === 'editor') setTab('home');
+    setTab(v === 'editor' ? 'home' : v);
   };
   window.addEventListener('message', onMessage);
   ctx.setCleanup(() => window.removeEventListener('message', onMessage));

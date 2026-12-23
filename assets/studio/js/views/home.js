@@ -1,15 +1,11 @@
 // Cuoti Studio · 工作台首页
 import {
   escapeHtml, fmtRelative, fmtDateTime, dayKey, DAY, summarizeCards, getCardProgress,
-  cardStatus, computeStreak, loadHistory, isDue, recordAccuracy, recordAnswered
+  cardStatus, computeStreak, recordAccuracy, recordAnswered
 } from '../store.js';
 import { icon } from '../icons.js';
 import { boardCardHtml, bindBoardCards } from '../boardcard.js';
-import { emptyBlock } from '../ui.js';
-
-function modeChip(mode) {
-  return mode === 'read' ? '<span class="chip blue">阅读</span>' : '<span class="chip accent">数学</span>';
-}
+import { emptyBlock, modeChip } from '../ui.js';
 
 function greeting() {
   const h = new Date().getHours();

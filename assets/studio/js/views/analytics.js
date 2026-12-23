@@ -1,7 +1,7 @@
 // Cuoti Studio · 学习报告
 import {
-  escapeHtml, dayKey, DAY, fmtDate, fmtDateTime, fmtDuration, summarizeCards,
-  getCardProgress, cardStatus, statusLabel, computeStreak, recordAccuracy, recordAnswered
+  escapeHtml, dayKey, DAY, fmtDateTime, fmtDuration, summarizeCards,
+  getCardProgress, cardStatus, computeStreak, recordAccuracy, recordAnswered
 } from '../store.js';
 import { icon } from '../icons.js';
 import { emptyBlock, simpleDonut, downloadText, toast } from '../ui.js';

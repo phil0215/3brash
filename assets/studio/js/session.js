@@ -1,8 +1,8 @@
 // Cuoti Studio · 练习会话引擎
 import {
   loadJSON, saveJSON, loadActiveSession, saveActiveSession, clearActiveSession,
-  loadProgress, saveProgress, applyGrade, checkAnswer, parseAnswerLetters, addHistory,
-  uid, DAY, sanitizeSessionRecord
+  saveProgress, applyGrade, checkAnswer, addHistory,
+  uid, sanitizeSessionRecord
 } from './store.js';
 
 const RESULT_KEY = 'cuoti:studio:result:v1';
@@ -144,6 +144,50 @@ export function hydrateSession(raw) {
 export function loadOrHydrateSession() {
   const raw = loadActiveSession();
   return raw ? hydrateSession(raw) : null;
+}
+
+// 错题本与 Studio 统一后，断点里可能包含已被删除的错题：
+// 进入做题/检查前按当前错题本收口 questionIds，保留当前题（若还在）并回写断点；
+// 全部被删则清掉断点，避免 total / blank / results 口径对不上或出现幽灵题。
+export function pruneMissingQuestions(session, cardMap) {
+  if (!session || !Array.isArray(session.questionIds)) return { removed: 0, total: 0 };
+  const map = cardMap instanceof Map ? cardMap : getCardMap(cardMap || {});
+  const oldIds = session.questionIds.slice();
+  const kept = [];
+  oldIds.forEach((id) => {
+    if (map.has(id) && kept.indexOf(id) < 0) kept.push(id);
+  });
+  const removed = oldIds.length - kept.length;
+  if (!removed) return { removed: 0, total: kept.length };
+  const curId = oldIds[session.index] || '';
+  const oldQuestions = session.questions && typeof session.questions === 'object' && !Array.isArray(session.questions)
+    ? session.questions : {};
+  if (!kept.length) {
+    session.questionIds = [];
+    session.questions = {};
+    session.index = 0;
+    clearActiveSession();
+    return { removed, total: 0 };
+  }
+  const nextQuestions = {};
+  kept.forEach((id) => {
+    const src = oldQuestions[id];
+    nextQuestions[id] = src && typeof src === 'object' && !Array.isArray(src) ? src : {
+      answer: '', submitted: false, revealed: false, grade: '', autoGrade: '',
+      marked: false, spentMs: 0, activeSince: 0, trail: []
+    };
+  });
+  session.questionIds = kept;
+  session.questions = nextQuestions;
+  const curIdx = curId ? kept.indexOf(curId) : -1;
+  if (curIdx >= 0) {
+    session.index = curIdx;
+  } else {
+    const before = oldIds.slice(0, Math.min(session.index, oldIds.length)).filter((id) => kept.indexOf(id) >= 0).length;
+    session.index = Math.max(0, Math.min(kept.length - 1, before));
+  }
+  touchSession(session);
+  return { removed, total: kept.length };
 }
 
 export function touchSession(session) {

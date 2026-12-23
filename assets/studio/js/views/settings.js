@@ -1,6 +1,6 @@
 // Cuoti Studio · 学习设置
 import {
-  escapeHtml, loadProgress, loadHistory, loadActiveSession, loadUI, studioExport, isStudioBackup
+  escapeHtml, loadActiveSession, studioExport, isStudioBackup
 } from '../store.js';
 import { icon } from '../icons.js';
 import { confirmDialog, downloadText, toast, applyTheme } from '../ui.js';
@@ -11,7 +11,7 @@ function toggleRow(key, title, desc, on) {
 }
 
 export function renderSettings(root, ctx) {
-  const { settings, data, progress, history, boardDefs } = ctx;
+  const { settings, data, progress, history } = ctx;
   const active = loadActiveSession();
   const progCards = Object.keys(progress.cards || {}).length;
   const bytesOf = (key) => { try { return (localStorage.getItem(key) || '').length; } catch (e) { return 0; } };
@@ -55,7 +55,7 @@ export function renderSettings(root, ctx) {
             toggleRow('shuffle', '随机打乱题目顺序', '关闭时按板块原有顺序出题（最近收录在前）。', settings.shuffle) +
             toggleRow('showTimer', '显示练习计时器', '做题时在右上角显示本场用时。', settings.showTimer) +
             toggleRow('autoNext', '答对后自动进入下一题', '仅对自动判定为正确的题生效，答错或待自评时停留查看解析。', settings.autoNext) +
-            toggleRow('keyboard', '启用键盘快捷键', '← → 切题，Enter 提交，M 标记，S 草稿板，Esc 关闭浮层。', settings.keyboard) +
+            toggleRow('keyboard', '启用键盘快捷键', '← → 切题，Enter 提交，M 标记，S 草稿板，C 计算器，Esc 关闭浮层。', settings.keyboard) +
           '</div>' +
         '</section>' +
 
@@ -89,8 +89,8 @@ export function renderSettings(root, ctx) {
             '<div><kbd>Enter</kbd><span>提交答案 / 进入下一题</span></div>' +
             '<div><kbd>1</kbd>–<kbd>8</kbd> 或 <kbd>A</kbd>–<kbd>H</kbd><span>选择选项</span></div>' +
             '<div><kbd>M</kbd><span>标记 / 取消标记本题</span></div>' +
-            '<div><kbd>S</kbd><span>打开 / 关闭草稿板</span></div>' +
-            '<div><kbd>C</kbd><span>打开 / 关闭计算器</span></div>' +
+            '<div><kbd>S</kbd><span>打开草稿板（Esc 关闭）</span></div>' +
+            '<div><kbd>C</kbd><span>打开计算器（打开后按 C 清空）</span></div>' +
             '<div><kbd>Esc</kbd><span>关闭当前浮层</span></div>' +
           '</div>' +
         '</section>' +
@@ -158,6 +158,10 @@ export function renderSettings(root, ctx) {
       } catch (e) {
         toast('导入失败：这不是有效的 Studio 备份文件');
       }
+      imp.value = '';
+    };
+    reader.onerror = () => {
+      toast('导入失败：无法读取这个文件，请重试');
       imp.value = '';
     };
     reader.readAsText(f);

@@ -1,5 +1,5 @@
 // Cuoti Studio · 专项训练
-import { escapeHtml, getCardProgress, cardStatus, statusLabel, fmtRelative } from '../store.js';
+import { escapeHtml, getCardProgress, cardStatus, statusLabel } from '../store.js';
 import { icon } from '../icons.js';
 import { specialRowHtml, bindBoardCards, boardProgressPct } from '../boardcard.js';
 import { emptyBlock, openModal } from '../ui.js';

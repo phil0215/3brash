@@ -1,6 +1,6 @@
 // Cuoti Studio · 错题资料库
 import {
-  escapeHtml, fmtRelative, fmtDate, getCardProgress, cardStatus, statusLabel
+  escapeHtml, fmtRelative, getCardProgress, cardStatus, statusLabel
 } from '../store.js';
 import { icon } from '../icons.js';
 import { emptyBlock } from '../ui.js';
@@ -104,7 +104,10 @@ export function renderLibrary(root, ctx) {
         (shown.length
           ? shown.map((c) => {
               const st = cardStatus(getCardProgress(progress, c.id), now);
-              const thumb = c.questionImages && c.questionImages[0];
+              const qImgs = c.questionImages || [];
+              const extraReasons = c.reasons || [];
+              const thumb = qImgs[0];
+              const hasTags = extraReasons.length || c.solutionText || c.answer || qImgs.length;
               return '<div class="lib-card panel" data-card-id="' + escapeHtml(c.id) + '">' +
                 '<div class="lc-thumb' + (thumb ? '' : ' no-img') + '">' + (thumb ? '<img src="' + escapeHtml(thumb) + '" alt="题目缩略图" loading="lazy">' : icon(c.mode === 'read' ? 'read' : 'book', 'lg')) + '</div>' +
                 '<div class="lc-main">' +
@@ -116,10 +119,10 @@ export function renderLibrary(root, ctx) {
                     (c.paper ? '<span>· ' + escapeHtml(c.paper) + '</span>' : '') +
                     (c.srcLabel ? '<span>· ' + escapeHtml(c.srcLabel) + '</span>' : '') +
                     (c.updatedAt ? '<span>· ' + fmtRelative(c.updatedAt) + '更新</span>' : '') + '</div>' +
-                  ((c.reasons || []).length || c.solutionText
-                    ? '<div class="lc-tags">' + (c.reasons || []).slice(0, 4).map((r) => '<span class="chip red">' + escapeHtml(r) + '</span>').join('') +
+                  (hasTags
+                    ? '<div class="lc-tags">' + extraReasons.slice(0, 4).map((r) => '<span class="chip red">' + escapeHtml(r) + '</span>').join('') +
                       (c.answer ? '<span class="chip">答案 ' + escapeHtml(c.answer.slice(0, 24)) + '</span>' : '') +
-                      (c.questionImages.length ? '<span class="chip gray">' + c.questionImages.length + ' 张题图</span>' : '') + '</div>'
+                      (qImgs.length ? '<span class="chip gray">' + qImgs.length + ' 张题图</span>' : '') + '</div>'
                     : '') +
                 '</div>' +
                 '<div class="lc-actions">' +

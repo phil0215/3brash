@@ -1,6 +1,6 @@
 // Cuoti Studio · 复习计划
 import {
-  escapeHtml, DAY, dayKey, fmtDate, fmtDateTime, fmtRelative, getCardProgress,
+  escapeHtml, DAY, dayKey, fmtDate, fmtRelative, getCardProgress,
   cardStatus, statusLabel, isDue, summarizeCards, computeStreak, loadProgress, saveProgress,
   recordAnswered
 } from '../store.js';

@@ -1,8 +1,8 @@
 // Cuoti Studio · 训练中心（板块选择）
-import { escapeHtml, fmtDate, loadSettings, recordAccuracy } from '../store.js';
+import { escapeHtml, recordAccuracy } from '../store.js';
 import { icon } from '../icons.js';
 import { boardCardHtml, boardIcon, boardProgressPct, bindBoardCards, boardToneClass } from '../boardcard.js';
-import { loadOrHydrateSession, buildSessionSummary, loadLastResult } from '../session.js';
+import { loadOrHydrateSession, loadLastResult } from '../session.js';
 import { emptyBlock, confirmDialog, toast } from '../ui.js';
 
 export function renderDrill(root, ctx) {

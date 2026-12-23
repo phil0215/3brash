@@ -15,7 +15,6 @@ export const INTERVALS = [1, 3, 7, 14, 30, 60, 120];
 export const SOURCE_LABELS = {
   real: '真题模考', train: '专训题', high: '高频题', td: 'TD', paper: '卷子', other: '其他'
 };
-export const CAUSE_ORDER = ['读题/漏信息', '计算错误', '没思路', '知识点不清', '粗心', '时间不够'];
 
 export const DEFAULT_SETTINGS = {
   dailyGoal: 10,
@@ -317,7 +316,8 @@ export function normalizeCard(raw, doc, item, folders) {
     allImages: images,
     solMode: raw.solMode || 'image',
     updatedAt: Number(item.updated || item.updatedAt || 0),
-    createdAt: Number(item.created || item.createdAt || item.updated || 0),
+    // 卡片自己的收录时间优先（若有），否则退回所在错题本的收录时间
+    createdAt: Number(raw.created || raw.createdAt || item.created || item.createdAt || item.updated || 0),
     hasAnswer: !!answer,
     hasSolution: !!(solution || solution2 || solutionImages.length || improve || wrong)
   };
@@ -514,16 +514,6 @@ export function applyGrade(prev, grade, now, durationMs) {
   return p;
 }
 
-export function ensureProgressEntry(progress, cardId) {
-  if (!progress.cards[cardId]) {
-    progress.cards[cardId] = {
-      status: 'new', reps: 0, lapses: 0, streak: 0, interval: 0, dueAt: 0,
-      attempts: 0, correct: 0, wrong: 0, totalMs: 0, lastAt: 0, lastGrade: ''
-    };
-  }
-  return progress.cards[cardId];
-}
-
 // 复习到期按自然日比较：到期日当天任意时刻即算到期，不能拖到答题时刻 +24h 才回队列
 export function dueDayOnOrBefore(dueAt, now) {
   const t = now || Date.now();
@@ -716,13 +706,6 @@ export function computeStreak(history, now) {
     d.setTime(d.getTime() - DAY);
   }
   return streak;
-}
-
-export function todayMinutes(history, now) {
-  const key = dayKey(now || Date.now());
-  let ms = 0;
-  (history || []).forEach((s) => { if (s && dayKey(s.finishedAt) === key) ms += s.durationMs || 0; });
-  return ms;
 }
 
 export function summarizeCards(cards, progress, now) {

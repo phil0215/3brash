@@ -101,19 +101,6 @@ export function downloadText(filename, text, mime) {
   setTimeout(() => URL.revokeObjectURL(url), 3000);
 }
 
-export function pct(n, d) {
-  if (!d) return 0;
-  return Math.round((n / d) * 100);
-}
-
-export function clamp(n, a, b) {
-  return Math.max(a, Math.min(b, n));
-}
-
-export function btn(attrs, label, cls, ic) {
-  return '<button class="' + (cls || 'btn') + '" ' + (attrs || '') + ' type="button">' + (ic ? icon(ic) : '') + '<span>' + label + '</span></button>';
-}
-
 export function emptyBlock(ic, title, text, actionHtml) {
   return '<div class="empty"><div class="empty-ic">' + icon(ic || 'note', 'lg') + '</div><b>' + escapeHtml(title) + '</b>' +
     '<p>' + escapeHtml(text || '') + '</p>' + (actionHtml || '') + '</div>';
@@ -131,10 +118,6 @@ export function statusChip(st) {
   };
   const m = map[st] || map.new;
   return '<span class="chip ' + m[0] + '">' + m[1] + '</span>';
-}
-
-export function boardTone(tone) {
-  return ['ink', 'amber', 'red', 'blue', 'green', 'violet', 'gray'].indexOf(tone) >= 0 ? tone : 'tone-0';
 }
 
 export function normalizeTheme(theme) {

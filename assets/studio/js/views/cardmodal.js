@@ -1,7 +1,7 @@
 // Cuoti Studio · 错题详情弹窗
-import { escapeHtml, getCardProgress, cardStatus, statusLabel, cardDetailFields } from '../store.js';
+import { escapeHtml, getCardProgress, cardStatus, cardDetailFields } from '../store.js';
 import { icon } from '../icons.js';
-import { openModal, closeModal, statusChip } from '../ui.js';
+import { openModal, statusChip } from '../ui.js';
 
 export function openCardModal(ctx, cardId) {
   const card = ctx.cardMap.get(cardId);

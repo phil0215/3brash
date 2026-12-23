@@ -1,5 +1,5 @@
 // Cuoti Studio · 板块与专项训练定义
-import { cardStatus, isDue, getCardProgress, statusLabel } from './store.js';
+import { cardStatus, isDue, getCardProgress } from './store.js';
 
 const MATH_DOMAINS = [
   { id: 'geo', title: '几何与三角', re: /几何|三角|圆|面积|体积|角度|三角形|相似|全等|坐标|斜率|平行|垂直|勾股|多边形|扇形|弧长|立体|棱|锥|球|圆柱|象限|距离|中点|对称轴/ },
@@ -66,6 +66,14 @@ export function buildBoards(data, progress, now) {
     if (ra !== rb) return (ra == null ? 3 : ra) - (rb == null ? 3 : rb);
     return (a.updatedAt || 0) - (b.updatedAt || 0);
   });
+  // 「最近添加」按收录时间（createdAt）排序；旧数据没有 createdAt 时才退回 updatedAt
+  const recentCards = cards.slice().sort((a, b) => {
+    const ta = a.createdAt || a.updatedAt || 0;
+    const tb = b.createdAt || b.updatedAt || 0;
+    if (tb !== ta) return tb - ta;
+    return ((b.updatedAt || 0) - (a.updatedAt || 0)) ||
+      (a.docId || '').localeCompare(b.docId || '') || (a.order || 0) - (b.order || 0);
+  }).slice(0, 30);
 
   const featured = [
     board({ id: 'all', title: '全部题目', sub: '所有已收录错题', desc: '从全部错题中抽题练习，覆盖数学与阅读。', icon: 'layers', tone: 'ink', kind: 'featured', cards }),
@@ -73,8 +81,8 @@ export function buildBoards(data, progress, now) {
     board({ id: 'wrong', title: '又错了', sub: '最近一次重做仍出错', desc: '专攻反复出错的题目，直到真正做对。', icon: 'alert', tone: 'red', kind: 'featured', cards: byStatus('wrong') }),
     board({ id: 'new', title: '从未练习', sub: '尚未开始重做的错题', desc: '先把手头没练过的错题过一遍。', icon: 'spark', tone: 'blue', kind: 'featured', cards: byStatus('new') }),
     board({ id: 'mastered', title: '已掌握', sub: '复习间隔内的题目', desc: '保持手感，抽查已经掌握的题。', icon: 'check', tone: 'green', kind: 'featured', cards: byStatus('mastered') }),
-    board({ id: 'recent', title: '最近添加', sub: '按收录时间排序的最新错题', desc: '回看最近新增的错题。', icon: 'star', tone: 'violet', kind: 'featured', cards: cards.slice(0, 30) })
-  ].filter((b) => b.kind !== 'featured' || true);
+    board({ id: 'recent', title: '最近添加', sub: '按收录时间排序的最新错题', desc: '回看最近新增的错题。', icon: 'star', tone: 'violet', kind: 'featured', cards: recentCards })
+  ];
 
   // 学习本 / 自定义文件夹
   const unitMap = new Map();
@@ -187,7 +195,7 @@ export function buildBoards(data, progress, now) {
   return { featured, units, specialGroups, all, byId: new Map(all.map((b) => [b.id, b])) };
 }
 
-export const CAUSE_ALL = [
+const CAUSE_ALL = [
   '读题/漏信息', '计算错误', '没思路', '知识点不清', '粗心', '时间不够'
 ];
 
@@ -195,28 +203,4 @@ function hashStr(s) {
   let h = 0;
   for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
   return h;
-}
-
-export function pointBoardId(point) {
-  const p = String(point || '').trim();
-  const key = p.length > 28 ? p.slice(0, 28) : p;
-  return 'point:' + encodeId(key);
-}
-
-export function findBoard(defs, id) {
-  if (!defs || !id) return null;
-  if (defs.byId && defs.byId.has(id)) return defs.byId.get(id);
-  return (defs.all || []).find((b) => b.id === id) || null;
-}
-
-export function boardStatusMeta(board, cards) {
-  return {
-    count: board ? board.count : 0,
-    empty: !board || !board.count
-  };
-}
-
-export function describeCardStatus(card, progress, now) {
-  const st = cardStatus(getCardProgress(progress, card.id), now);
-  return statusLabel(st);
 }

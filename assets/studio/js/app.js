@@ -1,13 +1,13 @@
 // Cuoti Studio · app bootstrap & router
 import {
   loadCuotiData, loadProgress, loadSettings, saveSettings, loadUI,
-  loadHistory, saveHistory, clearActiveSession,
+  loadHistory, saveHistory, clearActiveSession, saveActiveSession,
   studioImport, resetStudioProgress, sanitizeSettings
 } from './store.js';
 import { buildBoards } from './boards.js';
 import {
   createSession, createSingleSession, loadOrHydrateSession, pauseSession, resumeSession,
-  finishSession, loadLastResult, sessionStats
+  finishSession, loadLastResult, sessionStats, pruneMissingQuestions
 } from './session.js';
 import { icon } from './icons.js';
 import { toast, closeModal, confirmDialog, applyTheme } from './ui.js';
@@ -40,7 +40,7 @@ const state = {
 let rootEl = null;
 let cleanupFn = null;
 let currentRouteKey = '';
-let booted = false;
+let activeLightboxClose = null;
 
 const ctx = {
   state, version: BUILD,
@@ -146,9 +146,24 @@ function isSessionRoute(route) {
   return route === 'drill/session' || route === 'drill/check';
 }
 
+function closeToolLayer(layer) {
+  if (!layer) return;
+  const closer = layer.querySelector('[data-close-scratch], [data-close-layer]');
+  if (closer) closer.click(); // 走浮层自己的关闭逻辑（草稿板会先保存画布）
+  if (document.body.contains(layer)) layer.remove();
+}
+
+function dismissToolLayers() {
+  document.querySelectorAll('.tool-layer').forEach((layer) => closeToolLayer(layer));
+}
+
 function renderRoute(opts) {
   if (!rootEl) return;
   const o = opts || {};
+  // 切路由前收掉上一页的浮层，避免遮罩/弹窗/灯箱残留盖住新页面
+  if (activeLightboxClose) activeLightboxClose();
+  dismissToolLayers();
+  closeModal();
   const prevKey = currentRouteKey;
   const { route, params } = parseHash();
   const known = ['home', 'notebook', 'drill', 'special', 'analytics', 'plan', 'library', 'settings', 'drill/session', 'drill/check', 'drill/result'];
@@ -216,6 +231,7 @@ ctx.applySettings = function (patch) {
     ctx.session.settings.autoNext = ctx.settings.autoNext === true;
     ctx.session.settings.fontScale = ctx.settings.fontScale;
     ctx.session.settings.keyboard = ctx.settings.keyboard !== false;
+    saveActiveSession(ctx.session);
   }
   applyTheme(ctx.settings.theme, ctx.settings.reduceMotion);
   updateThemeButton();
@@ -233,8 +249,17 @@ ctx.reloadHistory = function () {
 };
 
 ctx.peekSession = function () {
-  if (ctx.session) return ctx.session;
-  try { return loadOrHydrateSession(); } catch (e) { return null; }
+  let sess = ctx.session;
+  if (!sess) {
+    try { sess = loadOrHydrateSession(); } catch (e) { return null; }
+  }
+  if (!sess) return null;
+  const pruned = pruneMissingQuestions(sess, ctx.cardMap);
+  if (!pruned.total) {
+    if (ctx.session === sess) ctx.session = null;
+    return null;
+  }
+  return sess;
 };
 
 ctx.loadSessionIntoMemory = function () {
@@ -248,7 +273,7 @@ ctx.sessionSummary = function (s) {
 };
 
 async function startWithBoard(board, opts) {
-  const existing = ctx.session || ctx.peekSession();
+  const existing = ctx.peekSession();
   const curKey = currentRouteKey;
   if (existing && (!isSessionRoute(curKey) || existing.questionIds.length)) {
     if (!isSessionRoute(curKey)) {
@@ -295,7 +320,7 @@ ctx.startBoard = function (id, opts) {
 ctx.startCard = function (cardId) {
   const card = ctx.cardMap.get(cardId);
   if (!card) { toast('找不到这道错题'); return; }
-  const existing = ctx.session || ctx.peekSession();
+  const existing = ctx.peekSession();
   const curKey = currentRouteKey;
   if (existing && !isSessionRoute(curKey)) {
     confirmDialog({
@@ -332,7 +357,7 @@ ctx.startCustom = function (cardIds, title, sub) {
 };
 
 ctx.resumeActiveSession = function () {
-  let sess = ctx.session || loadOrHydrateSession();
+  const sess = ctx.peekSession();
   if (!sess) { toast('没有可以继续的练习'); return; }
   ctx.session = sess;
   resumeSession(sess);
@@ -373,6 +398,7 @@ ctx.showSessionModal = function (id) { showSessionModal(ctx, id); };
 ctx.openCardModal = function (id) { openCardModal(ctx, id); };
 
 ctx.openLightbox = function (images, start) {
+  if (activeLightboxClose) activeLightboxClose();
   const list = (images || []).filter(Boolean);
   if (!list.length) return;
   let idx = Math.max(0, Math.min(list.length - 1, Number(start) || 0));
@@ -389,7 +415,9 @@ ctx.openLightbox = function (images, start) {
   const close = () => {
     layer.remove();
     if (keyHandler) document.removeEventListener('keydown', keyHandler);
+    if (activeLightboxClose === close) activeLightboxClose = null;
   };
+  activeLightboxClose = close;
   layer.querySelector('.lb-close').addEventListener('click', close);
   layer.addEventListener('click', (e) => { if (e.target === layer) close(); });
   const prev = layer.querySelector('.lb-nav.prev');
@@ -481,12 +509,14 @@ function globalHandlers() {
     if (lb) { const b = lb.querySelector('.lb-close'); if (b) b.click(); return; }
     if (document.querySelector('.st-modal-layer')) { closeModal(); return; }
     const tool = document.querySelector('.tool-layer');
-    if (tool) tool.remove();
+    if (tool) closeToolLayer(tool);
   });
   let routeRefreshToken = 0;
+  let changedToken = 0;
   async function handleHashChange() {
     const nextRoute = parseHash().route;
     const leavingNotebook = currentRouteKey === 'notebook' && nextRoute !== 'notebook';
+    changedToken++;
     closeModal();
     if (leavingNotebook) {
       const token = ++routeRefreshToken;
@@ -519,7 +549,9 @@ function globalHandlers() {
       if (location.hash === hash) renderRoute();
       else location.hash = hash;
     } else if (d.type === 'cuoti:changed' && currentRouteKey === 'notebook') {
+      const token = ++changedToken;
       loadCuotiData().then((data) => {
+        if (token !== changedToken || currentRouteKey !== 'notebook' || parseHash().route !== 'notebook') return;
         ctx.data = data;
         ctx.progress = loadProgress();
         ctx.history = loadHistory();
@@ -567,7 +599,6 @@ async function init() {
     rebuild();
     mountShell();
     globalHandlers();
-    booted = true;
     window.__STUDIO_OK = true;
     renderRoute();
   } catch (err) {

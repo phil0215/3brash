@@ -1,10 +1,10 @@
 // Cuoti Studio · 答题界面（做题视图 + 草稿板 / 公式参考 / 计算器 / 做题轨迹 / 答题卡）
 import {
-  escapeHtml, fmtClock, fmtDuration, fmtDateTime, parseAnswerLetters, getCardProgress, cardStatus, cardDetailFields
+  escapeHtml, fmtClock, fmtDateTime, parseAnswerLetters, getCardProgress, cardStatus, cardDetailFields
 } from '../store.js';
 import {
   currentCardId, currentQuestion, sessionElapsed, goToQuestion, submitAnswer, setSelfGrade,
-  setDraftAnswer, toggleMark, touchSession, pauseSession, resumeSession, sessionStats
+  toggleMark, touchSession, pauseSession, sessionStats, pruneMissingQuestions
 } from '../session.js';
 import { icon } from '../icons.js';
 import { toast, openModal, closeModal, confirmDialog, statusChip } from '../ui.js';
@@ -17,10 +17,12 @@ export function renderQuestion(root, ctx) {
   if (!session) { window.location.hash = '#/drill'; return; }
   ctx.session = session;
   const cardMap = ctx.cardMap;
-  let guard = 0;
-  while (guard < session.questionIds.length && !cardMap.get(session.questionIds[session.index])) {
-    session.index = Math.min(session.questionIds.length - 1, session.index + 1);
-    guard++;
+  const pruned = pruneMissingQuestions(session, cardMap);
+  if (!pruned.total) {
+    ctx.session = null;
+    toast('本次练习的题目已全部从错题本删除，请重新选择题目');
+    window.location.hash = '#/drill';
+    return;
   }
   const card = cardMap.get(currentCardId(session));
   if (!card) { toast('找不到题目数据'); window.location.hash = '#/drill'; return; }
@@ -230,7 +232,7 @@ export function renderQuestion(root, ctx) {
   // tools
   root.querySelectorAll('[data-tool]').forEach((b) => b.addEventListener('click', () => {
     const which = b.getAttribute('data-tool');
-    if (which === 'nav') openQuestionNav(ctx, card, rerender);
+    if (which === 'nav') openQuestionNav(ctx, rerender);
     else if (which === 'scratch') openScratch(ctx, card, q);
     else if (which === 'reference') openReference();
     else if (which === 'calc') openCalculator();
@@ -465,9 +467,18 @@ function renderFeedback(card, q, oldHref, ctx) {
   '</div>';
 }
 
+// 打开新浮层前先走旧浮层自己的关闭逻辑（草稿板需要落盘后再移除）
+function closeToolLayers() {
+  document.querySelectorAll('.tool-layer').forEach((layerEl) => {
+    const closer = layerEl.querySelector('[data-close-scratch], [data-close-layer]');
+    if (closer) closer.click();
+    else layerEl.remove();
+  });
+}
+
 // ---------- Question nav overlay ----------
-function openQuestionNav(ctx, card, rerender) {
-  document.querySelectorAll('.tool-layer').forEach((n) => n.remove());
+function openQuestionNav(ctx, rerender) {
+  closeToolLayers();
   const session = ctx.session;
   const stats = sessionStats(session);
   const layer = document.createElement('div');
@@ -503,7 +514,8 @@ function openQuestionNav(ctx, card, rerender) {
 
 // ---------- Scratchpad ----------
 function openScratch(ctx, card, q) {
-  document.querySelectorAll('.tool-layer').forEach((n) => n.remove());
+  closeToolLayers();
+  const sess = ctx.session;
   const layer = document.createElement('div');
   layer.className = 'tool-layer scratch-layer';
   layer.innerHTML =
@@ -541,7 +553,11 @@ function openScratch(ctx, card, q) {
   const persist = () => {
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
-      try { q.scratch = canvas.toDataURL('image/jpeg', 0.62); touchSession(ctx.session); } catch (e) { /* ignore */ }
+      try {
+        if (ctx.session !== sess) return;
+        q.scratch = canvas.toDataURL('image/jpeg', 0.62);
+        touchSession(sess);
+      } catch (e) { /* ignore */ }
     }, 380);
   };
   const pushUndo = () => {
@@ -553,7 +569,12 @@ function openScratch(ctx, card, q) {
 
   const close = () => {
     clearTimeout(saveTimer);
-    try { if (ctx.session) { q.scratch = canvas.toDataURL('image/jpeg', 0.62); touchSession(ctx.session); } } catch (e) { /* ignore */ }
+    try {
+      if (ctx.session === sess) {
+        q.scratch = canvas.toDataURL('image/jpeg', 0.62);
+        touchSession(sess);
+      }
+    } catch (e) { /* ignore */ }
     layer.remove();
   };
   layer.querySelectorAll('[data-close-scratch]').forEach((b) => b.addEventListener('click', close));
@@ -724,7 +745,6 @@ function openCalculator() {
       const prevEl = modal.querySelector('[data-calc-preview]');
       let expr = '';
       let justEval = false;
-      let lastResult = null;
       const render = () => {
         exprEl.textContent = expr || '0';
         exprEl.scrollLeft = exprEl.scrollWidth;
@@ -741,7 +761,6 @@ function openCalculator() {
           if (!expr) return;
           try {
             const v = calcTransform(expr);
-            lastResult = v;
             expr = fmtCalc(v);
             justEval = true;
             exprEl.textContent = expr;

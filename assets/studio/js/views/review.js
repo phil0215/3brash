@@ -1,12 +1,12 @@
 // Cuoti Studio · 检查作答 / 本场结果 / 历史场次详情
 import {
-  escapeHtml, fmtDate, fmtDateTime, fmtDuration, fmtClock, loadHistory, recordAccuracy
+  escapeHtml, fmtDateTime, fmtDuration, fmtClock, loadHistory, recordAccuracy
 } from '../store.js';
 import {
-  sessionStats, goToQuestion, loadLastResult, loadOrHydrateSession
+  sessionStats, goToQuestion, loadLastResult, pruneMissingQuestions
 } from '../session.js';
 import { icon } from '../icons.js';
-import { emptyBlock, openModal, closeModal, confirmDialog, toast, simpleDonut } from '../ui.js';
+import { emptyBlock, openModal, confirmDialog, toast, simpleDonut } from '../ui.js';
 
 // ---------- Check answers ----------
 export function renderCheck(root, ctx) {
@@ -14,6 +14,13 @@ export function renderCheck(root, ctx) {
   const session = ctx.session || ctx.loadSessionIntoMemory();
   if (!session) { window.location.hash = '#/drill'; return; }
   ctx.session = session;
+  const pruned = pruneMissingQuestions(session, ctx.cardMap);
+  if (!pruned.total) {
+    ctx.session = null;
+    toast('本次练习的题目已全部从错题本删除，请重新开始练习');
+    window.location.hash = '#/drill';
+    return;
+  }
   const stats = sessionStats(session);
   const total = session.questionIds.length;
 
