@@ -2724,3 +2724,18 @@ html[data-theme=dark] #newPanel .np-folder-sel{background:#221d16!important;bord
 #newPanel #npFolderHint{margin:8px 0 0;font-size:12px;line-height:1.6;color:#8b8172}
 html[data-theme=dark] #newPanel #npFolderHint{color:#a9a091!important}
 #newPanel.folder-mode .np-right #newFolderParent{max-width:560px!important}
+
+/* ===== 2026-12-23 2.4.3.9.9.3：嵌入竖栏搜索、动作可见性、抽屉与长名地基 ===== */
+.embed-folder-rail .efr-search{padding:0 8px 10px;flex:0 0 auto;position:relative}
+.embed-folder-rail .efr-search .side-search-ico{position:absolute;left:19px;top:9px;bottom:auto;margin:0;width:15px;height:15px}
+.embed-folder-rail .efr-search input{display:block;width:100%!important;height:34px!important;padding:0 30px 0 32px!important;border-radius:9px!important;font-size:12.5px!important;box-sizing:border-box}
+.embed-folder-rail .efr-search.has-val input{padding-right:34px!important}
+.embed-folder-rail .efr-search-clear{position:absolute;right:13px;top:50%;transform:translateY(-50%);width:22px;height:22px;padding:0;border:0;border-radius:50%;background:transparent;color:#8b8172;font:inherit;font-size:16px;line-height:1;cursor:pointer;display:grid;place-items:center;z-index:1}
+.embed-folder-rail .efr-search-clear:hover{background:rgba(120,105,80,.12);color:#3b342b}
+html[data-theme=dark] .embed-folder-rail .efr-search-clear{color:#a79d8c}
+html[data-theme=dark] .embed-folder-rail .efr-search-clear:hover{background:rgba(255,255,255,.1);color:#e9e2d6}
+.zz-fwrap:hover>.fold-more,.zz-fwrap:focus-within>.fold-more{opacity:1}
+@media (pointer:coarse){
+  .embed-folder-rail .efr-search input{height:38px!important;font-size:13px!important}
+  .embed-folder-rail .efr-search-clear{width:30px;height:30px;right:10px}
+}

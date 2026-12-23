@@ -31,7 +31,7 @@
   var ROOT = rootPath().replace(/\/$/, "");
   window.__ROOT = ROOT;
 
-  var BUILD = "2026122309.1.1.0.0.0.2.4.3.9.9.2";
+  var BUILD = "2026122309.1.1.0.0.0.2.4.3.9.9.3";
   window.__BUILD = BUILD;
   window.BUILD = BUILD;
   /* 第301轮 #277：装个 Service Worker —— 设置里写着「Works offline」，没有它断网就只剩浏览器错误页。
@@ -149,8 +149,8 @@ window.addEventListener("load", function () {
   } catch (e) {}
 });
 </script>
-<link rel="stylesheet" href="/cuoti/assets/styles.min.css?v=2026122309.1.1.0.0.0.2.4.3.9.9.2" onerror="__cssRetry(this)">
-<link rel="stylesheet" href="/cuoti/assets/print.min.css?v=2026122309.1.1.0.0.0.2.4.3.9.9.2" onerror="__cssRetry(this)">
+<link rel="stylesheet" href="/cuoti/assets/styles.min.css?v=2026122309.1.1.0.0.0.2.4.3.9.9.3" onerror="__cssRetry(this)">
+<link rel="stylesheet" href="/cuoti/assets/print.min.css?v=2026122309.1.1.0.0.0.2.4.3.9.9.3" onerror="__cssRetry(this)">
 <script>
 /* 英文首屏先挂 pending，主脚本翻译完成前不显示静态中文，避免先闪中文再变英文 */
 (function () {
@@ -298,6 +298,11 @@ html.cuoti-embed .studio-entry { display: none !important; }
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
       </button>
     </div>
+    <div class="efr-search side-search" id="embedSearchRow">
+      <svg class="side-search-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.2"/><path d="M15.6 15.6 20 20"/></svg>
+      <input id="embedSearch" type="search" placeholder="搜索错题" autocomplete="off" aria-label="搜索错题">
+      <button class="efr-search-clear" id="embedSearchClear" type="button" aria-label="清空搜索" hidden>×</button>
+    </div>
     <div class="efr-body" id="embedFoldBody"></div>
   </aside>
   <div class="embed-fold-mask" id="embedFoldMask" hidden></div>
@@ -308,7 +313,7 @@ html.cuoti-embed .studio-entry { display: none !important; }
 
   <main class="main2">
     <div class="m2-head">
-      <button class="embed-fold-open" id="embedFoldOpen" type="button" aria-label="打开文件夹" aria-expanded="false">
+      <button class="embed-fold-open" id="embedFoldOpen" type="button" aria-label="打开文件夹" aria-expanded="false" aria-controls="embedFolderRail">
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5c0-.8.7-1.5 1.5-1.5h4l1.8 2h7.7c.8 0 1.5.7 1.5 1.5v8c0 .8-.7 1.5-1.5 1.5H5c-.8 0-1.5-.7-1.5-1.5z"/></svg>
         <span>文件夹</span>
       </button>
@@ -999,12 +1004,12 @@ html.cuoti-embed .studio-entry { display: none !important; }
 
 <input type="file" id="fileInput" accept="image/*" hidden>
 
-<script src="/cuoti/assets/config.points.min.js?v=2026122309.1.1.0.0.0.2.4.3.9.9.2" onerror="window.__cfgFail()"></script>
-<script src="/cuoti/assets/config.form.min.js?v=2026122309.1.1.0.0.0.2.4.3.9.9.2" onerror="window.__cfgFail()"></script>
-<script src="/cuoti/assets/config.read.min.js?v=2026122309.1.1.0.0.0.2.4.3.9.9.2" onerror="window.__cfgFail()"></script>
-<script id="appjs" src="/cuoti/assets/app.min.js?v=2026122309.1.1.0.0.0.2.4.3.9.9.2" onerror="window.__appFail()"></script>
-<script src="/cuoti/assets/pagesize.js?v=2026122309.1.1.0.0.0.2.4.3.9.9.2"></script>
-<script src="/cuoti/assets/folders.js?v=2026122309.1.1.0.0.0.2.4.3.9.9.2"></script>
+<script src="/cuoti/assets/config.points.min.js?v=2026122309.1.1.0.0.0.2.4.3.9.9.3" onerror="window.__cfgFail()"></script>
+<script src="/cuoti/assets/config.form.min.js?v=2026122309.1.1.0.0.0.2.4.3.9.9.3" onerror="window.__cfgFail()"></script>
+<script src="/cuoti/assets/config.read.min.js?v=2026122309.1.1.0.0.0.2.4.3.9.9.3" onerror="window.__cfgFail()"></script>
+<script id="appjs" src="/cuoti/assets/app.min.js?v=2026122309.1.1.0.0.0.2.4.3.9.9.3" onerror="window.__appFail()"></script>
+<script src="/cuoti/assets/pagesize.js?v=2026122309.1.1.0.0.0.2.4.3.9.9.3"></script>
+<script src="/cuoti/assets/folders.js?v=2026122309.1.1.0.0.0.2.4.3.9.9.3"></script>
 <script>
 /* 三个 config 都到位了，把重载计数清掉，下次真坏了还能再救一次 */
 try {
