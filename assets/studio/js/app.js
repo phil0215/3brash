@@ -23,6 +23,7 @@ import { renderCheck, renderResult, showSessionModal } from './views/review.js';
 import { openCardModal } from './views/cardmodal.js';
 import { renderNotebook, notebookMetaText } from './views/notebook.js';
 import { renderSat, renderSatPractice } from './views/sat.js';
+import { accountFootHtml, openAccountSheet, closeAccountSheetImmediate, isAccountOpen, refreshAccountFooter, syncAccountSheet } from './views/account.js';
 import { addHrefForBoard } from './boardcard.js';
 import { startI18n, getLang, writeLangPref, localizeNow, updateLangLabels, translateText } from './i18n.js';
 
@@ -210,7 +211,6 @@ function shellHtml() {
     ['library', '错题资料库', 'library', 'library']
   ];
   const navDeskBreaks = new Set(['sat', 'notebook?mode=math', 'drill', 'analytics']);
-  const navDeskSys = [['settings', '学习设置', 'settings', 'settings']];
   const navMob = [
     ['home', '工作台', 'home', '1'],
     ['drill', '错题训练', 'drill', '2'],
@@ -223,8 +223,7 @@ function shellHtml() {
     ['special', '专项训练', 'special', '按错因、考点集中练一类题', 'special', ''],
     ['analytics', '错题分析', 'chart', '掌握度、正确率与错题分布', 'analytics', ''],
     ['plan', '复习计划', 'calendar', '按间隔复习安排今天该做的题', 'plan', ''],
-    ['library', '错题资料库', 'library', '搜索、筛选与查看全部错题', 'library', ''],
-    ['settings', '学习设置', 'settings', '外观、题量、计时与数据备份', 'settings', '']
+    ['library', '错题资料库', 'library', '搜索、筛选与查看全部错题', 'library', '']
   ];
   const sideHidden = sideHiddenPref();
   const sideMini = sideMiniPref();
@@ -246,11 +245,10 @@ function shellHtml() {
         '<div class="st-nav-label">学习</div>' +
         navDeskLearn.map(([r, label, ic, route, mode]) => '<a class="st-nav-item is-desktop-nav' + (navDeskBreaks.has(r) ? ' st-nav-break' : '') + '" href="#/' + r + '" data-route="' + route + '"' + (mode ? ' data-nav-mode="' + mode + '"' : '') + ' title="' + label + '" aria-label="' + label + '">' + icon(ic) + '<span>' + label + '</span>' +
           (route === 'drill' ? '<span class="st-nav-badge" data-nav-count="due" hidden>0</span>' : '') + '</a>').join('') +
-        '<div class="st-nav-label st-nav-break">系统</div>' +
-        navDeskSys.map(([r, label, ic, route]) => '<a class="st-nav-item is-desktop-nav" href="#/' + r + '" data-route="' + route + '" title="' + label + '" aria-label="' + label + '">' + icon(ic) + '<span>' + label + '</span></a>').join('') +
         navMob.map(([r, label, ic, order]) => '<a class="st-nav-item is-mobile-only" href="#/' + r + '" data-route="' + r + '" data-mobile-order="' + order + '" title="' + label + '" aria-label="' + label + '">' + icon(ic) + '<span>' + label + '</span></a>').join('') +
         '<button class="st-nav-item st-more-btn" type="button" data-mobile-more aria-expanded="false" aria-controls="mobileMoreSheet" aria-label="更多功能">' + icon('menu') + '<span>更多</span></button>' +
       '</nav>' +
+      accountFootHtml() +
       '<div class="st-sheet" id="mobileMoreSheet" hidden>' +
         '<div class="st-sheet-backdrop" data-mobile-more-close></div>' +
         '<div class="st-sheet-panel" role="dialog" aria-modal="true" aria-label="更多功能">' +
@@ -447,6 +445,7 @@ function paintNav(route, params) {
 
 function openSettingsOverlay(opts) {
   if (isSettingsOpen()) return;
+  if (isAccountOpen()) closeAccountSheetImmediate(ctx);
   const o = Object.assign({}, opts || {});
   if (parseHash().route === 'settings') o.deepLink = true;
   openSettingsSheet(ctx, o);
@@ -477,6 +476,7 @@ function renderRoute(opts) {
     params = {};
   }
   if (isSettingsOpen() && safeRoute !== prevKey) closeSettingsSheetImmediate(ctx, { silent: true });
+  if (isAccountOpen() && safeRoute !== prevKey) closeAccountSheetImmediate(ctx);
   state.route = safeRoute;
   state.params = params;
   ctx.params = params;
@@ -876,7 +876,17 @@ ctx.onSettingsClosed = function (info) {
 
 // ---------- global listeners ----------
 function globalHandlers() {
-  // 设置入口统一打开滑入窗口，不切整页路由；侧栏、手机「更多」、训练页按钮共用
+  // 账户入口：侧栏底部头像 / 昵称、手机顶栏头像；打开与设置同款的底部滑入面板
+  document.addEventListener('click', (e) => {
+    const trigger = e.target && e.target.closest && e.target.closest('[data-account-open]');
+    if (!trigger) return;
+    e.preventDefault();
+    e.stopPropagation();
+    closeMobileMore();
+    openAccountSheet(ctx);
+  }, true);
+
+  // 设置入口统一打开滑入窗口，不切整页路由；侧栏底部齿轮、训练页按钮共用
   document.addEventListener('click', (e) => {
     const trigger = e.target && e.target.closest && e.target.closest('a[href="#/settings"], [data-route="settings"], [data-sheet-route="settings"], [data-go="settings"]');
     if (!trigger) return;
@@ -954,6 +964,11 @@ function globalHandlers() {
           }
         }, 140);
       }
+      return;
+    }
+    if (key === 'cuoti:studio:profile:v1') {
+      refreshAccountFooter();
+      syncAccountSheet();
       return;
     }
     if (key === 'cuoti:studio:settings:v1') {

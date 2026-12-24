@@ -68,6 +68,7 @@ const P = {
   filterList: '<path d="M4 6h16M7 12h10M10 18h4"/>',
   focus: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
   award: '<circle cx="12" cy="9" r="6"/><path d="m8.5 14-1 8 4.5-2.5L16.5 22l-1-8"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 21c0-4 3.4-7 7.5-7s7.5 3 7.5 7"/>',
   fire: '<path d="M12 22c4 0 7-3 7-7 0-3-2-5-4-7 0 2-1 3-2 3 0-4-2-7-5-9 0 4-3 6-3 10 0 5 3 10 7 10z"/>'
 };
 

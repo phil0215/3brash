@@ -8,6 +8,7 @@ export const KEYS = {
   history: 'cuoti:studio:history:v1',
   session: 'cuoti:studio:session:v1',
   settings: 'cuoti:studio:settings:v1',
+  profile: 'cuoti:studio:profile:v1',
   result: 'cuoti:studio:result:v1'
 };
 
@@ -689,6 +690,24 @@ export function loadSettings() {
 }
 export function saveSettings(s) {
   return saveJSON(KEYS.settings, sanitizeSettings(s));
+}
+
+// 本机账户档案：只保存昵称和压缩后的头像（不放账号密码，不参与联网）
+export function sanitizeProfile(raw) {
+  const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  const name = typeof src.name === 'string'
+    ? Array.from(src.name.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim()).slice(0, 20).join('').trim()
+    : '';
+  let avatar = '';
+  if (typeof src.avatar === 'string' && src.avatar.length <= 600000 && /^data:image\/(?:png|jpeg|jpg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(src.avatar)) avatar = src.avatar;
+  return { name, avatar };
+}
+export function loadProfile() {
+  return sanitizeProfile(loadJSON(KEYS.profile, {}));
+}
+export function saveProfile(p) {
+  const clean = sanitizeProfile(p);
+  return saveJSON(KEYS.profile, clean) ? clean : null;
 }
 export function loadActiveSession() {
   const s = loadJSON(KEYS.session, null);

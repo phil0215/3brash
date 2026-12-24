@@ -1238,5 +1238,19 @@ export const EN = {
   "该按键已被「打开草稿板」占用": "That key is already used by “Open scratchpad”",
   "该按键已被「打开计算器」占用": "That key is already used by “Open calculator”",
   "标记本题": "Flag this question",
-  "会把外观、快捷键、训练与统计偏好恢复为默认值，不会删除错题和练习记录。": "Restores appearance, shortcuts, practice, and statistics preferences to their defaults. Mistakes and practice history are not deleted."
+  "会把外观、快捷键、训练与统计偏好恢复为默认值，不会删除错题和练习记录。": "Restores appearance, shortcuts, practice, and statistics preferences to their defaults. Mistakes and practice history are not deleted.",
+  "账户": "Account",
+  "关闭账户": "Close account",
+  "学习者": "Learner",
+  "昵称": "Name",
+  "输入昵称": "Enter a name",
+  "更换头像": "Change avatar",
+  "恢复默认头像": "Reset avatar",
+  "头像已更新": "Avatar updated",
+  "已恢复默认头像": "Default avatar restored",
+  "请选择图片文件": "Please choose an image file",
+  "图片不能超过 8MB": "Image must be 8 MB or smaller",
+  "头像保存失败：本机存储空间不足": "Couldn’t save avatar: device storage is full",
+  "头像读取失败，请换一张图片": "Couldn’t read that image. Try another one.",
+  "保存失败：本机存储空间不足": "Save failed: device storage is full"
 };

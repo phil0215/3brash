@@ -1111,3 +1111,137 @@ body.reduce-motion .st-set-content.pane-in .st-set-pane {
   .sc-name { font-size: 13px; }
   .sc-key-btn { min-width: 54px; padding: 0 8px; }
 }
+
+/* ---------- 侧栏底部账户栏 + 账户面板 ---------- */
+.st-side-foot {
+  display: flex; flex-direction: column; gap: 0;
+  margin-top: auto; padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.st-account-bar { display: flex; align-items: center; gap: 4px; width: 100%; min-width: 0; }
+.st-account-btn {
+  flex: 1 1 auto; min-width: 0;
+  display: flex; align-items: center; gap: 9px;
+  padding: 5px 7px; border: 0; border-radius: 12px;
+  background: transparent; color: var(--ink);
+  text-align: left; cursor: pointer;
+  transition: background .15s;
+}
+.st-account-btn:hover { background: var(--surface-2); }
+.st-account-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+.st-avatar {
+  width: 34px; height: 34px; flex: 0 0 34px;
+  border-radius: 50%; overflow: hidden;
+  display: grid; place-items: center;
+  background: var(--accent-soft); color: var(--accent-strong);
+  font-size: 14px; font-weight: 760; line-height: 1;
+  user-select: none;
+}
+[data-theme="dark"] .st-avatar { color: var(--accent); }
+.st-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.st-account-name {
+  flex: 0 1 auto; min-width: 0;
+  font-size: 13.5px; font-weight: 650; color: var(--ink);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.st-account-chev { width: 14px; height: 14px; flex: 0 0 14px; color: var(--faint); }
+.st-settings-btn {
+  width: 36px; height: 36px; flex: 0 0 36px;
+  display: grid; place-items: center;
+  padding: 0; border: 0; border-radius: 10px;
+  background: transparent; color: var(--muted); cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.st-settings-btn:hover { background: var(--surface-2); color: var(--ink); }
+.st-settings-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+.st-settings-btn .ic { width: 18px; height: 18px; }
+
+.st-account-layer .st-set-sheet {
+  width: min(520px, 100%);
+  height: auto;
+  max-height: min(640px, calc(100dvh - 40px));
+}
+.st-account-content { padding: 18px 22px 22px; }
+.acct-hero { display: flex; align-items: center; gap: 16px; }
+.acct-avatar {
+  position: relative; width: 76px; height: 76px; flex: 0 0 76px;
+  padding: 0; border: 0; border-radius: 50%;
+  background: transparent; cursor: pointer;
+  overflow: visible;
+}
+.acct-avatar-view {
+  width: 76px; height: 76px; border-radius: 50%; overflow: hidden;
+  display: grid; place-items: center;
+  background: var(--accent-soft); color: var(--accent-strong);
+  font-size: 28px; font-weight: 760; line-height: 1;
+}
+[data-theme="dark"] .acct-avatar-view { color: var(--accent); }
+.acct-avatar-view img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.acct-avatar-edit {
+  position: absolute; right: -2px; bottom: -2px;
+  width: 26px; height: 26px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--surface); border: 1px solid var(--line);
+  color: var(--muted); box-shadow: 0 2px 6px rgba(15, 23, 42, .12);
+}
+.acct-avatar-edit .ic { width: 13px; height: 13px; }
+.acct-avatar:hover .acct-avatar-edit { color: var(--ink); }
+.acct-avatar:focus-visible { outline: none; }
+.acct-avatar:focus-visible .acct-avatar-view { box-shadow: 0 0 0 3px var(--accent-soft); }
+.acct-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.acct-label { font-size: 12.5px; font-weight: 620; color: var(--muted); }
+.acct-name { width: 100%; height: 40px; font-size: 14.5px; font-weight: 620; }
+.acct-avatar-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.acct-avatar-actions [hidden] { display: none !important; }
+.acct-stats {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+  margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line);
+}
+.acct-stat {
+  min-width: 0; padding: 11px 12px; border-radius: 12px;
+  background: var(--surface-2);
+  display: flex; flex-direction: column; gap: 2px;
+}
+.acct-stat b { font-size: 17px; font-weight: 760; color: var(--ink); line-height: 1.25; }
+.acct-stat span { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.acct-file { display: none; }
+
+@media (min-width: 861px) {
+  .st-app.side-mini .st-side-foot { align-items: center; padding-top: 10px; }
+  .st-app.side-mini .st-account-bar { flex-direction: column; align-items: center; gap: 6px; width: auto; }
+  .st-app.side-mini .st-account-btn { flex: none; width: 44px; height: 42px; padding: 0; gap: 0; justify-content: center; }
+  .st-app.side-mini .st-account-name, .st-app.side-mini .st-account-chev { display: none; }
+  .st-app.side-mini .st-avatar { width: 32px; height: 32px; flex-basis: 32px; font-size: 13px; }
+  .st-app.side-mini .st-settings-btn { width: 36px; height: 36px; flex-basis: 36px; }
+}
+
+@media (min-width: 621px) and (max-width: 860px) {
+  .st-side-foot { width: 100%; align-items: center; flex-direction: column; gap: 0; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--line); }
+  .st-account-bar { flex-direction: column; align-items: center; gap: 4px; width: auto; }
+  .st-account-btn { flex: none; width: 46px; height: 40px; padding: 0; gap: 0; justify-content: center; }
+  .st-account-name, .st-account-chev { display: none; }
+  .st-avatar { width: 32px; height: 32px; flex-basis: 32px; font-size: 13px; }
+  .st-settings-btn { width: 42px; height: 40px; flex-basis: 40px; }
+}
+
+@media (max-width: 620px) {
+  .st-side-foot { display: flex; flex-direction: row; align-items: center; flex: none; width: auto; margin: 0; padding: 0; border-top: 0; gap: 0; }
+  .st-account-bar { width: auto; gap: 0; }
+  .st-account-btn { flex: 0 1 auto; padding: 4px 5px; gap: 7px; border-radius: 10px; }
+  .st-avatar { width: 30px; height: 30px; flex-basis: 30px; font-size: 12.5px; }
+  .st-account-name { font-size: 13px; max-width: 84px; }
+  .st-account-chev { width: 13px; height: 13px; flex-basis: 13px; }
+  .st-settings-btn { width: 36px; height: 36px; flex-basis: 36px; }
+  .st-account-layer .st-set-sheet { width: 100%; height: auto; max-height: 88dvh; }
+  .st-account-content { padding: 14px 18px 22px; }
+}
+
+@media (max-width: 420px) {
+  .acct-hero { gap: 12px; }
+  .acct-avatar, .acct-avatar-view { width: 64px; height: 64px; flex-basis: 64px; }
+  .acct-avatar-view { font-size: 24px; }
+  .acct-avatar-edit { width: 23px; height: 23px; }
+  .acct-avatar-edit .ic { width: 12px; height: 12px; }
+  .acct-stats { gap: 8px; }
+  .acct-stat { padding: 10px; }
+}
