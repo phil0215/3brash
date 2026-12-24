@@ -29,6 +29,7 @@ let ctxRef = null;
 let listEl = null;
 let inputEl = null;
 let clearBtn = null;
+let closeBtn = null;
 let flatRows = [];
 let activeIndex = 0;
 let closing = false;
@@ -674,7 +675,9 @@ function renderIdle() {
 }
 function renderResults() {
   const raw = inputEl ? inputEl.value.trim() : '';
+  // 搜索栏只保留一颗 ×：有内容时清除，空内容时关闭，避免两颗 × 并排
   if (clearBtn) clearBtn.hidden = !raw;
+  if (closeBtn) closeBtn.hidden = !!raw;
   if (!raw) { renderIdle(); return; }
   const tokens = tokenize(raw);
   const groups = searchAll(tokens, raw);
@@ -887,6 +890,7 @@ export function openSearch(ctx) {
   listEl = el.querySelector('[data-search-results]');
   inputEl = el.querySelector('[data-search-input]');
   clearBtn = el.querySelector('[data-search-clear]');
+  closeBtn = el.querySelector('.st-search-close');
   activeIndex = -1;
   flatRows = [];
   renderIdle();
@@ -913,6 +917,7 @@ function teardown(restoreFocus, immediate) {
   listEl = null;
   inputEl = null;
   clearBtn = null;
+  closeBtn = null;
   flatRows = [];
   activeIndex = -1;
   if (keyHandler) { document.removeEventListener('keydown', keyHandler, true); keyHandler = null; }

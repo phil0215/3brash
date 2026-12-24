@@ -1326,7 +1326,7 @@ body.reduce-motion .st-set-content.pane-in .st-set-pane {
 .st-search-clear:hover, .st-search-close:hover { background: var(--surface-2); color: var(--ink); }
 .st-search-clear:focus-visible, .st-search-close:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
 .st-search-clear .ic { width: 15px; height: 15px; }
-.st-search-clear[hidden] { display: none !important; }
+.st-search-clear[hidden], .st-search-close[hidden] { display: none !important; }
 .st-search-results {
   flex: 1 1 auto; min-height: 120px;
   overflow-y: auto; overscroll-behavior: contain;
