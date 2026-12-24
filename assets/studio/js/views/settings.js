@@ -4,6 +4,7 @@ import {
 } from '../store.js';
 import { icon } from '../icons.js';
 import { confirmDialog, downloadText, toast } from '../ui.js';
+import { getLang, setLang, localizeNow, updateLangLabels } from '../i18n.js';
 
 function toggleRow(key, title, desc, on) {
   return '<div class="set-row"><div class="set-main"><b id="set-lbl-' + key + '">' + title + '</b><small>' + desc + '</small></div>' +
@@ -32,6 +33,10 @@ export function renderSettings(root, ctx) {
             '<div class="set-row"><div class="set-main"><b>界面主题</b><small>浅色纸张 / 深色夜间 / 跟随系统</small></div>' +
               '<div class="seg" role="group" aria-label="主题">' +
                 [['light', '浅色'], ['dark', '深色'], ['system', '跟随系统']].map(([v, l]) => '<button type="button" class="' + (settings.theme === v ? 'on' : '') + '" aria-pressed="' + (settings.theme === v ? 'true' : 'false') + '" data-theme-set="' + v + '">' + l + '</button>').join('') +
+              '</div></div>' +
+            '<div class="set-row"><div class="set-main"><b>界面语言</b><small>即时切换中文 / English，无需刷新页面</small></div>' +
+              '<div class="seg" role="group" aria-label="界面语言">' +
+                [['zh', '简体中文'], ['en', 'English']].map(([v, l]) => '<button type="button" class="' + (getLang() === v ? 'on' : '') + '" aria-pressed="' + (getLang() === v ? 'true' : 'false') + '" data-lang-set="' + v + '">' + l + '</button>').join('') +
               '</div></div>' +
             toggleRow('reduceMotion', '减少动态效果', '关闭界面过渡与动画，适合低性能设备或晕动敏感。', settings.reduceMotion) +
             '<div class="set-row"><div class="set-main"><b>题目字号</b><small>答题页题干的显示大小</small></div>' +
@@ -116,6 +121,12 @@ export function renderSettings(root, ctx) {
   root.querySelectorAll('[data-theme-set]').forEach((b) => b.addEventListener('click', () => {
     ctx.applySettings({ theme: b.getAttribute('data-theme-set') }); // 内部已同步 applyTheme + 侧栏按钮 + 断点，无须再调一次
     rerender();
+  }));
+  root.querySelectorAll('[data-lang-set]').forEach((b) => b.addEventListener('click', () => {
+    setLang(b.getAttribute('data-lang-set'));
+    updateLangLabels();
+    rerender();
+    localizeNow();
   }));
   root.querySelectorAll('[data-font-scale]').forEach((b) => b.addEventListener('click', () => {
     ctx.applySettings({ fontScale: Number(b.getAttribute('data-font-scale')) });

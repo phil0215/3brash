@@ -147,6 +147,8 @@ body {
 .st-side-link { padding: 9px 11px; border-radius: 10px; font-size: 13.5px; color: var(--muted); }
 .st-side-link:hover { background: var(--surface-2); color: var(--ink); }
 .st-side-meta { padding: 2px 11px; font-size: 12px; color: var(--faint); justify-content: flex-start; }
+.st-lang-full { display: inline; }
+.st-lang-short { display: none; }
 
 /* ---------- 页面标题 ---------- */
 .st-view { padding: 28px 34px 60px; }
@@ -588,6 +590,9 @@ body.st-sheet-open { overflow: hidden; }
   .st-side-head { width: 100%; flex-direction: column; gap: 6px; padding: 0 0 4px; }
   .st-brand { width: 100%; flex: none; padding: 0; justify-content: center; }
   .st-side-toggle { width: 40px; height: 36px; flex: 0 0 36px; border-color: var(--line); background: var(--surface-2); }
+  .st-lang-toggle .ic { display: none; }
+  .st-lang-toggle .st-lang-full { display: none; }
+  .st-lang-toggle .st-lang-short { display: inline; font-size: 12px; font-weight: 700; }
   .st-view { padding: 18px 20px 48px; }
   .hub-hero { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 20px; }
   .hero-goal { max-width: none; }
@@ -622,6 +627,9 @@ body.st-sheet-open { overflow: hidden; }
   .st-side-foot { margin: 0; padding: 0; border: 0; flex-direction: row; width: auto; flex: none; }
   .st-side-link { width: 38px; height: 38px; padding: 0; justify-content: center; background: var(--surface-2); border-radius: 10px; }
   .st-side-link span { display: none; }
+  .st-lang-toggle { width: 38px; height: 38px; padding: 0; justify-content: center; background: var(--surface-2); border-radius: 10px; }
+  .st-lang-toggle .ic { display: none; }
+  .st-lang-toggle .st-lang-short { display: inline; font-size: 12px; font-weight: 700; }
   .st-side-meta { display: none; }
 
   /* 底部 Dock */
@@ -729,4 +737,12 @@ body.st-sheet-open { overflow: hidden; }
 @media (max-width: 380px) {
   .st-nav-item { font-size: 10px; }
   .hub-hero .hero-actions .btn:not(.primary) { font-size: 13px; }
+}
+/* 英文界面专属：品牌副标题保持单行，窄平板主操作按钮不裁切文案 */
+html[data-lang="en"] .st-brand-text span { font-size: 8.8px; letter-spacing: 0; white-space: nowrap; }
+@media (min-width: 621px) and (max-width: 1240px) { html[data-lang="en"] .st-brand-text span { display: none; } }
+@media (min-width: 621px) and (max-width: 1020px) { html[data-lang="en"] .st-brand { gap: 8px; } html[data-lang="en"] .st-brand-text b { font-size: 14px; } }
+@media (min-width: 621px) and (max-width: 1110px) {
+  html[data-lang="en"] .hub-hero .hero-actions { grid-template-columns: minmax(0, 1fr); max-width: 360px; }
+  html[data-lang="en"] .hub-hero .hero-actions .btn span { overflow: visible; text-overflow: clip; }
 }

@@ -1,0 +1,461 @@
+// 三把刷 · 中 / 英界面语言切换（即时生效，无需刷新）
+// 设计：源码保持中文；英文模式下对已渲染 DOM 的界面文案做精确词典 / 数字模式翻译，
+// 切回中文时用 WeakMap 里的原文恢复；MutationObserver 负责后续局部重绘（筛选、弹窗、toast、计时）。
+import { EN } from './i18n-dict.js';
+
+const LANG_KEY = 'cuoti:studio:lang:v1';
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const WEEKDAYS = { '周一': 'Mon', '周二': 'Tue', '周三': 'Wed', '周四': 'Thu', '周五': 'Fri', '周六': 'Sat', '周日': 'Sun' };
+let lang = 'zh';
+let observer = null;
+const origText = new WeakMap();
+const lastText = new WeakMap();
+const origAttr = new WeakMap();
+const lastAttr = new WeakMap();
+let titleOrig = '';
+let titleLast = '';
+
+function readPref() {
+  try {
+    const studio = localStorage.getItem(LANG_KEY);
+    if (studio === 'en' || studio === 'zh') return studio;
+    // 首次打开且未设置过 Studio 语言时，沿用旧版错题本已选的语言，避免外壳与内嵌编辑器语言不一致
+    return localStorage.getItem('cuoti:lang') === 'en' ? 'en' : 'zh';
+  } catch (e) { return 'zh'; }
+}
+function savePref(v) {
+  try { if (v === 'en') localStorage.setItem(LANG_KEY, 'en'); else localStorage.removeItem(LANG_KEY); } catch (e) { /* ignore */ }
+  // 旧版内嵌错题本读取的是 cuoti:lang，保持一致；新开 iframe 会自动以同一种语言加载
+  try { localStorage.setItem('cuoti:lang', v === 'en' ? 'en' : 'zh'); } catch (e) { /* ignore */ }
+}
+export function getLang() { return lang; }
+
+function plural(n, one, many) { return n + ' ' + (Number(n) === 1 ? one : (many || one + 's')); }
+function ago(n, unit) {
+  n = Number(n);
+  if (unit === '秒') return n <= 5 ? 'just now' : plural(n, 'second') + ' ago';
+  if (unit === '分钟') return plural(n, 'minute') + ' ago';
+  if (unit === '小时') return plural(n, 'hour') + ' ago';
+  if (unit === '天') return plural(n, 'day') + ' ago';
+  return rawFallback(n + ' ' + unit);
+}
+function rawFallback(s) { return s; }
+
+const PATTERNS = [
+  [/^(\d+) 分钟$/, (m) => m[1] + ' min'],
+  [/^(\d+) 小时 (\d+) 分$/, (m) => m[1] + 'h ' + m[2] + 'm'],
+  [/^(\d+) 分 (\d+) 秒$/, (m) => m[1] + 'm ' + m[2] + 's'],
+  [/^(\d+) 秒$/, (m) => m[1] + ' sec'],
+  [/^专项练习 · Topic (\d+) · 第 (\d+) 题$/, (m) => 'Topic practice · Topic ' + m[1] + ' · Question ' + m[2]],
+  [/^来源：(.+)$/, (m) => 'Source: ' + translateCore(m[1])],
+  [/^(\d{4} [A-Z][a-z]{2}) (\d{4})年(\d{1,2})月\s*(北美|亚洲)([A-D])卷$/, (m) => m[1] + ' · ' + MONTHS[+m[3] - 1] + ' ' + m[2] + ' · ' + (m[4] === '北美' ? 'North America' : 'Asia') + ' Form ' + m[5]],
+  [/^(\d{4})年(\d{1,2})月\s*(北美|亚洲)([A-D])卷 · (阅读|数学)( · .+)?$/, (m) => MONTHS[+m[2] - 1] + ' ' + m[1] + ' · ' + (m[3] === '北美' ? 'North America' : 'Asia') + ' Form ' + m[4] + ' · ' + (m[5] === '阅读' ? 'Reading' : 'Math') + (m[6] && m[6].indexOf('文字题纸') >= 0 ? ' · Question sheet' : (m[6] || ''))],
+  [/^(.+) · 文字题纸$/, (m) => translateCore(m[1]) + ' · Question sheet'],
+  [/^(.+) · (阅读|数学)$/, (m) => { const b = translateCore(m[1]); return b === m[1] ? m[0] : b + ' · ' + (m[2] === '阅读' ? 'Reading' : 'Math'); }],
+  [/^还有一场没有做完的「(.+?)」。开始新试卷会覆盖上次断点，已经完成的记录不受影响。$/, (m) => 'You still have an unfinished session: “' + translateCore(m[1]) + '”. Starting a new paper will overwrite that checkpoint; completed records are unaffected.'],
+  [/^还有一场没有做完的「(.+?)」。开始新专项会覆盖上次断点，已经完成的记录不受影响。$/, (m) => 'You still have an unfinished session: “' + translateCore(m[1]) + '”. Starting a new topic set will overwrite that checkpoint; completed records are unaffected.'],
+  [/^还有一场没有做完的「(.+?)」，开始错题回顾会覆盖上次断点。$/, (m) => 'You still have an unfinished session: “' + translateCore(m[1]) + '”. Starting mistake review will overwrite that checkpoint.'],
+  [/^完成(.+?)？$/, (m) => 'Finish ' + translateCore(m[1]) + '?'],
+  [/^(.+?)已作答 (\d+) \/ (\d+) 题(，还有 (\d+) 题未作答)?。提交后本模块答案锁定，并立即开始(.+?)（(\d+) 分钟）。$/, (m) => translateCore(m[1]) + ': ' + m[2] + ' / ' + m[3] + ' answered' + (m[5] ? ', ' + m[5] + ' unanswered' : '') + '. After submitting, this module’s answers lock and ' + translateCore(m[6]) + ' starts immediately (' + m[7] + ' min).'],
+  [/^提交并进入(.+)$/, (m) => 'Submit & start ' + translateCore(m[1])],
+  [/^全卷 (\d+) 题，已作答 (\d+) 题(，还有 (\d+) 题未作答)?。交卷后立即判分，不能再修改答案。$/, (m) => 'Paper: ' + plural(m[1], 'question') + ', ' + m[2] + ' answered' + (m[4] ? ', ' + m[4] + ' unanswered' : '') + '. Submitting scores immediately; answers can’t be changed.'],
+  [/^本组完成：答对 (\d+) \/ (\d+) 题$/, (m) => 'Set complete: ' + m[1] + ' / ' + m[2] + ' correct'],
+  [/^只重练错题（(\d+)）$/, (m) => 'Retry mistakes (' + m[1] + ')'],
+  [/^已作答 (\d+) \/ (\d+) 题 · 计时仍在继续$/, (m) => m[1] + ' / ' + m[2] + ' answered · Timer still running'],
+  [/^(\d+) 题未作答$/, (m) => m[1] + ' unanswered'],
+  [/^录题 · (.+)$/, (m) => 'Recording · ' + translateCore(m[1])],
+  [/^单题重练 · (.+?) · (阅读错题本|数学错题本) · (.+)$/, (m) => 'Single-question drill · ' + translateCore(m[1]) + ' · ' + translateCore(m[2]) + ' · ' + m[3]],
+  [/^错题重练 · (.+?) · (阅读错题本|数学错题本) · (.+)$/, (m) => 'Mistake drill · ' + translateCore(m[1]) + ' · ' + translateCore(m[2]) + ' · ' + m[3]],
+  [/^单题重练 · (.+)$/, (m) => 'Single-question drill · ' + translateCore(m[1])],
+  [/^错题重练 · (.+)$/, (m) => 'Mistake drill · ' + translateCore(m[1])],
+  [/^做题轨迹 · (.+)$/, (m) => 'Question trail · ' + translateCore(m[1])],
+  [/^(.+) · 答案：(.+)$/, (m) => m[1] + ' · Answer: ' + translateCore(m[2])],
+  [/^(阅读错题本|数学错题本) · 第 (\d+) \/ (\d+) 题$/, (m) => (m[1] === '阅读错题本' ? 'Reading Notebook' : 'Math Notebook') + ' · Question ' + m[2] + ' / ' + m[3]],
+  [/^(.+?) · 第 (\d+) \/ (\d+) 题$/, (m) => translateCore(m[1]) + ' · Question ' + m[2] + ' / ' + m[3]],
+  [/^(.+) 专项练习$/, (m) => translateCore(m[1]) + ' Topic Practice'],
+  [/^正确答案：(.+)$/, (m) => 'Correct answer: ' + translateCore(m[1])],
+  [/^(.+?) · 已完成$/, (m) => translateCore(m[1]) + ' · Completed'],
+  [/^(.+?) · 未完成$/, (m) => translateCore(m[1]) + ' · Unfinished'],
+  [/^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}) · (.+)$/, (m) => m[1] + ' · ' + translateCore(m[2])],
+  [/^(.+?)（(\d+)–(\d+)）$/, (m) => { const b = translateCore(m[1]); return b === m[1] ? m[0] : b + ' (' + m[2] + '–' + m[3] + ')'; }],
+  [/^讲义 (.+)$/, (m) => 'Handout ' + translateCore(m[1])],
+  [/^选项 ([A-H])$/, (m) => 'Option ' + m[1]],
+  [/^题目图片 (\d+)$/, (m) => 'Question image ' + m[1]],
+  [/^解析图片 (\d+)$/, (m) => 'Solution image ' + m[1]],
+  [/^共 (\d+) 题 · 已答 (\d+) · 未答 (\d+) · 标记 (\d+)$/, (m) => plural(m[1], 'question') + ' total · ' + m[2] + ' answered · ' + m[3] + ' unanswered · ' + m[4] + ' marked'],
+  [/^(.+) · 用时 (.+) · (\d+) 题 · 正确率 (.+)$/, (m) => m[1] + ' · Time ' + translateCore(m[2]) + ' · ' + plural(m[3], 'question') + ' · Accuracy ' + m[4]],
+  [/^用时 (.+)$/, (m) => 'Time ' + translateCore(m[1])],
+  [/^(\d+) 题已更新$/, (m) => plural(m[1], 'question') + ' updated'],
+  [/^只练本场未做对 (\d+)$/, (m) => 'Practice missed (' + m[1] + ')'],
+  [/^按已作答 (\d+) 题计算，未作答不计入$/, (m) => 'Based on ' + plural(m[1], 'answered question') + '; unanswered excluded'],
+  [/^你的答案：(.+?) · 参考答案：(.+?)( · 用时 (.+))?$/, (m) => 'Your answer: ' + translateCore(m[1]) + ' · Reference: ' + translateCore(m[2]) + (m[4] ? ' · Time ' + translateCore(m[4]) : '')],
+  [/^还有 (\d+) 题未作答(.*)$/, (m) => m[1] + ' unanswered' + translateCore(m[2] || '')],
+  [/^(\d+) 题待自评$/, (m) => plural(m[1], 'question') + ' awaiting self-grade'],
+  [/^阅读 (\d+) 道占 (\d+)%，数学 (\d+) 道占 (\d+)%$/, (m) => 'Reading ' + m[1] + ' (' + m[2] + '%), Math ' + m[3] + ' (' + m[4] + '%)'],
+  [/^(\d+) 道 · 未完成$/, (m) => m[1] + ' mistakes · unfinished'],
+  [/^Topic (\d+) · (.+)$/, (m) => 'Topic ' + m[1] + ' · ' + translateCore(m[2])],
+  [/^今日计划 · (.+)$/, (m) => 'Today\'s plan · ' + m[1]],
+  [/^未练习 → 又错了 → 到期复习，共 (\d+) 道$/, (m) => 'New → Wrong again → Due · ' + m[1] + ' total'],
+  [/^(\d+) 篇错题 · 共 (\d+) 道$/, (m) => plural(m[1], 'notebook') + ' · ' + plural(m[2], 'mistake')],
+  [/^共 (\d+) 道错题$/, (m) => plural(m[1], 'mistake')],
+  [/^共 (\d+) 道 · 数学与阅读$/, (m) => m[1] + ' mistakes · Math & Reading'],
+  [/^\/ (\d+) 道数学错题$/, (m) => '/ ' + m[1] + ' math mistakes'],
+  [/^(\d+) 题 · 未重做$/, (m) => plural(m[1], 'question') + ' · not redone'],
+  [/^答案 ([A-H])$/, (m) => 'Answer ' + m[1]],
+  [/^错题回顾 · 已收集 (\d+) 道 SAT 错题$/, (m) => 'Mistake review · ' + plural(m[1], 'SAT mistake') + ' saved'],
+  [/^已作答 (\d+) \/ (\d+) 题$/, (m) => m[1] + ' / ' + m[2] + ' answered'],
+  [/^第 (\d+) \/ (\d+) 题$/, (m) => 'Question ' + m[1] + ' / ' + m[2]],
+  [/^第 (\d+) 题 \/ 共 (\d+) 题$/, (m) => 'Question ' + m[1] + ' of ' + m[2]],
+  [/^第 (\d+) 题$/, (m) => 'Question ' + m[1]],
+  [/^你的答案：(.+?)\s+正确答案：(.+)$/, (m) => 'Your answer: ' + translateCore(m[1]) + '   Correct answer: ' + translateCore(m[2])],
+  [/^已作答 (\d+) \/ (\d+) 题(.*)$/, (m) => m[1] + ' / ' + m[2] + ' answered' + translateCore(m[3])],
+  [/^(\(\d+\) 道题)$/, (m) => '(' + m[1].match(/\d+/)[0] + ' questions)'],
+  [/^」（(\d+) 道题），建议开一组错因专项。$/, (m) => '” (' + plural(m[1], 'question') + ') — try a focused drill.'],
+  [/^」（(\d+) 道题），重做正确率 (\d+)%（含 (\d+) 题待自评）。$/, (m) => '” (' + plural(m[1], 'question') + '), ' + m[2] + '% retry accuracy (' + m[3] + ' awaiting self-grade).'],
+  [/^」（(\d+) 道题），重做正确率 (\d+)%。$/, (m) => '” (' + plural(m[1], 'question') + '), ' + m[2] + '% retry accuracy.'],
+  [/^」：掌握率 (\d+)%，共 (\d+) 道题。$/, (m) => '”: ' + m[1] + '% mastery, ' + plural(m[2], 'question') + '.'],
+  [/^有 (\d+) 道题最近一次重做仍出错，明天会回到重做队列，先看解析再练一遍。$/, (m) => plural(m[1], 'question') + ' were still wrong on the last retry and will return to the queue tomorrow — review the explanation, then try again.'],
+  [/^有 (\d+) 道题最近一次重做仍出错/, (m) => plural(m[1], 'question') + ' still wrong on last retry'],
+  [/^已连续 (\d+) 天保持练习，今天目标 (\d+) 题。$/, (m) => 'Practiced ' + m[1] + ' days in a row; today\'s goal is ' + plural(m[2], 'question') + '.'],
+  [/^当前已标注考点都已掌握，隔几天抽查一次保持手感即可。$/, () => 'All labeled topics are mastered — do a quick spot check every few days to keep them fresh.'],
+  [/^完成第一场练习后，这里会根据正确率、错因和掌握度生成针对性的学习建议。$/, () => 'Finish your first practice and tailored study suggestions will appear here based on accuracy, causes and mastery.'],
+  [/^(\d{1,2}) 月 (\d{1,2}) 日 · (周[一二三四五六日])$/, (m) => MONTHS[+m[1] - 1] + ' ' + (+m[2]) + ' · ' + (WEEKDAYS[m[3]] || m[3])],
+  [/^(\d+) 月 (\d+) 日(.*)$/, (m) => MONTHS[+m[1] - 1] + ' ' + (+m[2]) + (m[3] || '')],
+  [/^(\d{4})年(\d{1,2})月\s*(北美|亚洲)([A-D])卷$/, (m) => MONTHS[+m[2] - 1] + ' ' + m[1] + ' · ' + (m[3] === '北美' ? 'North America' : 'Asia') + ' Form ' + m[4]],
+  [/^· (\d{4})年(\d{1,2})月\s*(北美|亚洲)([A-D])卷$/, (m) => '· ' + MONTHS[+m[2] - 1] + ' ' + m[1] + ' · ' + (m[3] === '北美' ? 'North America' : 'Asia') + ' Form ' + m[4]],
+  [/^(\d+) 题 · 建议 (\d+) 分钟$/, (m) => plural(m[1], 'question') + ' · Est. ' + m[2] + ' min'],
+  [/^Unit (\d+) · (.+) · (\d+) 题$/, (m) => 'Unit ' + m[1] + ' · ' + translateCore(m[2]) + ' · ' + plural(m[3], 'question')],
+  // 日期 / 时间
+  [/^(\d{1,2}) 月 (\d{1,2}) 日$/, (m) => MONTHS[+m[1] - 1] + ' ' + (+m[2])],
+  [/^(\d{4}-\d{2}-\d{2})：(\d+) 道$/, (m) => m[1] + ': ' + plural(m[2], 'question')],
+  [/^(\d{4}-\d{2}-\d{2})：(\d+) 题$/, (m) => m[1] + ': ' + plural(m[2], 'question')],
+  [/^(\d{4}-\d{2}-\d{2})：还没到这一天，暂无记录$/, (m) => m[1] + ': Not reached yet — no records'],
+  [/^(\d{1,2})\/(\d{1,2})：阅读错题 (\d+) 道 · 作答 (\d+) 题$/, (m) => MONTHS[+m[1] - 1] + ' ' + (+m[2]) + ': ' + plural(m[3], 'reading mistake') + ' · ' + m[4] + ' answered'],
+  [/^近 (\d+) 天$/, (m) => 'Last ' + m[1] + ' days'],
+  [/^近 (\d+) 天共 (\d+) 场$/, (m) => plural(m[2], 'session') + ' in the last ' + m[1] + ' days'],
+  [/^从 (\d{4}-\d{2}-\d{2}) 到 今天$/, (m) => m[1] + ' – today'],
+  [/^(\d+) 月$/, (m) => MONTHS[+m[1] - 1]],
+  // 相对更新
+  [/^· (\d+) (秒|分钟|小时|天)前更新$/, (m) => '· Updated ' + ago(m[1], m[2])],
+  [/^· (\d+) (秒|分钟|小时|天)前$/, (m) => '· ' + ago(m[1], m[2])],
+  [/^(\d+) (秒|分钟|小时|天)前$/, (m) => ago(m[1], m[2])],
+  [/^· 刚刚更新$/, () => '· Updated just now'],
+  [/^刚刚更新$/, () => 'Updated just now'],
+  // 题量 / 错题数 / 专项数
+  [/^(\d+) 题$/, (m) => plural(m[1], 'question')],
+  [/^(\d+) 道题$/, (m) => plural(m[1], 'question')],
+  [/^(\d+) 道错题$/, (m) => plural(m[1], 'mistake')],
+  [/^(\d+) 道$/, (m) => plural(m[1], 'mistake')],
+  [/^(\d+) 题 \/ 天$/, (m) => plural(m[1], 'question') + ' / day'],
+  [/^(\d+) 道 \/ 天$/, (m) => plural(m[1], 'mistake') + ' / day'],
+  [/^(\d+) 题次$/, (m) => plural(m[1], 'attempt')],
+  [/^(\d+) 个专项$/, (m) => plural(m[1], 'focus area')],
+  [/^(\d+) 个专项 · (\d+) 题$/, (m) => plural(m[1], 'focus area') + ' · ' + plural(m[2], 'question')],
+  [/^(\d+) 个专项 · (\d+) 题次$/, (m) => plural(m[1], 'focus area') + ' · ' + plural(m[2], 'attempt')],
+  [/^([\d,]+) 道题 · ([\d,]+) 个专项 · ([\d,]+) 套单元卷 · ([\d,]+) 题全真模考（(\d+) 模块 × (\d+) 分钟）$/, (m) => m[1] + ' questions · ' + m[2] + ' topics · ' + m[3] + ' unit papers · ' + m[4] + '-question full mock (' + m[5] + ' modules × ' + m[6] + ' min)'],
+  [/^([\d,]+) 道题按 ([\d,]+) 个专项练，也可以直接开一套单元卷或 ([\d,]+) 题全真模考，答完立即判分。$/, (m) => 'Practice ' + m[1] + ' questions by ' + m[2] + ' topics, or start a unit paper or the ' + m[3] + '-question full mock — instant scoring.'],
+  [/^(\d+) 个专项 · (\d+) 题；提交本题立即判分并显示答案与解析提示$/, (m) => m[1] + ' topics · ' + m[2] + ' questions; submit to score instantly and see answers and hints'],
+  [/^(\d+) 个专项 · (\d+) 题$/, (m) => m[1] + ' topics · ' + m[2] + ' questions'],
+  [/^(\d+) 题 · 2 模块$/, (m) => m[1] + ' questions · 2 modules'],
+  [/^(\d+) 个文档$/, (m) => plural(m[1], 'document')],
+  [/^(\d+) 个文档 · 点击卡片可筛选该文档$/, (m) => plural(m[1], 'document') + ' · click a card to filter by document'],
+  [/^(\d+) 张卡片$/, (m) => plural(m[1], 'card')],
+  [/^(\d+) 条记录$/, (m) => plural(m[1], 'record')],
+  [/^(\d+) 道待继续$/, (m) => m[1] + ' to resume'],
+  [/^(\d+) 道 · 已掌握 (\d+) 道 · 今日待重做 (\d+) 道$/, (m) => plural(m[1], 'mistake') + ' · ' + m[2] + ' mastered · ' + m[3] + ' to redo today'],
+  [/^(\d+) 道错题 · 已练 (\d+) 题次$/, (m) => plural(m[1], 'mistake') + ' · ' + plural(m[2], 'attempt')],
+  [/^(\d+) 道 · (.+)$/, (m) => plural(m[1], 'mistake') + ' · ' + translateCore(m[2])],
+  [/^(\d+) 个专项训练$/, (m) => plural(m[1], 'focus area')],
+  [/^(\d+) 道可练题目$/, (m) => m[1] + ' questions available'],
+  [/^(\d+) 道错题等你重做$/, (m) => plural(m[1], 'mistake') + ' waiting to be redone'],
+  [/^(\d+) 道题，先清队列再开新题。$/, (m) => plural(m[1], 'question') + ' — clear the queue before starting new ones.'],
+  [/^(\d+) 个文档 · 点击卡片可筛选该文档$/, (m) => plural(m[1], 'document') + ' · click a card to filter by document'],
+  // 掌握 / 进度
+  [/^已掌握 (\d+) \/ (\d+)$/, (m) => 'Mastered ' + m[1] + ' / ' + m[2]],
+  [/^(\d+)\/(\d+) 已掌握$/, (m) => m[1] + '/' + m[2] + ' mastered'],
+  [/^已掌握 (\d+(?:\.\d+)?)%$/, (m) => m[1] + '% mastered'],
+  [/^掌握率 (\d+(?:\.\d+)?)%$/, (m) => 'Mastery ' + m[1] + '%'],
+  [/^(\d+)% 正确率$/, (m) => m[1] + '% accuracy'],
+  [/^正确率 (\d+(?:\.\d+)?)%$/, (m) => 'Accuracy ' + m[1] + '%'],
+  [/^(\d+) 分$/, (m) => m[1] + ' pts'],
+  [/^得分 (\d+)$/, (m) => 'Score ' + m[1]],
+  // 连续打卡 / 今日
+  [/^连续 (\d+) 天$/, (m) => m[1] + (m[1] === '1' ? ' day' : ' days') + ' in a row'],
+  [/^连续打卡 (\d+) 天$/, (m) => m[1] + (m[1] === '1' ? ' day' : ' days') + ' in a row'],
+  [/^再刷 (\d+) 题就达标$/, (m) => m[1] + ' more questions to reach today\'s goal'],
+  [/^开始今日训练 · (\d+) 题$/, (m) => 'Start today\'s session · ' + plural(m[1], 'question')],
+  [/^开始今日训练 (\d+) 题$/, (m) => 'Start today\'s session · ' + plural(m[1], 'question')],
+  [/^开始今日数学训练 · (\d+) 题$/, (m) => 'Start math session · ' + plural(m[1], 'question')],
+  [/^开始今日阅读训练 · (\d+) 题$/, (m) => 'Start reading session · ' + plural(m[1], 'question')],
+  [/^今日待重做 (\d+)$/, (m) => 'To redo today ' + m[1]],
+  [/^从未练习 (\d+)$/, (m) => 'Never practiced ' + m[1]],
+  [/^待重做 (\d+)$/, (m) => 'To redo ' + m[1]],
+  [/^待复习 (\d+)$/, (m) => 'Due ' + m[1]],
+  [/^已掌握 (\d+)$/, (m) => 'Mastered ' + m[1]],
+  [/^数学 (\d+)$/, (m) => 'Math ' + m[1]],
+  [/^阅读 (\d+)$/, (m) => 'Reading ' + m[1]],
+  [/^全部 (\d+)$/, (m) => 'All ' + m[1]],
+  [/^真题模考 (\d+)$/, (m) => 'Mock exams ' + m[1]],
+  [/^今日目标 · (\d+)$/, (m) => 'Today\'s goal · ' + m[1]],
+  [/^建议 (\d+) 分钟$/, (m) => 'Est. ' + m[1] + ' min'],
+  [/^预计 约 (\d+) 分钟$/, (m) => 'Est. about ' + m[1] + ' min'],
+  [/^建议 约 (\d+) 分钟$/, (m) => 'Est. about ' + m[1] + ' min'],
+  [/^日均 (\d+(?:\.\d+)?) 道$/, (m) => 'Daily avg ' + m[1] + ' mistakes'],
+  [/^(\d+) 天$/, (m) => m[1] + ' days'],
+  [/^(\d+) 个专项$/, (m) => m[1] + ' focus areas'],
+  [/^已掌握 等待复习$/, () => 'Mastered · waiting for review'],
+  [/^活跃 (\d+) \/ (\d+) 天$/, (m) => 'Active ' + m[1] + ' / ' + m[2] + ' days'],
+  [/^已连续打卡$/, () => 'Current streak'],
+  // 错因 / 专项动态提示
+  [/^「(.+)」：掌握率 (\d+)%，共 (\d+) 道题。$/, (m) => '“' + translateCore(m[1]) + '”: ' + m[2] + '% mastery, ' + plural(m[3], 'question') + '.'],
+  [/^「(.+)」（(\d+) 道题），建议开一组错因专项。$/, (m) => '“' + translateCore(m[1]) + '” (' + plural(m[2], 'question') + ') — try a focused drill.'],
+  [/^「(.+)」还有 (\d+) 道待重做$/, (m) => '“' + translateCore(m[1]) + '” has ' + m[2] + ' to redo'],
+  [/^错因专项 · 集中练习被标记为「(.+)」的错题。$/, (m) => 'Cause drill · Practice mistakes marked “' + translateCore(m[1]) + '”.'],
+  [/^出现最多的错因是「(.+)$/, (m) => 'Most common cause: “' + translateCore(m[1])],
+  [/^当前最薄弱的考点是「(.+)$/, (m) => 'Weakest topic: “' + translateCore(m[1])],
+  [/^今日目标 (\d+) \/ (\d+) 题$/, (m) => 'Today\'s goal ' + m[1] + ' / ' + m[2] + ' questions'],
+  [/^(\d+) \/ (\d+) 题$/, (m) => m[1] + ' / ' + m[2] + ' questions'],
+  [/^\/ (\d+) 题$/, (m) => '/ ' + m[1] + ' questions'],
+  [/^已经完成 (\d+) \/ (\d+) 题$/, (m) => 'Completed ' + m[1] + ' / ' + m[2] + ' questions'],
+  [/^完成 (\d+) \/ (\d+)$/, (m) => 'Done ' + m[1] + ' / ' + m[2]],
+  [/^第 (\d+) 题 \/ 共 (\d+) 题$/, (m) => 'Question ' + m[1] + ' of ' + m[2]],
+  [/^(\d+) \/ (\d+) 张$/, (m) => m[1] + ' / ' + m[2] + ' cards'],
+  [/^(\d+) \/ (\d+)$/, (m) => m[1] + ' / ' + m[2]],
+  [/^(.+) (\d+)$/, (m) => { const base = translateCore(m[1]); return base === m[1] ? m[0] : base + ' ' + m[2]; }]
+];
+
+function translateCore(core) {
+  if (Object.prototype.hasOwnProperty.call(EN, core)) return EN[core];
+  for (let i = 0; i < PATTERNS.length; i++) {
+    const m = core.match(PATTERNS[i][0]);
+    if (m) {
+      try { return PATTERNS[i][1](m); } catch (e) { return core; }
+    }
+  }
+  return core;
+}
+
+export function translateText(raw) {
+  if (lang !== 'en') return raw;
+  if (raw == null) return raw;
+  const str = String(raw);
+  if (!/[\u4e00-\u9fff]/.test(str)) return str;
+  const lead = (str.match(/^\s*/) || [''])[0];
+  const trail = (str.match(/\s*$/) || [''])[0];
+  const core = str.replace(/\s+/g, ' ').trim();
+  if (!core) return str;
+  const out = translateCore(core);
+  if (out === core) return str;
+  return lead + out + trail;
+}
+
+const SKIP_TAGS = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEXTAREA: 1, OPTION: 0 };
+const ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
+const htmlOrig = new WeakMap();
+const htmlLast = new WeakMap();
+function localizeEnHtml(el) {
+  if (!el.hasAttribute || !el.hasAttribute('data-en-html')) return;
+  const cur = el.innerHTML;
+  let orig = htmlOrig.get(el);
+  const last = htmlLast.get(el);
+  if (orig === undefined || (last !== undefined && cur !== last)) { orig = cur; htmlOrig.set(el, orig); }
+  const out = lang === 'en' ? el.getAttribute('data-en-html') : orig;
+  if (out !== cur) el.innerHTML = out;
+  htmlLast.set(el, out);
+}
+
+function parentSkipped(node) {
+  let p = node.parentElement;
+  while (p) {
+    if (p.hasAttribute && (p.hasAttribute('data-no-i18n') || p.classList.contains('st-brand-mark') || p.classList.contains('boot-mark'))) return true;
+    p = p.parentElement;
+  }
+  return false;
+}
+
+function localizeTextNode(node) {
+  const cur = node.nodeValue;
+  let orig = origText.get(node);
+  const last = lastText.get(node);
+  if (orig === undefined || (last !== undefined && cur !== last)) orig = cur;
+  origText.set(node, orig);
+  const out = lang === 'en' ? translateText(orig) : orig;
+  if (out !== cur) node.nodeValue = out;
+  lastText.set(node, out);
+}
+
+function localizeAttr(el, name) {
+  const cur = el.getAttribute(name);
+  if (cur == null) return;
+  let map = origAttr.get(el);
+  if (!map) { map = {}; origAttr.set(el, map); }
+  let lastMap = lastAttr.get(el);
+  if (!lastMap) { lastMap = {}; lastAttr.set(el, lastMap); }
+  if (map[name] === undefined || (lastMap[name] !== undefined && cur !== lastMap[name])) map[name] = cur;
+  const out = lang === 'en' ? translateText(map[name]) : map[name];
+  if (out !== cur) el.setAttribute(name, out);
+  lastMap[name] = out;
+}
+
+function localizeElementAttrs(el) {
+  for (let i = 0; i < ATTRS.length; i++) {
+    const a = ATTRS[i];
+    if (el.hasAttribute && el.hasAttribute(a)) localizeAttr(el, a);
+  }
+}
+
+export function translateTree(root) {
+  if (!root) return;
+  if (root.nodeType === 3) { localizeTextNode(root); return; }
+  const el = root.nodeType === 1 ? root : null;
+  if (el && el.matches && el.matches('input, textarea')) {
+    localizeElementAttrs(el);
+    return;
+  }
+  if (el) localizeElementAttrs(el);
+  const doc = root.ownerDocument || document;
+  const htmlHosts = [];
+  if (el && el.hasAttribute && el.hasAttribute('data-en-html')) htmlHosts.push(el);
+  if (root.querySelectorAll) root.querySelectorAll('[data-en-html]').forEach((x) => htmlHosts.push(x));
+  htmlHosts.forEach(localizeEnHtml);
+  const walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, {
+    acceptNode(n) {
+      if (n.nodeType === 1) {
+        const tag = n.tagName;
+        if (SKIP_TAGS[tag]) return NodeFilter.FILTER_REJECT;
+        if (n.hasAttribute('data-no-i18n') || n.classList.contains('st-brand-mark') || n.classList.contains('boot-mark')) return NodeFilter.FILTER_REJECT;
+        // 用户输入控件自身不翻译内容，仅其 placeholder/aria 通过元素处理
+        return NodeFilter.FILTER_ACCEPT;
+      }
+      if (!n.nodeValue || !n.nodeValue.trim()) return NodeFilter.FILTER_SKIP;
+      if (n.parentElement && n.parentElement.closest && n.parentElement.closest('[data-no-i18n], .st-brand-mark, .boot-mark')) return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT;
+    }
+  });
+  let n;
+  while ((n = walker.nextNode())) {
+    if (n.nodeType === 3) localizeTextNode(n);
+    else localizeElementAttrs(n);
+  }
+}
+
+const boundFrames = new WeakSet();
+const observedFrameDocs = new WeakSet();
+function frameDoc(frame) {
+  try {
+    const d = frame && frame.contentDocument;
+    return d && d.body ? d : null;
+  } catch (e) { return null; }
+}
+function observeFrame(frame) {
+  if (!observer) return;
+  const d = frameDoc(frame);
+  if (!d || observedFrameDocs.has(d)) return;
+  observedFrameDocs.add(d);
+  observer.observe(d.body, {
+    childList: true, subtree: true, characterData: true,
+    attributes: true, attributeFilter: ATTRS
+  });
+}
+function localizeFrame(frame) {
+  const d = frameDoc(frame);
+  if (!d) return;
+  if (lang === 'en') translateTree(d.body);
+  observeFrame(frame);
+}
+function attachFrame(frame) {
+  if (!frame || frame.tagName !== 'IFRAME') return;
+  if (!boundFrames.has(frame)) {
+    boundFrames.add(frame);
+    frame.addEventListener('load', () => {
+      if (lang !== 'en') return;
+      localizeFrame(frame);
+      // 旧版编辑器自带英文词典会在 DOMContentLoaded 后稍晚补译，迟一点再兜底一次未覆盖的少量界面文案
+      setTimeout(() => { if (lang === 'en' && frame.isConnected) localizeFrame(frame); }, 500);
+    });
+  }
+  if (frameDoc(frame)) localizeFrame(frame);
+}
+function localizeFrames() {
+  document.querySelectorAll('iframe').forEach(attachFrame);
+}
+function refreshLegacyFrames(next) {
+  document.querySelectorAll('iframe').forEach((frame) => {
+    try {
+      const w = frame.contentWindow;
+      const d = frame.contentDocument;
+      if (!w || !d || !frame.src || !/\/(math|reading)\//.test(frame.src)) return;
+      if (typeof w.CUOTI_LANG === 'function' && w.CUOTI_LANG() === next) { localizeFrame(frame); return; }
+      if (typeof w.CUOTI_SAVE === 'function') { try { w.CUOTI_SAVE(); } catch (e) { /* ignore */ } }
+      setTimeout(() => {
+        try { if (frame.isConnected) w.location.reload(); } catch (e) { /* ignore */ }
+      }, 180);
+    } catch (e) { /* 跨域或未就绪 */ }
+  });
+}
+
+function onMutations(records) {
+  if (lang !== 'en') return;
+  for (const r of records) {
+    if (r.type === 'characterData') localizeTextNode(r.target);
+    else if (r.type === 'attributes') localizeAttr(r.target, r.attributeName);
+    else if (r.type === 'childList') {
+      r.addedNodes.forEach((nd) => {
+        if (nd.nodeType === 3) localizeTextNode(nd);
+        else if (nd.nodeType === 1) {
+          translateTree(nd);
+          if (nd.tagName === 'IFRAME') attachFrame(nd);
+          else if (nd.querySelectorAll) nd.querySelectorAll('iframe').forEach(attachFrame);
+        }
+      });
+    }
+  }
+}
+
+export function localizeNow() {
+  if (!document || !document.body) return;
+  document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
+  document.documentElement.setAttribute('data-lang', lang);
+  translateTree(document.body);
+  if (document.title) {
+    if (!titleOrig || (titleLast && document.title !== titleLast)) titleOrig = document.title;
+    const out = lang === 'en' ? translateText(titleOrig) : titleOrig;
+    if (out !== document.title) document.title = out;
+    titleLast = out;
+  }
+  document.querySelectorAll('[data-lang-toggle]').forEach((b) => {
+    b.setAttribute('aria-label', lang === 'en' ? 'Switch to Chinese' : 'Switch to English');
+    b.setAttribute('title', lang === 'en' ? 'Switch to Chinese' : 'Switch to English');
+  });
+  localizeFrames();
+}
+
+export function updateLangLabels() {
+  const toFull = lang === 'zh' ? 'English' : '简体中文';
+  const toShort = lang === 'zh' ? 'EN' : 'ZH';
+  document.querySelectorAll('[data-lang-full]').forEach((el) => { el.textContent = toFull; });
+  document.querySelectorAll('[data-lang-short]').forEach((el) => { el.textContent = toShort; });
+}
+
+export function startI18n() {
+  lang = readPref();
+  try { localStorage.setItem('cuoti:lang', lang === 'en' ? 'en' : 'zh'); } catch (e) { /* ignore */ }
+  localizeNow();
+  updateLangLabels();
+  if (observer) observer.disconnect();
+  observer = new MutationObserver(onMutations);
+  observer.observe(document.body, {
+    childList: true, subtree: true, characterData: true,
+    attributes: true, attributeFilter: ATTRS
+  });
+}
+
+export function setLang(next) {
+  lang = next === 'en' ? 'en' : 'zh';
+  savePref(lang);
+  localizeNow();
+  updateLangLabels();
+  refreshLegacyFrames(lang);
+}
+
+export function toggleLang() { setLang(lang === 'zh' ? 'en' : 'zh'); return lang; }

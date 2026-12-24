@@ -24,6 +24,7 @@ import { openCardModal } from './views/cardmodal.js';
 import { renderNotebook, notebookMetaText } from './views/notebook.js';
 import { renderSat, renderSatPractice } from './views/sat.js';
 import { addHrefForBoard } from './boardcard.js';
+import { startI18n, toggleLang, localizeNow, updateLangLabels } from './i18n.js';
 
 const BUILD = window.__STUDIO_BUILD || 'studio';
 const ROUTE_TITLES = {
@@ -149,6 +150,7 @@ function shellHtml() {
       '</nav>' +
       '<div class="st-side-foot">' +
         '<button class="st-side-link" type="button" data-theme-toggle title="切换深浅色" aria-label="切换深浅色">' + icon('moon') + '<span data-theme-label>深色模式</span></button>' +
+        '<button class="st-side-link st-lang-toggle" type="button" data-lang-toggle title="切换语言" aria-label="切换语言">' + icon('globe') + '<span class="st-lang-full" data-lang-full>English</span><span class="st-lang-short" data-lang-short>EN</span></button>' +
         '<div class="st-side-meta"><span>数据仅保存在本机</span></div>' +
       '</div>' +
       '<div class="st-sheet" id="mobileMoreSheet" hidden>' +
@@ -188,6 +190,13 @@ function mountShell() {
   };
   if (sideToggle) sideToggle.addEventListener('click', () => setSideHidden(true, { focus: true, notice: true }));
   if (sideOpen) sideOpen.addEventListener('click', () => setSideHidden(false, { focus: true }));
+  const langBtn = app.querySelector('[data-lang-toggle]');
+  if (langBtn) langBtn.addEventListener('click', () => {
+    toggleLang();
+    updateLangLabels();
+    if (state.route === 'settings') renderRoute({ keepScroll: true });
+    else localizeNow();
+  });
   app.querySelector('[data-theme-toggle]').addEventListener('click', () => {
     const cur = ctx.settings.theme === 'system' ? (document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light') : ctx.settings.theme;
     const next = cur === 'dark' ? 'light' : 'dark';
@@ -386,6 +395,7 @@ function renderRoute(opts) {
       '<div class="row"><button class="btn primary" onclick="location.reload()">重新加载</button>' +
       '<a class="btn" href="#/home">回到工作台</a></div></div></section>';
   }
+  localizeNow();
   if (!o.keepScroll) window.scrollTo(0, 0);
   // 后台有待刷新的跨标签页更新：切到可安全重绘的页面后立刻补上
   if (pendingTabRender && !isSessionRoute(safeRoute) && safeRoute !== 'notebook' && !tabRefreshTimer) {
@@ -856,7 +866,10 @@ async function init() {
     ctx.lastResult = loadLastResult();
     applyTheme(ctx.settings.theme, ctx.settings.reduceMotion);
     rebuild();
+    startI18n();
     mountShell();
+    updateLangLabels();
+    localizeNow();
     globalHandlers();
     window.__STUDIO_OK = true;
     renderRoute();

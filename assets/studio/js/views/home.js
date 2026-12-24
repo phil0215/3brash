@@ -241,7 +241,7 @@ export function renderHome(root, ctx) {
       '<header class="hub-hero panel">' +
         '<div class="hub-hero-main">' +
           '<div class="hero-date">' + dateLabel + '</div>' +
-          '<h1>' + greeting() + '，把今天的题<em>刷透</em>。</h1>' +
+          '<h1 data-en-html="' + ({ '夜深了': 'Still up? Let’s', '早上好': 'Good morning — let’s', '中午好': 'Good afternoon — let’s', '下午好': 'Good afternoon — let’s', '晚上好': 'Good evening — let’s' }[greeting()] || 'Hello — let’s') + ' <em>nail today’s questions</em>.">' + greeting() + '，把今天的题<em>刷透</em>。</h1>' +
           '<p class="lede">先清今天待重做的题，再按阅读、数学和错题分布复盘。</p>' +
           '<div class="hero-actions">' +
             (heroStart
