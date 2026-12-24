@@ -3,6 +3,7 @@ import {
   escapeHtml, dayKey, DAY, fmtDateTime, fmtDuration, summarizeCards,
   getCardProgress, cardStatus, computeStreak, recordAccuracy, recordAnswered
 } from '../store.js';
+import { cardPointKey } from '../points.js';
 import { icon } from '../icons.js';
 import { emptyBlock, simpleDonut, downloadText, toast } from '../ui.js';
 
@@ -93,7 +94,9 @@ export function renderAnalytics(root, ctx) {
   // Weak points
   const pointMap = new Map();
   cards.forEach((c) => {
-    const p = (c.point || '').trim() || '未标注考点';
+    // 数学取 point、阅读取考点翻译 trans；两者都没有才归到「未标注考点」。
+    // 分组键必须与「考点专项」一致（cardPointKey），否则同一考点在两页显示不同名字。
+    const p = cardPointKey(c) || '未标注考点';
     if (!pointMap.has(p)) pointMap.set(p, { point: p, cards: [], mastered: 0, attempts: 0, correct: 0, wrong: 0 });
     const g = pointMap.get(p);
     g.cards.push(c);
@@ -127,7 +130,7 @@ export function renderAnalytics(root, ctx) {
   const insights = [];
   const dueCount = boardDefs.byId.get('due') ? boardDefs.byId.get('due').count : 0;
   if (dueCount) insights.push({ ic: 'clock', tone: 'amber', text: '今日待重做队列还有 <b>' + dueCount + '</b> 道题，先清队列再开新题。' });
-  if (summary.wrong) insights.push({ ic: 'alert', tone: 'red', text: '有 <b>' + summary.wrong + '</b> 道题最近一次重做仍出错，建议 48 小时内再做一遍。' });
+  if (summary.wrong) insights.push({ ic: 'alert', tone: 'red', text: '有 <b>' + summary.wrong + '</b> 道题最近一次重做仍出错，明天会回到重做队列，先看解析再练一遍。' });
   const topCause = causes.find((c) => c.count > 0);
   const topCauseAnswered = topCause ? topCause.correct + topCause.wrong + topCause.pending : 0;
   if (topCause) insights.push({ ic: 'tag', tone: 'violet', text: '出现最多的错因是「<b>' + escapeHtml(topCause.name) + '</b>」（' + topCause.count + ' 道题）' + (topCauseAnswered ? '，重做正确率 ' + Math.round((topCause.correct / topCauseAnswered) * 100) + '%' + (topCause.pending ? '（含 ' + topCause.pending + ' 题待自评）' : '') + '。' : '，建议开一组错因专项。') });
@@ -274,7 +277,7 @@ export function renderAnalytics(root, ctx) {
   }));
   root.querySelectorAll('[data-practice-point]').forEach((b) => b.addEventListener('click', () => {
     const point = b.getAttribute('data-practice-point');
-    const list = cards.filter((c) => ((c.point || '').trim() || '未标注考点') === point);
+    const list = cards.filter((c) => (cardPointKey(c) || '未标注考点') === point);
     if (list.length) ctx.startCustom(list.map((c) => c.id), '考点专项 · ' + point, '来自学习报告');
   }));
   root.querySelectorAll('[data-view-session]').forEach((b) => b.addEventListener('click', () => ctx.showSessionModal(b.getAttribute('data-view-session'))));

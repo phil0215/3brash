@@ -60,6 +60,8 @@ export function renderHome(root, ctx) {
   const correctAll = history.reduce((a, r) => a + (r.correct || 0), 0);
   const accuracy = graded ? Math.round((correctAll / graded) * 100) : null;
   const streak = computeStreak(history, Date.now());
+  const streakToday = todayRecs.some((r) => recordAnswered(r) > 0);
+  const streakSub = streak ? (streakToday ? '今天已打卡，继续保持' : '今天练一场就能续上') : '今天练一场就点亮';
   const week = buildWeek(history);
   const weekMax = Math.max(1, ...week.map((d) => d.total));
   const weekTotal = week.reduce((a, d) => a + d.total, 0);
@@ -142,7 +144,7 @@ export function renderHome(root, ctx) {
         '<div class="kpi"><span class="kpi-ic amber">' + icon('clock') + '</span><div><span class="kpi-label">今日待重做</span><b class="kpi-val">' + dueIds.length + '</b><span class="kpi-sub">又错了 ' + dueWrong + ' · 未练习 ' + dueNew + (dueReview ? ' · 到期 ' + dueReview : '') + '</span></div></div>' +
         '<div class="kpi"><span class="kpi-ic green">' + icon('checkCircle') + '</span><div><span class="kpi-label">已掌握</span><b class="kpi-val">' + summary.mastered + '</b><span class="kpi-sub">掌握率 ' + (summary.total ? Math.round((summary.mastered / summary.total) * 100) : 0) + '%</span></div></div>' +
         '<div class="kpi"><span class="kpi-ic blue">' + icon('target') + '</span><div><span class="kpi-label">累计正确率</span><b class="kpi-val">' + (accuracy == null ? '—' : accuracy + '%') + '</b><span class="kpi-sub">共记录 ' + history.length + ' 场练习</span></div></div>' +
-        '<div class="kpi"><span class="kpi-ic red">' + icon('fire') + '</span><div><span class="kpi-label">连续打卡</span><b class="kpi-val">' + streak + '<small>天</small></b><span class="kpi-sub">' + (streak ? '今天继续保持' : '今天练一场就点亮') + '</span></div></div>' +
+        '<div class="kpi"><span class="kpi-ic red">' + icon('fire') + '</span><div><span class="kpi-label">连续打卡</span><b class="kpi-val">' + streak + '<small>天</small></b><span class="kpi-sub">' + streakSub + '</span></div></div>' +
       '</div>' +
 
       '<div class="home-grid">' +
@@ -214,7 +216,7 @@ export function renderHome(root, ctx) {
             '<button class="btn sm primary" type="button" data-go="special">' + icon('special', 'sm') + '<span>进入</span></button></div>' +
           '<div class="panel-body">' +
             (specialGroups.length
-              ? '<div class="special-mini">' + specialGroups.map((g) => '<button class="sm-group" type="button" data-go="special">' +
+              ? '<div class="special-mini">' + specialGroups.map((g) => '<button class="sm-group" type="button" data-go="special?group=' + encodeURIComponent(g.id) + '">' +
                   '<span>' + escapeHtml(g.title) + '</span><b>' + g.boards.length + '</b></button>').join('') + '</div>' +
                 '<div class="special-tip">按错因、学科模块、高频考点、题源和掌握度拆分的专项题组，即点即练。</div>'
               : '<div class="mini-empty">有错题后会自动生成错因、考点、题源等专项。</div>') +

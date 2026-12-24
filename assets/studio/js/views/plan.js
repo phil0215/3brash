@@ -240,7 +240,10 @@ export function renderPlan(root, ctx) {
       const base = cp.lastAt || t;
       cp.dueAt = base + (cp.interval || 1) * DAY;
     });
-    saveProgress(p);
+    if (!saveProgress(p)) {
+      toast('重建失败：本机存储空间不足，原有复习计划未改动');
+      return;
+    }
     ctx.reloadProgress();
     toast('复习计划已按当前掌握度重建');
     renderPlan(root, ctx);

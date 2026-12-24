@@ -3,6 +3,7 @@ import {
   escapeHtml, fmtClock, fmtDateTime, parseAnswerLetters, getCardProgress, cardStatus, cardDetailFields,
   lastSaveFailed
 } from '../store.js';
+import { cardPoint } from '../points.js';
 import {
   currentCardId, currentQuestion, sessionElapsed, goToQuestion, submitAnswer, setSelfGrade,
   toggleMark, touchSession, pauseSession, sessionStats, pruneMissingQuestions
@@ -64,6 +65,9 @@ export function renderQuestion(root, ctx) {
   const isLast = idx >= total - 1;
   const saveFailed = lastSaveFailed();
   warnSaveFailure(saveFailed);
+  // 阅读题没有 point 时把「考点翻译」当考点展示，和数学的考点位对齐；
+  // 标签统一叫「考点」，避免用户填的内容自带「考点翻译：」时出现重复字样。
+  const pointText = cardPoint(card);
 
   root.innerHTML =
     '<section class="page session-view" style="--q-scale:' + scale + '" data-card-id="' + escapeHtml(card.id) + '">' +
@@ -107,7 +111,7 @@ export function renderQuestion(root, ctx) {
             : '') +
 
           '<div class="q-prompt">' +
-            (card.point ? '<div class="q-point"><span class="q-point-label">考点</span><span>' + escapeHtml(card.point) + '</span></div>' : '') +
+            (pointText ? '<div class="q-point"><span class="q-point-label">考点</span><span>' + escapeHtml(pointText) + '</span></div>' : '') +
             (card.questionImages.length
               ? '<div class="qimg-grid n' + Math.min(card.questionImages.length, 4) + '">' +
                   card.questionImages.map((src, i) => '<button type="button" class="qimg" data-zoom-q="' + i + '" title="点击放大">' +
@@ -116,7 +120,7 @@ export function renderQuestion(root, ctx) {
               : '<div class="q-noimg">' +
                   '<span class="q-noimg-ic">' + icon('note', 'lg') + '</span>' +
                   '<b>本题没有上传题目图片</b>' +
-                  '<p>请根据考点「' + escapeHtml(card.point || card.title) + '」回忆题目并作答；需要补充原题图片，可以去' +
+                  '<p>请根据考点「' + escapeHtml(pointText || card.title) + '」回忆题目并作答；需要补充原题图片，可以去' +
                     '<a href="' + oldHref + '">错题本补图</a>。</p>' +
                 '</div>') +
           '</div>' +
@@ -211,6 +215,17 @@ export function renderQuestion(root, ctx) {
     goToQuestion(ctx.session, ctx.session.index - 1);
     rerender(true);
   };
+  // 键盘 → 与底栏「下一题 / 检查并交卷」走同一道闸：本题没提交就提示，不允许静默跳走。
+  // 需要跳题时仍可用「答题卡」显式选择题号。
+  const nextStep = () => {
+    if (!ctx.session) return;
+    const qq = currentQuestion(ctx.session);
+    if (!qq || !qq.submitted) {
+      toast(isLast ? '请先提交本题，再检查交卷' : '请先提交本题，或点「不会，直接看解析」');
+      return;
+    }
+    goNext();
+  };
 
   root.querySelector('[data-exit-session]').addEventListener('click', async () => {
     const ok = await confirmDialog({
@@ -224,17 +239,7 @@ export function renderQuestion(root, ctx) {
     }
   });
   root.querySelector('[data-prev]').addEventListener('click', goPrev);
-  root.querySelector('.session-foot [data-next]').addEventListener('click', () => {
-    if (ctx.session && ctx.session.questions[currentCardId(ctx.session)].submitted) { goNext(); return; }
-    if (ctx.session) {
-      const qq = currentQuestion(ctx.session);
-      if (!qq.submitted) {
-        toast(isLast ? '请先提交本题，再检查交卷' : '请先提交本题，或点「不会，直接看解析」');
-        return;
-      }
-    }
-    goNext();
-  });
+  root.querySelector('.session-foot [data-next]').addEventListener('click', nextStep);
   root.querySelector('[data-check]').addEventListener('click', () => { window.location.hash = '#/drill/check'; });
 
   // mark
@@ -381,7 +386,7 @@ export function renderQuestion(root, ctx) {
     const keyboardOn = ctx.settings ? ctx.settings.keyboard !== false : session.settings.keyboard !== false;
     if (!keyboardOn) return;
     if (e.key === 'ArrowLeft') { e.preventDefault(); goPrev(); return; }
-    if (e.key === 'ArrowRight') { e.preventDefault(); goNext(); return; }
+    if (e.key === 'ArrowRight') { e.preventDefault(); nextStep(); return; }
     if (e.key === 'm' || e.key === 'M') { e.preventDefault(); root.querySelector('[data-mark]').click(); return; }
     if (e.key === 's' || e.key === 'S') { e.preventDefault(); openScratch(ctx, card, q); return; }
     if (e.key === 'c' || e.key === 'C') { e.preventDefault(); openCalculator(); return; }

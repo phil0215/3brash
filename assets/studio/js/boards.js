@@ -1,5 +1,6 @@
 // Cuoti Studio · 板块与专项训练定义
 import { cardStatus, isDue, getCardProgress } from './store.js';
+import { cardPointKey } from './points.js';
 
 const MATH_DOMAINS = [
   { id: 'geo', title: '几何与三角', re: /几何|三角|圆|面积|体积|角度|三角形|相似|全等|坐标|斜率|平行|垂直|勾股|多边形|扇形|弧长|立体|棱|锥|球|圆柱|象限|距离|中点|对称轴/ },
@@ -22,7 +23,7 @@ function encodeId(s) {
 }
 
 function matchDomain(card, domains) {
-  const hay = [card.point, card.topic, card.skill, card.title, card.docTitle, card.cod, card.trans, card.plain].filter(Boolean).join(' ');
+  const hay = [card.point, card.topic, card.skill, card.title, card.docTitle, card.cod, card.trans].filter(Boolean).join(' ');
   for (const d of domains) if (d.re.test(hay)) return d;
   return domains[domains.length - 1];
 }
@@ -146,12 +147,11 @@ export function buildBoards(data, progress, now) {
     cards: readCards.filter((c) => matchDomain(c, READ_DOMAINS).id === d.id)
   })).filter((b) => b.count > 0);
 
-  // 高频考点专项（取 point 的稳定字段）
+  // 高频考点专项：数学取 point，阅读取「考点翻译」trans（见 points.js 的 cardPointKey）
   const pointGroups = new Map();
   cards.forEach((c) => {
-    const p = (c.point || '').trim();
-    if (!p) return;
-    const key = p.length > 28 ? p.slice(0, 28) : p;
+    const key = cardPointKey(c);
+    if (!key) return;
     if (!pointGroups.has(key)) pointGroups.set(key, []);
     pointGroups.get(key).push(c);
   });

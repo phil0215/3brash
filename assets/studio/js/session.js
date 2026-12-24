@@ -1,7 +1,7 @@
 // Cuoti Studio · 练习会话引擎
 import {
-  loadJSON, saveJSON, loadSettings, loadActiveSession, saveActiveSession, clearActiveSession,
-  saveProgress, applyGrade, checkAnswer, addHistory,
+  KEYS, loadJSON, saveJSON, loadSettings, loadActiveSession, saveActiveSession, clearActiveSession,
+  saveProgress, loadHistory, saveHistory, applyGrade, checkAnswer,
   uid, sanitizeSessionRecord
 } from './store.js';
 
@@ -355,19 +355,30 @@ function saveLastResult(rec) {
   return saveJSON(RESULT_KEY, sanitizeSessionRecord(rec));
 }
 
+function readRawStorage(key) {
+  try { return localStorage.getItem(key); } catch (e) { return undefined; }
+}
+function restoreRawStorage(key, raw) {
+  if (raw === undefined) return;
+  try {
+    if (raw === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, raw);
+  } catch (e) { /* 回滚尽力而为，原值通常不比新值更长 */ }
+}
+
+// 交卷是一个原子事务：进度、历史、上一场结果三份要一起成功，任何一份写失败就全部回滚并保留断点，
+// 不能让界面显示「已完成」而实际只写进去一半（配额满时旧实现会清掉断点并丢历史）。
 export function finishSession(session, data, progress, extra) {
   const now = Date.now();
-  if (session.runningSince) {
-    session.elapsedMs = (session.elapsedMs || 0) + Math.max(0, now - session.runningSince);
-    session.runningSince = 0;
-  }
+  // 先在副本上算时间与进度，写盘成功前不改 session / progress，失败后可以原地继续答题。
+  const elapsedMs = sessionElapsed(session);
   const qCur = currentQuestion(session);
-  if (qCur && qCur.activeSince) {
-    qCur.spentMs = (qCur.spentMs || 0) + Math.max(0, now - qCur.activeSince);
-    qCur.activeSince = 0;
-  }
+  const qCurSpent = qCur ? (qCur.spentMs || 0) + (qCur.activeSince ? Math.max(0, now - qCur.activeSince) : 0) : 0;
   const cardMap = getCardMap(data);
   const stats = sessionStats(session);
+  const nextProgress = Object.assign({}, progress || { version: 1 }, {
+    cards: Object.assign({}, (progress && progress.cards) || {})
+  });
   const results = [];
   let updatedCards = 0;
   session.questionIds.forEach((id) => {
@@ -375,9 +386,10 @@ export function finishSession(session, data, progress, extra) {
     if (!card) return;
     const q = session.questions[id] || {};
     const grade = q.grade || '';
+    const spentMs = q === qCur ? qCurSpent : (q.spentMs || 0);
     if (q.submitted && (grade === 'correct' || grade === 'wrong')) {
-      const prev = progress.cards[id] || null;
-      progress.cards[id] = applyGrade(prev, grade, now, q.spentMs || 0);
+      const prev = nextProgress.cards[id] || null;
+      nextProgress.cards[id] = applyGrade(prev, grade, now, spentMs);
       updatedCards++;
     }
     results.push({
@@ -390,12 +402,12 @@ export function finishSession(session, data, progress, extra) {
       grade: q.submitted ? (grade || 'pending') : 'blank',
       revealed: !!q.revealed,
       marked: !!q.marked,
-      spentMs: q.spentMs || 0,
+      spentMs,
       reasons: card.reasons || [],
       point: card.point || ''
     });
   });
-  const durationMs = session.elapsedMs || 0;
+  const durationMs = elapsedMs;
   const total = session.questionIds.length;
   const answered = stats.correct + stats.wrong + stats.pending;
   const accuracy = answered ? Math.round((stats.correct / answered) * 100) : 0;
@@ -419,9 +431,22 @@ export function finishSession(session, data, progress, extra) {
     results
   };
   if (extra && extra.partial) rec.partial = true;
-  saveProgress(progress);
-  addHistory(rec);
-  saveLastResult(rec);
+
+  const touchedKeys = [KEYS.progress, KEYS.history, RESULT_KEY];
+  const snapshot = {};
+  touchedKeys.forEach((k) => { snapshot[k] = readRawStorage(k); });
+  const rollback = () => { touchedKeys.forEach((k) => restoreRawStorage(k, snapshot[k])); };
+  const nextHistory = loadHistory();
+  nextHistory.unshift(rec);
+  if (!saveProgress(nextProgress) || !saveHistory(nextHistory) || !saveLastResult(rec)) {
+    rollback();
+    throw new Error('finish-storage');
+  }
+
+  // 三份都落盘成功后才停表、清断点，和结果页显示的已完成状态保持一致。
+  session.elapsedMs = elapsedMs;
+  session.runningSince = 0;
+  if (qCur) { qCur.spentMs = qCurSpent; qCur.activeSince = 0; }
   clearActiveSession();
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent('cuoti:studio:data', { detail: { type: 'finish', session: rec } }));

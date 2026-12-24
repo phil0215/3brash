@@ -303,7 +303,7 @@ function syncSessionSettings(sess, settings) {
 
 ctx.applySettings = function (patch) {
   ctx.settings = sanitizeSettings(Object.assign({}, ctx.settings, patch || {}));
-  saveSettings(ctx.settings);
+  if (!saveSettings(ctx.settings)) toast('设置已生效，但本机存储空间不足，刷新后可能无法保留');
   // 进行中的练习、以及尚未载入内存的本机断点，都同步一份最新设置，避免恢复时读到过期开关
   if (ctx.session && syncSessionSettings(ctx.session, ctx.settings)) {
     saveActiveSession(ctx.session);
@@ -453,7 +453,9 @@ ctx.finishSession = function () {
     res = finishSession(ctx.session, ctx.data, ctx.progress);
   } catch (e) {
     console.error('[studio] finish error', e);
-    toast('交卷失败，请重试');
+    toast(e && e.message === 'finish-storage'
+      ? '交卷失败：本机存储空间不足，本次作答和断点已保留，清理空间后再交卷'
+      : '交卷失败，请重试');
     return;
   }
   ctx.progress = loadProgress();
@@ -561,28 +563,36 @@ ctx.reloadAll = function () {
 
 ctx.importStudio = function (obj) {
   studioImport(obj);
-  // 导入面板明确提示会清除断点；即使备份只含设置/历史，也不能留下旧断点继续弹出
+  // 导入成功后再清一次内存断点：即使备份只含设置/历史，也不能留下旧断点继续弹出
   clearActiveSession();
   ctx.session = null;
   ctx.reloadAll();
 };
 
 ctx.clearHistory = function () {
-  saveHistory([]);
+  if (!saveHistory([])) {
+    toast('清空练习记录失败：本机存储空间不足');
+    return false;
+  }
   try { localStorage.removeItem('cuoti:studio:result:v1'); } catch (e) { /* ignore */ }
   ctx.history = [];
   ctx.lastResult = null;
   rebuild();
+  return true;
 };
 
 ctx.resetProgress = function () {
-  resetStudioProgress();
+  if (!resetStudioProgress()) {
+    toast('重置复习进度失败：本机存储空间不足');
+    return false;
+  }
   ctx.progress = loadProgress();
   ctx.history = [];
   ctx.session = null;
   ctx.lastResult = null;
   state.resultFilter = 'all';
   rebuild();
+  return true;
 };
 
 // ---------- global listeners ----------

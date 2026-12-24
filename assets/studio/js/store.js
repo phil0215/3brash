@@ -7,7 +7,8 @@ export const KEYS = {
   progress: 'cuoti:studio:progress:v1',
   history: 'cuoti:studio:history:v1',
   session: 'cuoti:studio:session:v1',
-  settings: 'cuoti:studio:settings:v1'
+  settings: 'cuoti:studio:settings:v1',
+  result: 'cuoti:studio:result:v1'
 };
 
 export const INTERVALS = [1, 3, 7, 14, 30, 60, 120];
@@ -56,6 +57,19 @@ export function saveJSON(key, value) {
 
 export function lastSaveFailed() {
   return !lastSaveOk;
+}
+
+// 原始键快照 / 回滚：多键写入（交卷、导入备份、重置进度）失败时恢复到操作前的精确内容，
+// 避免只写成功一半却告诉用户「已完成」。只在本模块内部使用，不新增对外导出。
+function readRawStorage(key) {
+  try { return localStorage.getItem(key); } catch (e) { return undefined; }
+}
+function restoreRawStorage(key, raw) {
+  if (raw === undefined) return;
+  try {
+    if (raw === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, raw);
+  } catch (e) { /* 回滚尽力而为，原值通常不比新值更长 */ }
 }
 
 export function clone(v) {
@@ -261,7 +275,8 @@ export function cardDetailFields(card, opts) {
 
 function cardHasContent(c) {
   const t = c.text || {};
-  const keys = ['point', 'solution', 'solution2', 'improve', 'answer', 'wrong', 'cod', 'trans', 'plain', 'right', 'wrongopt', 'vocab', 'reasonOther'];
+  // 「人话」已从阅读卡与 Studio 中隐藏：只在 old plain 字段有字的旧卡会被读成没有内容的幽灵题，不再计入。
+  const keys = ['point', 'solution', 'solution2', 'improve', 'answer', 'wrong', 'cod', 'trans', 'right', 'wrongopt', 'vocab', 'reasonOther'];
   if (keys.some((k) => cleanText(t[k]))) return true;
   if (cleanText(c.draft)) return true;
   if (Array.isArray(c.reasons) && c.reasons.length) return true;
@@ -277,9 +292,11 @@ export function normalizeCard(raw, doc, item, folders) {
   const docMeta = Object.assign({}, doc || {}, raw.doc || {});
   const images = normalizeImages(raw.images);
   const isRead = mode === 'read';
-  // 原题 / 训练题目图只取「空题」格里的图片：数学的 draft 是草稿、阅读的 board 是原题照片，
-  // 都不再拼进题目图，避免一道题在训练界面出现两张图。
-  const questionImages = images.blank.slice();
+  // 训练题图优先「空题」（干净可重做）；旧卡缺少空题图时回退到原题图（阅读 board / 数学 draft），
+  // 否则整道题会被误报成「没有上传题目图片」。只取一份，避免训练界面重复出现两张图。
+  const questionImages = images.blank.length
+    ? images.blank.slice()
+    : (isRead ? images.board.slice() : images.draft.slice());
   const solutionImages = isRead ? images.solution.slice() : images.solution.concat(images.solution2);
   const point = cleanText(txt.point);
   const wrong = cleanText(txt.wrong);
@@ -296,10 +313,8 @@ export function normalizeCard(raw, doc, item, folders) {
   const paper = cleanText(docMeta.paper);
   const topic = cleanText(docMeta.topic);
   const srcType = cleanText(docMeta.srcType) || cleanText(doc.srcType) || 'real';
-  const promptBits = [];
-  if (point) promptBits.push(point);
-  else if (docTitle && docTitle !== '未命名错题本') promptBits.push(docTitle);
-  const title = point || wrong || cod || docTitle || '错题卡';
+  // 阅读卡的 title 优先代号/考点翻译，避免同一篇阅读里多道没有 cod 的题都变成同一个文档名。
+  const title = point || (isRead ? '' : wrong) || cod || (isRead ? cleanText(txt.trans) : '') || docTitle || '错题卡';
   return {
     id: String(raw.id || uid('c')),
     docId: String(item.id || ''),
@@ -327,7 +342,6 @@ export function normalizeCard(raw, doc, item, folders) {
     solution,
     solution2,
     trans: cleanText(txt.trans),
-    plain: cleanText(txt.plain),
     right,
     wrongopt: cleanText(txt.wrongopt),
     vocab: cleanText(txt.vocab),
@@ -352,14 +366,21 @@ async function loadItemsFromDB(db) {
     try {
       const v = await readKV(db, key);
       if (v && Array.isArray(v.items)) {
-        if (!meta) meta = v;
-        // 索引为空数组时继续看下一个键，避免空壳索引挡住真正的错题清单
-        if (v.items.length) { index = v; break; }
+        // 两个键都读：idx 提供轻量清单，lib 还带着旧版的错因库/模板元数据；
+        // 空壳索引（items 为空）不能挡住后面的 lib。
+        if (key === 'lib:本机' || !meta) meta = v;
+        if (!index && v.items.length) index = v;
       }
     } catch (e) { /* continue */ }
   }
   let items = index ? index.items.slice() : [];
-  const causes = (index && index.causes) || (meta && meta.causes) || null;
+  const causesOf = (v) => {
+    if (Array.isArray(v)) return v.filter((x) => typeof x === 'string' && x.trim()).map((x) => x.trim());
+    if (v && typeof v === 'object') return Object.keys(v).filter(Boolean);
+    return [];
+  };
+  const causesRaw = causesOf(index && index.causes).length ? (index && index.causes) : (meta && meta.causes);
+  const causes = causesOf(causesRaw).length ? causesRaw : null;
   if (!items.length) {
     try {
       const keys = await idbKeys(db);
@@ -436,7 +457,10 @@ export async function loadCuotiData() {
   });
   // causes from saved library or derived from cards
   let causeDefs = null;
-  if (causes && typeof causes === 'object' && !Array.isArray(causes)) {
+  if (Array.isArray(causes)) {
+    const list = causes.filter((x) => typeof x === 'string' && x.trim()).map((x) => x.trim());
+    if (list.length) causeDefs = list;
+  } else if (causes && typeof causes === 'object') {
     // old format may be object keyed by cause name; keep only keys
     const list = Object.keys(causes).filter(Boolean);
     if (list.length) causeDefs = list;
@@ -682,6 +706,7 @@ export function loadHistory() {
 export function saveHistory(h) {
   return saveJSON(KEYS.history, sanitizeHistory(h).slice(0, 200));
 }
+// 兼容旧版缓存模块的导出（上一版 session.js 仍会 import 它）；新版交卷走 saveHistory 原子事务。
 export function addHistory(rec) {
   const h = loadHistory();
   h.unshift(rec);
@@ -783,23 +808,34 @@ export function isStudioBackup(obj) {
 export function studioImport(obj) {
   const parts = backupParts(obj);
   if (!parts) throw new Error('bad-backup');
-  if (parts.progress) {
-    saveProgress(obj.progress);
-    clearActiveSession();
-  }
+  const keys = [KEYS.progress, KEYS.history, KEYS.settings, KEYS.result, KEYS.session];
+  const snapshot = {};
+  keys.forEach((k) => { snapshot[k] = readRawStorage(k); });
+  const fail = () => {
+    keys.forEach((k) => restoreRawStorage(k, snapshot[k]));
+    throw new Error('storage-full');
+  };
+  if (parts.progress && !saveProgress(obj.progress)) fail();
   if (parts.history) {
-    saveHistory(obj.history);
-    try { localStorage.removeItem('cuoti:studio:result:v1'); } catch (e) { /* ignore */ }
+    if (!saveHistory(obj.history)) fail();
+    try { localStorage.removeItem(KEYS.result); } catch (e) { /* ignore */ }
   }
-  if (parts.settings) saveSettings(obj.settings);
+  if (parts.settings && !saveSettings(obj.settings)) fail();
+  clearActiveSession();
   return true;
 }
 
 export function resetStudioProgress() {
-  saveProgress({ version: 1, cards: {} });
-  saveHistory([]);
+  const keys = [KEYS.progress, KEYS.history, KEYS.result, KEYS.session];
+  const snapshot = {};
+  keys.forEach((k) => { snapshot[k] = readRawStorage(k); });
+  if (!saveProgress({ version: 1, cards: {} }) || !saveHistory([])) {
+    keys.forEach((k) => restoreRawStorage(k, snapshot[k]));
+    return false;
+  }
+  try { localStorage.removeItem(KEYS.result); } catch (e) { /* ignore */ }
   clearActiveSession();
-  try { localStorage.removeItem('cuoti:studio:result:v1'); } catch (e) { /* ignore */ }
+  return true;
 }
 
 export function parseAnswerLetters(answer) {

@@ -4,7 +4,7 @@
    每次发布改 BUILD；activate 时清掉旧缓存。 */
 'use strict';
 
-var BUILD = '2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.4';
+var BUILD = '2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.5';
 var CACHE = 'cuoti-' + BUILD;
 var SHELL = [
   './',
@@ -35,6 +35,7 @@ var SHELL = [
   './assets/studio/css/session.css?v=' + BUILD,
   './assets/studio/js/app.js?v=' + BUILD,
   './assets/studio/js/store.js',
+  './assets/studio/js/points.js',
   './assets/studio/js/boards.js',
   './assets/studio/js/session.js',
   './assets/studio/js/icons.js',
@@ -131,7 +132,7 @@ self.addEventListener('fetch', function (e) {
   if (url.pathname.indexOf(scopePath) !== 0) return;
 
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(function (res) {
+    e.respondWith(fetch(req, { cache: 'no-cache' }).then(function (res) {
       if (!transient(res)) { put(req, res); return res; }
       return navFallback(req).then(function (hit) {
         return hit || res || offlineText();
@@ -142,7 +143,9 @@ self.addEventListener('fetch', function (e) {
     return;
   }
 
-  e.respondWith(fetch(req).then(function (res) {
+  // 脚本/CSS 也带 no-cache 再验证：GitHub Pages 默认 max-age=600，只写 network-first 仍可能拿到 10 分钟前的旧模块，
+// 新旧模块混用时 ES Module 会因导出对不上整页白屏；条件请求命中 304 时仍走 HTTP 缓存，不增加流量。
+  e.respondWith(fetch(req, { cache: 'no-cache' }).then(function (res) {
     if (!transient(res)) { put(req, res); return res; }
     return caches.match(req, { ignoreSearch: true }).then(function (hit) {
       return hit || res || new Response('', { status: 504 });

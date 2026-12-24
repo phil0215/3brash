@@ -605,9 +605,10 @@ kbd { display: inline-grid; place-items: center; min-width: 24px; height: 23px; 
   .kpi-val { font-size: 19px; }
   .quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .special-layout { grid-template-columns: minmax(0, 1fr); }
-  .special-side { position: static; flex-direction: row; overflow-x: auto; padding: 8px; }
+  /* 手机兜底：专项分类换行全部露出，不靠贴边裁切暗示横向滚动 */
+  .special-side { position: static; flex-direction: row; flex-wrap: wrap; overflow-x: visible; padding: 8px; }
   .ss-title, .ss-foot { display: none; }
-  .ss-item { flex: none; padding: 7px 10px; }
+  .ss-item { flex: 1 1 auto; justify-content: center; padding: 7px 10px; }
   .ssi-n { display: none; }
   .subject-grid { grid-template-columns: minmax(0, 1fr); }
   .rules-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -617,6 +618,10 @@ kbd { display: inline-grid; place-items: center; min-width: 24px; height: 23px; 
   .special-preview-grid { grid-template-columns: minmax(0, 1fr); }
   .board-grid, .unit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .settings-grid { grid-template-columns: minmax(0, 1fr); }
+  /* 错题资料库：文档条改两列栅格，手机不再横向滚动/裁掉后几个文档 */
+  .lib-doc-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; overflow: visible; padding-bottom: 0; }
+  .lib-doc-wrap { flex: 1 1 auto; min-width: 0; }
+  .lib-doc { flex: 1 1 auto; max-width: none; min-width: 0; }
   .lib-card { flex-wrap: wrap; }
   .lc-main { flex-basis: calc(100% - 90px); }
   .lc-actions { width: 100%; justify-content: flex-end; }
@@ -633,7 +638,8 @@ kbd { display: inline-grid; place-items: center; min-width: 24px; height: 23px; 
   .sr-main { flex-basis: calc(100% - 60px); }
   .sr-main + .btn { margin-left: 52px; }
   .cm-img-grid, .cm-fields { grid-template-columns: minmax(0, 1fr); }
-  .lib-doc-row { margin: 0 -2px; }
+  .lib-doc-row { grid-template-columns: minmax(0, 1fr); margin: 0; }
+  .lib-doc-wrap { width: 100%; }
 }
 
 /* ============ Layout refinements ============ */

@@ -154,7 +154,9 @@ export function renderSettings(root, ctx) {
         ctx.importStudio(obj);
         toast('备份已导入');
       } catch (e) {
-        toast('导入失败：这不是有效的 Studio 备份文件');
+        toast(e && e.message === 'storage-full'
+          ? '导入失败：本机存储空间不足，原有数据未改动'
+          : '导入失败：这不是有效的 Studio 备份文件');
       }
       imp.value = '';
     };
@@ -172,11 +174,11 @@ export function renderSettings(root, ctx) {
   const clearHist = root.querySelector('[data-clear-history]');
   if (clearHist) clearHist.addEventListener('click', async () => {
     const ok = await confirmDialog({ title: '清空练习记录？', message: '会删除全部历史练习记录与上一场结果，但保留每道题的掌握进度。', confirmText: '清空记录', danger: true });
-    if (ok) { ctx.clearHistory(); rerender(); toast('练习记录已清空'); }
+    if (ok && ctx.clearHistory()) { rerender(); toast('练习记录已清空'); }
   });
   const reset = root.querySelector('[data-reset-progress]');
   if (reset) reset.addEventListener('click', async () => {
     const ok = await confirmDialog({ title: '重置全部复习进度？', message: '会清空所有题目的掌握状态、复习间隔、历史记录和断点练习，错题本里的题目本身不受影响。此操作不可恢复。', confirmText: '确认重置', danger: true });
-    if (ok) { ctx.resetProgress(); rerender(); toast('复习进度已全部重置'); }
+    if (ok && ctx.resetProgress()) { rerender(); toast('复习进度已全部重置'); }
   });
 }
