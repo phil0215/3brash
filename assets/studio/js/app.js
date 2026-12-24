@@ -147,6 +147,26 @@ function parseHash() {
   return { route: path, params };
 }
 
+const TAB_SESSION_KEY = 'cuoti:studio:tab-session:v1';
+function ensureLaunchHome() {
+  let fresh = false;
+  try {
+    fresh = !sessionStorage.getItem(TAB_SESSION_KEY);
+    sessionStorage.setItem(TAB_SESSION_KEY, '1');
+  } catch (e) { /* 隐私模式下忽略 */ }
+  const keep = window.location.pathname + window.location.search;
+  if (!fresh) {
+    if (!window.location.hash) { try { history.replaceState(null, '', keep + '#/home'); } catch (e) {} }
+    return;
+  }
+  const h = window.location.hash || '';
+  if (h && h !== '#/home' && h !== '#/') {
+    try { history.replaceState(null, '', keep + '#/home'); } catch (e) { window.location.hash = '#/home'; }
+  } else if (!h) {
+    try { history.replaceState(null, '', keep + '#/home'); } catch (e) {}
+  }
+}
+
 const SIDE_PREF_KEY = 'cuoti:studio:side-hidden:v1';
 function sideHiddenPref() {
   try { return localStorage.getItem(SIDE_PREF_KEY) === '1'; } catch (e) { return false; }
@@ -952,6 +972,8 @@ async function init() {
   try {
     // 旧版遗留的 cuoti:studio:ui:v1（侧栏折叠/旧主题镜像）已无任何读取方，启动时顺手清掉，别占本机存储
     try { localStorage.removeItem('cuoti:studio:ui:v1'); } catch (e) { /* 隐私模式下忽略 */ }
+    // 刚打开页面（新标签页 / 新会话）一律落到首页；仅刷新或站内返回时保留当前路由
+    ensureLaunchHome();
     // 先应用上次保存的「整体界面」设置，再读取设置与启动语言，保证重开网页后一次到位
     applyPendingUIBeforeBoot();
     ctx.data = await loadCuotiData();

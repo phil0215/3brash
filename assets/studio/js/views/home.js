@@ -22,6 +22,12 @@ function greeting() {
   return '晚上好';
 }
 
+function pad2(n) { return String(n).padStart(2, '0'); }
+function heroDateLabel(d) {
+  const weekNames = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+  return pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ' · ' + (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 · ' + weekNames[d.getDay()];
+}
+
 function statusChip(st) {
   const tone = st === 'mastered' ? 'green' : st === 'wrong' ? 'red' : st === 'new' ? 'gray' : 'amber';
   return '<span class="chip ' + tone + '">' + statusLabel(st) + '</span>';
@@ -141,8 +147,7 @@ export function renderHome(root, ctx) {
   const hasAnyCards = !!(allBoard && allBoard.count);
   const heroStart = dueIds.length ? 'due' : (hasAnyCards ? 'all' : '');
   const d = new Date(now);
-  const weekNames = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
-  const dateLabel = (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 · ' + weekNames[d.getDay()];
+  const dateLabel = heroDateLabel(d);
 
   const readDue = boardDefs.byId.get('read:due') || { count: 0 };
   const readMastered = boardDefs.byId.get('read:mastered') || { count: 0 };
@@ -239,7 +244,7 @@ export function renderHome(root, ctx) {
 
       '<header class="hub-hero panel">' +
         '<div class="hub-hero-main">' +
-          '<div class="hero-date">' + dateLabel + '</div>' +
+          '<div class="hero-date" data-hero-date>' + dateLabel + '</div>' +
           '<h1 data-en-html="' + ({ '夜深了': 'Still up? Let’s', '早上好': 'Good morning — let’s', '中午好': 'Good afternoon — let’s', '下午好': 'Good afternoon — let’s', '晚上好': 'Good evening — let’s' }[greeting()] || 'Hello — let’s') + ' <em>nail today’s questions</em>.">' + greeting() + '，把今天的题<em>刷透</em>。</h1>' +
           '<div class="hero-actions">' +
             (heroStart
@@ -458,6 +463,13 @@ export function renderHome(root, ctx) {
 
   const resumeGo = root.querySelector('[data-home-resume-go]');
   if (resumeGo) resumeGo.addEventListener('click', () => ctx.resumeActiveSession());
+  if (root._homeClock) { clearInterval(root._homeClock); root._homeClock = null; }
+  root._homeClock = setInterval(() => {
+    const dateEl = root.querySelector('.hub-view [data-hero-date]');
+    if (!dateEl) { clearInterval(root._homeClock); root._homeClock = null; return; }
+    dateEl.textContent = heroDateLabel(new Date());
+  }, 30000);
+
   const resumeDrop = root.querySelector('[data-home-resume-drop]');
   if (resumeDrop) resumeDrop.addEventListener('click', async () => {
     const ok = await confirmDialog({

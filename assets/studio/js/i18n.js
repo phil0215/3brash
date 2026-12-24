@@ -125,6 +125,7 @@ const PATTERNS = [
   [/^已连续 (\d+) 天保持练习，今天目标 (\d+) 题。$/, (m) => 'Practiced ' + m[1] + ' days in a row; today\'s goal is ' + plural(m[2], 'question') + '.'],
   [/^当前已标注考点都已掌握，隔几天抽查一次保持手感即可。$/, () => 'All labeled topics are mastered — do a quick spot check every few days to keep them fresh.'],
   [/^完成第一场练习后，这里会根据正确率、错因和掌握度生成针对性的学习建议。$/, () => 'Finish your first practice and tailored study suggestions will appear here based on accuracy, causes and mastery.'],
+  [/^(\d{2}:\d{2}) · (\d{1,2}) 月 (\d{1,2}) 日 · (周[一二三四五六日])$/, (m) => m[1] + ' · ' + MONTHS[+m[2] - 1] + ' ' + (+m[3]) + ' · ' + (WEEKDAYS[m[4]] || m[4])],
   [/^(\d{1,2}) 月 (\d{1,2}) 日 · (周[一二三四五六日])$/, (m) => MONTHS[+m[1] - 1] + ' ' + (+m[2]) + ' · ' + (WEEKDAYS[m[3]] || m[3])],
   [/^(\d+) 月 (\d+) 日(.*)$/, (m) => MONTHS[+m[1] - 1] + ' ' + (+m[2]) + (m[3] || '')],
   [/^(\d{4})年(\d{1,2})月\s*(北美|亚洲)([A-D])卷$/, (m) => MONTHS[+m[2] - 1] + ' ' + m[1] + ' · ' + (m[3] === '北美' ? 'North America' : 'Asia') + ' Form ' + m[4]],
