@@ -79,6 +79,17 @@ function parseHash() {
   return { route: path, params };
 }
 
+const SIDE_PREF_KEY = 'cuoti:studio:side-hidden:v1';
+function sideHiddenPref() {
+  try { return localStorage.getItem(SIDE_PREF_KEY) === '1'; } catch (e) { return false; }
+}
+function saveSideHidden(hidden) {
+  try {
+    if (hidden) localStorage.setItem(SIDE_PREF_KEY, '1');
+    else localStorage.removeItem(SIDE_PREF_KEY);
+  } catch (e) { /* 隐私模式下仅本次生效 */ }
+}
+
 function closeMobileMore() {
   const sheet = document.getElementById('mobileMoreSheet');
   if (!sheet || sheet.hidden) return;
@@ -116,12 +127,17 @@ function shellHtml() {
     ['library', '错题资料库', 'library', '搜索、筛选与查看全部错题', 'library', ''],
     ['settings', '学习设置', 'settings', '外观、题量、计时与数据备份', 'settings', '']
   ];
-  return '<div class="st-app">' +
-    '<aside class="st-side">' +
-      '<a class="st-brand" href="#/home" aria-label="三把刷 · 回到工作台">' +
-        '<span class="st-brand-mark">刷</span>' +
-        '<span class="st-brand-text"><b>三把刷</b><span>错题 · 刷题 · 测试</span></span>' +
-      '</a>' +
+  const sideHidden = sideHiddenPref();
+  return '<div class="st-app' + (sideHidden ? ' side-hidden' : '') + '">' +
+    '<button class="st-side-open" type="button" data-side-open aria-controls="stSide" aria-expanded="' + (sideHidden ? 'false' : 'true') + '" aria-label="显示侧栏" title="显示侧栏">' + icon('panel') + '</button>' +
+    '<aside class="st-side" id="stSide">' +
+      '<div class="st-side-head">' +
+        '<a class="st-brand" href="#/home" aria-label="三把刷 · 回到工作台">' +
+          '<span class="st-brand-mark">刷</span>' +
+          '<span class="st-brand-text"><b>三把刷</b><span>错题 · 刷题 · 测试</span></span>' +
+        '</a>' +
+        '<button class="st-side-toggle" type="button" data-side-toggle aria-controls="stSide" aria-expanded="' + (sideHidden ? 'false' : 'true') + '" aria-label="隐藏侧栏" title="隐藏侧栏">' + icon('chevronLeft') + '</button>' +
+      '</div>' +
       '<nav class="st-nav" aria-label="主导航">' +
         '<div class="st-nav-label">学习</div>' +
         navDeskLearn.map(([r, label, ic, route, mode]) => '<a class="st-nav-item is-desktop-nav" href="#/' + r + '" data-route="' + route + '"' + (mode ? ' data-nav-mode="' + mode + '"' : '') + ' title="' + label + '" aria-label="' + label + '">' + icon(ic) + '<span>' + label + '</span>' +
@@ -155,6 +171,23 @@ function mountShell() {
   const app = document.getElementById('app');
   app.innerHTML = shellHtml();
   rootEl = document.getElementById('view');
+  const shellEl = app.querySelector('.st-app') || app;
+  const sideToggle = app.querySelector('[data-side-toggle]');
+  const sideOpen = app.querySelector('[data-side-open]');
+  const setSideHidden = (hidden, opts) => {
+    shellEl.classList.toggle('side-hidden', hidden);
+    saveSideHidden(hidden);
+    const expanded = String(!hidden);
+    if (sideToggle) sideToggle.setAttribute('aria-expanded', expanded);
+    if (sideOpen) sideOpen.setAttribute('aria-expanded', expanded);
+    if (opts && opts.focus) {
+      const target = hidden ? sideOpen : sideToggle;
+      if (target) { try { target.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+    }
+    if (hidden && opts && opts.notice) toast('侧栏已隐藏，点左上角按钮可随时展开');
+  };
+  if (sideToggle) sideToggle.addEventListener('click', () => setSideHidden(true, { focus: true, notice: true }));
+  if (sideOpen) sideOpen.addEventListener('click', () => setSideHidden(false, { focus: true }));
   app.querySelector('[data-theme-toggle]').addEventListener('click', () => {
     const cur = ctx.settings.theme === 'system' ? (document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light') : ctx.settings.theme;
     const next = cur === 'dark' ? 'light' : 'dark';
