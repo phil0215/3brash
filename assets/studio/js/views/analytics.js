@@ -162,7 +162,7 @@ export function renderAnalytics(root, ctx) {
     '<section class="page analytics-view">' +
       '<div class="page-head">' +
         '<div><div class="eyebrow">INSIGHTS · 错题分析</div><h1>错题分析</h1>' +
-          '<p class="lede">从错题比例、阅读每天平均错题曲线、题型与错因分布，到正确率、考点掌握度，看清每一道错题背后的丢分原因。</p></div>' +
+          '<p class="lede">正确率、掌握度、每日错题曲线和错因分布，一眼看清最近的学习状态。</p></div>' +
         '<div class="page-actions">' +
           '<div class="seg" role="group" aria-label="统计范围">' +
             [7, 30, 90].map((n) => '<button type="button" class="' + (range === n ? 'on' : '') + '" aria-pressed="' + (range === n ? 'true' : 'false') + '" data-analytics-range="' + n + '">近 ' + n + ' 天</button>').join('') +

@@ -79,34 +79,62 @@ function parseHash() {
   return { route: path, params };
 }
 
+function closeMobileMore() {
+  const sheet = document.getElementById('mobileMoreSheet');
+  if (!sheet || sheet.hidden) return;
+  sheet.hidden = true;
+  document.body.classList.remove('st-sheet-open');
+  const btn = document.querySelector('[data-mobile-more]');
+  if (btn) btn.setAttribute('aria-expanded', 'false');
+}
+
 function shellHtml() {
   const navLearn = [
-    ['home', '工作台', 'home'],
-    ['sat', 'SAT 数学', 'target'],
-    ['notebook', '错题本', 'note'],
-    ['drill', '错题训练', 'drill'],
-    ['special', '专项训练', 'special'],
-    ['analytics', '错题分析', 'chart'],
-    ['plan', '复习计划', 'calendar'],
-    ['library', '错题资料库', 'library']
+    ['home', '工作台', 'home', '1'],
+    ['sat', 'SAT 数学', 'target', '4'],
+    ['notebook', '错题本', 'note', '3'],
+    ['drill', '错题训练', 'drill', '2'],
+    ['special', '专项训练', 'special', ''],
+    ['analytics', '错题分析', 'chart', ''],
+    ['plan', '复习计划', 'calendar', ''],
+    ['library', '错题资料库', 'library', '']
   ];
-  const navSys = [['settings', '学习设置', 'settings']];
+  const navSys = [['settings', '学习设置', 'settings', '']];
+  const moreLinks = [
+    ['special', '专项训练', 'special', '按错因、考点集中练一类题'],
+    ['analytics', '错题分析', 'chart', '掌握度、正确率与错题分布'],
+    ['plan', '复习计划', 'calendar', '按间隔复习安排今天该做的题'],
+    ['library', '错题资料库', 'library', '搜索、筛选与查看全部错题'],
+    ['settings', '学习设置', 'settings', '外观、题量、计时与数据备份']
+  ];
   return '<div class="st-app">' +
     '<aside class="st-side">' +
-      '<a class="st-brand" href="#/home">' +
+      '<a class="st-brand" href="#/home" aria-label="三把刷 · 回到工作台">' +
         '<span class="st-brand-mark">刷</span>' +
         '<span class="st-brand-text"><b>三把刷</b><span>错题 · 刷题 · 测试</span></span>' +
       '</a>' +
       '<nav class="st-nav" aria-label="主导航">' +
         '<div class="st-nav-label">学习</div>' +
-        navLearn.map(([r, label, ic]) => '<a class="st-nav-item" href="#/' + r + '" data-route="' + r + '" title="' + label + '" aria-label="' + label + '">' + icon(ic) + '<span>' + label + '</span>' +
+        navLearn.map(([r, label, ic, order]) => '<a class="st-nav-item' + (order ? ' is-mobile-main' : ' is-mobile-more') + '" href="#/' + r + '" data-route="' + r + '"' + (order ? ' data-mobile-order="' + order + '"' : '') + ' title="' + label + '" aria-label="' + label + '">' + icon(ic) + '<span>' + label + '</span>' +
           (r === 'drill' ? '<span class="st-nav-badge" data-nav-count="due" hidden>0</span>' : '') + '</a>').join('') +
         '<div class="st-nav-label">系统</div>' +
-        navSys.map(([r, label, ic]) => '<a class="st-nav-item" href="#/' + r + '" data-route="' + r + '" title="' + label + '" aria-label="' + label + '">' + icon(ic) + '<span>' + label + '</span></a>').join('') +
+        navSys.map(([r, label, ic]) => '<a class="st-nav-item is-mobile-more" href="#/' + r + '" data-route="' + r + '" title="' + label + '" aria-label="' + label + '">' + icon(ic) + '<span>' + label + '</span></a>').join('') +
+        '<button class="st-nav-item st-more-btn" type="button" data-mobile-more aria-expanded="false" aria-controls="mobileMoreSheet" aria-label="更多功能">' + icon('menu') + '<span>更多</span></button>' +
       '</nav>' +
       '<div class="st-side-foot">' +
         '<button class="st-side-link" type="button" data-theme-toggle title="切换深浅色" aria-label="切换深浅色">' + icon('moon') + '<span data-theme-label>深色模式</span></button>' +
-        '<div class="st-side-meta"><span>三把刷 · SAT 数学 / 错题本</span><span>本机存储</span></div>' +
+        '<div class="st-side-meta"><span>数据仅保存在本机</span></div>' +
+      '</div>' +
+      '<div class="st-sheet" id="mobileMoreSheet" hidden>' +
+        '<div class="st-sheet-backdrop" data-mobile-more-close></div>' +
+        '<div class="st-sheet-panel" role="dialog" aria-modal="true" aria-label="更多功能">' +
+          '<div class="st-sheet-head"><div><b>更多功能</b><span>学习工具都在这里</span></div>' +
+            '<button class="icon-btn" type="button" data-mobile-more-close aria-label="关闭">' + icon('close') + '</button></div>' +
+          '<div class="st-sheet-links">' + moreLinks.map(([r, label, ic, desc]) =>
+            '<a class="st-sheet-link" href="#/' + r + '" data-sheet-route="' + r + '"><span class="sl-ic">' + icon(ic) + '</span>' +
+              '<span class="sl-main"><b>' + label + '</b><small>' + desc + '</small></span>' + icon('chevronRight', 'sm') + '</a>').join('') +
+          '</div>' +
+        '</div>' +
       '</div>' +
     '</aside>' +
     '<main class="st-main"><div class="st-view" id="view"></div></main>' +
@@ -123,6 +151,22 @@ function mountShell() {
     ctx.applySettings({ theme: next });
     if (state.route === 'settings') renderRoute();
   });
+  const sheet = app.querySelector('#mobileMoreSheet');
+  if (sheet) {
+    app.querySelector('[data-mobile-more]').addEventListener('click', () => {
+      sheet.hidden = false;
+      document.body.classList.add('st-sheet-open');
+      app.querySelector('[data-mobile-more]').setAttribute('aria-expanded', 'true');
+      const first = sheet.querySelector('.st-sheet-link');
+      if (first) { try { first.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+    });
+    sheet.addEventListener('click', (e) => {
+      if (e.target.closest('[data-mobile-more-close]') || e.target.closest('.st-sheet-link')) closeMobileMore();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !sheet.hidden) closeMobileMore();
+    });
+  }
   updateThemeButton();
 }
 
@@ -262,9 +306,13 @@ function renderRoute(opts) {
     if (safeRoute === 'drill/session' && !ctx.session.runningSince) resumeSession(ctx.session);
   }
 
+  closeMobileMore();
   const navKey = activeNavFor(safeRoute);
   document.querySelectorAll('.st-nav-item').forEach((a) => {
     a.classList.toggle('active', a.getAttribute('data-route') === navKey);
+  });
+  document.querySelectorAll('.st-sheet-link').forEach((a) => {
+    a.classList.toggle('active', a.getAttribute('data-sheet-route') === navKey);
   });
   const appShell = document.querySelector('.st-app');
   if (appShell) appShell.classList.toggle('notebook-mode', safeRoute === 'notebook');

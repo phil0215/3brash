@@ -102,7 +102,7 @@ export function renderPlan(root, ctx) {
     '<section class="page plan-view">' +
       '<div class="page-head">' +
         '<div><div class="eyebrow">STUDY PLAN</div><h1>复习计划</h1>' +
-          '<p class="lede">按间隔复习安排今天的重做队列：做对拉长间隔，做错或不会自动回到明日队列，没练过的题优先排进今天。</p></div>' +
+          '<p class="lede">今天该重做哪些题、哪些还没练，都排在这里；答对后复习间隔自动拉长。</p></div>' +
         '<div class="page-actions">' +
           '<button class="btn" type="button" data-rebuild-plan>' + icon('refresh', 'sm') + '<span>重建计划</span></button>' +
           '<button class="btn primary" type="button" data-start-board="due"' + (queue.length ? '' : ' disabled') + '>' + icon('play', 'sm') + '<span>开始今日复习</span></button>' +

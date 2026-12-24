@@ -338,7 +338,7 @@ function drawHub(root, ctx, bank, token) {
     '<section class="page sat-page">' +
       '<div class="page-head">' +
         '<div><div class="eyebrow">SAT MATH · 三把刷专项题库</div><h1>SAT 数学</h1>' +
-        '<p class="lede">从 1,245 道 SAT 数学题里按 27 个专项刷题，或直接开一套单元卷、44 题全真模考。答完立即判分，错题和记录保存在本机。</p></div>' +
+        '<p class="lede">1,245 道题按 27 个专项练，也可以直接开一套单元卷或 44 题全真模考，答完立即判分。</p></div>' +
         '<div class="row"><button class="btn primary" type="button" data-sat-paper="mock">' + icon('play') + '开始全真模考</button></div>' +
       '</div>' +
       '<div class="sat-stats">' +

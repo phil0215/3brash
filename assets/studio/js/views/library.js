@@ -72,7 +72,7 @@ export function renderLibrary(root, ctx) {
     '<section class="page library-view">' +
       '<div class="page-head">' +
         '<div><div class="eyebrow">LIBRARY</div><h1>错题资料库</h1>' +
-          '<p class="lede">所有错题按文档、学科、复习状态和关键词集中检索；点开可以看原题图片与解析，也可以直接单题重练或跳回错题本编辑。</p></div>' +
+          '<p class="lede">搜索、筛选全部错题，点开就能看详情、单题重练或回到错题本编辑。</p></div>' +
         '<div class="page-actions">' +
           '<a class="btn" href="#/notebook">' + icon('edit', 'sm') + '<span>打开错题本</span></a>' +
         '</div>' +

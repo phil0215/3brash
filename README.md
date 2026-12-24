@@ -131,6 +131,7 @@
 - Studio 自己的间隔复习进度、历史、会话、设置存在 `localStorage` 的 `cuoti:studio:*` 命名空间里，不引入账号与云同步。
 - 专项训练按错因、学科模块、考点、题源、掌握度自动拆分板块；间隔复习为做对延长（1/3/7/14/30/60/120 天）、做错或不会回到次日队列。
 - `sw.js` 的 `SHELL` 已包含 Studio 入口、CSS 与全部 JS 模块，断网也可用。
+- 视觉主题集中在最后加载的 `assets/studio/css/theme.css`：清爽冷中性底 + 白卡片 + 靛蓝品牌色（含深色主题）、统一 13–15px 可读字号与 40px 热区；手机端改为顶部品牌栏 + 固定底部 Dock（工作台 / 错题训练 / 错题本 / SAT 数学 / 更多），错题训练、错题分析与资料库等入口收进「更多」底部面板，打开错题本时隐藏 Dock 保留完整编辑区域。工作台首页与错题训练页的统计块已改为可点击入口，不再重复排同名按钮。
 
 ---
 
@@ -138,7 +139,7 @@
 
 **旧构建脚本已冻结**：`src/` 分片和线上 `assets/` 已经分叉，直接跑 `python3 build.py` 会生成缺补丁的 `site/`，不要使用。线上发布直接维护根目录的 `assets/`、四个 `index.html` 和 `version.json`。
 
-改版本号要同步以下位置：`version.json` 的 `v`，`index.html`、`studio/index.html`、`math/index.html`、`reading/index.html` 里的 `?v=`，`sw.js` 的 `BUILD`，`src/html/01-head.html` 的 `var BUILD`，以及 `studio/index.html` 里 import map 各模块映射目标的 `?v=`（避免以后参考时对不上）。
+改版本号要同步以下位置：`version.json` 的 `v`，`index.html`、`studio/index.html`、`math/index.html`、`reading/index.html` 里的 `?v=`，`sw.js` 的 `BUILD` 与 `SHELL`，`src/html/01-head.html` 的 `var BUILD`，以及 `index.html` 和 `studio/index.html` 里 import map 各模块映射目标的 `?v=`（两个入口现在结构一致，均包含 import map、XMind 脚本和 `theme.css`）。
 
 发布顺序：先推 `assets/` 与 `version.json`，再推四个入口页，避免中间几秒页面指向还不存在的资源。线上核验 `version.json`、资源哈希和页面无 JS 报错后再结束。
 

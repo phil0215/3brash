@@ -197,7 +197,7 @@ export function applyTheme(theme, reduceMotion) {
   document.documentElement.classList.remove('boot-reduce');
   document.body.classList.toggle('reduce-motion', !!reduceMotion);
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', resolved === 'dark' ? '#161513' : '#f5f2ec');
+  if (meta) meta.setAttribute('content', resolved === 'dark' ? '#0D0F14' : '#F4F6F9');
 }
 
 export function simpleDonut(segments, opts) {

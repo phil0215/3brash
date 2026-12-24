@@ -24,28 +24,25 @@ function subjectPanel(mode, ctx, now) {
   const pct = boardProgressPct(all, ctx.progress, now);
   const primary = due.count ? due : all;
   const title = isRead ? '阅读错题训练' : '数学错题训练';
-  const desc = isRead
-    ? '阅读错题单独练：今日待重做、又错了、从未练习、全部阅读错题，也可以从专项训练按题型开练。'
-    : '数学错题单独练：按数学错题本的复习状态开局，错因来自数学错题本专属错因库。';
+  const desc = isRead ? '阅读错题按状态直接练，也可以从专项训练按题型开练。' : '数学错题按复习状态开局，错因来自专属错因库。';
   const primaryLabel = !all.count ? '暂无可练题目' : (due.count ? '开始今日' + (isRead ? '阅读' : '数学') + '训练 · ' + due.count + ' 题' : '开始' + (isRead ? '阅读' : '数学') + '训练 · ' + all.count + ' 题');
   return '<section class="panel train-subj ' + (isRead ? 'is-read' : 'is-math') + '" data-train-subject="' + mode + '">' +
     '<div class="ts-head"><span class="ts-ic tone-' + (isRead ? 'blue' : 'ink') + '">' + icon(isRead ? 'read' : 'function') + '</span>' +
       '<div class="ts-title"><h2>' + title + '</h2><p>' + desc + '</p></div>' +
       '<span class="chip ' + (all.count ? 'gray' : 'red') + '">' + all.count + ' 道错题</span></div>' +
     '<div class="ts-stats">' +
-      '<div><span>今日待重做</span><b>' + due.count + '</b></div>' +
-      '<div><span>又错了</span><b>' + wrong.count + '</b></div>' +
-      '<div><span>从未练习</span><b>' + fresh.count + '</b></div>' +
-      '<div><span>已掌握</span><b>' + mastered.count + '</b></div>' +
+      '<button class="ts-stat" type="button" data-start-board="' + escapeHtml(due.id) + '"' + (due.count ? '' : ' disabled') + '><span>今日待重做</span><b>' + due.count + '</b></button>' +
+      '<button class="ts-stat" type="button" data-start-board="' + escapeHtml(wrong.id) + '"' + (wrong.count ? '' : ' disabled') + '><span>又错了</span><b>' + wrong.count + '</b></button>' +
+      '<button class="ts-stat" type="button" data-start-board="' + escapeHtml(fresh.id) + '"' + (fresh.count ? '' : ' disabled') + '><span>从未练习</span><b>' + fresh.count + '</b></button>' +
+      '<button class="ts-stat" type="button" data-start-board="' + escapeHtml(mastered.id) + '"' + (mastered.count ? '' : ' disabled') + '><span>已掌握</span><b>' + mastered.count + '</b></button>' +
     '</div>' +
     '<div class="ts-progress"><div class="bar ' + (isRead ? 'blue' : '') + '"><i style="width:' + pct + '%"></i></div><span>掌握率 ' + pct + '%</span></div>' +
     '<div class="ts-actions">' +
-      '<button class="btn primary" type="button" data-start-board="' + escapeHtml(primary.id) + '"' + (all.count ? '' : ' disabled') + '>' + icon('play', 'sm') + '<span>' + primaryLabel + '</span></button>' +
-      '<button class="btn" type="button" data-start-board="' + escapeHtml(wrong.id) + '"' + (wrong.count ? '' : ' disabled') + '>' + icon('alert', 'sm') + '<span>又错了 ' + wrong.count + '</span></button>' +
-      '<button class="btn" type="button" data-start-board="' + escapeHtml(fresh.id) + '"' + (fresh.count ? '' : ' disabled') + '>' + icon('spark', 'sm') + '<span>从未练习 ' + fresh.count + '</span></button>' +
-      '<button class="btn" type="button" data-start-board="' + escapeHtml(all.id) + '"' + (all.count ? '' : ' disabled') + '>' + icon('layers', 'sm') + '<span>全部 ' + all.count + '</span></button>' +
-      (isRead ? '<button class="btn ghost" type="button" data-open-read-special>' + icon('focus', 'sm') + '<span>阅读专项训练</span></button>' : '') +
-      '<a class="btn ghost" href="#/notebook?mode=' + mode + '">' + icon('edit', 'sm') + '<span>' + (isRead ? '阅读错题本' : '数学错题本') + '</span></a>' +
+      (all.count
+        ? '<button class="btn primary" type="button" data-start-board="' + escapeHtml(primary.id) + '">' + icon('play', 'sm') + '<span>' + primaryLabel + '</span></button>'
+        : '<a class="btn primary" href="#/notebook?mode=' + mode + '&new=1">' + icon('edit', 'sm') + '<span>去新增错题</span></a>') +
+      (isRead ? '<button class="btn" type="button" data-open-read-special>' + icon('focus', 'sm') + '<span>阅读专项训练</span></button>' : '') +
+      '<a class="btn" href="#/notebook?mode=' + mode + '">' + icon('edit', 'sm') + '<span>' + (isRead ? '阅读错题本' : '数学错题本') + '</span></a>' +
     '</div>' +
     (all.count ? '' : '<div class="ts-empty">还没有' + (isRead ? '阅读' : '数学') + '错题，先到' + (isRead ? '阅读' : '数学') + '错题本录入，这一栏就能直接开练。</div>') +
   '</section>';
@@ -85,7 +82,7 @@ export function renderDrill(root, ctx) {
     '<section class="page drill-view">' +
       '<div class="page-head">' +
         '<div><div class="eyebrow">WRONG-QUESTION TRAINING</div><h1>错题训练</h1>' +
-          '<p class="lede">把错题按数学和阅读分成两部分练：先清各科今日待重做，再按又错了、从未练习和整套错题本逐个击破；答题过程与断点自动保存。</p></div>' +
+          '<p class="lede">数学、阅读分开练，优先清掉今天该重做的题；答题过程自动保存。</p></div>' +
         '<div class="page-actions">' +
           '<span class="pill-stat">' + icon('layers', 'sm') + ' 共 ' + totalCards + ' 道错题</span>' +
           '<span class="pill-stat amber">' + icon('clock', 'sm') + ' 待重做 ' + dueCount + '</span>' +
@@ -135,12 +132,12 @@ export function renderDrill(root, ctx) {
             '<button type="button" class="' + (settings.shuffle ? 'on' : '') + '" aria-pressed="' + (settings.shuffle ? 'true' : 'false') + '" data-set-shuffle="1">随机打乱</button>' +
           '</div></div>' +
         '<div class="to-item grow"><span class="to-label">' + icon('info', 'sm') + ' 规则</span>' +
-          '<span class="small muted">答对进入下一轮间隔复习，答错或不会会自动回到明日队列；作答前不会显示答案与解析。</span></div>' +
+          '<span class="small muted">答对拉长复习间隔，答错或不会自动回到明日队列。</span></div>' +
         '<button class="btn sm" type="button" data-go="settings">' + icon('settings', 'sm') + '<span>训练设置</span></button>' +
       '</div>' +
 
       '<section class="section-block">' +
-        '<div class="section-title"><h2>快速开始</h2><span class="hint">按复习状态和收录时间快速进入</span></div>' +
+        '<div class="section-title"><h2>快速开始</h2><span class="hint">按复习状态和收录时间进入</span></div>' +
         '<div class="board-grid featured-grid">' + featured.map((b) => boardCardHtml(b, progress)).join('') + '</div>' +
       '</section>' +
 

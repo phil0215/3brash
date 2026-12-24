@@ -22,7 +22,7 @@ export function renderSettings(root, ctx) {
     '<section class="page settings-view narrow">' +
       '<div class="page-head">' +
         '<div><div class="eyebrow">PREFERENCES</div><h1>学习设置</h1>' +
-          '<p class="lede">训练节奏、答题辅助与外观都在这里调整；所有设置保存在本机浏览器。</p></div>' +
+          '<p class="lede">调整训练节奏和界面外观，所有改动即时生效，数据只保存在本机。</p></div>' +
       '</div>' +
 
       '<div class="settings-grid">' +
@@ -44,7 +44,7 @@ export function renderSettings(root, ctx) {
         '<section class="panel set-section">' +
           '<div class="panel-head"><div><h2>训练与计划</h2><span class="hint">即时生效，进行中的练习也会同步</span></div></div>' +
           '<div class="panel-body">' +
-            '<div class="set-row"><div class="set-main"><b>每日目标题量</b><small>用于工作台环形进度、热力图和复习计划</small></div>' +
+            '<div class="set-row"><div class="set-main"><b>每日目标题量</b><small>用于工作台今日进度、热力图和复习计划</small></div>' +
               '<select class="input set-select" data-setting-select="dailyGoal" aria-label="每日目标题量">' +
                 [5, 10, 15, 20, 30, 40, 60].map((n) => '<option value="' + n + '"' + (Number(settings.dailyGoal) === n ? ' selected' : '') + '>' + n + ' 题 / 天</option>').join('') +
               '</select></div>' +
@@ -78,7 +78,7 @@ export function renderSettings(root, ctx) {
               '<button class="btn danger" type="button" data-reset-progress>' + icon('trash', 'sm') + '<span>重置全部复习进度</span></button>' +
             '</div>' +
             '<div class="banner info" style="margin-top:14px">' + icon('info') +
-              '<div>三把刷的进度和备份只包含练习记录、设置与历史，不会修改或删除错题本里的题目、图片和回收站；SAT 数学练习记录单独保存在 SAT 数学页面。要完整备份错题本体，请在「错题本」里导出旧版完整备份。</div></div>' +
+              '<div>这里的进度和备份只包含练习记录、设置与历史，不会改动错题本里的题目和图片；要备份错题本体，请在「错题本」里导出完整备份。</div></div>' +
           '</div>' +
         '</section>' +
 
@@ -99,7 +99,7 @@ export function renderSettings(root, ctx) {
           '<div class="panel-head"><div><h2>关于三把刷</h2><span class="hint">本机离线可用</span></div></div>' +
           '<div class="panel-body about-box">' +
             '<div class="about-brand"><span class="st-brand-mark">刷</span><div><b>三把刷</b><small>错题 · 刷题 · 测试 · XiaoLi Studio</small></div></div>' +
-            '<p class="small muted">三把刷把错题本、训练中心、专项训练、SAT 数学题库（27 个专项、4 套单元卷、44 题全真模考）、答题检查、草稿板、公式参考、科学计算器、学习报告、复习计划与资料库放在同一套界面里；错题录入与编辑在「错题本」，原有错题、图片、文件夹与回收站都会保留。</p>' +
+            '<p class="small muted">错题本、错题训练、专项训练、SAT 数学题库、错题分析、复习计划与资料库都在同一套界面里。错题录入与编辑在「错题本」，原有题目、图片和回收站都会保留。</p>' +
             '<div class="about-meta"><span>版本 <b class="mono">' + escapeHtml(version) + '</b></span><span>存储 <b>IndexedDB（只读）+ localStorage</b></span></div>' +
             '<div class="row wrap" style="margin-top:12px">' +
               '<a class="btn sm" href="#/notebook">打开错题本 ' + icon('edit', 'sm') + '</a>' +
