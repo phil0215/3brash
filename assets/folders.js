@@ -117,6 +117,21 @@
     while (used[i]) i++;
     return i;
   }
+  function folderNameTaken(name, all) {
+    var v = String(name || '').trim();
+    if (!v) return false;
+    var builtinNames = { math: ['数学错题本', 'Math'], read: ['阅读错题本', 'Reading'] };
+    for (var i = 0; i < all.length; i++) {
+      var f = all[i];
+      if (!f) continue;
+      if (f.builtin && builtinNames[f.builtin]) {
+        if (builtinNames[f.builtin].indexOf(v) >= 0) return true;
+        continue;
+      }
+      if (String(f.name || '').trim() === v) return true;
+    }
+    return false;
+  }
   function uid(list) {
     var id;
     do {
@@ -338,6 +353,13 @@
     var title = document.getElementById('newTitle');
     var name = title ? Array.from(String(title.value || '').trim()).slice(0, 40).join('').trim() : '';
     if (!name) name = T('文件夹 ', 'Folder ') + nextNumber(all);
+    if (folderNameTaken(name, all)) {
+      if (window.CUOTI_TOAST) window.CUOTI_TOAST(T('已经有同名文件夹了，换个名字', 'A folder with that name already exists — choose another name'));
+      if (title) {
+        try { title.focus(); title.select(); } catch (e) {}
+      }
+      return;
+    }
     var sel = document.getElementById('newFolderParent');
     var parent = sel ? String(sel.value || '') : '';
     if (parent && parent !== 'math' && parent !== 'read' && !all.some(function (f) { return f.id === parent; })) parent = '';
