@@ -168,6 +168,7 @@ function ensureLaunchHome() {
 }
 
 const SIDE_PREF_KEY = 'cuoti:studio:side-hidden:v1';
+const SIDE_MINI_KEY = 'cuoti:studio:side-mini:v1';
 function sideHiddenPref() {
   try { return localStorage.getItem(SIDE_PREF_KEY) === '1'; } catch (e) { return false; }
 }
@@ -175,6 +176,15 @@ function saveSideHidden(hidden) {
   try {
     if (hidden) localStorage.setItem(SIDE_PREF_KEY, '1');
     else localStorage.removeItem(SIDE_PREF_KEY);
+  } catch (e) { /* 隐私模式下仅本次生效 */ }
+}
+function sideMiniPref() {
+  try { return localStorage.getItem(SIDE_MINI_KEY) === '1'; } catch (e) { return false; }
+}
+function saveSideMini(mini) {
+  try {
+    if (mini) localStorage.setItem(SIDE_MINI_KEY, '1');
+    else localStorage.removeItem(SIDE_MINI_KEY);
   } catch (e) { /* 隐私模式下仅本次生效 */ }
 }
 
@@ -216,15 +226,20 @@ function shellHtml() {
     ['settings', '学习设置', 'settings', '外观、题量、计时与数据备份', 'settings', '']
   ];
   const sideHidden = sideHiddenPref();
-  return '<div class="st-app' + (sideHidden ? ' side-hidden' : '') + '">' +
-    '<button class="st-side-open" type="button" data-side-open aria-controls="stSide" aria-expanded="' + (sideHidden ? 'false' : 'true') + '" aria-label="显示侧栏" title="显示侧栏">' + icon('panel') + '</button>' +
+  const sideMini = sideMiniPref();
+  const miniLabel = sideMini ? '展开侧栏' : '最小化侧栏';
+  return '<div class="st-app' + (sideHidden ? ' side-hidden' : '') + (sideMini ? ' side-mini' : '') + '">' +
+    '<button class="st-side-open" type="button" data-side-open aria-controls="stSide" aria-expanded="' + (sideHidden ? 'false' : 'true') + '" aria-label="显示侧栏" title="显示侧栏">' + icon('panelLeftOpen') + '</button>' +
     '<aside class="st-side" id="stSide">' +
       '<div class="st-side-head">' +
         '<a class="st-brand" href="#/home" aria-label="三把刷 · 回到工作台">' +
           '<span class="st-brand-mark">刷</span>' +
           '<span class="st-brand-text"><b>三把刷</b><span>错题 · 刷题 · 测试</span></span>' +
         '</a>' +
-        '<button class="st-side-toggle" type="button" data-side-toggle aria-controls="stSide" aria-expanded="' + (sideHidden ? 'false' : 'true') + '" aria-label="隐藏侧栏" title="隐藏侧栏">' + icon('chevronLeft') + '</button>' +
+        '<div class="st-side-actions">' +
+          '<button class="st-side-toggle st-side-min" type="button" data-side-toggle aria-controls="stSide" aria-expanded="' + (!sideMini && !sideHidden ? 'true' : 'false') + '" aria-label="' + miniLabel + '" title="' + miniLabel + '">' + icon(sideMini ? 'panelLeftOpen' : 'panelLeftClose') + '</button>' +
+          '<button class="st-side-toggle st-side-close" type="button" data-side-close aria-controls="stSide" aria-label="关闭侧栏" title="关闭侧栏">' + icon('close') + '</button>' +
+        '</div>' +
       '</div>' +
       '<nav class="st-nav" aria-label="主导航">' +
         '<div class="st-nav-label">学习</div>' +
@@ -257,20 +272,37 @@ function mountShell() {
   rootEl = document.getElementById('view');
   const shellEl = app.querySelector('.st-app') || app;
   const sideToggle = app.querySelector('[data-side-toggle]');
+  const sideClose = app.querySelector('[data-side-close]');
   const sideOpen = app.querySelector('[data-side-open]');
+  const refreshSideUi = () => {
+    const hidden = shellEl.classList.contains('side-hidden');
+    const mini = shellEl.classList.contains('side-mini');
+    if (sideToggle) {
+      const label = mini ? '展开侧栏' : '最小化侧栏';
+      sideToggle.setAttribute('aria-expanded', String(!hidden && !mini));
+      sideToggle.setAttribute('aria-label', label);
+      sideToggle.setAttribute('title', label);
+      sideToggle.innerHTML = icon(mini ? 'panelLeftOpen' : 'panelLeftClose');
+    }
+    if (sideOpen) sideOpen.setAttribute('aria-expanded', String(!hidden));
+  };
   const setSideHidden = (hidden, opts) => {
     shellEl.classList.toggle('side-hidden', hidden);
     saveSideHidden(hidden);
-    const expanded = String(!hidden);
-    if (sideToggle) sideToggle.setAttribute('aria-expanded', expanded);
-    if (sideOpen) sideOpen.setAttribute('aria-expanded', expanded);
+    refreshSideUi();
     if (opts && opts.focus) {
       const target = hidden ? sideOpen : sideToggle;
       if (target) { try { target.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
     }
-    if (hidden && opts && opts.notice) toast('侧栏已隐藏，点左上角按钮可随时展开');
   };
-  if (sideToggle) sideToggle.addEventListener('click', () => setSideHidden(true, { focus: true, notice: true }));
+  const setSideMini = (mini) => {
+    if (shellEl.classList.contains('side-hidden')) return;
+    shellEl.classList.toggle('side-mini', mini);
+    saveSideMini(mini);
+    refreshSideUi();
+  };
+  if (sideToggle) sideToggle.addEventListener('click', () => setSideMini(!shellEl.classList.contains('side-mini')));
+  if (sideClose) sideClose.addEventListener('click', () => setSideHidden(true, { focus: true }));
   if (sideOpen) sideOpen.addEventListener('click', () => setSideHidden(false, { focus: true }));
   const sheet = app.querySelector('#mobileMoreSheet');
   if (sheet) {

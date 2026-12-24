@@ -1193,5 +1193,8 @@ export const EN = {
   "暂无录题视频": "No recorded videos yet",
   "还没有阅读错题": "No reading mistakes yet",
   "还没有数学错题": "No math mistakes yet",
-  "简体中文": "Simplified Chinese"
+  "简体中文": "Simplified Chinese",
+  "最小化侧栏": "Minimize sidebar",
+  "展开侧栏": "Expand sidebar",
+  "关闭侧栏": "Close sidebar"
 };
