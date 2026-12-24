@@ -228,7 +228,7 @@ function makeCardSheet(card) {
     y += 64;
   });
 
-  const meta = [(card && card.docTitle), (card && card.paper), (card && card.topic)].filter(Boolean).join(' · ');
+  const meta = [(card && card.docTitle), (card && card.paper), (card && card.topic)].filter((v, i, arr) => v && arr.indexOf(v) === i).join(' · ');
   if (meta) {
     g.fillStyle = '#7b746b';
     g.font = '400 24px ' + font;

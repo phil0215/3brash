@@ -3,6 +3,7 @@
 import { icon } from '../icons.js';
 import { escapeHtml, fmtDateTime, fmtDuration, fmtClock, uid, sanitizeShortcuts, normalizeShortcutKey } from '../store.js';
 import { toast, confirmDialog } from '../ui.js';
+import { getLang, translateText } from '../i18n.js';
 import { REFERENCE_SECTIONS, calcTransform, fmtCalc, CALC_KEYS, CALC_ARIA } from './question.js';
 
 const HISTORY_KEY = 'cuoti:sat:history:v1';
@@ -188,20 +189,23 @@ function createPaperSession(bank, paperId) {
     moduleEndsAt: now + modules[0].sec * 1000, finished: false, results: null
   };
 }
-function createTopicSession(bank, topicId) {
+function createTopicSession(bank, topicId, settings) {
   const t = bank.topics.find((x) => x.id === topicId);
   if (!t) return null;
   const unit = bank.units.find((u) => u.id === t.unit);
+  let qids = t.ids.slice();
+  if (settings && settings.shuffle === true && qids.length > 1) qids = shuffle(qids);
   return {
     v: 1, kind: 'topic', id: t.id, title: cleanTopicName(t), sub: `Unit ${t.unit} · ${unit ? unit.cn : ''} · ${t.count} 题`,
-    qids: t.ids.slice(), answers: {}, graded: {}, marked: {}, idx: 0, startedAt: Date.now(), finished: false, results: null
+    qids, answers: {}, graded: {}, marked: {}, idx: 0, startedAt: Date.now(), finished: false, results: null
   };
 }
-function createWrongSession(bank, wrongMap, onlyIds) {
+function createWrongSession(bank, wrongMap, onlyIds, settings) {
   let ids = onlyIds && onlyIds.length ? onlyIds.slice() : Object.keys(wrongMap || {});
   ids = ids.filter((id) => bankCache.map.has(id));
   if (!ids.length) return null;
   ids.sort((a, b) => ((wrongMap[b] && wrongMap[b].lastAt) || 0) - ((wrongMap[a] && wrongMap[a].lastAt) || 0));
+  if (settings && settings.shuffle === true && ids.length > 1) ids = shuffle(ids);
   return {
     v: 1, kind: 'wrong', id: 'wrong', title: 'SAT 错题回顾', sub: `${ids.length} 道错题`,
     qids: ids, answers: {}, graded: {}, marked: {}, idx: 0, startedAt: Date.now(), finished: false, results: null
@@ -209,6 +213,22 @@ function createWrongSession(bank, wrongMap, onlyIds) {
 }
 function cleanTopicName(t) {
   return String(t.title || '').replace(/^Topic\s*\d+\s*·\s*/i, '').trim() || String(t.title || '');
+}
+function metaText(s) {
+  const raw = String(s || '').trim();
+  if (!raw) return '';
+  if (getLang() !== 'en') return raw;
+  const t = translateText(raw);
+  return /[\u4e00-\u9fff]/.test(t) ? '' : t;
+}
+function questionTopicLabel(q) {
+  const raw = String((q && q.topic) || '').trim();
+  if (!raw) return '';
+  if (getLang() !== 'en') return raw;
+  const t = translateText(raw);
+  if (!/[\u4e00-\u9fff]/.test(t)) return t;
+  const m = raw.match(/^(\d+(?:\.\d+)*)/);
+  return m ? 'Topic ' + m[1] : '';
 }
 
 // ---------- 结果与记录 ----------
@@ -405,7 +425,7 @@ function drawHub(root, ctx, bank, token) {
       const ok = await confirmDialog({ title: '开始新的专项？', message: '还有一场没有做完的「' + existing.title + '」。开始新专项会覆盖上次断点，已经完成的记录不受影响。', confirmText: '开始新专项', cancelText: '再想想' });
       if (!ok) return;
     }
-    const sess = createTopicSession(bank, id);
+    const sess = createTopicSession(bank, id, ctx.settings);
     if (!sess) { toast('没有找到这个专项'); return; }
     saveDraft(sess);
     goPractice('#/sat/practice?resume=1');
@@ -426,13 +446,13 @@ function drawHub(root, ctx, bank, token) {
     if (existing) {
       confirmDialog({ title: '开始错题回顾？', message: '还有一场没有做完的「' + existing.title + '」，开始错题回顾会覆盖上次断点。', confirmText: '开始回顾', cancelText: '再想想' }).then((ok) => {
         if (!ok) return;
-        const sess = createWrongSession(bank, loadWrong());
+        const sess = createWrongSession(bank, loadWrong(), null, ctx.settings);
         if (!sess) { toast('SAT 错题库是空的'); return; }
         saveDraft(sess); goPractice('#/sat/practice?resume=1');
       });
       return;
     }
-    const sess = createWrongSession(bank, loadWrong());
+    const sess = createWrongSession(bank, loadWrong(), null, ctx.settings);
     if (!sess) { toast('SAT 错题库是空的'); return; }
     saveDraft(sess); goPractice('#/sat/practice?resume=1');
   });
@@ -505,9 +525,9 @@ export function renderSatPractice(root, ctx) {
         if (token.dead) return;
         if (!ok) { window.location.hash = '#/sat'; return; }
       }
-      session = createTopicSession(bank, params.topic);
+      session = createTopicSession(bank, params.topic, ctx.settings);
     } else if (params.wrong) {
-      session = createWrongSession(bank, loadWrong());
+      session = createWrongSession(bank, loadWrong(), null, ctx.settings);
     } else {
       session = loadDraft();
     }
@@ -999,11 +1019,13 @@ function runSession(root, ctx, bank, session, token, tm) {
     let feedbackHtml = '';
     if (graded != null) {
       const ok = graded === true;
+      const fbHint = metaText(q.hint);
+      const fbSource = metaText(q.source);
       feedbackHtml = '<div class="sat-feedback ' + (ok ? 'ok' : 'bad') + '">' +
         '<div class="sat-feedback-head">' + icon(ok ? 'checkCircle' : 'xCircle') + '<b>' + (ok ? '回答正确' : '回答错误') + '</b>' +
         '<span class="sat-feedback-ans">你的答案：' + escapeHtml(yourLabel(q, ans)) + '　正确答案：' + escapeHtml(answerLabel(q)) + '</span></div>' +
-        '<div class="sat-feedback-body">' + (q.hint ? '<p><b>解析提示：</b>' + escapeHtml(q.hint) + '</p>' : '<p class="muted">暂无解析提示。</p>') +
-        (q.source ? '<p class="sat-source">来源：' + escapeHtml(q.source) + '</p>' : '') + '</div>' +
+        '<div class="sat-feedback-body">' + (fbHint ? '<p><b>解析提示：</b>' + escapeHtml(fbHint) + '</p>' : '<p class="muted">暂无解析提示。</p>') +
+        (fbSource ? '<p class="sat-source">来源：' + escapeHtml(fbSource) + '</p>' : '') + '</div>' +
       '</div>';
     }
 
@@ -1042,6 +1064,8 @@ function runSession(root, ctx, bank, session, token, tm) {
       '<button class="btn ghost sm rd-tool-btn" type="button" data-sat-tool="' + tool + '" aria-expanded="' + (activeTool === tool ? 'true' : 'false') + '" aria-controls="satToolDrawer" title="' + escapeHtml(label) + '" aria-label="' + escapeHtml(label) + '">' +
         icon(ic, 'sm') + '<span class="rd-btn-label">' + escapeHtml(label) + '</span></button>';
     const pct = total ? Math.round(answeredCount / total * 100) : 0;
+    const qTopic = questionTopicLabel(q);
+    const qSource = metaText(q.source);
     root.innerHTML =
       '<section class="sat-run sat-exam' + (activeTool ? ' has-tool' : '') + '" style="--sat-scale:' + satScale + ';">' +
         '<header class="sat-bbar">' +
@@ -1066,8 +1090,8 @@ function runSession(root, ctx, bank, session, token, tm) {
               '<span class="chip accent">第 ' + (session.idx + 1) + ' 题</span>' +
               (mod ? '<span class="chip gray">' + escapeHtml(mod.label) + '</span>' : '') +
               '<span class="chip gray">' + (q.type === 'mcq' ? '选择题' : '填空题') + '</span>' +
-              (q.topic ? '<span class="chip gray">' + escapeHtml(q.topic) + '</span>' : '') +
-              (q.source ? '<span class="chip gray">' + escapeHtml(q.source) + '</span>' : '') +
+              (qTopic ? '<span class="chip gray">' + escapeHtml(qTopic) + '</span>' : '') +
+              (qSource ? '<span class="chip gray">' + escapeHtml(qSource) + '</span>' : '') +
             '</div>' +
             '<div class="sat-stem">' + q.stem + (q.fig ? '<div class="sat-fig">' + q.fig + '</div>' : '') + '</div>' +
             choicesHtml +
@@ -1194,15 +1218,19 @@ function runSession(root, ctx, bank, session, token, tm) {
     const reviewHtml = wrongItems.length ? wrongItems.map((it) => {
       const q = bankCache.map.get(it.qid);
       if (!q) return '';
+      const rTopic = questionTopicLabel(q);
+      const rSource = metaText(q.source);
+      const rPaper = metaText(q.paper);
+      const rHint = metaText(q.hint);
       return '<details class="sat-review-item">' +
-        '<summary><span class="chip red">第 ' + it.no + ' 题</span><span class="sat-review-title">' + escapeHtml(q.topic || '') + '</span>' +
+        '<summary><span class="chip red">第 ' + it.no + ' 题</span>' + (rTopic ? '<span class="sat-review-title">' + escapeHtml(rTopic) + '</span>' : '') +
         '<span class="sat-review-score">你的答案：' + escapeHtml(yourLabel(q, it.ans)) + '　正确答案：' + escapeHtml(answerLabel(q)) + '</span></summary>' +
         '<div class="sat-review-body">' +
-          '<div class="sat-qmeta"><span class="chip gray">' + (q.type === 'mcq' ? '选择题' : '填空题') + '</span>' + (q.source ? '<span class="chip gray">' + escapeHtml(q.source) + '</span>' : '') + (q.paper ? '<span class="chip gray">' + escapeHtml(q.paper) + '</span>' : '') + '</div>' +
+          '<div class="sat-qmeta"><span class="chip gray">' + (q.type === 'mcq' ? '选择题' : '填空题') + '</span>' + (rSource ? '<span class="chip gray">' + escapeHtml(rSource) + '</span>' : '') + (rPaper ? '<span class="chip gray">' + escapeHtml(rPaper) + '</span>' : '') + '</div>' +
           '<div class="sat-stem">' + q.stem + (q.fig ? '<div class="sat-fig">' + q.fig + '</div>' : '') + '</div>' +
           (q.choices ? '<div class="sat-review-choices">' + q.choices.map((c) => '<div class="sat-review-choice' + (c.l === String(q.answer).toUpperCase() ? ' is-correct' : (c.l === String(it.ans).toUpperCase() ? ' is-wrong' : '')) + '"><span class="sat-choice-l">' + c.l + '</span><span class="sat-choice-body">' + (c.html || escapeHtml(c.txt || '')) + '</span></div>').join('') + '</div>' : '') +
           '<div class="sat-feedback bad" style="margin-top:12px"><div class="sat-feedback-head">' + icon('info') + '<b>正确答案：' + escapeHtml(answerLabel(q)) + '</b></div>' +
-          (q.hint ? '<div class="sat-feedback-body"><p><b>解析提示：</b>' + escapeHtml(q.hint) + '</p></div>' : '') + '</div>' +
+          (rHint ? '<div class="sat-feedback-body"><p><b>解析提示：</b>' + escapeHtml(rHint) + '</p></div>' : '') + '</div>' +
         '</div>' +
       '</details>';
     }).join('') : '<p class="sat-empty-line">这套题全部答对了，没有需要回顾的错题。</p>';
@@ -1237,14 +1265,14 @@ function runSession(root, ctx, bank, session, token, tm) {
 
     const again = root.querySelector('[data-sat-again]');
     if (again) again.addEventListener('click', () => {
-      const ns = session.kind === 'paper' ? createPaperSession(bank, session.id) : session.kind === 'topic' ? createTopicSession(bank, session.id) : createWrongSession(bank, loadWrong());
+      const ns = session.kind === 'paper' ? createPaperSession(bank, session.id) : session.kind === 'topic' ? createTopicSession(bank, session.id, ctx.settings) : createWrongSession(bank, loadWrong(), null, ctx.settings);
       if (!ns) { toast('暂时没有可重练的题目'); window.location.hash = '#/sat'; return; }
       relaunch(ns);
     });
     const retry = root.querySelector('[data-sat-retrywrong]');
     if (retry) retry.addEventListener('click', () => {
       const ids = wrongItems.map((it) => it.qid);
-      const ns = createWrongSession(bank, loadWrong(), ids) || {
+      const ns = createWrongSession(bank, loadWrong(), ids, ctx.settings) || {
         v: 1, kind: 'wrong', id: 'wrong-result', title: '错题重练', sub: ids.length + ' 题', qids: ids, answers: {}, graded: {}, marked: {}, idx: 0, startedAt: Date.now(), finished: false, results: null
       };
       ns.title = '错题重练 · ' + session.title;

@@ -139,8 +139,8 @@ function settingsEntries(ctx) {
     ent('侧栏显示', 'Sidebar Display', '展开、仅图标或隐藏侧栏', 'Expanded, icons only or hidden', 'appearance', 'side:' + mode, ['侧边栏', '折叠', '最小化', 'sidebar', 'expand', 'mini'], 7),
     ent('侧栏待复习角标', 'Sidebar Due Badge', '显示或隐藏「错题训练」旁的待复习数量', 'Show or hide the due count beside Mistake Practice', 'appearance', 'tog:showNavBadge', ['角标', '徽标', 'badge', 'due', 'count'], 6),
     ent('每日目标', 'Daily Goal', '每天计划完成的刷题数量', 'Number of questions planned each day', 'practice', 'sel:dailyGoal', ['目标', '每天', 'goal', 'daily'], 8),
-    ent('单次题量', 'Session Size', '每场练习抽多少道题', 'How many questions per session', 'practice', 'sel:sessionSize', ['题量', '数量', 'session', 'size'], 7),
-    ent('打乱题目顺序', 'Shuffle Questions', '每场练习随机打乱出题顺序', 'Shuffle question order in each session', 'practice', 'tog:shuffle', ['随机', '顺序', 'shuffle', 'random'], 7),
+    ent('单次题量', 'Session Size', '错题训练每场抽多少道题', 'Questions per mistake practice session', 'practice', 'sel:sessionSize', ['题量', '数量', 'session', 'size'], 7),
+    ent('打乱题目顺序', 'Shuffle Questions', '阅读与 SAT 专项/回顾随机打乱；试卷保持原序', 'Shuffle reading and SAT focus/review sessions; papers keep their order', 'practice', 'tog:shuffle', ['随机', '顺序', 'shuffle', 'random'], 7),
     ent('显示计时器', 'Show Timer', '做题时显示本场用时', 'Show elapsed time while practicing', 'practice', 'tog:showTimer', ['计时', '时间', 'timer', 'clock'], 7),
     ent('答对自动下一题', 'Auto-advance When Correct', '仅自动判对的题自动进入下一题', 'Advance automatically only when the answer is auto-graded correct', 'practice', 'tog:autoNext', ['自动', '下一题', 'auto', 'next'], 7),
     ent('自动切题等待', 'Auto-advance Delay', '开启自动下一题时的停留时间：0.3 / 0.5 / 1 秒', 'Delay before auto-advancing: 0.3, 0.5 or 1 second', 'practice', 'delay:' + delay, ['自动切题', '等待', 'delay', 'auto'], 6),
@@ -293,6 +293,7 @@ function buildDynamicEntries(ctx) {
     const meta = modeZh + (c.docTitle ? ' · ' + c.docTitle : '');
     const metaEn = modeEn + (c.docTitle ? ' · ' + c.docTitle : '');
     const hayFields = rawFields.filter((f) => f[0] !== '考点翻译');
+    const reasonEn = Array.isArray(c.reasons) ? c.reasons.map((r) => translateText(String(r))).join(' ') : '';
     entries.push({
       group: 'cards', icon: isRead ? 'read' : 'wrongBook', title, titleEn: title,
       desc: meta, descEn: metaEn,
@@ -301,7 +302,7 @@ function buildDynamicEntries(ctx) {
       action: { type: 'card', id: c.id },
       keywords: [modeZh + '错题', isRead ? '阅读错题' : '数学错题', 'mistake', 'question', '题目', isRead ? 'reading' : 'math'],
       weight: 5,
-      hay: norm([title, modeZh, modeEn, '错题 题目 mistake question', hayFields.map((f) => f[0] + ' ' + f[1] + ' ' + f[2]).join(' ')].join(' '))
+      hay: norm([title, modeZh, modeEn, reasonEn, '错题 题目 mistake question', hayFields.map((f) => f[0] + ' ' + f[1] + ' ' + f[2]).join(' ')].join(' '))
     });
 
     if (isRead && c.vocab && String(c.vocab).trim()) {
@@ -611,18 +612,24 @@ function excerpt(text, tokens) {
   const end = Math.min(clean.length, pos + 66);
   return (start > 0 ? '…' : '') + clean.slice(start, end).trim() + (end < clean.length ? '…' : '');
 }
+function fieldText(f) {
+  const raw = String(f.text == null ? '' : f.text);
+  if (!isEn() || f.labelEn !== 'Cause') return raw;
+  return raw.split(' · ').map((x) => translateText(x) || x).join(' · ');
+}
 function snippetFor(e, tokens) {
   const fields = e.fields || [];
   for (let i = 0; i < fields.length; i++) {
     const f = fields[i];
-    const text = String(f.text == null ? '' : f.text);
-    if (!text.trim()) continue;
+    const raw = String(f.text == null ? '' : f.text);
+    if (!raw.trim()) continue;
     if (f.label === '标题') continue;
-    const n = norm(text);
+    const shown = fieldText(f);
+    const n = norm(raw + ' ' + shown);
     if (tokens.some((t) => n.indexOf(norm(t)) >= 0)) {
       const label = isEn() ? (f.labelEn || f.label) : f.label;
       const sep = isEn() ? ': ' : '：';
-      const ex = excerpt(text, tokens);
+      const ex = excerpt(shown, tokens);
       return label + sep + ex;
     }
   }

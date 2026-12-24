@@ -85,27 +85,39 @@ function filterMeta(filter) {
   const c = READING_CATEGORY_MAP.get(filter);
   return c ? { title: c.label + '训练', sub: c.desc } : { title: '阅读训练', sub: '' };
 }
-function buildFilterSession(bank, filter) {
+function shuffled(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function buildFilterSession(bank, filter, settings) {
   const meta = filterMeta(filter);
   let qs;
   if (filter === 'wrong') qs = wrongReadingQuestions(bank, loadWrong()).map((x) => x.q);
   else qs = questionsForFilter(bank, filter);
   if (!qs.length) return null;
+  let qids = qs.map((q) => q.id);
+  if (settings && settings.shuffle === true && qids.length > 1) qids = shuffled(qids);
   return {
     v: 1, id: uid('rd'), kind: 'filter', filter, setId: '', mode: 'drill',
     title: meta.title, sub: meta.sub, source: '',
-    qids: qs.map((q) => q.id), answers: {}, graded: {}, marked: {}, idx: 0,
+    qids, answers: {}, graded: {}, marked: {}, idx: 0,
     passageHtml: {}, notes: {}, elim: {},
     limitMs: 0, startedAt: Date.now(), elapsedMs: 0, runningSince: null, finished: false
   };
 }
-function buildSetSession(bank, set) {
+function buildSetSession(bank, set, settings) {
   if (!set || !set.questions.length) return null;
   const paper = set.kind === 'paper';
+  let qids = set.questions.map((q) => q.id);
+  if (!paper && settings && settings.shuffle === true && qids.length > 1) qids = shuffled(qids);
   return {
     v: 1, id: uid('rd'), kind: 'set', filter: '', setId: set.id, mode: paper ? 'paper' : 'drill',
     title: set.title, sub: set.subtitle || (set.questions.length + ' 题'), source: set.source,
-    qids: set.questions.map((q) => q.id), answers: {}, graded: {}, marked: {}, idx: 0,
+    qids, answers: {}, graded: {}, marked: {}, idx: 0,
     passageHtml: {}, notes: {}, elim: {},
     limitMs: paper && set.minutes ? set.minutes * 60000 : 0,
     startedAt: Date.now(), elapsedMs: 0, runningSince: null, finished: false
@@ -129,7 +141,7 @@ async function launchSessionWithConfirm(ctx, sess) {
   window.location.hash = '#/reading/practice';
 }
 async function beginFilter(ctx, bank, filter) {
-  const sess = buildFilterSession(bank, filter);
+  const sess = buildFilterSession(bank, filter, ctx.settings);
   if (!sess) {
     if (filter === 'wrong') toast('还没有做错的阅读题');
     else toast('这个分类还没有题目');
@@ -155,7 +167,7 @@ async function beginSet(ctx, bank, setId, opts) {
     const ok = await askOverwriteDraft(old);
     if (!ok) return;
   }
-  const sess = buildSetSession(bank, set);
+  const sess = buildSetSession(bank, set, ctx.settings);
   if (!sess) { toast('这套题还没有有效题目'); return; }
   if (o.qid) {
     const i = sess.qids.indexOf(o.qid);
@@ -481,18 +493,18 @@ function targetMatchesDraft(target, draft) {
   if (target.kind === 'set') return draft.kind === 'set' && draft.setId === target.setId;
   return draft.kind === 'filter' && draft.filter === target.filter;
 }
-function createSessionForTarget(bank, target) {
+function createSessionForTarget(bank, target, settings) {
   if (!target) return null;
   if (target.kind === 'set') {
     const set = bank.setsById.get(target.setId);
-    const sess = buildSetSession(bank, set);
+    const sess = buildSetSession(bank, set, settings);
     if (sess && target.qid) {
       const i = sess.qids.indexOf(target.qid);
       if (i >= 0) sess.idx = i;
     }
     return sess;
   }
-  return buildFilterSession(bank, target.filter);
+  return buildFilterSession(bank, target.filter, settings);
 }
 
 function optionClass(q, opt, sess) {
@@ -1392,9 +1404,9 @@ export function renderReadingPractice(root, ctx) {
         confirmOpen = false;
         if (!alive) return;
         if (!ok) { window.location.hash = '#/reading'; return; }
-        sess = createSessionForTarget(bank, target);
+        sess = createSessionForTarget(bank, target, ctx.settings);
       } else {
-        sess = createSessionForTarget(bank, target);
+        sess = createSessionForTarget(bank, target, ctx.settings);
       }
     } else if (draft) {
       sess = draft;

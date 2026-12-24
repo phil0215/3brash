@@ -130,8 +130,8 @@ export function renderLibrary(root, ctx) {
                     '<span class="chip ' + (st === 'mastered' ? 'green' : st === 'wrong' ? 'red' : st === 'new' ? 'gray' : 'amber') + '">' + statusLabel(st) + '</span>' +
                   '</div>' +
                   '<div class="lc-meta">' + icon('folder', 'sm') + '<span>' + escapeHtml(c.docTitle) + '</span>' +
-                    (c.paper ? '<span>· ' + escapeHtml(c.paper) + '</span>' : '') +
-                    (c.srcLabel ? '<span>· ' + escapeHtml(c.srcLabel) + '</span>' : '') +
+                    (c.paper && c.paper !== c.docTitle ? '<span>· ' + escapeHtml(c.paper) + '</span>' : '') +
+                    (c.srcLabel && c.srcLabel !== c.docTitle && c.srcLabel !== c.paper ? '<span>· ' + escapeHtml(c.srcLabel) + '</span>' : '') +
                     (c.updatedAt ? '<span>· ' + fmtRelative(c.updatedAt) + '更新</span>' : '') + '</div>' +
                   (hasTags
                     ? '<div class="lc-tags">' + extraReasons.slice(0, 4).map((r) => '<span class="chip red">' + escapeHtml(r) + '</span>').join('') +

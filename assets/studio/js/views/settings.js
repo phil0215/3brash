@@ -78,8 +78,8 @@ function choiceSeg(attr, choiceKey, items, current, focusPrefix, ariaLabel) {
     }).join('') + '</div>';
 }
 
-function selectRow(key, title, ariaLabel, options, current) {
-  return '<div class="set-row"><div class="set-main"><b>' + title + '</b></div>' +
+function selectRow(key, title, ariaLabel, options, current, desc) {
+  return '<div class="set-row"><div class="set-main"><b>' + title + '</b>' + (desc ? '<small>' + desc + '</small>' : '') + '</div>' +
     '<select class="input set-select" data-setting-select="' + key + '" aria-label="' + ariaLabel + '" data-focus-key="sel:' + key + '">' +
       options.map(([n, label]) => '<option value="' + n + '"' + (Number(current) === Number(n) ? ' selected' : '') + '>' + label + '</option>').join('') +
     '</select></div>';
@@ -123,8 +123,8 @@ function practicePane(ctx) {
   return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-practice" aria-labelledby="st-set-tab-practice">' +
     '<h3 class="st-set-pane-title">训练与答题</h3>' +
     selectRow('dailyGoal', '每日目标', '每日目标', [5, 10, 15, 20, 30, 40, 60].map((n) => [n, n + ' 题 / 天']), settings.dailyGoal) +
-    selectRow('sessionSize', '单次题量', '单次题量', [10, 20, 30, 50, 0].map((n) => [n, n ? n + ' 题' : '全部']), settings.sessionSize) +
-    toggleRow('shuffle', '打乱题目顺序', '', settings.shuffle === true) +
+    selectRow('sessionSize', '单次题量', '单次题量', [10, 20, 30, 50, 0].map((n) => [n, n ? n + ' 题' : '全部']), settings.sessionSize, '仅错题训练生效') +
+    toggleRow('shuffle', '打乱题目顺序', '阅读、SAT 专项与错题回顾；试卷保持原序', settings.shuffle === true) +
     toggleRow('showTimer', '显示计时器', '', settings.showTimer !== false) +
     toggleRow('autoNext', '答对自动下一题', '仅自动判对的题', settings.autoNext === true) +
     rowHtml('自动切题等待', '开启自动下一题时生效',

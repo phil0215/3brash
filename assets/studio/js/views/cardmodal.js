@@ -11,6 +11,9 @@ export function openCardModal(ctx, cardId) {
   const qImgs = card.questionImages || [];
   const sImgs = card.solutionImages || [];
   const extra = cardDetailFields(card);
+  const metaParts = [card.docTitle, card.paper].filter((v, i, arr) => v && arr.indexOf(v) === i).join(' · ');
+  const folderLabel = card.folderPath || card.folderName || '';
+  const showFolder = folderLabel && folderLabel !== card.docTitle && folderLabel !== card.paper;
   const body =
     '<div class="card-modal">' +
       '<div class="cm-head">' +
@@ -18,8 +21,8 @@ export function openCardModal(ctx, cardId) {
         '<div class="cm-meta">' +
           (card.mode === 'read' ? '<span class="chip blue">阅读</span>' : '<span class="chip accent">数学</span>') +
           statusChip(st) +
-          '<span class="chip">' + escapeHtml(card.folderPath || card.folderName) + '</span>' +
-          '<span class="small muted">' + escapeHtml(card.docTitle || '') + (card.paper ? ' · ' + escapeHtml(card.paper) : '') + '</span>' +
+          (showFolder ? '<span class="chip">' + escapeHtml(folderLabel) + '</span>' : '') +
+          (metaParts ? '<span class="small muted">' + escapeHtml(metaParts) + '</span>' : '') +
         '</div>' +
         ((card.reasons || []).length ? '<div class="cm-tags">' + card.reasons.map((r) => '<span class="chip red">' + escapeHtml(r) + '</span>').join('') + '</div>' : '') +
       '</div>' +
