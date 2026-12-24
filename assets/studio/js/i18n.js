@@ -42,6 +42,12 @@ function ago(n, unit) {
 function rawFallback(s) { return s; }
 
 const PATTERNS = [
+  [/^数学专属 · (\d+) 类 (\d+) 项 · 已标 (\d+) \/ (\d+) 道( · XMind 导入)?$/, (m) => 'Math only · ' + m[1] + ' groups, ' + m[2] + ' causes · ' + m[3] + ' / ' + m[4] + ' mistakes labeled' + (m[5] ? ' · Imported from XMind' : '')],
+  [/^开始练这 (\d+) 道数学错题$/, (m) => 'Practice ' + plural(m[1], 'math mistake')],
+  [/^(\d+) 类专项分组$/, (m) => plural(m[1], 'topic group')],
+  [/^(\d+) 篇错题$/, (m) => plural(m[1], 'notebook')],
+  [/^上次练习还没做完：(.+)$/, (m) => 'Unfinished session: ' + translateCore(m[1])],
+  [/^已作答 (\d+) \/ (\d+) 题 · 自动保存$/, (m) => m[1] + ' / ' + m[2] + ' answered · Autosaved'],
   [/^(\d+) 分钟$/, (m) => m[1] + ' min'],
   [/^(\d+) 小时 (\d+) 分$/, (m) => m[1] + 'h ' + m[2] + 'm'],
   [/^(\d+) 分 (\d+) 秒$/, (m) => m[1] + 'm ' + m[2] + 's'],
