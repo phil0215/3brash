@@ -1,7 +1,7 @@
 // 三把刷 · 全局搜索：功能、设置、说明/公式、错题、题目、错题本、单词、错因库、专项训练与 SAT 题库
 import { icon } from '../icons.js';
 import { escapeHtml } from '../store.js';
-import { getLang, translateText } from '../i18n.js';
+import { getLang, translateText, translateTree } from '../i18n.js';
 import { openModal } from '../ui.js';
 import { buildMathCauseStats } from '../mathcauses.js';
 import { openReadingSpecialModal } from '../reading.js';
@@ -1186,6 +1186,48 @@ function teardown(restoreFocus, immediate) {
   if (restoreFocus && prev && document.contains(prev) && typeof prev.focus === 'function') {
     try { prev.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
   }
+  if (!immediate) {
+    try { window.dispatchEvent(new CustomEvent('cuoti:search-closed')); } catch (e) { /* ignore */ }
+  }
+}
+
+// 运行中跨标签切语言：保留查询词、光标与滚动位置，按新语言重建条目并原位重绘。
+// 搜索条目在打开时固化过语言相关字段，单靠 i18n 的文本词典回译会残留中英混排。
+export function refreshSearchLang() {
+  if (!isSearchOpen() || !layer) return false;
+  const q = inputEl ? inputEl.value : '';
+  let s0 = q.length;
+  let s1 = q.length;
+  try { s0 = inputEl.selectionStart; s1 = inputEl.selectionEnd; } catch (e) { /* ignore */ }
+  const hadFocus = !!inputEl && document.activeElement === inputEl;
+  const top = listEl ? listEl.scrollTop : 0;
+  const active = activeIndex;
+  try {
+    baseEntries = featureEntries().concat(settingsEntries(ctxRef), guideEntries(), buildDynamicEntries(ctxRef));
+  } catch (e) {
+    console.error('[studio] search index build failed', e);
+    baseEntries = featureEntries();
+  }
+  // 先写回中文原文，再交给 translateTree 按当前语言翻译，避免把英文写进原文缓存导致切不回中文
+  const panel = layer.querySelector('.st-search-panel');
+  if (panel) panel.setAttribute('aria-label', '全局搜索');
+  if (inputEl) {
+    inputEl.setAttribute('placeholder', '搜索功能、错题、题目、错题本、单词…');
+    inputEl.setAttribute('aria-label', '全局搜索');
+  }
+  if (clearBtn) { clearBtn.setAttribute('aria-label', '清除搜索'); clearBtn.setAttribute('title', '清除搜索'); }
+  if (closeBtn) { closeBtn.setAttribute('aria-label', '关闭搜索'); closeBtn.setAttribute('title', '关闭搜索'); }
+  renderResults();
+  translateTree(layer);
+  if (listEl) listEl.scrollTop = top;
+  if (flatRows.length && active >= 0) updateActive(Math.min(active, flatRows.length - 1), false);
+  if (hadFocus && inputEl) {
+    try {
+      inputEl.focus({ preventScroll: true });
+      inputEl.setSelectionRange(Math.min(s0, q.length), Math.min(s1, q.length));
+    } catch (e) { /* ignore */ }
+  }
+  return true;
 }
 
 export function closeSearch(opts) {

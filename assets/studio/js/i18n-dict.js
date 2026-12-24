@@ -1167,6 +1167,7 @@ export const EN = {
   "显示计时器": "Show timer",
   "答对自动下一题": "Auto-advance on correct",
   "仅自动判对的题": "Auto-graded correct only",
+  "先开启「答对自动下一题」": "Turn on “Auto-advance on correct” first",
   "键盘快捷键": "Keyboard shortcuts",
   "仅保存在本机": "Stored on this device only",
   "仅存本机": "This device only",

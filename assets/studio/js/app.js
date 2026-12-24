@@ -25,7 +25,7 @@ import { renderNotebook, notebookMetaText } from './views/notebook.js';
 import { renderSat, renderSatPractice } from './views/sat.js';
 import { renderReading, renderReadingPractice, renderReadingResult } from './views/reading.js';
 import { accountFootHtml, openAccountSheet, closeAccountSheetImmediate, isAccountOpen, refreshAccountFooter, syncAccountSheet } from './views/account.js';
-import { openSearch, closeSearchImmediate, isSearchOpen } from './views/search.js';
+import { openSearch, closeSearchImmediate, isSearchOpen, refreshSearchLang } from './views/search.js';
 import { addHrefForBoard } from './boardcard.js';
 import { startI18n, syncLangFromStorage, localizeNow, updateLangLabels } from './i18n.js';
 
@@ -58,6 +58,7 @@ let tabHistorySig = '';
 let tabRefreshBusy = false;
 let tabRefreshTimer = null;
 let pendingTabRender = false;
+let pendingSettingsRefresh = false;
 let ctreeRefreshTimer = null;
 
 const ctx = {
@@ -241,11 +242,13 @@ function mountShell() {
     refreshSideUi();
   };
   const getSidebarMode = () => shellEl.classList.contains('side-hidden') ? 'hidden' : (shellEl.classList.contains('side-mini') ? 'mini' : 'expanded');
-  const setSidebarMode = (mode) => {
+  const setSidebarMode = (mode, opts) => {
     const m = mode === 'hidden' || mode === 'mini' ? mode : 'expanded';
     shellEl.classList.remove('side-hidden', 'side-mini');
-    saveSideHidden(m === 'hidden');
-    saveSideMini(m === 'mini');
+    if (!opts || !opts.silent) {
+      saveSideHidden(m === 'hidden');
+      saveSideMini(m === 'mini');
+    }
     if (m === 'hidden') shellEl.classList.add('side-hidden');
     else if (m === 'mini') shellEl.classList.add('side-mini');
     refreshSideUi();
@@ -301,23 +304,30 @@ function scheduleTabRefresh(delay) {
 }
 
 async function liveRefreshFromDisk() {
-  if (tabRefreshBusy) { pendingTabRender = true; scheduleTabRefresh(300); return; }
-  // 答题/检查作答期间、页面上有弹窗浮层或正在输入时先不打扰：记下待刷新，等安全时再补
-  if (isSessionRoute(currentRouteKey) || !canSoftRender()) {
-    pendingTabRender = true;
-    if (!document.hidden) scheduleTabRefresh(900);
+  if (tabRefreshBusy) {
+    if (pendingTabRender || pendingSettingsRefresh) scheduleTabRefresh(300);
+    return;
+  }
+  // 答题/检查作答期间、页面上有弹窗浮层、搜索打开或正在输入时先不打扰：记下待刷新，等安全时再补
+  if (isSessionRoute(currentRouteKey) || !canSoftRender() || isSearchOpen()) {
+    if (!document.hidden && (pendingTabRender || pendingSettingsRefresh)) scheduleTabRefresh(900);
     return;
   }
   tabRefreshBusy = true;
   try {
     let data;
-    try { data = await loadCuotiData(); } catch (e) { pendingTabRender = false; return; }
+    try { data = await loadCuotiData(); } catch (e) {
+      pendingTabRender = false;
+      if (pendingSettingsRefresh && !document.hidden) scheduleTabRefresh(1200);
+      return;
+    }
     const progress = loadProgress();
     const history = loadHistory();
     const lastResult = loadLastResult();
     const changed = dataSignature(data) !== tabDataSig ||
       JSON.stringify(progress || {}) !== tabProgressSig ||
       JSON.stringify(history || []) !== tabHistorySig;
+    const settingsDirty = pendingSettingsRefresh;
     ctx.data = data;
     ctx.progress = progress;
     ctx.history = history;
@@ -325,16 +335,33 @@ async function liveRefreshFromDisk() {
     pendingTabRender = false;
     if (changed) rebuild();
     if (currentRouteKey === 'notebook') {
+      pendingSettingsRefresh = false;
       // 错题本 iframe 自己通过 BroadcastChannel 刷新，这里只同步外面的计数
       const meta = document.querySelector('[data-nb-meta]');
       if (meta) meta.textContent = notebookMetaText(data);
       return;
     }
-    if (changed && SOFT_RENDER_ROUTES.indexOf(currentRouteKey) >= 0 && canSoftRender()) {
+    if ((changed || settingsDirty) && SOFT_RENDER_ROUTES.indexOf(currentRouteKey) >= 0 && canSoftRender() && !isSearchOpen()) {
+      pendingSettingsRefresh = false;
       renderRoute({ keepScroll: true });
-      toast('错题本有更新，已自动刷新');
+      if (changed) toast('错题本有更新，已自动刷新');
+    } else if (SOFT_RENDER_ROUTES.indexOf(currentRouteKey) < 0) {
+      pendingSettingsRefresh = false;
     }
   } finally { tabRefreshBusy = false; }
+}
+
+// 外部标签页改了设置：不打断正在做题或打开中的弹层，等当前界面回到可安全重绘状态后立即刷新
+function refreshAfterExternalSettings() {
+  if (isSettingsOpen()) return;
+  if (isSessionRoute(currentRouteKey) || currentRouteKey === 'notebook') return;
+  if (SOFT_RENDER_ROUTES.indexOf(currentRouteKey) < 0) return;
+  if (isSearchOpen() || !canSoftRender()) {
+    pendingSettingsRefresh = true;
+    if (!document.hidden) scheduleTabRefresh(180);
+    return;
+  }
+  ctx.refreshAfterSettings();
 }
 
 function updateNav() {
@@ -425,6 +452,7 @@ function renderRoute(opts) {
   state.params = params;
   ctx.params = params;
   currentRouteKey = safeRoute;
+  pendingSettingsRefresh = false;
 
   // 离开答题页（包括进入检查作答）就暂停计时，检查页停留时间不计入题目用时
   if (prevKey === 'drill/session' && safeRoute !== 'drill/session' && ctx.session) {
@@ -929,11 +957,11 @@ function globalHandlers() {
     if (!key) return;
     // 旧版错因库面板导入 XMind / 恢复备份后，工作台与错因分析跟着换库
     if (key === 'cuoti:ctree:v2' || key === 'cuoti:ctree:source:v1') {
-      if (SOFT_RENDER_ROUTES.indexOf(currentRouteKey) >= 0 && !isSessionRoute(currentRouteKey) && canSoftRender()) {
+      if (SOFT_RENDER_ROUTES.indexOf(currentRouteKey) >= 0 && !isSessionRoute(currentRouteKey) && canSoftRender() && !isSearchOpen()) {
         if (ctreeRefreshTimer) clearTimeout(ctreeRefreshTimer);
         ctreeRefreshTimer = setTimeout(() => {
           ctreeRefreshTimer = null;
-          if (SOFT_RENDER_ROUTES.indexOf(currentRouteKey) >= 0 && !isSessionRoute(currentRouteKey) && canSoftRender()) {
+          if (SOFT_RENDER_ROUTES.indexOf(currentRouteKey) >= 0 && !isSessionRoute(currentRouteKey) && canSoftRender() && !isSearchOpen()) {
             renderRoute({ keepScroll: true });
           }
         }, 140);
@@ -943,6 +971,14 @@ function globalHandlers() {
     if (key === 'cuoti:studio:profile:v1') {
       refreshAccountFooter();
       syncAccountSheet();
+      return;
+    }
+    if (key === SIDE_PREF_KEY || key === SIDE_MINI_KEY) {
+      const mode = sideHiddenPref() ? 'hidden' : (sideMiniPref() ? 'mini' : 'expanded');
+      if (typeof ctx.getSidebarMode === 'function' && ctx.getSidebarMode() !== mode) {
+        ctx.setSidebarMode(mode, { silent: true });
+        if (isSettingsOpen()) refreshSettingsSheet();
+      }
       return;
     }
     if (key === 'cuoti:studio:settings:v1') {
@@ -961,18 +997,32 @@ function globalHandlers() {
         ctx.applySettings(merged);
         if (currentRouteKey === 'settings') renderRoute({ keepScroll: true });
         if (isSettingsOpen()) refreshSettingsSheet();
+        else refreshAfterExternalSettings();
       }
       return;
     }
     // 另一个标签页或旧版错题本切了界面语言：本页即时跟随，不要求刷新，也不回写存储
     if (key === 'cuoti:studio:lang:v1' || key === 'cuoti:lang') {
-      if (syncLangFromStorage() && isSettingsOpen()) refreshSettingsSheet();
+      if (syncLangFromStorage()) {
+        if (isSettingsOpen()) refreshSettingsSheet();
+        refreshSearchLang();
+      }
       return;
     }
     // 进度 / 历史 / 交卷结果有变：数据联动刷新（进行中的断点由各标签页自己持有，不跟随）
     if (key.indexOf('cuoti:studio:') !== 0 || key === 'cuoti:studio:session:v1') return;
     pendingTabRender = true;
     scheduleTabRefresh(320);
+  });
+  // 搜索关闭后立即补上被搜索浮层挡住的跨标签设置/数据刷新
+  window.addEventListener('cuoti:search-closed', () => {
+    if (isSettingsOpen() || isSessionRoute(currentRouteKey)) return;
+    if (pendingSettingsRefresh && currentRouteKey !== 'notebook' && canSoftRender()) {
+      pendingSettingsRefresh = false;
+      ctx.refreshAfterSettings();
+    } else if (pendingTabRender) {
+      scheduleTabRefresh(40);
+    }
   });
   window.addEventListener('message', (e) => {
     if (e.origin !== location.origin) return;

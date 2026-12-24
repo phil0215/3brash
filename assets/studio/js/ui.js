@@ -168,12 +168,6 @@ export function emptyBlock(ic, title, text, actionHtml) {
     '<p>' + escapeHtml(text || '') + '</p>' + (actionHtml || '') + '</div>';
 }
 
-export function modeChip(mode) {
-  return mode === 'read'
-    ? '<span class="chip blue">阅读</span>'
-    : '<span class="chip accent">数学</span>';
-}
-
 export function statusChip(st) {
   const map = {
     new: ['gray', '未练习'], wrong: ['red', '又错了'], due: ['amber', '待复习'], mastered: ['green', '已掌握']

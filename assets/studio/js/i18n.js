@@ -508,8 +508,6 @@ export function setLang(next) {
   refreshLegacyFrames(lang);
 }
 
-export function toggleLang() { setLang(lang === 'zh' ? 'en' : 'zh'); return lang; }
-
 // 另一个标签页（或旧版错题本）改了语言：只同步当前页的运行时语言，绝不回写存储，
 // 避免两个标签页在 storage 事件里互相覆盖、把刚切换的语言又写回旧值。
 export function syncLangFromStorage() {

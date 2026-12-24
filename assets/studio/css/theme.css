@@ -494,8 +494,6 @@ select.input { background-position: calc(100% - 15px) 18px, calc(100% - 10px) 18
 .lib-summary { font-size: 12.5px; }
 .lib-card { padding: 13px 14px; border-radius: 14px; }
 .plan-hero { border-radius: 18px; padding: 22px 24px; }
-.settings-grid { align-items: start; }
-.set-section .panel-head { padding-bottom: 2px; }
 .set-row { padding: 14px 0; }
 .set-main b { font-size: 14.5px; font-weight: 640; }
 .set-main small { font-size: 12.5px; line-height: 1.5; }
@@ -722,8 +720,6 @@ body.st-sheet-open { overflow: hidden; }
   .special-side .ss-foot { grid-column: 1 / -1; border-top: 1px solid var(--line); margin-top: 4px; }
   .special-toolbar, .lib-toolbar { border-radius: 14px; }
 
-  .settings-grid { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 14px; }
-  .settings-grid .span2 { grid-column: 1 / -1; }
   .data-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .set-row { padding: 13px 0; }
 
@@ -1012,6 +1008,8 @@ html[data-lang="en"] .st-brand-text span { font-size: 8.3px; letter-spacing: 0; 
 .st-set-sheet .set-row:last-child { padding-bottom: 0; }
 .st-set-sheet .seg { flex: none; max-width: 100%; flex-wrap: wrap; }
 .st-set-sheet .seg button { min-height: 34px; }
+.st-set-sheet .set-row-dependent-off .seg { opacity: .45; }
+.st-set-sheet .set-row-dependent-off .seg button { cursor: not-allowed; }
 .st-set-sheet .set-select { height: 36px; min-width: 128px; font-size: 13px; }
 .st-set-sheet .switch { width: 46px; height: 27px; padding: 3px; }
 .st-set-sheet .switch i { width: 21px; height: 21px; }

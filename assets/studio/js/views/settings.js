@@ -66,7 +66,7 @@ function toggleRow(key, title, desc, on) {
     '<button class="switch' + (on ? ' on' : '') + '" type="button" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" aria-label="' + title + '" data-toggle="' + key + '" data-focus-key="tog:' + key + '"><i></i></button></div>';
 }
 
-function choiceSeg(attr, choiceKey, items, current, focusPrefix, ariaLabel) {
+function choiceSeg(attr, choiceKey, items, current, focusPrefix, ariaLabel, disabled) {
   return '<div class="seg" role="group" aria-label="' + ariaLabel + '">' +
     items.map(([v, label]) => {
       const on = String(current) === String(v);
@@ -74,7 +74,7 @@ function choiceSeg(attr, choiceKey, items, current, focusPrefix, ariaLabel) {
         ? 'data-choice-key="' + choiceKey + '" data-choice-value="' + v + '"'
         : attr + '="' + v + '"';
       return '<button type="button" class="' + (on ? 'on' : '') + '" aria-pressed="' + (on ? 'true' : 'false') + '" ' +
-        bind + ' data-focus-key="' + focusPrefix + ':' + v + '">' + label + '</button>';
+        (disabled ? 'aria-disabled="true" ' : '') + bind + ' data-focus-key="' + focusPrefix + ':' + v + '">' + label + '</button>';
     }).join('') + '</div>';
 }
 
@@ -105,15 +105,17 @@ function appearancePane(ctx) {
 
 function practicePane(ctx) {
   const settings = ctx.settings;
+  const autoNextOn = settings.autoNext === true;
   return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-practice" aria-labelledby="st-set-tab-practice">' +
     '<h3 class="st-set-pane-title">训练与答题</h3>' +
     selectRow('dailyGoal', '每日目标', '每日目标', [5, 10, 15, 20, 30, 40, 60].map((n) => [n, n + ' 题 / 天']), settings.dailyGoal) +
     selectRow('sessionSize', '单次题量', '单次题量', [10, 20, 30, 50, 0].map((n) => [n, n ? n + ' 题' : '全部']), settings.sessionSize, '仅错题训练生效') +
     toggleRow('shuffle', '打乱题目顺序', '阅读、SAT 专项与错题回顾；试卷保持原序', settings.shuffle === true) +
     toggleRow('showTimer', '显示计时器', '', settings.showTimer !== false) +
-    toggleRow('autoNext', '答对自动下一题', '仅自动判对的题', settings.autoNext === true) +
+    toggleRow('autoNext', '答对自动下一题', '仅自动判对的题', autoNextOn) +
     rowHtml('自动切题等待', '开启自动下一题时生效',
-      choiceSeg('', 'autoNextDelay', [[300, '0.3 秒'], [500, '0.5 秒'], [1000, '1 秒']], Number(settings.autoNextDelay) || 500, 'delay', '自动切题等待')) +
+      choiceSeg('', 'autoNextDelay', [[300, '0.3 秒'], [500, '0.5 秒'], [1000, '1 秒']], Number(settings.autoNextDelay) || 500, 'delay', '自动切题等待', !autoNextOn),
+      autoNextOn ? '' : 'set-row-dependent-off') +
     toggleRow('keyboard', '键盘快捷键', '', settings.keyboard !== false) +
   '</div>';
 }
@@ -259,8 +261,10 @@ function renderSheet(opts) {
 }
 
 // 供跨标签页设置/语言同步后刷新当前已打开的设置窗口（控件高亮与文案跟随最新状态）
+// 外部变更同样标记 dirty：关闭设置窗时让底层页面按最新设置重绘
 export function refreshSettingsSheet() {
   if (!sheetLayer || closing) return;
+  dirty = true;
   renderSheet({ keepScroll: true, focusKey: 'tab:' + activeCat });
 }
 
@@ -395,7 +399,13 @@ function onLayerClick(e) {
     const key = choice.getAttribute('data-choice-key');
     const raw = choice.getAttribute('data-choice-value');
     const v = key === 'autoNextDelay' || key === 'analyticsRange' ? Number(raw) : raw;
-    if (key === 'autoNextDelay') applyPatch({ autoNextDelay: v }, 'delay:' + raw);
+    if (key === 'autoNextDelay') {
+      if (!ctx.settings || ctx.settings.autoNext !== true) {
+        toast('先开启「答对自动下一题」');
+        return;
+      }
+      applyPatch({ autoNextDelay: v }, 'delay:' + raw);
+    }
     else if (key === 'analyticsRange') applyPatch({ analyticsRange: v }, 'range:' + raw);
     return;
   }
