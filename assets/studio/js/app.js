@@ -23,6 +23,7 @@ import { renderCheck, renderResult, showSessionModal } from './views/review.js';
 import { openCardModal } from './views/cardmodal.js';
 import { renderNotebook, notebookMetaText } from './views/notebook.js';
 import { renderSat, renderSatPractice } from './views/sat.js';
+import { renderReading, renderReadingPractice, renderReadingResult } from './views/reading.js';
 import { accountFootHtml, openAccountSheet, closeAccountSheetImmediate, isAccountOpen, refreshAccountFooter, syncAccountSheet } from './views/account.js';
 import { openSearch, closeSearchImmediate, isSearchOpen } from './views/search.js';
 import { addHrefForBoard } from './boardcard.js';
@@ -30,8 +31,9 @@ import { startI18n, getLang, writeLangPref, localizeNow, updateLangLabels, trans
 
 const BUILD = window.__STUDIO_BUILD || 'studio';
 const ROUTE_TITLES = {
-  home: '工作台', sat: 'SAT 数学', notebook: '错题本', drill: '错题训练', special: '专项训练', analytics: '错题分析',
+  home: '工作台', reading: '阅读', sat: 'SAT 数学', notebook: '错题本', drill: '错题训练', special: '专项训练', analytics: '错题分析',
   plan: '复习计划', library: '错题资料库', settings: '学习设置',
+  'reading/practice': '阅读训练', 'reading/result': '训练结果',
   'sat/practice': 'SAT 数学练习', 'drill/session': '做题', 'drill/check': '检查作答', 'drill/result': '本场结果'
 };
 
@@ -202,6 +204,7 @@ function closeMobileMore() {
 function shellHtml() {
   const navDeskLearn = [
     ['home', '工作台', 'home', 'home'],
+    ['reading', '阅读', 'read', 'reading'],
     ['sat', 'SAT 数学', 'sigma', 'sat'],
     ['notebook?mode=math', '数学错题本', 'wrongBook', 'notebook', 'math'],
     ['notebook?mode=read', '阅读错题本', 'read', 'notebook', 'read'],
@@ -219,6 +222,7 @@ function shellHtml() {
     ['sat', 'SAT 数学', 'sigma', '4']
   ];
   const moreLinks = [
+    ['reading', '阅读', 'read', '略读、语法、专项与阅读训练', 'reading', ''],
     ['notebook?mode=math', '数学错题本', 'wrongBook', '录入、编辑与整理数学错题', 'notebook', 'math'],
     ['notebook?mode=read', '阅读错题本', 'read', '录入、编辑与整理阅读错题', 'notebook', 'read'],
     ['special', '专项训练', 'special', '按错因、考点集中练一类题', 'special', ''],
@@ -410,6 +414,7 @@ function updateNav() {
 
 function activeNavFor(route) {
   if (route.indexOf('sat') === 0) return 'sat';
+  if (route.indexOf('reading') === 0) return 'reading';
   if (route.indexOf('drill') === 0) return 'drill';
   if (route === 'special') return 'special';
   return route;
@@ -464,7 +469,7 @@ function renderRoute(opts) {
   closeModal();
   const prevKey = currentRouteKey;
   const parsed = parseHash();
-  const known = ['home', 'sat', 'sat/practice', 'notebook', 'drill', 'special', 'analytics', 'plan', 'library', 'settings', 'drill/session', 'drill/check', 'drill/result'];
+  const known = ['home', 'reading', 'reading/practice', 'reading/result', 'sat', 'sat/practice', 'notebook', 'drill', 'special', 'analytics', 'plan', 'library', 'settings', 'drill/session', 'drill/check', 'drill/result'];
   let safeRoute = known.indexOf(parsed.route) >= 0 ? parsed.route : 'home';
   let params = parsed.params;
   const wantsSettings = safeRoute === 'settings';
@@ -510,7 +515,8 @@ function renderRoute(opts) {
 
   ctx.resetCleanup();
   const renderers = {
-    home: renderHome, sat: renderSat, 'sat/practice': renderSatPractice, notebook: renderNotebook, drill: renderDrill, special: renderSpecial, analytics: renderAnalytics,
+    home: renderHome, reading: renderReading, 'reading/practice': renderReadingPractice, 'reading/result': renderReadingResult,
+    sat: renderSat, 'sat/practice': renderSatPractice, notebook: renderNotebook, drill: renderDrill, special: renderSpecial, analytics: renderAnalytics,
     plan: renderPlan, library: renderLibrary,
     'drill/session': renderQuestion, 'drill/check': renderCheck, 'drill/result': renderResult
   };

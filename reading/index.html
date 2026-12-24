@@ -2,8 +2,8 @@
 <html lang="zh-CN" data-page-mode="fixed" data-page-box="fixed" data-page-height="fixed">
 <head>
 <script>
-/* 直接打开 /3brash/reading 时进入 Studio 对应错题本；作为编辑器内嵌（?embed=1）时保持原页面 */
-(function(){var q=location.search||'';if(/([?&])embed=1(&|$)/.test(q))return;var m=/[?&]id=([^&]*)/.exec(q);try{sessionStorage.setItem('cuoti:studio:tab-session:v1','1')}catch(e){};location.replace('/3brash/#/notebook?mode=read'+(m?'&id='+m[1]:''));})();
+/* 直接打开 /3brash/reading 时进入 Studio 阅读频道（带 ?id= 仍直达对应错题）；作为编辑器内嵌（?embed=1）时保持原页面 */
+(function(){var q=location.search||'';if(/([?&])embed=1(&|$)/.test(q))return;var m=/[?&]id=([^&]*)/.exec(q);try{sessionStorage.setItem('cuoti:studio:tab-session:v1','1')}catch(e){};location.replace('/3brash/#'+(m?'/notebook?mode=read&id='+m[1]:'/reading'));})();
 </script>
 
 <meta charset="UTF-8">
@@ -36,7 +36,7 @@
   var ROOT = rootPath().replace(/\/$/, "");
   window.__ROOT = ROOT;
 
-  var BUILD = "2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1";
+  var BUILD = "2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1";
   window.__BUILD = BUILD;
   window.BUILD = BUILD;
   /* 第301轮 #277：装个 Service Worker —— 设置里写着「Works offline」，没有它断网就只剩浏览器错误页。
@@ -154,8 +154,8 @@ window.addEventListener("load", function () {
   } catch (e) {}
 });
 </script>
-<link rel="stylesheet" href="/3brash/assets/styles.min.css?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1" onerror="__cssRetry(this)">
-<link rel="stylesheet" href="/3brash/assets/print.min.css?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1" onerror="__cssRetry(this)">
+<link rel="stylesheet" href="/3brash/assets/styles.min.css?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1" onerror="__cssRetry(this)">
+<link rel="stylesheet" href="/3brash/assets/print.min.css?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1" onerror="__cssRetry(this)">
 <script>
 /* 英文首屏先挂 pending，主脚本翻译完成前不显示静态中文，避免先闪中文再变英文 */
 (function () {
@@ -989,11 +989,11 @@ html.cuoti-embed .studio-entry { display: none !important; }
 
 <input type="file" id="fileInput" accept="image/*" hidden>
 
-<script src="/3brash/assets/config.points.min.js?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1" onerror="window.__cfgFail()"></script>
-<script src="/3brash/assets/config.form.min.js?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1" onerror="window.__cfgFail()"></script>
-<script src="/3brash/assets/config.read.min.js?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1" onerror="window.__cfgFail()"></script>
-<script id="appjs" src="/3brash/assets/app.min.js?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1" onerror="window.__appFail()"></script>
-<script src="/3brash/assets/pagesize.js?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1"></script>
+<script src="/3brash/assets/config.points.min.js?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1" onerror="window.__cfgFail()"></script>
+<script src="/3brash/assets/config.form.min.js?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1" onerror="window.__cfgFail()"></script>
+<script src="/3brash/assets/config.read.min.js?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1" onerror="window.__cfgFail()"></script>
+<script id="appjs" src="/3brash/assets/app.min.js?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1" onerror="window.__appFail()"></script>
+<script src="/3brash/assets/pagesize.js?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1"></script>
 <script>
 /* 三个 config 都到位了，把重载计数清掉，下次真坏了还能再救一次 */
 try {
@@ -1176,6 +1176,6 @@ try {
   });
 })();
 </script>
-<script src="/3brash/assets/xmind-import.js?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1"></script>
+<script src="/3brash/assets/xmind-import.js?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1"></script>
 </body>
 </html>

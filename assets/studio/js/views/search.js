@@ -5,12 +5,13 @@ import { getLang, translateText } from '../i18n.js';
 import { openModal } from '../ui.js';
 import { buildMathCauseStats } from '../mathcauses.js';
 import { openReadingSpecialModal } from '../reading.js';
+import { loadReadingBank, categoryInfo } from '../readingBank.js';
 import { REFERENCE_SECTIONS, openReferenceModal } from './question.js';
 
 const RECENT_KEY = 'cuoti:studio:search-recent:v1';
 const CJK_RE = /[\u3400-\u9fff]/;
 const MAX_RECENT = 6;
-const GROUP_ORDER = ['features', 'settings', 'guides', 'cards', 'vocab', 'docs', 'causes', 'training', 'sat'];
+const GROUP_ORDER = ['features', 'settings', 'guides', 'cards', 'vocab', 'docs', 'causes', 'training', 'reading', 'sat'];
 const GROUP_LABEL = {
   features: ['功能', 'Features'],
   settings: ['学习设置', 'Study Settings'],
@@ -20,9 +21,10 @@ const GROUP_LABEL = {
   docs: ['错题本', 'Notebooks'],
   causes: ['错因库', 'Cause Library'],
   training: ['专项训练', 'Focused Practice'],
+  reading: ['阅读题库', 'Reading Bank'],
   sat: ['SAT 数学', 'SAT Math']
 };
-const GROUP_LIMIT = { features: 8, settings: 8, guides: 8, cards: 12, vocab: 10, docs: 6, causes: 8, training: 8, sat: 8 };
+const GROUP_LIMIT = { features: 8, settings: 8, guides: 8, cards: 12, vocab: 10, docs: 6, causes: 8, training: 8, reading: 8, sat: 8 };
 
 let layer = null;
 let ctxRef = null;
@@ -43,6 +45,8 @@ let baseEntries = [];
 let satState = 'idle'; // idle | loading | ready | error
 let satTopics = null;
 let satPapers = null;
+let readingState = 'idle'; // idle | loading | ready | error
+let readingIndex = null;
 
 function isEn() { return getLang() === 'en'; }
 function L(zh, en) { return isEn() ? en : zh; }
@@ -473,6 +477,74 @@ function loadSatIndex() {
     if (isSearchOpen() && inputEl && inputEl.value.trim()) renderResults();
   });
 }
+function loadReadingIndex() {
+  if (readingState === 'ready' || readingState === 'loading') return;
+  readingState = 'loading';
+  loadReadingBank().then((bank) => {
+    readingIndex = bank;
+    readingState = 'ready';
+    if (isSearchOpen() && inputEl && inputEl.value.trim()) renderResults();
+  }).catch(() => {
+    readingState = 'error';
+    if (isSearchOpen() && inputEl && inputEl.value.trim()) renderResults();
+  });
+}
+function readingEntries(tokens, fullNorm) {
+  const out = [];
+  const bank = readingIndex;
+  if (readingState !== 'ready' || !bank || !bank.total) return out;
+  bank.sets.forEach((set) => {
+    const cat = categoryInfo(set.category);
+    const passageText = set.passages.map((p) => (p.title || '') + ' ' + stripTags(p.html || '')).join(' ');
+    const hay = norm([set.title, set.subtitle, set.source, (set.tags || []).join(' '), cat.full, cat.fullEn, cat.label, cat.labelEn, passageText, '阅读 reading passage set 套卷 练习 题库'].join(' '));
+    if (!tokens.every((t) => hay.indexOf(norm(t)) >= 0)) return;
+    let score = 0;
+    const tn = norm(set.title);
+    if (tn === fullNorm) score += 80; else if (tn.indexOf(fullNorm) >= 0) score += 40;
+    tokens.forEach((t) => { if (tn.indexOf(norm(t)) >= 0) score += 20; });
+    const total = set.questions.length;
+    out.push({
+      group: 'reading', icon: 'read', title: set.title, titleEn: set.title,
+      desc: set.subtitle || set.source || (total + ' 题'),
+      descEn: set.subtitle || set.source || (total + (total === 1 ? ' question' : ' questions')),
+      fields: [{ label: '原文', labelEn: 'Passage', text: clip(passageText, 260) }],
+      metaText: total + ' 题', metaTextEn: total + (total === 1 ? ' question' : ' questions'),
+      action: { type: 'route', hash: '#/reading/practice?set=' + encodeURIComponent(set.id) },
+      keywords: ['reading', 'passage', 'set', '阅读', '套卷', '题库'], weight: 5, _score: score, hay
+    });
+  });
+  bank.questions.forEach((q) => {
+    const set = bank.setsById.get(q.setId);
+    const cat = categoryInfo(q.category);
+    const optionsText = (q.options || []).map((o) => o.text).join(' ');
+    const vocabText = (q.vocab || []).map((v) => [v.w, v.pos, v.zh].filter(Boolean).join(' ')).join(' ');
+    const hay = norm([q.stem, optionsText, q.explanation, q.skill, vocabText, q.setTitle, cat.full, cat.fullEn, cat.label, cat.labelEn, '阅读 reading question 题目 错题'].join(' '));
+    if (!tokens.every((t) => hay.indexOf(norm(t)) >= 0)) return;
+    let score = 0;
+    const tn = norm(q.stem);
+    const sn = norm(q.setTitle);
+    if (tn === fullNorm) score += 70; else if (tn.indexOf(fullNorm) >= 0) score += 36;
+    if (sn.indexOf(fullNorm) >= 0) score += 10;
+    tokens.forEach((t) => {
+      const x = norm(t);
+      if (tn.indexOf(x) >= 0) score += 18;
+      if (sn.indexOf(x) >= 0) score += 6;
+    });
+    const qNo = q.no || (set ? set.questions.findIndex((x) => x.id === q.id) + 1 : 1);
+    const descZh = (q.setTitle || '阅读题库') + ' · ' + cat.full;
+    const descEn = (q.setTitle || 'Reading Bank') + ' · ' + (cat.fullEn || cat.full);
+    const fields = [{ label: '题目', labelEn: 'Question', text: q.stem }];
+    if (q.explanation) fields.push({ label: '解析', labelEn: 'Explanation', text: q.explanation });
+    if (vocabText) fields.push({ label: '词汇', labelEn: 'Vocabulary', text: vocabText });
+    out.push({
+      group: 'reading', icon: 'read', title: clip(q.stem, 110), titleEn: clip(q.stem, 110), desc: descZh, descEn,
+      fields, metaText: '第 ' + qNo + ' 题', metaTextEn: 'Question ' + qNo,
+      action: { type: 'route', hash: '#/reading/practice?set=' + encodeURIComponent(q.setId) + '&q=' + encodeURIComponent(q.id) },
+      keywords: ['reading', 'question', '阅读', '题目', '题库'], weight: 4, _score: score, hay
+    });
+  });
+  return out;
+}
 
 // ---------- 匹配与高亮 ----------
 function displayTitle(e) {
@@ -622,6 +694,7 @@ function searchAll(tokens, rawQuery) {
     push(e);
   });
   satEntries(tokens, fullNorm).forEach((e) => push(e, e._score + (e.weight || 0)));
+  readingEntries(tokens, fullNorm).forEach((e) => push(e, e._score + (e.weight || 0)));
   const groups = [];
   flatRows = [];
   GROUP_ORDER.forEach((g) => {
@@ -683,7 +756,7 @@ function renderResults() {
   const groups = searchAll(tokens, raw);
   listEl.setAttribute('role', 'listbox');
   if (!groups.length) {
-    if (satState === 'loading' || satState === 'idle') {
+    if (satState === 'loading' || satState === 'idle' || readingState === 'loading' || readingState === 'idle') {
       listEl.innerHTML = '<div class="st-search-state"><span class="st-search-spinner" aria-hidden="true"></span><span>' + L('正在检索题库…', 'Searching question bank…') + '</span></div>';
     } else {
       listEl.innerHTML = '<div class="st-search-state"><span class="st-search-state-ic">' + icon('search') + '</span><b>' + L('没有找到相关内容', 'No results found') + '</b><span>' + L('换个关键词试试，功能、错题、题目、单词都能搜。', 'Try another keyword — search features, mistakes, questions and words.') + '</span></div>';
@@ -867,6 +940,7 @@ export function openSearch(ctx) {
     baseEntries = featureEntries();
   }
   loadSatIndex();
+  loadReadingIndex();
 
   lockPageScroll();
   const el = document.createElement('div');

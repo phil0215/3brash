@@ -271,8 +271,9 @@ export function renderHome(root, ctx) {
       // ==================== 01 阅读 ====================
       '<section class="hub-section" id="hub-reading" data-hub-section="reading">' +
         sectionHead('01', 'READING', '阅读', '',
+          '<a class="btn sm primary" href="#/reading">' + icon('play', 'sm') + '<span>阅读训练</span></a>' +
           '<a class="btn sm" href="#/notebook?mode=read">' + icon('read', 'sm') + '<span>阅读错题本</span></a>' +
-          '<a class="btn sm primary" href="#/notebook?mode=read&amp;new=1">' + icon('edit', 'sm') + '<span>新增阅读错题</span></a>' +
+          '<a class="btn sm" href="#/notebook?mode=read&amp;new=1">' + icon('edit', 'sm') + '<span>新增阅读错题</span></a>' +
           '<a class="btn sm" href="#/notebook?tab=record">' + icon('video', 'sm') + '<span>录讲解</span></a>') +
         '<div class="hub-module-grid">' +
           readModuleCard('read:skim') +

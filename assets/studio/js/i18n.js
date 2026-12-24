@@ -42,6 +42,20 @@ function ago(n, unit) {
 function rawFallback(s) { return s; }
 
 const PATTERNS = [
+  // 阅读题库 / 阅读训练
+  [/^你的答案：(.+?) · 正确答案：(.+)$/, (m) => 'Your answer: ' + translateCore(m[1]) + ' · Correct answer: ' + translateCore(m[2])],
+  [/^已练 (\d+) \/ (\d+)$/, (m) => 'Practiced ' + m[1] + ' / ' + m[2]],
+  [/^共 (\d+) 题 · (\d+) 套$/, (m) => plural(m[1], 'question') + ' · ' + plural(m[2], 'set')],
+  [/^(\d+) 道 · 按照错题本原模板$/, (m) => plural(m[1], 'mistake') + ' · same template as notebook'],
+  [/^题库有 (\d+) 处数据问题：(.+)$/, (m) => 'Bank has ' + plural(m[1], 'data issue') + ': ' + m[2]],
+  [/^上次阅读训练还没做完：(.+)$/, (m) => 'Unfinished reading session: ' + translateCore(m[1])],
+  [/^还有一场没做完的「(.+?)」。开始新的训练会覆盖上次断点，已完成的记录不受影响。$/, (m) => 'You still have an unfinished session: “' + translateCore(m[1]) + '”. Starting a new session will overwrite that checkpoint; completed records stay intact.'],
+  [/^还有 (\d+) 题未提交，直接查看结果会按未作答处理。$/, (m) => plural(m[1], 'question') + ' not submitted — finishing now counts them as unanswered.'],
+  [/^(.+?) · 已答 (\d+) \/ (\d+) 题$/, (m) => translateCore(m[1]) + ' · ' + m[2] + ' / ' + m[3] + ' answered'],
+  [/^只练错题（(\d+)）$/, (m) => 'Retry mistakes (' + m[1] + ')'],
+  [/^(\d+) 篇$/, (m) => plural(m[1], 'passage')],
+  [/^(\d+) 套$/, (m) => plural(m[1], 'set')],
+  [/^(.+?(?:训练|回顾)) · (.+)$/, (m) => translateCore(m[1]) + ' · ' + translateCore(m[2])],
   [/^数学专属 · (\d+) 类 (\d+) 项 · 已标 (\d+) \/ (\d+) 道( · XMind 导入)?$/, (m) => 'Math only · ' + m[1] + ' groups, ' + m[2] + ' causes · ' + m[3] + ' / ' + m[4] + ' mistakes labeled' + (m[5] ? ' · Imported from XMind' : '')],
   [/^开始练这 (\d+) 道数学错题$/, (m) => 'Practice ' + plural(m[1], 'math mistake')],
   [/^(\d+) 类专项分组$/, (m) => plural(m[1], 'topic group')],
