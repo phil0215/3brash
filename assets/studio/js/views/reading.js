@@ -621,7 +621,8 @@ function annDrawerHtml(sess, passages) {
       (pageHasMark ? '<button class="btn sm ghost rd-ann-clear" type="button" data-rd-ann-clear>' + icon('eraser', 'sm') + '<span>清除本页标注</span></button>' : '') +
     '</div>';
 }
-function practiceHtml(bank, sess, q) {
+function practiceHtml(bank, sess, q, showTimer) {
+  const timerVisible = showTimer !== false;
   const set = bank.setsById.get(q.setId);
   const passages = (q.passageIds || []).map((id) => set && set.passageMap.get(id)).filter(Boolean);
   const total = sess.qids.length;
@@ -667,7 +668,7 @@ function practiceHtml(bank, sess, q) {
         toolBtn('calc', 'calculator', '计算器') +
         toolBtn('ref', 'sigma', 'Reference') +
         toolBtn('ann', 'pen', '标注') +
-        '<span class="rd-timer' + (dur && remain <= 60000 ? ' is-low' : '') + '" title="' + (dur ? '剩余时间' : '用时') + '">' + icon('clock', 'sm') + '<span data-rd-timer>' + fmtClock(remain) + '</span></span>' +
+        (timerVisible ? '<span class="rd-timer' + (dur && remain <= 60000 ? ' is-low' : '') + '" title="' + (dur ? '剩余时间' : '用时') + '">' + icon('clock', 'sm') + '<span data-rd-timer>' + fmtClock(remain) + '</span></span>' : '') +
         sheetBtn +
         (sess.mode === 'paper' ? '<button class="btn primary sm rd-submit-top" type="button" data-rd-submit-paper>' + icon('check', 'sm') + '<span>交卷</span></button>' : '') +
       '</div>' +
@@ -695,7 +696,7 @@ function practiceHtml(bank, sess, q) {
       '<div class="rd-tfoot-info"><b>第 ' + (idx + 1) + ' / ' + total + ' 题</b><span>已答 ' + answeredCount + ' / ' + total + ' 题</span></div>' +
       '<div class="rd-tfoot-btns">' +
         '<button class="btn ghost rd-mark-btn' + (marked ? ' is-on' : '') + '" type="button" data-rd-mark aria-pressed="' + (marked ? 'true' : 'false') + '" title="' + (marked ? '取消标记' : '标记本题') + '" aria-label="' + (marked ? '取消标记' : '标记本题') + '">' + icon('flag', 'sm') + '<span class="rd-btn-label">' + (marked ? '已标记' : '标记') + '</span></button>' +
-        '<button class="btn rd-prev-btn" type="button" data-rd-prev' + (idx <= 0 ? ' disabled' : '') + '>' + icon('arrowLeft', 'sm') + '<span>上一题</span></button>' +
+        '<button class="btn rd-prev-btn" type="button" data-rd-prev aria-label="上一题" title="上一题"' + (idx <= 0 ? ' disabled' : '') + '>' + icon('arrowLeft', 'sm') + '<span class="rd-btn-label">上一题</span></button>' +
         primary +
       '</div>' +
     '</div>' +
@@ -759,6 +760,7 @@ export function renderReadingPractice(root, ctx) {
   let bank = null;
   let sess = null;
   let tickTimer = null;
+  let autoNextTimer = null;
   let keyHandler = null;
   let pageHideHandler = null;
   let pageShowHandler = null;
@@ -781,6 +783,7 @@ export function renderReadingPractice(root, ctx) {
     document.body.classList.remove('st-testing');
     document.documentElement.classList.remove('st-testing');
     if (tickTimer) { clearInterval(tickTimer); tickTimer = null; }
+    if (autoNextTimer) { clearTimeout(autoNextTimer); autoNextTimer = null; }
     if (selTimer) { clearTimeout(selTimer); selTimer = null; }
     if (selHandler) { document.removeEventListener('selectionchange', selHandler); selHandler = null; }
     if (onBarDown) { root.removeEventListener('mousedown', onBarDown); onBarDown = null; }
@@ -817,14 +820,15 @@ export function renderReadingPractice(root, ctx) {
 
   function updateTimer() {
     if (!alive || !sess) return;
-    const el = root.querySelector('[data-rd-timer]');
-    if (!el) return;
     const dur = sess.limitMs || 0;
     const elMs = elapsedOf(sess);
     const remain = dur ? Math.max(0, dur - elMs) : elMs;
-    el.textContent = fmtClock(remain);
-    const wrap = el.closest('.rd-timer');
-    if (wrap && dur) wrap.classList.toggle('is-low', remain <= 60000);
+    const el = root.querySelector('[data-rd-timer]');
+    if (el) {
+      el.textContent = fmtClock(remain);
+      const wrap = el.closest('.rd-timer');
+      if (wrap && dur) wrap.classList.toggle('is-low', remain <= 60000);
+    }
     if (dur && remain <= 0 && !finishing && !sess.finished) {
       finishing = true;
       if (tickTimer) { clearInterval(tickTimer); tickTimer = null; }
@@ -1049,7 +1053,7 @@ export function renderReadingPractice(root, ctx) {
     const splitScroll = oldSplit ? oldSplit.scrollTop : 0;
     pendingSel = null;
     noteEditing = null;
-    root.innerHTML = practiceHtml(bank, sess, q);
+    root.innerHTML = practiceHtml(bank, sess, q, ctx.settings ? ctx.settings.showTimer !== false : true);
     const wrap = root.querySelector('.rd-practice-page');
     if (wrap) wrap.style.setProperty('--rd-scale', String((ctx.settings && ctx.settings.fontScale) || 1));
     if (opts && opts.keepScroll) {
@@ -1070,14 +1074,40 @@ export function renderReadingPractice(root, ctx) {
     if (!tickTimer) tickTimer = setInterval(updateTimer, 500);
   }
 
+  function clearAutoNext() {
+    if (autoNextTimer) { clearTimeout(autoNextTimer); autoNextTimer = null; }
+  }
+  function scheduleAutoNext(q, idx) {
+    clearAutoNext();
+    const st = ctx.settings || {};
+    if (st.autoNext !== true) return;
+    if (!sess || sess.mode === 'paper') return;
+    if (idx >= sess.qids.length - 1) return;
+    const delay = Math.max(150, Number(st.autoNextDelay) || 500);
+    autoNextTimer = setTimeout(() => {
+      autoNextTimer = null;
+      if (!alive || !sess || sess.finished) return;
+      if (sess.idx !== idx) return;
+      if (window.location.hash.indexOf('/reading/practice') < 0) return;
+      if (activeTool || noteEditing) return;
+      if (document.querySelector('.st-modal-layer, .st-search-layer, .st-set-layer, .st-account-layer')) return;
+      const cur = currentQ();
+      if (!cur || cur.id !== q.id) return;
+      if (!Object.prototype.hasOwnProperty.call(sess.graded || {}, q.id)) return;
+      if (sess.answers[q.id] !== q.answer) return;
+      goTo(idx + 1);
+    }, delay);
+  }
   function goTo(index) {
     if (!sess || index < 0 || index >= sess.qids.length) return;
     if (index === sess.idx) return;
+    clearAutoNext();
     sess.idx = index;
     persistDraft(sess);
     paint();
   }
   function toggleCurrentMark() {
+    clearAutoNext();
     const q = currentQ();
     if (!q || !sess) return;
     if (!sess.marked || typeof sess.marked !== 'object') sess.marked = {};
@@ -1101,11 +1131,13 @@ export function renderReadingPractice(root, ctx) {
       sess.graded[q.id] = true;
       persistDraft(sess);
       paint({ keepScroll: true });
+      if (sess.answers[q.id] === q.answer) scheduleAutoNext(q, sess.idx);
     }
   }
   async function nextOrFinish() {
     const q = currentQ();
     if (!q || !sess) return;
+    clearAutoNext();
     if (sess.mode === 'drill' && !Object.prototype.hasOwnProperty.call(sess.graded, q.id)) {
       submitCurrent();
       return;
@@ -1201,6 +1233,7 @@ export function renderReadingPractice(root, ctx) {
     if (!t || !t.closest) return;
     const toolBtn = t.closest('[data-rd-tool]');
     if (toolBtn) {
+      clearAutoNext();
       if (noteEditing) closeNotePop();
       const bar = root.querySelector('[data-rd-ann-bar]');
       if (bar) bar.hidden = true;
@@ -1250,7 +1283,7 @@ export function renderReadingPractice(root, ctx) {
     if (t.closest('[data-rd-prev]')) { goTo(sess.idx - 1); return; }
     if (t.closest('[data-rd-submit]')) { submitCurrent(); return; }
     if (t.closest('[data-rd-next]')) { await nextOrFinish(); return; }
-    if (t.closest('[data-rd-sheet]')) { openSheetModal(); return; }
+    if (t.closest('[data-rd-sheet]')) { clearAutoNext(); openSheetModal(); return; }
     if (t.closest('[data-rd-submit-paper]')) { await submitPaper(false); return; }
     if (t.closest('[data-rd-exit]')) {
       if (sess && !sess.finished) {

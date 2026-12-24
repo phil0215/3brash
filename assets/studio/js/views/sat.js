@@ -546,13 +546,40 @@ function runSession(root, ctx, bank, session, token, tm) {
   let calcJustEval = false;
   const scratchMap = {};
   let scratchCur = null;
+  let autoNextTimer = null;
 
   const save = () => saveDraft(session);
   const qAt = (i) => bankCache.map.get(session.qids[i]);
   session.marked = session.marked && typeof session.marked === 'object' && !Array.isArray(session.marked) ? session.marked : {};
   const satScale = satScaleOf(ctx);
+  const timerVisible = () => (ctx.settings ? ctx.settings.showTimer !== false : true);
   function isMarked(qid) { return !!(session.marked && session.marked[qid]); }
+  function clearAutoNext() {
+    if (autoNextTimer) { clearTimeout(autoNextTimer); autoNextTimer = null; }
+  }
+  function scheduleAutoNext(qid, idx) {
+    clearAutoNext();
+    const st = ctx.settings || {};
+    if (st.autoNext !== true) return;
+    if (session.kind !== 'topic' && session.kind !== 'wrong') return;
+    if (idx >= session.qids.length - 1) return;
+    const delay = Math.max(150, Number(st.autoNextDelay) || 500);
+    autoNextTimer = setTimeout(() => {
+      autoNextTimer = null;
+      if (token.dead || session.finished) return;
+      if (session.kind !== 'topic' && session.kind !== 'wrong') return;
+      if (session.idx !== idx) return;
+      if (window.location.hash.indexOf('/sat/practice') < 0) return;
+      if (activeTool || sheetOpen) return;
+      if (document.querySelector('.st-modal-layer, .st-search-layer, .st-set-layer, .st-account-layer')) return;
+      const cur = qAt(idx);
+      if (!cur || !answerAccepts(cur, session.answers && session.answers[qid])) return;
+      if (!session.graded || session.graded[qid] !== true) return;
+      goIdx(idx + 1);
+    }, delay);
+  }
   function toggleMark() {
+    clearAutoNext();
     const qid = session.qids[session.idx];
     if (!qid) return;
     if (!session.marked || typeof session.marked !== 'object') session.marked = {};
@@ -584,6 +611,7 @@ function runSession(root, ctx, bank, session, token, tm) {
     if (session.moduleIdx < session.modules.length - 1) {
       session.moduleIdx++;
       const mod = session.modules[session.moduleIdx];
+      clearAutoNext();
       session.idx = mod.start;
       session.moduleEndsAt = Date.now() + mod.sec * 1000;
       save();
@@ -652,12 +680,15 @@ function runSession(root, ctx, bank, session, token, tm) {
     const ans = String((session.answers || {})[qid] == null ? '' : session.answers[qid]).trim();
     if (!ans) { toast(q.type === 'mcq' ? '请先选择一个选项' : '请先填写答案'); return; }
     session.graded = session.graded || {};
+    const wasGraded = session.graded[qid] != null;
     session.graded[qid] = answerAccepts(q, ans);
     save();
     paint();
+    if (!wasGraded && session.graded[qid] === true) scheduleAutoNext(qid, session.idx);
   }
 
   function finishTopic() {
+    clearAutoNext();
     const res = finalize(session);
     tm.clearTimer();
     toast('本组完成：答对 ' + res.correct + ' / ' + res.total + ' 题');
@@ -666,6 +697,7 @@ function runSession(root, ctx, bank, session, token, tm) {
 
   function goIdx(i) {
     if (i < 0 || i >= session.qids.length) return;
+    clearAutoNext();
     // 模考中禁止跨模块跳题（答题卡、键盘方向键、章末导航统一在这里兜底）
     if (session.kind === 'paper') {
       const cur = currentModule(session);
@@ -695,6 +727,7 @@ function runSession(root, ctx, bank, session, token, tm) {
     return scratchMap[qid];
   }
   function toggleTool(name) {
+    clearAutoNext();
     activeTool = activeTool === name ? '' : name;
     renderToolDrawer();
   }
@@ -907,7 +940,7 @@ function runSession(root, ctx, bank, session, token, tm) {
   }
   document.addEventListener('keydown', onKeyDown);
   // 路由切换时 renderRoute 会调用我们登记的 cleanup；把按键监听也挂进去
-  ctx.setCleanup(() => { token.dead = true; setExamMode(false); document.removeEventListener('keydown', onKeyDown); window.removeEventListener('resize', scratchResize); tm.clearTimer(); });
+  ctx.setCleanup(() => { token.dead = true; clearAutoNext(); setExamMode(false); document.removeEventListener('keydown', onKeyDown); window.removeEventListener('resize', scratchResize); tm.clearTimer(); });
 
   // 结果页「再练一次 / 只重练错题」：换一个新 token 与 cleanup，避免旧监听干扰新一局
   function relaunch(ns) {
@@ -1021,7 +1054,7 @@ function runSession(root, ctx, bank, session, token, tm) {
             toolBtn('calc', 'calculator', '计算器') +
             toolBtn('ref', 'sigma', 'Reference') +
             toolBtn('scratch', 'pen', '草稿') +
-            (session.kind === 'paper' ? '<span class="sat-timer" data-sat-timer title="本模块剩余时间">' + timerText + '</span>' : '') +
+            (session.kind === 'paper' && timerVisible() ? '<span class="sat-timer" data-sat-timer title="本模块剩余时间">' + timerText + '</span>' : '') +
             '<button class="btn sm rd-sheet-btn" type="button" data-sat-sheet-btn aria-label="答题卡" title="答题卡">' + icon('grid', 'sm') + '<span class="rd-btn-label">答题卡</span></button>' +
             (session.kind === 'paper' ? '<button class="btn primary sm sat-submit-top" type="button" data-sat-paper-submit>' + (lastMod ? '交卷' : '完成本模块') + '</button>' : '') +
           '</div>' +

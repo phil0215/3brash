@@ -1824,9 +1824,9 @@ body.st-testing .st-view > * { flex: 1 1 auto; min-height: 0; }
 
 /* Bluebook 式底部固定导航栏 */
 .rd-practice-page .rd-tfoot { flex: none; height: 64px; margin: 0; padding: 0 20px; gap: 12px; background: var(--surface); border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; }
-.rd-tfoot-info { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.rd-tfoot-info b { font-size: 13px; font-weight: 700; white-space: nowrap; }
-.rd-tfoot-info span { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.rd-tfoot-info { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1 1 auto; overflow: hidden; }
+.rd-tfoot-info b { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rd-tfoot-info span { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rd-tfoot-btns { display: flex; align-items: center; gap: 8px; flex: none; }
 .rd-tfoot-btns .btn { height: 38px; min-width: 94px; justify-content: center; flex: 0 0 auto; }
 .rd-tfoot-btns .rd-main-btn { min-width: 132px; }
@@ -1931,6 +1931,8 @@ body.st-testing .st-view > * { flex: 1 1 auto; min-height: 0; }
   .rd-tfoot-btns { gap: 6px; }
   .rd-tfoot-btns .btn { height: 40px; min-width: 0; padding: 0 12px; flex: 0 0 auto; }
   .rd-tfoot-btns .rd-main-btn { min-width: 108px; }
+  html[lang="en"] .rd-practice-page .rd-tfoot-btns .rd-prev-btn { width: 40px; padding: 0; justify-content: center; }
+  html[lang="en"] .rd-practice-page .rd-tfoot-btns .rd-prev-btn .rd-btn-label { display: none; }
   .rd-tool-drawer { top: auto; bottom: calc(64px + env(safe-area-inset-bottom)); height: min(66dvh, 540px); }
   .rd-drawer-body { padding: 12px; }
   .rd-calc-box .calc-key { height: 42px; }
@@ -1939,6 +1941,9 @@ body.st-testing .st-view > * { flex: 1 1 auto; min-height: 0; }
   .rd-practice-page .rd-pbar-title b { font-size: 12px; }
   .rd-practice-page .rd-tfoot-btns .btn { padding: 0 9px; font-size: 12.5px; }
   .rd-practice-page .rd-tfoot-btns .rd-main-btn { min-width: 96px; }
+  html[lang="en"] .rd-practice-page .rd-tfoot { gap: 6px; }
+  html[lang="en"] .rd-practice-page .rd-tfoot-btns { gap: 4px; }
+  html[lang="en"] .rd-practice-page .rd-tfoot-btns .btn { padding: 0 7px; font-size: 12px; }
 }
 
 /* ---------- SAT 全屏 Bluebook 考场 ---------- */
