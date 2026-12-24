@@ -34,6 +34,10 @@ export function renderNotebook(root, ctx) {
   const wantsCauses = p.causes === '1';
   let curMode = p.mode === 'read' || p.mode === 'reading' ? 'read' : (p.mode === 'math' ? 'math' : '');
   let frameDocId = p.id || '';
+  // 失效的旧链接（文档已删除）不能把空白编辑器塞给用户：回到最近一篇同科错题
+  if (frameDocId && !docsOf(ctx).some((d) => d.id === frameDocId)) frameDocId = '';
+  // 错因库属于数学错题本：即使链接写了 mode=read，只要带 causes=1 就切到数学并打开错因库
+  if (wantsCauses && curMode !== 'math') { curMode = 'math'; frameDocId = ''; }
   if (!curMode) {
     if (frameDocId) {
       const d = docsOf(ctx).find((x) => x.id === frameDocId);
@@ -88,18 +92,45 @@ export function renderNotebook(root, ctx) {
   let pendingCauses = wantsCauses;
   let recActive = false;
   let recApi = null;
+  let newRetryTimer = 0;
+  let causeRetryTimer = 0;
 
-  function clickNewInFrame() {
+  function selectTemplateInFrame(tpl) {
+    if (tpl !== 'read') return;
+    try {
+      const doc = frame.contentDocument;
+      const panel = doc && doc.getElementById('newPanel');
+      if (!panel || panel.hidden) return;
+      const t = panel.querySelector('.ntpl[data-tpl="read"]');
+      if (t && !t.classList.contains('on')) t.click();
+    } catch (e) { /* 跨域或未就绪 */ }
+  }
+  function clickNewInFrame(tpl) {
     try {
       const doc = frame.contentDocument;
       const btn = doc && doc.getElementById('newBtn');
-      if (btn) { btn.click(); return true; }
+      if (btn) {
+        btn.click();
+        // 阅读错题本里新建错题，自动把新建面板切到「阅读」模板
+        if (tpl === 'read') setTimeout(() => selectTemplateInFrame('read'), 60);
+        return true;
+      }
     } catch (e) { /* 跨域或未就绪 */ }
     return false;
   }
+  // 不靠一次性的 350ms 猜测：iframe 慢加载时持续等最多 3 秒，期间用户点一次就够，不再「点了没反应」
   function openNew() {
-    if (clickNewInFrame()) return;
-    setTimeout(() => { if (!clickNewInFrame()) toast('新建面板还在加载，请稍后再点一次'); }, 350);
+    const tpl = curMode === 'read' ? 'read' : '';
+    if (newRetryTimer) clearTimeout(newRetryTimer);
+    let tries = 0;
+    const tick = () => {
+      newRetryTimer = 0;
+      if (clickNewInFrame(tpl)) return;
+      tries++;
+      if (tries < 15) newRetryTimer = setTimeout(tick, 200);
+      else toast('新建面板没有响应：请刷新页面后再试');
+    };
+    tick();
   }
   function clickCauseInFrame() {
     try {
@@ -113,8 +144,16 @@ export function renderNotebook(root, ctx) {
   }
   function openCauses() {
     if (curMode !== 'math') { toast('错因库属于数学错题本，请先切到数学错题本'); return; }
-    if (clickCauseInFrame()) return;
-    setTimeout(() => { if (!clickCauseInFrame()) toast('数学错因库还在加载，请稍后再点一次'); }, 350);
+    if (causeRetryTimer) clearTimeout(causeRetryTimer);
+    let tries = 0;
+    const tick = () => {
+      causeRetryTimer = 0;
+      if (clickCauseInFrame()) return;
+      tries++;
+      if (tries < 15) causeRetryTimer = setTimeout(tick, 200);
+      else toast('数学错因库没有响应：请刷新页面后再试');
+    };
+    tick();
   }
   function setModeUI(mode) {
     root.querySelectorAll('[data-nb-mode]').forEach((b) => b.classList.toggle('active', b.getAttribute('data-nb-mode') === mode));
@@ -180,10 +219,7 @@ export function renderNotebook(root, ctx) {
     frameDocId = id;
     pendingNew = needNew;
     frame.src = editorSrc(mode, id);
-    if (needNew && mode === 'read' && !id) {
-      // 没有阅读错题时，数学编辑器的新建面板会用来创建第一篇阅读错题
-      setTimeout(() => toast('还没有阅读错题：请在新建面板里选择「阅读」模板'), 200);
-    }
+    // 没有阅读错题时：数学编辑器的新建面板会被自动切到「阅读」模板，不需要让用户再手动找模板
   }
 
   frame.addEventListener('load', () => {
@@ -193,13 +229,22 @@ export function renderNotebook(root, ctx) {
     }
     if (pendingCauses) {
       pendingCauses = false;
-      if (curMode === 'math') setTimeout(() => { clickCauseInFrame(); }, 80);
+      if (curMode === 'math') setTimeout(openCauses, 80);
     }
-    // 旧编辑器里的「首页 / 错题本首页」按钮在嵌入模式下不应把 iframe 带去已删除的 /home/
+    // 旧编辑器里的「首页」按钮在嵌入模式下不应把 iframe 带去已删除的 /home/：
+    // 把它改为「返回」（窄栏只放得下两个字，长文案会溢出被裁），点击跳到 Studio 的资料库。
     try {
       const doc = frame.contentDocument;
       if (doc && !doc.__sbNavGuard) {
         doc.__sbNavGuard = true;
+        const back = doc.getElementById('backBtn');
+        if (back) {
+          back.title = '返回错题资料库';
+          back.setAttribute('aria-label', '返回错题资料库');
+          Array.prototype.forEach.call(back.childNodes, (n) => {
+            if (n.nodeType === 3 && n.textContent.trim()) n.textContent = '返回';
+          });
+        }
         doc.addEventListener('click', (e) => {
           const btn = e.target && e.target.closest && e.target.closest('#backBtn, [data-nav="home"], .backbtn');
           if (btn) { e.preventDefault(); e.stopPropagation(); window.location.hash = '#/library'; }
@@ -236,6 +281,8 @@ export function renderNotebook(root, ctx) {
   ctx.setCleanup(() => {
     pendingNew = false;
     pendingCauses = false;
+    if (newRetryTimer) { clearTimeout(newRetryTimer); newRetryTimer = 0; }
+    if (causeRetryTimer) { clearTimeout(causeRetryTimer); causeRetryTimer = 0; }
     document.body.classList.remove('notebook-rec-open');
     if (recApi) {
       try { recApi.destroy(); } catch (e) { /* ignore */ }

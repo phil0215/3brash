@@ -107,7 +107,8 @@ function subjectTrainPanel(mode, ctx, now) {
     '</div>' +
     '<div class="htp-foot">' +
       '<a href="' + nbHref + '">' + icon('edit', 'sm') + '<span>' + (isRead ? '打开阅读错题本' : '打开数学错题本') + '</span></a>' +
-      '<a href="' + addHref + '">' + icon('note', 'sm') + '<span>' + (isRead ? '录阅读错题' : '录数学错题') + '</span></a>' +
+      '<a href="' + addHref + '">' + icon('note', 'sm') + '<span>' + (isRead ? '新增阅读错题' : '新增数学错题') + '</span></a>' +
+      '<a href="#/notebook?tab=record">' + icon('video', 'sm') + '<span>录讲解</span></a>' +
       '<a href="#/drill?mode=' + mode + '">' + icon('drill', 'sm') + '<span>进入' + (isRead ? '阅读' : '数学') + '错题训练</span></a>' +
     '</div>' +
   '</section>';
@@ -270,7 +271,8 @@ export function renderHome(root, ctx) {
         sectionHead('01', 'READING', '阅读',
           '阅读卷子与训练都在这一段：先做略读、语法、专项训练或阅读训练，下面接阅读错题（沿用原本的错题模板）。',
           '<a class="btn sm" href="#/notebook?mode=read">' + icon('read', 'sm') + '<span>阅读错题本</span></a>' +
-          '<a class="btn sm primary" href="#/notebook?mode=read&amp;new=1">' + icon('edit', 'sm') + '<span>录阅读错题</span></a>') +
+          '<a class="btn sm primary" href="#/notebook?mode=read&amp;new=1">' + icon('edit', 'sm') + '<span>新增阅读错题</span></a>' +
+          '<a class="btn sm" href="#/notebook?tab=record">' + icon('video', 'sm') + '<span>录讲解</span></a>') +
         '<div class="hub-module-grid">' +
           readModuleCard('read:skim') +
           readModuleCard('read:grammar') +
@@ -284,7 +286,7 @@ export function renderHome(root, ctx) {
               '<a href="#/notebook?mode=read">打开阅读错题本</a></div></div>' +
           wrongListHtml(readRecent, ctx, now, {
             limit: 3,
-            emptyText: '还没有阅读错题。点右上角「录阅读错题」或打开阅读错题本，用原本的错题模板录入后，这一块就会显示题目、题型和掌握状态。'
+            emptyText: '还没有阅读错题。点右上角「新增阅读错题」或打开阅读错题本，用原本的错题模板录入后，这一块就会显示题目、题型和掌握状态；复习时也可以点「录讲解」边写边讲录成视频。'
           }) +
         '</div>' +
       '</section>' +
@@ -294,7 +296,8 @@ export function renderHome(root, ctx) {
         sectionHead('02', 'MATHEMATICS', '数学',
           '数学错题本只使用数学自己的错因库（' + causeStats.groups.length + ' 类 ' + causeItemCount + ' 项）；上面是错题本，下面旁边就是错因库，再往下接 SAT 数学题库。',
           '<a class="btn sm" href="#/notebook?mode=math">' + icon('function', 'sm') + '<span>数学错题本</span></a>' +
-          '<a class="btn sm primary" href="#/notebook?mode=math&amp;new=1">' + icon('edit', 'sm') + '<span>录数学错题</span></a>') +
+          '<a class="btn sm primary" href="#/notebook?mode=math&amp;new=1">' + icon('edit', 'sm') + '<span>新增数学错题</span></a>' +
+          '<a class="btn sm" href="#/notebook?tab=record">' + icon('video', 'sm') + '<span>录讲解</span></a>') +
         '<div class="hub-math-grid">' +
           '<div class="hub-subblock panel hub-mathbook">' +
             '<div class="hub-subhead"><div><h3>数学错题本</h3>' +
@@ -308,7 +311,7 @@ export function renderHome(root, ctx) {
             '</div>' +
             wrongListHtml(mathRecent, ctx, now, {
               limit: 3,
-              emptyText: '还没有数学错题。点右上角「录数学错题」打开数学错题本，录入后会自动按数学错因库统计。'
+              emptyText: '还没有数学错题。点右上角「新增数学错题」打开数学错题本，录入后会自动按数学错因库统计；也可以点「录讲解」直接录视频讲解。'
             }) +
           '</div>' +
           '<div class="hub-subblock panel hub-cause-lib" data-math-cause-lib>' +

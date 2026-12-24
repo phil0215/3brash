@@ -715,7 +715,7 @@ function runSession(root, ctx, bank, session, token, tm) {
           : (isLast
             ? '<button class="btn primary sat-mainbtn" type="button" data-sat-topic-finish>查看本组结果</button>'
             : '<button class="btn primary sat-mainbtn" type="button" data-sat-next>下一题' + icon('arrowRight') + '</button>')) +
-        '<button class="btn ghost" type="button" data-sat-prev' + (isLast ? '' : '') + (session.idx <= 0 ? ' disabled' : '') + ' style="visibility:hidden" tabindex="-1">占位</button>' +
+        '<span class="sat-foot-gap" aria-hidden="true"></span>' +
       '</div>';
     } else {
       footHtml = '<div class="sat-foot">' +
@@ -733,7 +733,7 @@ function runSession(root, ctx, bank, session, token, tm) {
         '<div class="panel sat-run-head">' +
           '<div class="sat-run-left">' +
             '<button class="btn ghost sm" type="button" data-sat-exit>' + icon('arrowLeft') + '返回 SAT 数学</button>' +
-            '<div class="sat-run-title"><span class="eyebrow">' + (session.kind === 'paper' ? 'SAT 数学 · 试卷' : 'SAT 数学 · 专项训练') + '</span><h1>' + escapeHtml(session.title) + '</h1>' +
+            '<div class="sat-run-title"><span class="eyebrow">' + (session.kind === 'paper' ? 'SAT 数学 · 试卷' : session.kind === 'wrong' ? 'SAT 数学 · 错题回顾' : 'SAT 数学 · 专项训练') + '</span><h1>' + escapeHtml(session.title) + '</h1>' +
             '<div class="sat-run-sub"><span>' + escapeHtml(session.sub) + '</span><span>·</span><span>' + (mod ? escapeHtml(mod.label) + ' · ' : '') + '第 ' + (session.idx + 1) + ' / ' + total + ' 题</span></div></div>' +
           '</div>' +
           '<div class="sat-run-tools">' +

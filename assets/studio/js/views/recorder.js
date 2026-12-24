@@ -175,6 +175,102 @@ function loadImageSrc(src) {
   });
 }
 
+
+// 没有题目图的文字错题：生成一张干净的题目纸作为画布底图，仍然可以直接书写、录制
+function wrapSheetLines(g, text, maxWidth, maxLines) {
+  const raw = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+  if (!raw) return [];
+  const lines = [];
+  let cur = '';
+  let truncated = false;
+  for (let i = 0; i < raw.length; i++) {
+    const ch = raw[i];
+    const test = cur + ch;
+    if (cur && g.measureText(test).width > maxWidth) {
+      lines.push(cur);
+      cur = ch;
+      if (lines.length >= maxLines) { truncated = true; cur = ''; break; }
+    } else {
+      cur = test;
+    }
+  }
+  if (cur && lines.length < maxLines) lines.push(cur);
+  else if (cur && lines.length >= maxLines) truncated = true;
+  if (truncated && lines.length) {
+    const last = lines[lines.length - 1] || '';
+    lines[lines.length - 1] = last.slice(0, Math.max(1, last.length - 1)) + '…';
+  }
+  return lines;
+}
+
+function makeCardSheet(card) {
+  const isRead = card && card.mode === 'read';
+  const sheet = document.createElement('canvas');
+  sheet.width = W;
+  sheet.height = H;
+  const g = sheet.getContext('2d');
+  if (!g) return '';
+  const font = '"HarmonyOS Sans SC", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif';
+  g.fillStyle = '#ffffff';
+  g.fillRect(0, 0, W, H);
+  g.fillStyle = '#f4f0e8';
+  g.fillRect(0, 0, W, 88);
+  g.fillStyle = '#7a6a5a';
+  g.font = '600 25px ' + font;
+  g.fillText('三把刷 · 错题本 · ' + (isRead ? '阅读' : '数学'), 64, 56);
+
+  let y = 156;
+  const title = String((card && card.title) || '未命名错题').trim();
+  g.fillStyle = '#1f1c19';
+  g.font = '700 46px ' + font;
+  wrapSheetLines(g, title, W - 128, 4).forEach((line) => {
+    g.fillText(line, 64, y);
+    y += 64;
+  });
+
+  const meta = [(card && card.docTitle), (card && card.paper), (card && card.topic)].filter(Boolean).join(' · ');
+  if (meta) {
+    g.fillStyle = '#7b746b';
+    g.font = '400 24px ' + font;
+    wrapSheetLines(g, meta, W - 128, 1).forEach((line) => { g.fillText(line, 64, y); });
+    y += 42;
+  }
+
+  g.strokeStyle = '#e5dfd4';
+  g.lineWidth = 2;
+  g.beginPath();
+  g.moveTo(64, y);
+  g.lineTo(W - 64, y);
+  g.stroke();
+  y += 64;
+
+  const rows = [];
+  if (card && card.point && card.point !== title) rows.push(['考点', card.point]);
+  if (card && Array.isArray(card.reasons) && card.reasons.length) rows.push(['错因', card.reasons.join(' / ')]);
+  if (card && card.wrong) rows.push(['怎么做错的', card.wrong]);
+  rows.slice(0, 3).forEach(([label, value]) => {
+    if (y > H - 210) return;
+    g.fillStyle = '#9a5b3c';
+    g.font = '700 23px ' + font;
+    g.fillText(label, 64, y);
+    y += 42;
+    g.fillStyle = '#2b2722';
+    g.font = '400 29px ' + font;
+    const lines = wrapSheetLines(g, value, W - 128, 3);
+    lines.forEach((line) => {
+      if (y > H - 92) return;
+      g.fillText(line, 64, y);
+      y += 44;
+    });
+    y += 26;
+  });
+
+  g.fillStyle = '#a39b90';
+  g.font = '400 21px ' + font;
+  g.fillText('在画布上直接书写讲解', 64, H - 44);
+  try { return sheet.toDataURL('image/png'); } catch (e) { return ''; }
+}
+
 // ---------- 录题视图 ----------
 export function mountRecorder(host, ctx) {
   let destroyed = false;
@@ -595,38 +691,46 @@ export function mountRecorder(host, ctx) {
   function pickFromCards() {
     if (phase !== 'idle') { toast('正在录制，暂时不能更换题目'); return; }
     const cards = ((ctx && ctx.data && Array.isArray(ctx.data.cards)) ? ctx.data.cards : [])
-      .filter((c) => c && Array.isArray(c.questionImages) && c.questionImages.length);
+      .filter((c) => c && c.id);
     if (!cards.length) {
-      toast('错题资料库里还没有带题目图的错题，可以直接上传或粘贴题目图片');
+      openModal({
+        title: '从错题本选题目',
+        body: '<div class="rec-picker"><p class="rec-picker-tip">错题资料库还是空的。可以直接上传或粘贴题目图片，也可以先去错题本新增一道错题，再回来录制讲解。</p></div>',
+        foot: '<button class="btn ghost" type="button" data-modal-close>关闭</button>' +
+          '<a class="btn primary" href="#/notebook?new=1" data-modal-close>' + icon('note', 'sm') + '<span>去新增错题</span></a>'
+      });
       return;
     }
     const sorted = cards.slice().sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
     const items = [];
     sorted.forEach((c) => {
-      c.questionImages.forEach((src) => {
-        if (typeof src === 'string' && src) {
-          items.push({
-            src,
-            title: c.title || c.docTitle || '未命名错题',
-            sub: [c.docTitle, c.mode === 'read' ? '阅读' : '数学'].filter(Boolean).join(' · ')
-          });
-        }
-      });
+      const imgs = (Array.isArray(c.questionImages) ? c.questionImages : []).filter((src) => typeof src === 'string' && src);
+      const title = c.title || c.docTitle || '未命名错题';
+      const sub = [c.docTitle, c.mode === 'read' ? '阅读' : '数学'].filter(Boolean).join(' · ');
+      if (imgs.length) {
+        imgs.forEach((src) => items.push({ kind: 'image', src, title, sub }));
+      } else {
+        // 没有题目图的错题也列出来：带入时自动生成题目纸，不再只剩「没有带图的错题」一句提示
+        items.push({ kind: 'text', card: c, title, sub: sub + ' · 文字题纸' });
+      }
     });
-    if (!items.length) { toast('没有找到可用的题目图片'); return; }
+    if (!items.length) { toast('没有找到可用的错题'); return; }
     const capped = items.length > 120;
     const shown = capped ? items.slice(0, 120) : items;
-    let html = '<div class="rec-picker"><p class="rec-picker-tip">选一道错题作为画布里的题目。带入后会铺在画布上，可以直接在上面写讲解。'
-      + (capped ? ' 这里按最近更新列出 120 张，更早的题目可以先保存图片后上传。' : '') + '</p><div class="rec-picker-list">';
+    let html = '<div class="rec-picker"><p class="rec-picker-tip">选一道错题作为画布里的题目：带题目图的直接铺原图；没有题目图的会自动生成一张题目纸（标题、考点、错因），同样可以书写讲解。'
+      + (capped ? ' 这里按最近更新列出 120 道，更早的题目可以先保存图片后上传。' : '') + '</p><div class="rec-picker-list">';
     shown.forEach((it, i) => {
+      const thumb = it.kind === 'image'
+        ? '<span class="rec-pick-thumb"><img loading="lazy" alt="" src="' + escapeHtml(it.src) + '"></span>'
+        : '<span class="rec-pick-thumb" style="display:flex;align-items:center;justify-content:center;background:var(--surface-2);color:var(--muted)">' + icon('note') + '</span>';
       html += '<button class="rec-pick-item" type="button" data-rec-pick="' + i + '">' +
-        '<span class="rec-pick-thumb"><img loading="lazy" alt="" src="' + escapeHtml(it.src) + '"></span>' +
+        thumb +
         '<span class="rec-pick-text"><b>' + escapeHtml(it.title) + '</b><small>' + escapeHtml(it.sub || '') + '</small></span>' +
       '</button>';
     });
     html += '</div></div>';
     openModal({
-      title: '从错题本选题目图',
+      title: '从错题本选题目',
       wide: true,
       body: html,
       onMount(modal) {
@@ -634,8 +738,16 @@ export function mountRecorder(host, ctx) {
           btn.addEventListener('click', () => {
             const idx = Number(btn.getAttribute('data-rec-pick'));
             const it = shown[idx];
+            if (!it) return;
+            if (it.kind === 'text') {
+              const sheet = makeCardSheet(it.card);
+              if (!sheet) { toast('这道题生成题目纸失败，可以改用上传题目图片'); return; }
+              closeModal();
+              setBackground(sheet, '错题 · ' + it.title);
+              return;
+            }
             closeModal();
-            if (it) setBackground(it.src, '错题 · ' + it.title);
+            setBackground(it.src, '错题 · ' + it.title);
           });
         });
       }

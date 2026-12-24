@@ -884,6 +884,8 @@ select.input.sort-input, select.input.lib-status, select.input.lib-sort, select.
 .sat-feedback-body p:last-child { margin-bottom: 0; }
 .sat-source { color: var(--muted); font-size: 12px; }
 .sat-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 26px; }
+.sat-foot-gap { flex: 0 0 auto; width: 84px; height: 1px; }
+@media (max-width: 620px) { .sat-foot-gap { display: none; } }
 .sat-foot-mid { flex: 1; min-width: 120px; text-align: center; font-size: 12.5px; }
 .sat-mainbtn { min-width: 138px; justify-content: center; }
 

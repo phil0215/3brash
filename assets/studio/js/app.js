@@ -23,6 +23,7 @@ import { renderCheck, renderResult, showSessionModal } from './views/review.js';
 import { openCardModal } from './views/cardmodal.js';
 import { renderNotebook, notebookMetaText } from './views/notebook.js';
 import { renderSat, renderSatPractice } from './views/sat.js';
+import { addHrefForBoard } from './boardcard.js';
 
 const BUILD = window.__STUDIO_BUILD || 'studio';
 const ROUTE_TITLES = {
@@ -397,7 +398,13 @@ async function startWithBoard(board, opts) {
 
 ctx.startBoard = function (id, opts) {
   const b = ctx.boardDefs.byId.get(id);
-  if (!b || !b.count) { toast('这个板块还没有题目'); return; }
+  if (!b || !b.count) {
+    // 空板块不再只弹 toast：直接带到对应的新增错题入口
+    const href = addHrefForBoard(id);
+    if (window.location.hash === href) renderRoute();
+    else window.location.hash = href;
+    return;
+  }
   startWithBoard(b, opts);
 };
 

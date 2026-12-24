@@ -38,7 +38,7 @@ export function openReadingSpecialModal(ctx) {
       '<div class="preview-list">' + rows + '</div>' +
       '<div class="special-tip">还没有对应错题？先到阅读错题本录入，题型来自考点/翻译/题目信息，不需要手动分类。</div>' +
     '</div>',
-    foot: '<a class="btn ghost" href="#/notebook?mode=read&amp;new=1" data-modal-close>' + icon('edit', 'sm') + '<span>录阅读错题</span></a>' +
+    foot: '<a class="btn ghost" href="#/notebook?mode=read&amp;new=1" data-modal-close>' + icon('edit', 'sm') + '<span>新增阅读错题</span></a>' +
       '<button class="btn primary" type="button" data-modal-close>关闭</button>',
     onMount(modal) {
       modal.querySelectorAll('[data-rs-start]').forEach((btn) => {

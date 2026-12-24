@@ -1,7 +1,7 @@
 // 三把刷 · 专项训练
 import { escapeHtml, getCardProgress, cardStatus, statusLabel } from '../store.js';
 import { icon } from '../icons.js';
-import { specialRowHtml, bindBoardCards, boardProgressPct } from '../boardcard.js';
+import { specialRowHtml, bindBoardCards, boardProgressPct, addHrefForBoard } from '../boardcard.js';
 import { emptyBlock, openModal } from '../ui.js';
 
 const GROUP_ICONS = { all: 'grid', cause: 'alert', domain: 'target', point: 'focus', source: 'source', mastery: 'award' };
@@ -155,7 +155,7 @@ export function renderSpecial(root, ctx) {
   root.querySelectorAll('.special-row').forEach((row) => {
     row.addEventListener('click', (e) => {
       clearSearchTimer();
-      if (e.target.closest('[data-start-board]')) return;
+      if (e.target.closest('[data-start-board], a, button')) return;
       const id = row.getAttribute('data-special-id');
       const b = boardDefs.byId.get(id);
       if (b) openBoardPreview(b, cardMap, progress, ctx);
@@ -166,6 +166,15 @@ export function renderSpecial(root, ctx) {
 function openBoardPreview(board, cardMap, progress, ctx) {
   const now = Date.now();
   const cards = board.cardIds.map((id) => cardMap.get(id)).filter(Boolean);
+  if (!cards.length) {
+    openModal({
+      title: board.title + ' · 暂无题目',
+      body: '<p class="small muted" style="line-height:1.7">这个专项还没有可练的题目，等你收录对应错题后会自动生成。</p>',
+      foot: '<button class="btn ghost" data-modal-close type="button">关闭</button>' +
+        '<a class="btn primary" href="' + addHrefForBoard(board.id) + '">' + icon('note', 'sm') + '<span>去新增错题</span></a>'
+    });
+    return;
+  }
   const list = cards.slice(0, 40).map((c) => {
     const st = cardStatus(getCardProgress(progress, c.id), now);
     return '<div class="preview-row"><span class="pr-ic">' + icon(c.mode === 'read' ? 'read' : 'book') + '</span>' +
