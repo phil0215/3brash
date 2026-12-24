@@ -200,8 +200,8 @@ function closeMobileMore() {
 function shellHtml() {
   const navDeskLearn = [
     ['home', '工作台', 'home', 'home'],
-    ['sat', 'SAT 数学', 'target', 'sat'],
-    ['notebook?mode=math', '数学错题本', 'function', 'notebook', 'math'],
+    ['sat', 'SAT 数学', 'sigma', 'sat'],
+    ['notebook?mode=math', '数学错题本', 'wrongBook', 'notebook', 'math'],
     ['notebook?mode=read', '阅读错题本', 'read', 'notebook', 'read'],
     ['drill', '错题训练', 'drill', 'drill'],
     ['special', '专项训练', 'special', 'special'],
@@ -213,11 +213,11 @@ function shellHtml() {
   const navMob = [
     ['home', '工作台', 'home', '1'],
     ['drill', '错题训练', 'drill', '2'],
-    ['notebook', '错题本', 'note', '3'],
-    ['sat', 'SAT 数学', 'target', '4']
+    ['notebook', '错题本', 'wrongBook', '3'],
+    ['sat', 'SAT 数学', 'sigma', '4']
   ];
   const moreLinks = [
-    ['notebook?mode=math', '数学错题本', 'function', '录入、编辑与整理数学错题', 'notebook', 'math'],
+    ['notebook?mode=math', '数学错题本', 'wrongBook', '录入、编辑与整理数学错题', 'notebook', 'math'],
     ['notebook?mode=read', '阅读错题本', 'read', '录入、编辑与整理阅读错题', 'notebook', 'read'],
     ['special', '专项训练', 'special', '按错因、考点集中练一类题', 'special', ''],
     ['analytics', '错题分析', 'chart', '掌握度、正确率与错题分布', 'analytics', ''],

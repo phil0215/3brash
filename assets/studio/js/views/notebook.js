@@ -67,7 +67,7 @@ export function renderNotebook(root, ctx) {
     '<section class="notebook-view" data-nb-view="editor">' +
       '<header class="notebook-bar">' +
         '<div class="notebook-tabs" role="group" aria-label="错题本工具">' +
-          '<button class="nb-tab' + (!wantsRecord && curMode === 'math' ? ' active' : '') + '" type="button" data-nb-mode="math">' + icon('function', 'sm') + '<span>数学错题本</span></button>' +
+          '<button class="nb-tab' + (!wantsRecord && curMode === 'math' ? ' active' : '') + '" type="button" data-nb-mode="math">' + icon('wrongBook', 'sm') + '<span>数学错题本</span></button>' +
           '<button class="nb-tab' + (!wantsRecord && curMode === 'read' ? ' active' : '') + '" type="button" data-nb-mode="read">' + icon('read', 'sm') + '<span>阅读错题本</span></button>' +
           '<button class="nb-tab' + (wantsRecord ? ' active' : '') + '" type="button" data-nb-record>' + icon('video', 'sm') + '<span>录错题</span></button>' +
           '<a class="nb-tab" href="#/library" title="查看全部错题、搜索与筛选">' + icon('library', 'sm') + '<span>错题资料库</span></a>' +
