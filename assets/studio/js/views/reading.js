@@ -94,7 +94,7 @@ function buildFilterSession(bank, filter) {
   return {
     v: 1, id: uid('rd'), kind: 'filter', filter, setId: '', mode: 'drill',
     title: meta.title, sub: meta.sub, source: '',
-    qids: qs.map((q) => q.id), answers: {}, graded: {}, idx: 0,
+    qids: qs.map((q) => q.id), answers: {}, graded: {}, marked: {}, idx: 0,
     passageHtml: {}, notes: {}, elim: {},
     limitMs: 0, startedAt: Date.now(), elapsedMs: 0, runningSince: null, finished: false
   };
@@ -105,7 +105,7 @@ function buildSetSession(bank, set) {
   return {
     v: 1, id: uid('rd'), kind: 'set', filter: '', setId: set.id, mode: paper ? 'paper' : 'drill',
     title: set.title, sub: set.subtitle || (set.questions.length + ' 题'), source: set.source,
-    qids: set.questions.map((q) => q.id), answers: {}, graded: {}, idx: 0,
+    qids: set.questions.map((q) => q.id), answers: {}, graded: {}, marked: {}, idx: 0,
     passageHtml: {}, notes: {}, elim: {},
     limitMs: paper && set.minutes ? set.minutes * 60000 : 0,
     startedAt: Date.now(), elapsedMs: 0, runningSince: null, finished: false
@@ -628,6 +628,7 @@ function practiceHtml(bank, sess, q) {
   const idx = sess.idx;
   const cat = categoryInfo(q.category);
   const ans = sess.answers[q.id] || '';
+  const marked = !!(sess.marked && sess.marked[q.id]);
   const graded = sess.mode === 'drill' && Object.prototype.hasOwnProperty.call(sess.graded, q.id);
   const ok = graded && ans === q.answer;
   const dur = sess.limitMs || 0;
@@ -693,6 +694,7 @@ function practiceHtml(bank, sess, q) {
     '<div class="rd-qfoot rd-tfoot">' +
       '<div class="rd-tfoot-info"><b>第 ' + (idx + 1) + ' / ' + total + ' 题</b><span>已答 ' + answeredCount + ' / ' + total + ' 题</span></div>' +
       '<div class="rd-tfoot-btns">' +
+        '<button class="btn ghost rd-mark-btn' + (marked ? ' is-on' : '') + '" type="button" data-rd-mark aria-pressed="' + (marked ? 'true' : 'false') + '" title="' + (marked ? '取消标记' : '标记本题') + '" aria-label="' + (marked ? '取消标记' : '标记本题') + '">' + icon('flag', 'sm') + '<span class="rd-btn-label">' + (marked ? '已标记' : '标记') + '</span></button>' +
         '<button class="btn rd-prev-btn" type="button" data-rd-prev' + (idx <= 0 ? ' disabled' : '') + '>' + icon('arrowLeft', 'sm') + '<span>上一题</span></button>' +
         primary +
       '</div>' +
@@ -1075,6 +1077,14 @@ export function renderReadingPractice(root, ctx) {
     persistDraft(sess);
     paint();
   }
+  function toggleCurrentMark() {
+    const q = currentQ();
+    if (!q || !sess) return;
+    if (!sess.marked || typeof sess.marked !== 'object') sess.marked = {};
+    if (sess.marked[q.id]) delete sess.marked[q.id]; else sess.marked[q.id] = true;
+    persistDraft(sess);
+    paint({ keepScroll: true });
+  }
   function selectOption(key) {
     const q = currentQ();
     if (!q || !q.options.some((o) => o.key === key)) return;
@@ -1150,6 +1160,7 @@ export function renderReadingPractice(root, ctx) {
       const done = sess.mode === 'paper' ? !!ans : Object.prototype.hasOwnProperty.call(sess.graded || {}, qid);
       let cls = 'rd-sheet-cell';
       if (i === sess.idx) cls += ' is-cur';
+      if (sess.marked && sess.marked[qid]) cls += ' is-marked';
       if (done) {
         if (sess.mode === 'drill') cls += (q && ans === q.answer) ? ' is-ok' : ' is-bad';
         else cls += ' is-ans';
@@ -1159,7 +1170,7 @@ export function renderReadingPractice(root, ctx) {
     openModal({
       title: '答题卡',
       body: '<div class="rd-sheet-info">' + escapeHtml(sess.title || '阅读训练') + ' · 已答 ' + answered + ' / ' + sess.qids.length + ' 题</div>' +
-        '<div class="rd-sheet-legend"><span><i class="lg is-cur"></i>当前</span><span><i class="lg is-ans"></i>已答</span>' + (sess.mode === 'drill' ? '<span><i class="lg is-ok"></i>正确</span><span><i class="lg is-bad"></i>错误</span>' : '') + '</div>' +
+        '<div class="rd-sheet-legend"><span><i class="lg is-cur"></i>当前</span><span><i class="lg is-ans"></i>已答</span><span><i class="lg is-mark"></i>已标记</span>' + (sess.mode === 'drill' ? '<span><i class="lg is-ok"></i>正确</span><span><i class="lg is-bad"></i>错误</span>' : '') + '</div>' +
         '<div class="rd-sheet-grid">' + cells + '</div>',
       foot: sess.mode === 'paper'
         ? '<button class="btn ghost" type="button" data-modal-close>继续作答</button><button class="btn primary" type="button" data-rd-sheet-submit>' + icon('check', 'sm') + '<span>交卷</span></button>'
@@ -1235,6 +1246,7 @@ export function renderReadingPractice(root, ctx) {
     if (t.closest('[data-rd-ann-clear]')) { await clearPageAnnotations(); return; }
     const opt = t.closest('[data-rd-opt]');
     if (opt) { selectOption(opt.getAttribute('data-rd-opt')); return; }
+    if (t.closest('[data-rd-mark]')) { toggleCurrentMark(); return; }
     if (t.closest('[data-rd-prev]')) { goTo(sess.idx - 1); return; }
     if (t.closest('[data-rd-submit]')) { submitCurrent(); return; }
     if (t.closest('[data-rd-next]')) { await nextOrFinish(); return; }
@@ -1289,6 +1301,7 @@ export function renderReadingPractice(root, ctx) {
       const pressed = String(ev.key || '').toUpperCase();
       const optionKeys = (q.options || []).map((o) => o.key);
       const isOptionKey = optionKeys.indexOf(pressed) >= 0;
+      if (!isOptionKey && key && key === sc.mark) { ev.preventDefault(); toggleCurrentMark(); return; }
       // 工具键只在用户改成不与选项冲突的按键时生效；默认 C/S 不抢选项 C/S
       if (!isOptionKey && key) {
         const calcKey = sc.calc !== DEFAULT_SHORTCUTS.calc ? sc.calc : '';
@@ -1366,6 +1379,7 @@ export function renderReadingPractice(root, ctx) {
     sess.passageHtml = sess.passageHtml && typeof sess.passageHtml === 'object' ? sess.passageHtml : {};
     sess.notes = sess.notes && typeof sess.notes === 'object' ? sess.notes : {};
     sess.elim = sess.elim && typeof sess.elim === 'object' ? sess.elim : {};
+    sess.marked = sess.marked && typeof sess.marked === 'object' && !Array.isArray(sess.marked) ? sess.marked : {};
     sess.idx = Math.max(0, Math.min(sess.qids.length - 1, Number(sess.idx) || 0));
     sess.runningSince = null;
     saveDraftSnapshot(sess);

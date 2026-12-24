@@ -49,6 +49,11 @@ const loadDraft = () => {
   return d && typeof d === 'object' && d.v === 1 && Array.isArray(d.qids) && d.qids.length && !d.finished ? d : null;
 };
 const saveDraft = (s) => writeLocal(DRAFT_KEY, s || null);
+// 题目字号：设置里的字号档位同时作用于 SAT 考场题干、选项与解析
+function satScaleOf(ctx) {
+  const n = Number(ctx && ctx.settings && ctx.settings.fontScale);
+  return Math.min(1.3, Math.max(0.9, isFinite(n) && n > 0 ? n : 1));
+}
 
 // ---------- 判分 ----------
 function parseNum(raw) {
@@ -179,7 +184,7 @@ function createPaperSession(bank, paperId) {
   const now = Date.now();
   return {
     v: 1, kind: 'paper', id: paperId, title: info.title, sub: `${qids.length} 题 · 建议 ${info.minutes} 分钟`,
-    qids, answers: {}, graded: {}, idx: 0, moduleIdx: 0, modules, startedAt: now,
+    qids, answers: {}, graded: {}, marked: {}, idx: 0, moduleIdx: 0, modules, startedAt: now,
     moduleEndsAt: now + modules[0].sec * 1000, finished: false, results: null
   };
 }
@@ -189,7 +194,7 @@ function createTopicSession(bank, topicId) {
   const unit = bank.units.find((u) => u.id === t.unit);
   return {
     v: 1, kind: 'topic', id: t.id, title: cleanTopicName(t), sub: `Unit ${t.unit} · ${unit ? unit.cn : ''} · ${t.count} 题`,
-    qids: t.ids.slice(), answers: {}, graded: {}, idx: 0, startedAt: Date.now(), finished: false, results: null
+    qids: t.ids.slice(), answers: {}, graded: {}, marked: {}, idx: 0, startedAt: Date.now(), finished: false, results: null
   };
 }
 function createWrongSession(bank, wrongMap, onlyIds) {
@@ -199,7 +204,7 @@ function createWrongSession(bank, wrongMap, onlyIds) {
   ids.sort((a, b) => ((wrongMap[b] && wrongMap[b].lastAt) || 0) - ((wrongMap[a] && wrongMap[a].lastAt) || 0));
   return {
     v: 1, kind: 'wrong', id: 'wrong', title: 'SAT 错题回顾', sub: `${ids.length} 道错题`,
-    qids: ids, answers: {}, graded: {}, idx: 0, startedAt: Date.now(), finished: false, results: null
+    qids: ids, answers: {}, graded: {}, marked: {}, idx: 0, startedAt: Date.now(), finished: false, results: null
   };
 }
 function cleanTopicName(t) {
@@ -511,6 +516,7 @@ export function renderSatPractice(root, ctx) {
     session.qids = session.qids.filter((id) => bankCache.map.has(id));
     if (!session.qids.length) { saveDraft(null); toast('题目已失效，请重新开始'); window.location.hash = '#/sat'; return; }
     if (session.idx < 0 || session.idx >= session.qids.length) session.idx = 0;
+    session.marked = session.marked && typeof session.marked === 'object' && !Array.isArray(session.marked) ? session.marked : {};
     if (session.kind === 'paper') {
       if (!Array.isArray(session.modules) || !session.modules.length) { session = createPaperSession(bank, session.id) || session; }
       if (!session.moduleEndsAt) {
@@ -543,6 +549,27 @@ function runSession(root, ctx, bank, session, token, tm) {
 
   const save = () => saveDraft(session);
   const qAt = (i) => bankCache.map.get(session.qids[i]);
+  session.marked = session.marked && typeof session.marked === 'object' && !Array.isArray(session.marked) ? session.marked : {};
+  const satScale = satScaleOf(ctx);
+  function isMarked(qid) { return !!(session.marked && session.marked[qid]); }
+  function toggleMark() {
+    const qid = session.qids[session.idx];
+    if (!qid) return;
+    if (!session.marked || typeof session.marked !== 'object') session.marked = {};
+    if (session.marked[qid]) delete session.marked[qid]; else session.marked[qid] = true;
+    save();
+    const on = isMarked(qid);
+    root.querySelectorAll('[data-sat-mark]').forEach((b) => {
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.setAttribute('title', on ? '取消标记' : '标记本题');
+      b.setAttribute('aria-label', on ? '取消标记' : '标记本题');
+      const lb = b.querySelector('[data-sat-mark-label]');
+      if (lb) lb.textContent = on ? '已标记' : '标记';
+    });
+    const cell = root.querySelector('[data-sat-jump="' + session.idx + '"]');
+    if (cell) cell.classList.toggle('marked', on);
+  }
 
   function setExamMode(on) {
     document.body.classList.toggle('st-testing', !!on);
@@ -869,6 +896,7 @@ function runSession(root, ctx, bank, session, token, tm) {
     const options = (q.choices || []).map((c) => c.l);
     const pressed = String(e.key || '').toUpperCase();
     const isOptionKey = options.indexOf(pressed) >= 0;
+    if (!isOptionKey && key && key === sc.mark) { e.preventDefault(); toggleMark(); return; }
     if (!isOptionKey && key && key === sc.calc) { e.preventDefault(); toggleTool('calc'); return; }
     if (!isOptionKey && key && key === sc.scratch) { e.preventDefault(); toggleTool('scratch'); return; }
     if (isOptionKey && !graded) { e.preventDefault(); selectChoice(pressed); return; }
@@ -963,10 +991,13 @@ function runSession(root, ctx, bank, session, token, tm) {
     } else {
       primary = '<button class="btn primary sat-mainbtn" type="button" data-sat-next>下一题' + icon('arrowRight', 'sm') + '</button>';
     }
+    const markedNow = isMarked(qid);
+    const markBtn = '<button class="btn ghost sat-mark-btn' + (markedNow ? ' is-on' : '') + '" type="button" data-sat-mark aria-pressed="' + (markedNow ? 'true' : 'false') + '" title="' + (markedNow ? '取消标记' : '标记本题') + '" aria-label="' + (markedNow ? '取消标记' : '标记本题') + '">' + icon('flag', 'sm') + '<span class="rd-btn-label" data-sat-mark-label>' + (markedNow ? '已标记' : '标记') + '</span></button>';
     const footHtml = '<footer class="sat-foot">' +
       '<div class="sat-foot-info"><b class="sat-foot-mid">已作答 ' + answeredCount + ' / ' + total + ' 题</b>' +
         '<span>' + (mod ? escapeHtml(mod.label) + ' · ' : '') + '第 ' + (session.idx + 1) + ' / ' + total + ' 题' + (graded != null ? (graded ? ' · 回答正确' : ' · 回答错误') : '') + '</span></div>' +
       '<div class="sat-foot-btns">' +
+        markBtn +
         '<button class="btn" type="button" data-sat-prev' + (prevDisabled ? ' disabled' : '') + '>' + icon('arrowLeft', 'sm') + '<span class="rd-btn-label">上一题</span></button>' +
         primary +
       '</div>' +
@@ -979,7 +1010,7 @@ function runSession(root, ctx, bank, session, token, tm) {
         icon(ic, 'sm') + '<span class="rd-btn-label">' + escapeHtml(label) + '</span></button>';
     const pct = total ? Math.round(answeredCount / total * 100) : 0;
     root.innerHTML =
-      '<section class="sat-run sat-exam' + (activeTool ? ' has-tool' : '') + '">' +
+      '<section class="sat-run sat-exam' + (activeTool ? ' has-tool' : '') + '" style="--sat-scale:' + satScale + ';">' +
         '<header class="sat-bbar">' +
           '<div class="sat-bbar-left">' +
             '<button class="btn ghost sm sat-exit" type="button" data-sat-exit aria-label="退出" title="退出">' + icon('arrowLeft', 'sm') + '<span class="rd-btn-label">退出</span></button>' +
@@ -1015,7 +1046,7 @@ function runSession(root, ctx, bank, session, token, tm) {
         '<div class="sat-sheet-backdrop" data-sat-sheet-close' + (sheetOpen ? '' : ' hidden') + '></div>' +
         '<aside class="sat-sheet' + (sheetOpen ? ' open' : '') + '" aria-label="答题卡"' + (sheetOpen ? '' : ' hidden') + '>' +
           '<div class="sat-sheet-head"><b>答题卡</b><button class="btn icon sm ghost" type="button" data-sat-sheet-close aria-label="关闭答题卡">' + icon('close') + '</button></div>' +
-          '<div class="sat-sheet-legend"><span><i class="lg answered"></i>已答</span><span><i class="lg blank"></i>未答</span><span><i class="lg current"></i>当前</span>' + (isTopic ? '<span><i class="lg wrong"></i>答错</span>' : '') + '</div>' +
+          '<div class="sat-sheet-legend"><span><i class="lg answered"></i>已答</span><span><i class="lg blank"></i>未答</span><span><i class="lg current"></i>当前</span><span><i class="lg marked"></i>已标记</span>' + (isTopic ? '<span><i class="lg wrong"></i>答错</span>' : '') + '</div>' +
           sheetHtml(isTopic) +
         '</aside>' +
       '</section>';
@@ -1052,6 +1083,7 @@ function runSession(root, ctx, bank, session, token, tm) {
         if (e.key === 'Enter') { e.preventDefault(); if (isTopic && graded == null) submitTopicCurrent(); else if (session.kind === 'paper') { const next = root.querySelector('.sat-foot [data-sat-next]'); if (next) next.click(); else { const sb = root.querySelector('.sat-foot [data-sat-paper-submit]'); if (sb) sb.click(); } } }
       });
     }
+    root.querySelectorAll('[data-sat-mark]').forEach((b) => b.addEventListener('click', toggleMark));
     root.querySelectorAll('[data-sat-prev]').forEach((b) => b.addEventListener('click', () => goIdx(session.idx - 1)));
     root.querySelectorAll('[data-sat-next]').forEach((b) => b.addEventListener('click', () => goIdx(session.idx + 1)));
     root.querySelectorAll('[data-sat-topic-submit]').forEach((b) => b.addEventListener('click', submitTopicCurrent));
@@ -1093,6 +1125,7 @@ function runSession(root, ctx, bank, session, token, tm) {
       let cls = 'sat-sheet-cell';
       if (ans) cls += ' answered';
       if (i === session.idx) cls += ' current';
+      if (isMarked(qid)) cls += ' marked';
       if (isTopic && session.graded && session.graded[qid] != null && session.graded[qid] === false) cls += ' wrong';
       const dis = session.kind === 'paper' && (i < start || i >= end);
       cells += '<button class="' + cls + '" type="button" data-sat-jump="' + i + '"' + (dis ? ' disabled' : '') + '>' + (i + 1) + '</button>';
@@ -1142,7 +1175,7 @@ function runSession(root, ctx, bank, session, token, tm) {
     }).join('') : '<p class="sat-empty-line">这套题全部答对了，没有需要回顾的错题。</p>';
 
     root.innerHTML =
-      '<section class="page sat-result">' +
+      '<section class="page sat-result" style="--sat-scale:' + satScale + ';">' +
         '<div class="panel sat-result-hero">' +
           '<div class="sat-result-main">' +
             '<span class="eyebrow">SAT 数学 · ' + escapeHtml(kindLabel) + '</span>' +
@@ -1179,7 +1212,7 @@ function runSession(root, ctx, bank, session, token, tm) {
     if (retry) retry.addEventListener('click', () => {
       const ids = wrongItems.map((it) => it.qid);
       const ns = createWrongSession(bank, loadWrong(), ids) || {
-        v: 1, kind: 'wrong', id: 'wrong-result', title: '错题重练', sub: ids.length + ' 题', qids: ids, answers: {}, graded: {}, idx: 0, startedAt: Date.now(), finished: false, results: null
+        v: 1, kind: 'wrong', id: 'wrong-result', title: '错题重练', sub: ids.length + ' 题', qids: ids, answers: {}, graded: {}, marked: {}, idx: 0, startedAt: Date.now(), finished: false, results: null
       };
       ns.title = '错题重练 · ' + session.title;
       ns.id = 'wrong-result';
