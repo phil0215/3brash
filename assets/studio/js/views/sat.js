@@ -3,6 +3,7 @@
 import { icon } from '../icons.js';
 import { escapeHtml, fmtDateTime, fmtDuration, fmtClock, uid, sanitizeShortcuts, normalizeShortcutKey } from '../store.js';
 import { toast, confirmDialog } from '../ui.js';
+import { REFERENCE_SECTIONS, calcTransform, fmtCalc, CALC_KEYS, CALC_ARIA } from './question.js';
 
 const HISTORY_KEY = 'cuoti:sat:history:v1';
 const DRAFT_KEY = 'cuoti:sat:draft:v1';
@@ -440,6 +441,35 @@ function drawHub(root, ctx, bank, token) {
   });
 }
 
+// ---------- 全屏考场工具（计算器 / Reference / 草稿） ----------
+function satDrawerHead(title) {
+  return '<div class="rd-drawer-head"><b>' + escapeHtml(title) + '</b>' +
+    '<button class="rd-drawer-close" type="button" data-sat-tool-close aria-label="关闭工具" title="关闭">' + icon('close', 'sm') + '</button></div>';
+}
+function satCalcDrawerHtml() {
+  return satDrawerHead('计算器') +
+    '<div class="rd-drawer-body"><div class="calc-box rd-calc-box">' +
+      '<div class="calc-display"><div class="calc-expr" data-sat-calc-expr>0</div><div class="calc-preview" data-sat-calc-preview></div></div>' +
+      '<div class="calc-grid">' + CALC_KEYS.map(([k, t]) => '<button type="button" class="calc-key ' + t + '" data-sat-calc-key="' + escapeHtml(k) + '"' + (CALC_ARIA[k] ? ' aria-label="' + CALC_ARIA[k] + '"' : '') + '>' + k + '</button>').join('') + '</div>' +
+      '<div class="small muted calc-hint">Enter 或 = 结算，C 清空</div>' +
+    '</div></div>';
+}
+function satRefDrawerHtml() {
+  const body = REFERENCE_SECTIONS.map((sec) =>
+    '<section><h4>' + sec.title + '</h4>' +
+    sec.cards.map((c) => '<div class="formula-card"><b>' + c.title + '</b><code>' + c.formula + '</code></div>').join('') +
+    '</section>').join('');
+  return satDrawerHead('Reference') + '<div class="rd-drawer-body"><div class="ref-sheet rd-ref-sheet">' + body + '</div></div>';
+}
+function satScratchDrawerHtml() {
+  return satDrawerHead('草稿') +
+    '<div class="rd-drawer-body sat-scratch-wrap">' +
+      '<div class="sat-scratch-note">在草稿上随手演算，切换题目时会保留</div>' +
+      '<canvas class="sat-scratch-canvas" data-sat-scratch-canvas aria-label="手写草稿"></canvas>' +
+      '<div class="row sat-scratch-actions"><button class="btn sm ghost" type="button" data-sat-scratch-clear>' + icon('eraser', 'sm') + '<span>清除本题草稿</span></button></div>' +
+    '</div>';
+}
+
 // ---------- 练习/考试 ----------
 export function renderSatPractice(root, ctx) {
   const token = { dead: false };
@@ -505,9 +535,19 @@ function currentModule(session) {
 function runSession(root, ctx, bank, session, token, tm) {
   let sheetOpen = false;
   let resultUi = { showAll: false };
+  let activeTool = '';
+  let calcExpr = '';
+  let calcJustEval = false;
+  const scratchMap = {};
+  let scratchCur = null;
 
   const save = () => saveDraft(session);
   const qAt = (i) => bankCache.map.get(session.qids[i]);
+
+  function setExamMode(on) {
+    document.body.classList.toggle('st-testing', !!on);
+    document.documentElement.classList.toggle('st-testing', !!on);
+  }
 
   function exitToHub() {
     window.location.hash = '#/sat';
@@ -521,7 +561,7 @@ function runSession(root, ctx, bank, session, token, tm) {
       session.moduleEndsAt = Date.now() + mod.sec * 1000;
       save();
       toast(auto ? '本模块时间到，已自动进入' + mod.label : '已进入' + mod.label + '（' + Math.round(mod.sec / 60) + ' 分钟）');
-      paint();
+      paint({ resetScroll: true });
       startTimer();
       return;
     }
@@ -529,7 +569,7 @@ function runSession(root, ctx, bank, session, token, tm) {
     const res = finalize(session);
     tm.clearTimer();
     toast('已交卷：答对 ' + res.correct + ' / ' + res.total + ' 题');
-    paint();
+    paint({ resetScroll: true });
   }
 
   function tick() {
@@ -607,7 +647,7 @@ function runSession(root, ctx, bank, session, token, tm) {
     session.idx = i;
     save();
     sheetOpen = false;
-    paint();
+    paint({ resetScroll: true });
   }
 
   function selectChoice(letter) {
@@ -622,34 +662,224 @@ function runSession(root, ctx, bank, session, token, tm) {
     paint();
   }
 
-  function onKeyDown(e) {
-    if (token.dead || session.finished) return;
-    if (document.querySelector('.st-modal-layer')) return;
-    const tag = (e.target && e.target.tagName) || '';
-    if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || e.ctrlKey || e.metaKey || e.altKey) return;
+  // ---------- 工具：计算器 / Reference / 草稿 ----------
+  function scratchFor(qid) {
+    if (!scratchMap[qid]) scratchMap[qid] = [];
+    return scratchMap[qid];
+  }
+  function toggleTool(name) {
+    activeTool = activeTool === name ? '' : name;
+    renderToolDrawer();
+  }
+  function calcPreview(expr) {
+    try { return '= ' + fmtCalc(calcTransform(expr)); } catch (e) { return ''; }
+  }
+  function syncCalc() {
+    const exprEl = root.querySelector('[data-sat-calc-expr]');
+    if (!exprEl) return;
+    exprEl.textContent = calcExpr || '0';
+    exprEl.scrollLeft = exprEl.scrollWidth;
+    const prevEl = root.querySelector('[data-sat-calc-preview]');
+    if (prevEl) prevEl.textContent = calcExpr ? calcPreview(calcExpr) : '';
+  }
+  function pressCalc(k) {
+    if (k === 'C') { calcExpr = ''; calcJustEval = false; syncCalc(); return; }
+    if (k === '⌫') { calcExpr = calcExpr.slice(0, -1); calcJustEval = false; syncCalc(); return; }
+    if (k === '=') {
+      if (!calcExpr) return;
+      try {
+        calcExpr = fmtCalc(calcTransform(calcExpr));
+        calcJustEval = true;
+        syncCalc();
+      } catch (e) {
+        const prevEl = root.querySelector('[data-sat-calc-preview]');
+        if (prevEl) prevEl.textContent = '表达式无法计算';
+      }
+      return;
+    }
+    if (calcJustEval) {
+      if (['+', '−', '×', '÷', '^', '%'].indexOf(k) >= 0) calcJustEval = false;
+      else { calcExpr = ''; calcJustEval = false; }
+    }
+    if (k === 'x²') calcExpr += '^2';
+    else if (k === '√') calcExpr += '√(';
+    else if (['sin', 'cos', 'tan', 'ln', 'log'].indexOf(k) >= 0) calcExpr += k + '(';
+    else calcExpr += k;
+    syncCalc();
+  }
+  function calcKeyboard(ev) {
+    const key = ev.key;
+    if (/^[0-9]$/.test(key)) { pressCalc(key); return true; }
+    if (key === 'c' || key === 'C') { pressCalc('C'); return true; }
+    const map = { '*': '×', '/': '÷', '-': '−', '+': '+', '.': '.', '(': '(', ')': ')', '^': '^', '%': '%' };
+    if (map[key]) { pressCalc(map[key]); return true; }
+    if (key === 'Enter' || key === '=') { pressCalc('='); return true; }
+    if (key === 'Backspace') { pressCalc('⌫'); return true; }
+    return false;
+  }
+  function scratchColor() {
+    const cs = window.getComputedStyle(document.documentElement);
+    return (cs.getPropertyValue('--ink') || '#222').trim() || '#222';
+  }
+  function drawScratch() {
+    const cv = root.querySelector('[data-sat-scratch-canvas]');
+    if (!cv) return;
+    const qid = session.qids[session.idx];
+    const list = scratchFor(qid);
+    const rect = cv.getBoundingClientRect();
+    const w = Math.max(1, Math.round(rect.width));
+    const h = Math.max(1, Math.round(rect.height));
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+      cv.width = Math.round(w * dpr);
+      cv.height = Math.round(h * dpr);
+    }
+    const g = cv.getContext('2d');
+    if (!g) return;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, w, h);
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    g.strokeStyle = scratchColor();
+    g.fillStyle = scratchColor();
+    g.lineWidth = 2.2;
+    list.forEach((st) => {
+      const pts = st.pts || [];
+      if (!pts.length) return;
+      if (pts.length === 1) {
+        g.beginPath();
+        g.arc(pts[0][0] * w, pts[0][1] * h, 1.2, 0, Math.PI * 2);
+        g.fill();
+        return;
+      }
+      g.beginPath();
+      g.moveTo(pts[0][0] * w, pts[0][1] * h);
+      for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0] * w, pts[i][1] * h);
+      g.stroke();
+    });
+  }
+  function initScratch() {
+    const cv = root.querySelector('[data-sat-scratch-canvas]');
+    if (!cv) return;
+    const pos = (ev) => {
+      const r = cv.getBoundingClientRect();
+      return [
+        Math.min(1, Math.max(0, (ev.clientX - r.left) / Math.max(1, r.width))),
+        Math.min(1, Math.max(0, (ev.clientY - r.top) / Math.max(1, r.height)))
+      ];
+    };
+    cv.addEventListener('pointerdown', (ev) => {
+      if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+      ev.preventDefault();
+      try { cv.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ }
+      const list = scratchFor(session.qids[session.idx]);
+      scratchCur = { pts: [pos(ev)] };
+      list.push(scratchCur);
+      drawScratch();
+    });
+    cv.addEventListener('pointermove', (ev) => {
+      if (!scratchCur) return;
+      const p = pos(ev);
+      const last = scratchCur.pts[scratchCur.pts.length - 1];
+      const dx = (p[0] - last[0]) * Math.max(1, cv.clientWidth);
+      const dy = (p[1] - last[1]) * Math.max(1, cv.clientHeight);
+      if (dx * dx + dy * dy < 1.4) return;
+      scratchCur.pts.push(p);
+      drawScratch();
+    });
+    const end = () => { scratchCur = null; };
+    cv.addEventListener('pointerup', end);
+    cv.addEventListener('pointercancel', end);
+    drawScratch();
+  }
+  function clearScratch() {
+    scratchMap[session.qids[session.idx]] = [];
+    scratchCur = null;
+    drawScratch();
+  }
+  function renderToolDrawer() {
+    const page = root.querySelector('.sat-exam');
+    if (!page) return;
+    page.classList.toggle('has-tool', !!activeTool);
+    root.querySelectorAll('[data-sat-tool]').forEach((b) => {
+      const on = b.getAttribute('data-sat-tool') === activeTool;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-expanded', on ? 'true' : 'false');
+    });
+    const dr = page.querySelector('[data-sat-drawer]');
+    if (!dr) return;
+    if (!activeTool) { dr.hidden = true; dr.innerHTML = ''; return; }
+    dr.hidden = false;
+    if (activeTool === 'calc') { dr.innerHTML = satCalcDrawerHtml(); syncCalc(); }
+    else if (activeTool === 'ref') { dr.innerHTML = satRefDrawerHtml(); }
+    else { dr.innerHTML = satScratchDrawerHtml(); initScratch(); }
+  }
+  function scratchResize() { if (activeTool === 'scratch') drawScratch(); }
+  window.addEventListener('resize', scratchResize);
+
+  function stepNext() {
+    if (sheetOpen) return;
+    const isTopic = session.kind === 'topic' || session.kind === 'wrong';
     const q = qAt(session.idx);
     if (!q) return;
+    if (isTopic) {
+      const graded = session.graded && session.graded[q.id] != null;
+      if (!graded) return;
+      if (session.idx >= session.qids.length - 1) finishTopic();
+      else goIdx(session.idx + 1);
+      return;
+    }
+    const mod = currentModule(session);
+    if (session.idx >= mod.end - 1) requestSubmitPaper();
+    else goIdx(session.idx + 1);
+  }
+
+  function onKeyDown(e) {
+    if (token.dead || session.finished) return;
+    if (e.defaultPrevented || e.isComposing || e.keyCode === 229) return;
+    if (document.querySelector('.st-modal-layer, .st-search-layer, .st-set-layer, .st-account-layer')) return;
+    const tgt = e.target;
+    const tag = (tgt && tgt.tagName) || '';
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (tgt && tgt.isContentEditable)) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'Escape') {
+      if (activeTool) { activeTool = ''; renderToolDrawer(); e.preventDefault(); return; }
+      if (sheetOpen) { sheetOpen = false; paint(); e.preventDefault(); return; }
+      return;
+    }
+    if (activeTool === 'calc') {
+      if (e.key === 'Tab') return;
+      if (calcKeyboard(e)) e.preventDefault();
+      return;
+    }
+    const keyboardOn = ctx.settings ? ctx.settings.keyboard !== false : true;
+    if (!keyboardOn) return;
+    const q = qAt(session.idx);
+    if (!q) return;
+    const isTopic = session.kind === 'topic' || session.kind === 'wrong';
+    const graded = isTopic && session.graded && session.graded[q.id] != null;
     const sc = sanitizeShortcuts(ctx.settings && ctx.settings.shortcuts);
     const key = normalizeShortcutKey(e.key);
     if (key && key === sc.prev) { e.preventDefault(); goIdx(session.idx - 1); return; }
-    if (key && key === sc.next) {
-      if (sheetOpen) return;
-      if (session.kind === 'topic' || session.kind === 'wrong') {
-        const graded = session.graded && session.graded[q.id] != null;
-        if (!graded) return;
-      }
-      e.preventDefault(); goIdx(session.idx + 1);
-      return;
+    if (key && key === sc.next) { e.preventDefault(); stepNext(); return; }
+    if (key && key === sc.submit) {
+      if (isTopic && !graded) { e.preventDefault(); submitTopicCurrent(); return; }
+      if (isTopic || session.kind === 'paper') { e.preventDefault(); stepNext(); return; }
     }
-    if (q.choices && /^[a-dA-D]$/.test(e.key)) {
-      const allow = !(session.kind === 'topic' || session.kind === 'wrong') || !(session.graded && session.graded[q.id] != null);
-      if (allow) { e.preventDefault(); selectChoice(e.key.toUpperCase()); }
-      return;
+    const options = (q.choices || []).map((c) => c.l);
+    const pressed = String(e.key || '').toUpperCase();
+    const isOptionKey = options.indexOf(pressed) >= 0;
+    if (!isOptionKey && key && key === sc.calc) { e.preventDefault(); toggleTool('calc'); return; }
+    if (!isOptionKey && key && key === sc.scratch) { e.preventDefault(); toggleTool('scratch'); return; }
+    if (isOptionKey && !graded) { e.preventDefault(); selectChoice(pressed); return; }
+    if (/^[1-8]$/.test(e.key) && !graded) {
+      const opt = options[parseInt(e.key, 10) - 1];
+      if (opt) { e.preventDefault(); selectChoice(opt); }
     }
   }
   document.addEventListener('keydown', onKeyDown);
   // 路由切换时 renderRoute 会调用我们登记的 cleanup；把按键监听也挂进去
-  ctx.setCleanup(() => { token.dead = true; document.removeEventListener('keydown', onKeyDown); tm.clearTimer(); });
+  ctx.setCleanup(() => { token.dead = true; setExamMode(false); document.removeEventListener('keydown', onKeyDown); window.removeEventListener('resize', scratchResize); tm.clearTimer(); });
 
   // 结果页「再练一次 / 只重练错题」：换一个新 token 与 cleanup，避免旧监听干扰新一局
   function relaunch(ns) {
@@ -661,11 +891,14 @@ function runSession(root, ctx, bank, session, token, tm) {
   }
 
   // ---------- 绘制 ----------
-  function paint() {
+  function paint(opts) {
     if (token.dead) return;
     if (session.finished && session.results) { paintResult(); return; }
     const q = qAt(session.idx);
     if (!q) { toast('题目丢失'); exitToHub(); return; }
+    setExamMode(true);
+    const oldMain = root.querySelector('.sat-bmain');
+    const oldScroll = oldMain && !(opts && opts.resetScroll) ? oldMain.scrollTop : 0;
     const total = session.qids.length;
     const isTopic = session.kind === 'topic' || session.kind === 'wrong';
     const mod = session.kind === 'paper' ? currentModule(session) : null;
@@ -676,11 +909,14 @@ function runSession(root, ctx, bank, session, token, tm) {
     const graded = isTopic && session.graded && session.graded[qid] != null ? session.graded[qid] : null;
     const answeredCount = session.qids.filter((id) => String((session.answers || {})[id] || '').trim()).length;
     const lastMod = session.kind === 'paper' && session.moduleIdx >= session.modules.length - 1;
+    const elim = (!isTopic || graded == null) && session.elim && Array.isArray(session.elim[qid]) ? session.elim[qid] : [];
 
     let choicesHtml = '';
     if (q.choices && q.choices.length) {
+      const slash = '<svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="m6.5 17.5 11-11"/></svg>';
       choicesHtml = '<div class="sat-choices' + (q.choices.some((x) => x.vis) ? ' has-visual' : '') + '" role="radiogroup" aria-label="选项">' + q.choices.map((c) => {
         const sel = ans.toUpperCase() === c.l;
+        const off = elim.indexOf(c.l) >= 0;
         let cls = 'sat-choice' + (c.vis ? ' is-visual' : '');
         if (sel) cls += ' is-sel';
         if (graded != null) {
@@ -688,8 +924,11 @@ function runSession(root, ctx, bank, session, token, tm) {
           else if (sel) cls += ' is-wrong';
           else cls += ' is-dim';
         }
-        return '<button class="' + cls + '" type="button" data-sat-choice="' + c.l + '" role="radio" aria-checked="' + (sel ? 'true' : 'false') + '"' + (graded != null ? ' disabled' : '') + '>' +
-          '<span class="sat-choice-l">' + c.l + '</span><span class="sat-choice-body">' + (c.html || escapeHtml(c.txt || '')) + '</span></button>';
+        return '<div class="sat-choice-row' + (off ? ' is-elim' : '') + '" data-sat-opt-row="' + c.l + '">' +
+          '<button class="' + cls + '" type="button" data-sat-choice="' + c.l + '" role="radio" aria-checked="' + (sel ? 'true' : 'false') + '"' + (graded != null ? ' disabled' : '') + '>' +
+          '<span class="sat-choice-l">' + c.l + '</span><span class="sat-choice-body">' + (c.html || escapeHtml(c.txt || '')) + '</span></button>' +
+          (graded != null ? '' : '<button class="rd-opt-x" type="button" data-sat-elim="' + c.l + '" aria-pressed="' + (off ? 'true' : 'false') + '" aria-label="划掉选项 ' + c.l + '" title="划掉选项">' + slash + '</button>') +
+        '</div>';
       }).join('') + '</div>';
     } else {
       choicesHtml = '<div class="sat-gridwrap"><input class="sat-grid" data-sat-grid type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="输入答案" value="' + escapeHtml(ans) + '" aria-label="填空答案" data-qid="' + escapeHtml(qid) + '"' + (graded != null ? ' disabled' : '') + '>' +
@@ -707,57 +946,72 @@ function runSession(root, ctx, bank, session, token, tm) {
       '</div>';
     }
 
-    let footHtml = '';
+    let prevDisabled = session.idx <= 0;
+    if (mod) prevDisabled = session.idx <= mod.start;
+    let primary = '';
     if (isTopic) {
       const isLast = session.idx >= total - 1;
-      footHtml = '<div class="sat-foot">' +
-        '<button class="btn" type="button" data-sat-prev' + (session.idx <= 0 ? ' disabled' : '') + '>' + icon('arrowLeft') + '上一题</button>' +
-        (graded == null
-          ? '<button class="btn primary sat-mainbtn" type="button" data-sat-topic-submit>提交答案</button>'
-          : (isLast
-            ? '<button class="btn primary sat-mainbtn" type="button" data-sat-topic-finish>查看本组结果</button>'
-            : '<button class="btn primary sat-mainbtn" type="button" data-sat-next>下一题' + icon('arrowRight') + '</button>')) +
-        '<span class="sat-foot-gap" aria-hidden="true"></span>' +
-      '</div>';
+      if (graded == null) {
+        primary = '<button class="btn primary sat-mainbtn" type="button" data-sat-topic-submit>提交答案</button>';
+      } else if (isLast) {
+        primary = '<button class="btn primary sat-mainbtn" type="button" data-sat-topic-finish>查看本组结果</button>';
+      } else {
+        primary = '<button class="btn primary sat-mainbtn" type="button" data-sat-next>下一题' + icon('arrowRight', 'sm') + '</button>';
+      }
+    } else if (idxInMod >= modCount - 1) {
+      primary = '<button class="btn primary sat-mainbtn" type="button" data-sat-paper-submit>' + (lastMod ? '交卷' : '完成本模块') + '</button>';
     } else {
-      footHtml = '<div class="sat-foot">' +
-        '<button class="btn" type="button" data-sat-prev' + (session.idx <= 0 ? ' disabled' : '') + '>' + icon('arrowLeft') + '上一题</button>' +
-        '<div class="sat-foot-mid muted">已作答 ' + answeredCount + ' / ' + total + ' 题</div>' +
-        (idxInMod >= modCount - 1
-          ? '<button class="btn primary" type="button" data-sat-paper-submit>' + (lastMod ? '交卷' : '完成本模块') + '</button>'
-          : '<button class="btn primary" type="button" data-sat-next>下一题' + icon('arrowRight') + '</button>') +
-      '</div>';
+      primary = '<button class="btn primary sat-mainbtn" type="button" data-sat-next>下一题' + icon('arrowRight', 'sm') + '</button>';
     }
+    const footHtml = '<footer class="sat-foot">' +
+      '<div class="sat-foot-info"><b class="sat-foot-mid">已作答 ' + answeredCount + ' / ' + total + ' 题</b>' +
+        '<span>' + (mod ? escapeHtml(mod.label) + ' · ' : '') + '第 ' + (session.idx + 1) + ' / ' + total + ' 题' + (graded != null ? (graded ? ' · 回答正确' : ' · 回答错误') : '') + '</span></div>' +
+      '<div class="sat-foot-btns">' +
+        '<button class="btn" type="button" data-sat-prev' + (prevDisabled ? ' disabled' : '') + '>' + icon('arrowLeft', 'sm') + '<span class="rd-btn-label">上一题</span></button>' +
+        primary +
+      '</div>' +
+    '</footer>';
 
+    const eyebrow = session.kind === 'paper' ? 'SAT 数学 · 试卷' : session.kind === 'wrong' ? 'SAT 数学 · 错题回顾' : 'SAT 数学 · 专项训练';
     const timerText = session.kind === 'paper' ? fmtClock(Math.max(0, (session.moduleEndsAt || 0) - Date.now())) : '';
+    const toolBtn = (tool, ic, label) =>
+      '<button class="btn ghost sm rd-tool-btn" type="button" data-sat-tool="' + tool + '" aria-expanded="' + (activeTool === tool ? 'true' : 'false') + '" aria-controls="satToolDrawer" title="' + escapeHtml(label) + '" aria-label="' + escapeHtml(label) + '">' +
+        icon(ic, 'sm') + '<span class="rd-btn-label">' + escapeHtml(label) + '</span></button>';
+    const pct = total ? Math.round(answeredCount / total * 100) : 0;
     root.innerHTML =
-      '<section class="page sat-run">' +
-        '<div class="panel sat-run-head">' +
-          '<div class="sat-run-left">' +
-            '<button class="btn ghost sm" type="button" data-sat-exit>' + icon('arrowLeft') + '返回 SAT 数学</button>' +
-            '<div class="sat-run-title"><span class="eyebrow">' + (session.kind === 'paper' ? 'SAT 数学 · 试卷' : session.kind === 'wrong' ? 'SAT 数学 · 错题回顾' : 'SAT 数学 · 专项训练') + '</span><h1>' + escapeHtml(session.title) + '</h1>' +
-            '<div class="sat-run-sub"><span>' + escapeHtml(session.sub) + '</span><span>·</span><span>' + (mod ? escapeHtml(mod.label) + ' · ' : '') + '第 ' + (session.idx + 1) + ' / ' + total + ' 题</span></div></div>' +
+      '<section class="sat-run sat-exam' + (activeTool ? ' has-tool' : '') + '">' +
+        '<header class="sat-bbar">' +
+          '<div class="sat-bbar-left">' +
+            '<button class="btn ghost sm sat-exit" type="button" data-sat-exit aria-label="退出" title="退出">' + icon('arrowLeft', 'sm') + '<span class="rd-btn-label">退出</span></button>' +
+            '<div class="sat-run-title"><span class="eyebrow">' + eyebrow + '</span>' +
+              '<div class="sat-run-sub"><b>' + escapeHtml(session.title) + '</b><span>·</span><span>' + (mod ? escapeHtml(mod.label) + ' · ' : '') + '第 ' + (session.idx + 1) + ' / ' + total + ' 题</span></div></div>' +
           '</div>' +
           '<div class="sat-run-tools">' +
+            toolBtn('calc', 'calculator', '计算器') +
+            toolBtn('ref', 'sigma', 'Reference') +
+            toolBtn('scratch', 'pen', '草稿') +
             (session.kind === 'paper' ? '<span class="sat-timer" data-sat-timer title="本模块剩余时间">' + timerText + '</span>' : '') +
-            '<button class="btn sm" type="button" data-sat-sheet-btn>' + icon('grid') + '答题卡</button>' +
-            (session.kind === 'paper' ? '<button class="btn primary sm" type="button" data-sat-paper-submit>' + (lastMod ? '交卷' : '完成本模块') + '</button>' : '') +
+            '<button class="btn sm rd-sheet-btn" type="button" data-sat-sheet-btn aria-label="答题卡" title="答题卡">' + icon('grid', 'sm') + '<span class="rd-btn-label">答题卡</span></button>' +
+            (session.kind === 'paper' ? '<button class="btn primary sm sat-submit-top" type="button" data-sat-paper-submit>' + (lastMod ? '交卷' : '完成本模块') + '</button>' : '') +
           '</div>' +
+        '</header>' +
+        '<div class="sat-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="sat-bmain">' +
+          '<section class="panel sat-qcard">' +
+            '<div class="sat-qmeta">' +
+              '<span class="chip accent">第 ' + (session.idx + 1) + ' 题</span>' +
+              (mod ? '<span class="chip gray">' + escapeHtml(mod.label) + '</span>' : '') +
+              '<span class="chip gray">' + (q.type === 'mcq' ? '选择题' : '填空题') + '</span>' +
+              (q.topic ? '<span class="chip gray">' + escapeHtml(q.topic) + '</span>' : '') +
+              (q.source ? '<span class="chip gray">' + escapeHtml(q.source) + '</span>' : '') +
+            '</div>' +
+            '<div class="sat-stem">' + q.stem + (q.fig ? '<div class="sat-fig">' + q.fig + '</div>' : '') + '</div>' +
+            choicesHtml +
+            feedbackHtml +
+          '</section>' +
         '</div>' +
-        '<div class="sat-bar" aria-hidden="true"><i style="width:' + (total ? Math.round(answeredCount / total * 100) : 0) + '%"></i></div>' +
-        '<section class="panel sat-qcard">' +
-          '<div class="sat-qmeta">' +
-            '<span class="chip accent">第 ' + (session.idx + 1) + ' 题</span>' +
-            (mod ? '<span class="chip gray">' + escapeHtml(mod.label) + '</span>' : '') +
-            '<span class="chip gray">' + (q.type === 'mcq' ? '选择题' : '填空题') + '</span>' +
-            (q.topic ? '<span class="chip gray">' + escapeHtml(q.topic) + '</span>' : '') +
-            (q.source ? '<span class="chip gray">' + escapeHtml(q.source) + '</span>' : '') +
-          '</div>' +
-          '<div class="sat-stem">' + q.stem + (q.fig ? '<div class="sat-fig">' + q.fig + '</div>' : '') + '</div>' +
-          choicesHtml +
-          feedbackHtml +
-        '</section>' +
         footHtml +
+        '<div class="rd-tool-drawer sat-tool-drawer" id="satToolDrawer" data-sat-drawer hidden></div>' +
         '<div class="sat-sheet-backdrop" data-sat-sheet-close' + (sheetOpen ? '' : ' hidden') + '></div>' +
         '<aside class="sat-sheet' + (sheetOpen ? ' open' : '') + '" aria-label="答题卡"' + (sheetOpen ? '' : ' hidden') + '>' +
           '<div class="sat-sheet-head"><b>答题卡</b><button class="btn icon sm ghost" type="button" data-sat-sheet-close aria-label="关闭答题卡">' + icon('close') + '</button></div>' +
@@ -769,6 +1023,20 @@ function runSession(root, ctx, bank, session, token, tm) {
     // ---- 绑定 ----
     root.querySelector('[data-sat-exit]').addEventListener('click', () => { save(); exitToHub(); });
     root.querySelectorAll('[data-sat-choice]').forEach((b) => b.addEventListener('click', () => selectChoice(b.getAttribute('data-sat-choice'))));
+    root.querySelectorAll('[data-sat-elim]').forEach((b) => b.addEventListener('click', () => {
+      const key = b.getAttribute('data-sat-elim');
+      if (!key) return;
+      if (!session.elim || typeof session.elim !== 'object') session.elim = {};
+      const list = Array.isArray(session.elim[qid]) ? session.elim[qid].slice() : [];
+      const at = list.indexOf(key);
+      if (at >= 0) list.splice(at, 1); else list.push(key);
+      session.elim[qid] = list;
+      save();
+      const off = list.indexOf(key) >= 0;
+      const row = b.closest('.sat-choice-row');
+      if (row) row.classList.toggle('is-elim', off);
+      b.setAttribute('aria-pressed', off ? 'true' : 'false');
+    }));
     const gridEl = root.querySelector('[data-sat-grid]');
     if (gridEl) {
       gridEl.addEventListener('input', () => {
@@ -781,7 +1049,7 @@ function runSession(root, ctx, bank, session, token, tm) {
         if (bar) bar.style.width = (total ? Math.round(done / total * 100) : 0) + '%';
       });
       gridEl.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') { e.preventDefault(); if (isTopic && graded == null) submitTopicCurrent(); else if (session.kind === 'paper') { const next = root.querySelector('[data-sat-next]'); if (next) next.click(); else { const sb = root.querySelector('.sat-foot [data-sat-paper-submit]'); if (sb) sb.click(); } } }
+        if (e.key === 'Enter') { e.preventDefault(); if (isTopic && graded == null) submitTopicCurrent(); else if (session.kind === 'paper') { const next = root.querySelector('.sat-foot [data-sat-next]'); if (next) next.click(); else { const sb = root.querySelector('.sat-foot [data-sat-paper-submit]'); if (sb) sb.click(); } } }
       });
     }
     root.querySelectorAll('[data-sat-prev]').forEach((b) => b.addEventListener('click', () => goIdx(session.idx - 1)));
@@ -789,10 +1057,25 @@ function runSession(root, ctx, bank, session, token, tm) {
     root.querySelectorAll('[data-sat-topic-submit]').forEach((b) => b.addEventListener('click', submitTopicCurrent));
     root.querySelectorAll('[data-sat-topic-finish]').forEach((b) => b.addEventListener('click', finishTopic));
     root.querySelectorAll('[data-sat-paper-submit]').forEach((b) => b.addEventListener('click', requestSubmitPaper));
-    root.querySelectorAll('[data-sat-sheet-btn]').forEach((b) => b.addEventListener('click', () => { sheetOpen = true; paint(); }));
+    root.querySelectorAll('[data-sat-sheet-btn]').forEach((b) => b.addEventListener('click', () => { sheetOpen = true; activeTool = ''; paint(); }));
     root.querySelectorAll('[data-sat-sheet-close]').forEach((b) => b.addEventListener('click', () => { sheetOpen = false; paint(); }));
     root.querySelectorAll('[data-sat-jump]').forEach((b) => b.addEventListener('click', () => goIdx(Number(b.getAttribute('data-sat-jump')))));
+    root.querySelectorAll('[data-sat-tool]').forEach((b) => b.addEventListener('click', () => toggleTool(b.getAttribute('data-sat-tool'))));
+    const drawerEl = root.querySelector('[data-sat-drawer]');
+    if (drawerEl) drawerEl.addEventListener('click', (ev) => {
+      const target = ev.target;
+      if (!target || !target.closest) return;
+      if (target.closest('[data-sat-tool-close]')) { activeTool = ''; renderToolDrawer(); return; }
+      const keyBtn = target.closest('[data-sat-calc-key]');
+      if (keyBtn) { pressCalc(keyBtn.getAttribute('data-sat-calc-key')); return; }
+      if (target.closest('[data-sat-scratch-clear]')) { clearScratch(); }
+    });
+    renderToolDrawer();
     wrapWideTables(root);
+    if (oldScroll) {
+      const newMain = root.querySelector('.sat-bmain');
+      if (newMain) newMain.scrollTop = oldScroll;
+    }
     startTimer();
   }
 
@@ -832,6 +1115,7 @@ function runSession(root, ctx, bank, session, token, tm) {
 
   // ---------- 结果页 ----------
   function paintResult() {
+    setExamMode(false);
     const r = session.results;
     const acc = r.total ? Math.round(r.correct / r.total * 100) : 0;
     const dur = Math.max(0, (session.finishedAt || Date.now()) - (session.startedAt || Date.now()));

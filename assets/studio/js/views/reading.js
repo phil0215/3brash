@@ -2,7 +2,8 @@
 // 题库正文来自 assets/reading/bank.json；未录入题目时页面保留完整结构并展示清晰空态。
 import { icon } from '../icons.js';
 import {
-  escapeHtml, fmtClock, fmtDuration, uid, getCardProgress, cardStatus, statusLabel, fmtRelative
+  escapeHtml, fmtClock, fmtDuration, uid, getCardProgress, cardStatus, statusLabel, fmtRelative,
+  DEFAULT_SHORTCUTS, sanitizeShortcuts, normalizeShortcutKey
 } from '../store.js';
 import { toast, confirmDialog, openModal, closeModal } from '../ui.js';
 import { readingTypeLabel } from '../insights.js';
@@ -869,6 +870,7 @@ export function renderReadingPractice(root, ctx) {
   function calcKeyboard(ev) {
     const key = ev.key;
     if (/^[0-9]$/.test(key)) { pressCalc(key); return true; }
+    if (key === 'c' || key === 'C') { pressCalc('C'); return true; }
     const map = { '*': '×', '/': '÷', '-': '−', '+': '+', '.': '.', '(': '(', ')': ')', '^': '^', '%': '%' };
     if (map[key]) { pressCalc(map[key]); return true; }
     if (key === 'Enter' || key === '=') { pressCalc('='); return true; }
@@ -1254,6 +1256,7 @@ export function renderReadingPractice(root, ctx) {
       if (!alive || !sess) return;
       if (document.querySelector('.st-modal-layer, .st-search-layer, .st-set-layer, .st-account-layer')) return;
       if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
+      if (ev.defaultPrevented || ev.isComposing || ev.keyCode === 229) return;
       const tag = ev.target && ev.target.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (ev.target && ev.target.isContentEditable)) {
         if (ev.key === 'Escape') {
@@ -1276,21 +1279,32 @@ export function renderReadingPractice(root, ctx) {
       }
       const q = currentQ();
       if (!q) return;
-      if (ev.key === 'ArrowLeft') { ev.preventDefault(); goTo(sess.idx - 1); return; }
-      if (ev.key === 'ArrowRight') { ev.preventDefault(); if (sess.idx < sess.qids.length - 1) goTo(sess.idx + 1); return; }
-      const low = String(ev.key || '').toLowerCase();
+      const keyboardOn = ctx.settings ? ctx.settings.keyboard !== false : true;
+      if (!keyboardOn) return;
+      // 每次按键读取最新设置：在设置里改完快捷键，回到考场立即生效
+      const sc = sanitizeShortcuts(ctx.settings && ctx.settings.shortcuts);
+      const key = normalizeShortcutKey(ev.key);
+      if (key && key === sc.prev) { ev.preventDefault(); goTo(sess.idx - 1); return; }
+      if (key && key === sc.next) { ev.preventDefault(); if (sess.idx < sess.qids.length - 1) goTo(sess.idx + 1); return; }
+      const pressed = String(ev.key || '').toUpperCase();
+      const optionKeys = (q.options || []).map((o) => o.key);
+      const isOptionKey = optionKeys.indexOf(pressed) >= 0;
+      // 工具键只在用户改成不与选项冲突的按键时生效；默认 C/S 不抢选项 C/S
+      if (!isOptionKey && key) {
+        const calcKey = sc.calc !== DEFAULT_SHORTCUTS.calc ? sc.calc : '';
+        const scratchKey = sc.scratch !== DEFAULT_SHORTCUTS.scratch ? sc.scratch : '';
+        if (key === calcKey) { ev.preventDefault(); activeTool = activeTool === 'calc' ? '' : 'calc'; renderToolDrawer(); return; }
+        if (key === scratchKey) { ev.preventDefault(); activeTool = activeTool === 'ann' ? '' : 'ann'; renderToolDrawer(); return; }
+      }
       let pick = '';
-      if (/^[a-d]$/.test(low)) pick = low.toUpperCase();
-      else if (/^[1-4]$/.test(low)) {
-        const opt = q.options[parseInt(low, 10) - 1];
+      if (isOptionKey) pick = pressed;
+      else if (/^[1-9]$/.test(ev.key)) {
+        const opt = q.options[parseInt(ev.key, 10) - 1];
         if (opt) pick = opt.key;
       }
-      if (pick) {
-        ev.preventDefault();
-        selectOption(pick);
-        return;
-      }
-      if (ev.key === 'Enter' && !(ev.target && ev.target.closest && ev.target.closest('button, a'))) {
+      if (pick) { ev.preventDefault(); selectOption(pick); return; }
+      if (key && key === sc.submit) {
+        if (ev.key === 'Enter' && ev.target && ev.target.closest && ev.target.closest('button, a')) return;
         ev.preventDefault();
         if (sess.mode === 'drill' && !Object.prototype.hasOwnProperty.call(sess.graded, q.id)) submitCurrent();
         else nextOrFinish();

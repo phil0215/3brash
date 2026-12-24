@@ -1397,5 +1397,10 @@ export const EN = {
   "P(A) = 有利结果数 / 总结果数　P(A∪B) = P(A)+P(B)−P(A∩B)": "P(A) = favorable outcomes / total outcomes　P(A∪B) = P(A)+P(B)−P(A∩B)",
   "P(A∩B) = P(A)·P(B)　条件概率 P(A|B) = P(A∩B)/P(B)": "P(A∩B) = P(A)·P(B)　P(A|B) = P(A∩B)/P(B)",
   "y = mx + b　m = (y₂−y₁)/(x₂−x₁)　点斜式 y−y₁ = m(x−x₁)": "y = mx + b　m = (y₂−y₁)/(x₂−x₁)　Point-slope y−y₁ = m(x−x₁)",
-  "y = a(1 + r)ᵗ　r>0 增长，r<0 衰减": "y = a(1 + r)ᵗ　r>0: growth, r<0: decay"
+  "y = a(1 + r)ᵗ　r>0 增长，r<0 衰减": "y = a(1 + r)ᵗ　r>0: growth, r<0: decay",
+  "草稿": "Scratch",
+  "清除本题草稿": "Clear scratch for this question",
+  "在草稿上随手演算，切换题目时会保留": "Work out problems here; kept when you switch questions.",
+  "手写草稿": "Scratch canvas",
+  "草稿板，可随手演算": "Scratchpad for working out problems"
 };

@@ -1020,11 +1020,11 @@ select.input.sort-input, select.input.lib-status, select.input.lib-sort, select.
   .sat-qcard { padding: 15px 14px 16px; }
   .sat-stem { font-size: 14.5px; }
   .sat-choices.has-visual { grid-template-columns: 1fr; }
-  .sat-run-tools { width: 100%; }
-  .sat-run-tools [data-sat-paper-submit] { flex: 1; }
+  .sat-run:not(.sat-exam) .sat-run-tools { width: 100%; }
+  .sat-run:not(.sat-exam) .sat-run-tools [data-sat-paper-submit] { flex: 1; }
   .sat-foot { gap: 8px; }
-  .sat-foot-mid { order: -1; flex-basis: 100%; text-align: center; }
-  .sat-mainbtn { flex: 1; }
+  .sat-run:not(.sat-exam) .sat-foot-mid { order: -1; flex-basis: 100%; text-align: center; }
+  .sat-run:not(.sat-exam) .sat-mainbtn { flex: 1; }
   .sat-result-hero { padding: 16px 14px; gap: 14px; }
   .sat-score-box { width: 100%; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 6px 8px; }
   .sat-score-box b { font-size: 30px; }
@@ -1043,8 +1043,8 @@ select.input.sort-input, select.input.lib-status, select.input.lib-sort, select.
   .sat-paper { padding: 12px 13px; }
   .sat-topic { min-height: 46px; padding: 10px 11px; }
   .sat-choice { padding: 11px 12px; font-size: 14px; }
-  .sat-run-tools .btn { flex: 1; justify-content: center; }
-  .sat-timer { flex: 1; text-align: center; }
+  .sat-run:not(.sat-exam) .sat-run-tools .btn { flex: 1; justify-content: center; }
+  .sat-run:not(.sat-exam) .sat-timer { flex: 1; text-align: center; }
   .sat-sheet-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
   .sat-result-stats .sat-stat { flex: 1 1 calc(33.33% - 8px); min-width: 0; }
 }
@@ -1939,4 +1939,92 @@ body.st-testing .st-view > * { flex: 1 1 auto; min-height: 0; }
   .rd-practice-page .rd-pbar-title b { font-size: 12px; }
   .rd-practice-page .rd-tfoot-btns .btn { padding: 0 9px; font-size: 12.5px; }
   .rd-practice-page .rd-tfoot-btns .rd-main-btn { min-width: 96px; }
+}
+
+/* ---------- SAT 全屏 Bluebook 考场 ---------- */
+.sat-exam.sat-run { max-width: none; margin: 0; height: 100dvh; min-height: 0; display: flex; flex-direction: column; background: var(--bg); position: relative; overflow: hidden; }
+.sat-exam .sat-bbar { flex: none; height: 58px; padding: 0 20px; gap: 12px; display: flex; align-items: center; background: var(--surface); border-bottom: 1px solid var(--line); position: relative; z-index: 40; }
+.sat-bbar-left { display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1 1 auto; }
+.sat-exit { height: 34px; padding: 0 10px; border-color: transparent; background: transparent; color: var(--ink-2); flex: none; }
+.sat-exit:hover { background: var(--surface-2); color: var(--ink); }
+.sat-bbar .sat-run-title { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.sat-bbar .sat-run-title .eyebrow { font-size: 11px; line-height: 1.2; letter-spacing: .08em; color: var(--accent); font-weight: 750; white-space: nowrap; }
+.sat-bbar .sat-run-sub { display: flex; align-items: center; gap: 6px; min-width: 0; margin: 0; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; }
+.sat-bbar .sat-run-sub b { font-size: 14px; color: var(--ink); font-weight: 680; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }
+.sat-bbar .sat-run-sub span { flex: none; }
+.sat-exam .sat-run-tools { display: flex; align-items: center; gap: 4px; flex: none; flex-wrap: nowrap; width: auto; }
+.sat-exam .sat-run-tools .btn,
+.sat-exam .sat-run-tools .sat-timer { flex: 0 0 auto; }
+.sat-exam .sat-run-tools .rd-tool-btn,
+.sat-exam .sat-run-tools .rd-sheet-btn { height: 34px; }
+.sat-exam .sat-run-tools .rd-sheet-btn { border-color: var(--line-strong); background: var(--surface); }
+.sat-exam .sat-timer { height: 34px; padding: 0 12px; border-radius: 10px; font-size: 13px; background: var(--surface-2); border-color: transparent; display: inline-flex; align-items: center; }
+.sat-exam .sat-submit-top { height: 34px; padding: 0 13px; font-size: 12.5px; flex: none; }
+.sat-exam .sat-bar { flex: none; height: 3px; margin: 0; border-radius: 0; }
+.sat-bmain { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 16px 20px 26px; scrollbar-width: thin; }
+.sat-bmain .sat-qcard { max-width: 920px; width: 100%; margin: 0 auto; }
+.sat-foot-info { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.sat-foot-info b { font-size: 13px; font-weight: 700; white-space: nowrap; }
+.sat-foot-info span { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sat-foot-btns { display: flex; align-items: center; gap: 8px; flex: none; }
+.sat-foot-btns .btn { height: 38px; min-width: 94px; justify-content: center; flex: 0 0 auto; }
+.sat-foot-btns .sat-mainbtn { min-width: 132px; }
+.sat-exam .sat-foot { flex: none; height: 64px; margin: 0; padding: 0 20px; gap: 12px; flex-wrap: nowrap; background: var(--surface); border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; }
+.sat-exam .sat-foot-mid { flex: none; min-width: 0; text-align: left; font-size: 13px; }
+.sat-exam .sat-bar i { border-radius: 0; transition: width .2s; }
+.sat-choice-row { display: flex; align-items: stretch; gap: 6px; }
+.sat-choice-row .sat-choice { flex: 1 1 auto; width: auto; min-width: 0; }
+.sat-choice-row.is-elim .sat-choice-body { text-decoration: line-through; text-decoration-thickness: 1.5px; opacity: .55; }
+.sat-choice-row.is-elim .sat-choice-l { opacity: .55; }
+.sat-exam .sat-tool-drawer { top: 61px; bottom: 64px; }
+.sat-scratch-wrap { display: flex; flex-direction: column; gap: 10px; }
+.sat-scratch-note { font-size: 12px; color: var(--muted); line-height: 1.5; }
+.sat-scratch-canvas { flex: 1 1 auto; min-height: 300px; width: 100%; border-radius: 12px; border: 1px solid var(--line-strong); background-color: var(--surface); background-image: radial-gradient(var(--line-strong) 1px, transparent 1px); background-size: 18px 18px; touch-action: none; cursor: crosshair; }
+.sat-scratch-actions { justify-content: flex-end; }
+@media (min-width: 1200px) {
+  .sat-exam.has-tool .sat-bmain { margin-right: 360px; }
+}
+@media (max-width: 1040px) {
+  .sat-exam .rd-btn-label { display: none; }
+  .sat-exam .sat-exit,
+  .sat-exam .rd-tool-btn,
+  .sat-exam .rd-sheet-btn { width: 34px; padding: 0; justify-content: center; }
+  .sat-exam .sat-run-tools { gap: 2px; }
+  .sat-exam .sat-tool-drawer { position: fixed; top: 61px; bottom: 64px; width: min(360px, 100vw); z-index: 90; }
+}
+@media (max-width: 760px) {
+  .sat-bbar .sat-run-title .eyebrow { display: none; }
+  .sat-bbar .sat-run-sub b { max-width: 150px; }
+}
+@media (max-width: 620px) {
+  .sat-exam .sat-bbar { height: 54px; padding: 0 10px; gap: 6px; }
+  .sat-bbar .sat-run-title { display: none; }
+  .sat-bbar-left { gap: 0; }
+  .sat-exam .sat-exit,
+  .sat-exam .rd-tool-btn,
+  .sat-exam .rd-sheet-btn { width: 32px; height: 32px; }
+  .sat-exam .rd-tool-btn .ic,
+  .sat-exam .rd-sheet-btn .ic { width: 17px; height: 17px; }
+  .sat-exam .sat-timer { height: 32px; padding: 0 8px; font-size: 12px; }
+  .sat-exam .sat-submit-top { height: 32px; padding: 0 9px; font-size: 12px; }
+  .sat-bmain { padding: 10px 10px 16px; }
+  .sat-exam .sat-qcard { padding: 15px 14px 16px; }
+  .sat-exam .sat-foot { height: calc(64px + env(safe-area-inset-bottom)); padding: 0 12px; padding-bottom: env(safe-area-inset-bottom); gap: 8px; }
+  .sat-foot-info span { display: none; }
+  .sat-foot-info b { font-size: 12px; }
+  .sat-foot-btns { gap: 6px; }
+  .sat-foot-btns .btn { height: 40px; min-width: 0; padding: 0 12px; }
+  .sat-foot-btns .sat-mainbtn { min-width: 108px; }
+  .sat-exam .sat-tool-drawer { top: auto; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom)); width: 100%; max-width: none; height: min(66dvh, 540px); border-left: 0; border-top: 1px solid var(--line); border-radius: 16px 16px 0 0; box-shadow: 0 -12px 40px rgba(16, 24, 40, .22); z-index: 90; }
+  .sat-exam .sat-tool-drawer .rd-drawer-head { border-radius: 16px 16px 0 0; }
+  .sat-scratch-canvas { min-height: 240px; }
+}
+@media (max-width: 360px) {
+  .sat-foot-btns .btn { padding: 0 9px; font-size: 12.5px; }
+  .sat-foot-btns .sat-mainbtn { min-width: 96px; }
+  .sat-exam .sat-bbar { padding: 0 8px; }
+  .sat-exam .sat-run-tools { gap: 0; }
+  .sat-exam .sat-exit { width: 28px; }
+  .sat-exam .sat-submit-top { padding: 0 6px; font-size: 11px; }
+  .sat-exam .sat-timer { padding: 0 4px; font-size: 11px; }
 }
