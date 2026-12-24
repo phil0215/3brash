@@ -52,6 +52,7 @@ let tabHistorySig = '';
 let tabRefreshBusy = false;
 let tabRefreshTimer = null;
 let pendingTabRender = false;
+let ctreeRefreshTimer = null;
 
 const ctx = {
   state, version: BUILD,
@@ -324,6 +325,11 @@ ctx.applySettings = function (patch) {
 ctx.reloadProgress = function () {
   ctx.progress = loadProgress();
   rebuild();
+};
+
+// 错因库导入 / 恢复后，让当前页面立即重新读取 localStorage 里的错因树
+ctx.rerender = function () {
+  renderRoute({ keepScroll: true });
 };
 
 ctx.peekSession = function () {
@@ -658,6 +664,19 @@ function globalHandlers() {
   window.addEventListener('storage', (e) => {
     const key = e && e.key;
     if (!key) return;
+    // 旧版错因库面板导入 XMind / 恢复备份后，工作台与错因分析跟着换库
+    if (key === 'cuoti:ctree:v2' || key === 'cuoti:ctree:source:v1') {
+      if (SOFT_RENDER_ROUTES.indexOf(currentRouteKey) >= 0 && !isSessionRoute(currentRouteKey) && canSoftRender()) {
+        if (ctreeRefreshTimer) clearTimeout(ctreeRefreshTimer);
+        ctreeRefreshTimer = setTimeout(() => {
+          ctreeRefreshTimer = null;
+          if (SOFT_RENDER_ROUTES.indexOf(currentRouteKey) >= 0 && !isSessionRoute(currentRouteKey) && canSoftRender()) {
+            renderRoute({ keepScroll: true });
+          }
+        }, 140);
+      }
+      return;
+    }
     if (key === 'cuoti:studio:settings:v1') {
       // 另一个标签页改了设置（主题/字号/计时器/键盘/每日目标…）：本页立刻生效，设置页开着就就地重绘
       const next = loadSettings();

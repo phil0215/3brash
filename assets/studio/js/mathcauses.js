@@ -12,6 +12,153 @@ export const MATH_CAUSE_GROUPS = [
 
 export const MATH_QUICK_CAUSES = ['读题/漏信息', '计算错误', '没思路', '知识点不清', '粗心', '时间不够'];
 
+// XMind 导入：旧版错因库面板把导入后的树写在这两个键里，首页 / 错因分析跟着读同一份数据
+export const CTREE_KEY = 'cuoti:ctree:v2';
+export const CTREE_SOURCE_KEY = 'cuoti:ctree:source:v1';
+
+function readImportedTree() {
+  if (typeof localStorage === 'undefined') return null;
+  try {
+    const srcRaw = localStorage.getItem(CTREE_SOURCE_KEY);
+    if (!srcRaw) return null;
+    const meta = JSON.parse(srcRaw);
+    if (!meta || meta.type !== 'xmind') return null;
+    const raw = JSON.parse(localStorage.getItem(CTREE_KEY) || 'null');
+    if (!Array.isArray(raw)) return null;
+    const tree = [];
+    raw.forEach((rawCat) => {
+      if (!rawCat) return;
+      const k = clean(rawCat.k);
+      if (!k) return;
+      let cat = tree.find((c) => c.k === k);
+      if (!cat) { cat = { k, subs: [] }; tree.push(cat); }
+      (Array.isArray(rawCat.subs) ? rawCat.subs : []).forEach((rawSub) => {
+        if (!rawSub) return;
+        const g = clean(rawSub.g);
+        if (!g) return;
+        let sub = cat.subs.find((s) => s.g === g);
+        if (!sub) { sub = { g, items: [] }; cat.subs.push(sub); }
+        (Array.isArray(rawSub.items) ? rawSub.items : []).forEach((it) => {
+          const name = clean(it);
+          if (name && sub.items.indexOf(name) < 0) sub.items.push(name);
+        });
+      });
+    });
+    const usable = tree.map((cat) => ({ k: cat.k, subs: cat.subs.filter((s) => s.items.length > 0) })).filter((cat) => cat.subs.length > 0);
+    if (!usable.length) return null;
+    return { tree: usable, meta };
+  } catch (e) {
+    return null;
+  }
+}
+
+function buildImportedCauseStats(cards, tree, meta) {
+  const mathCards = (cards || []).filter((c) => c && c.mode !== 'read');
+  const entries = [];
+  const exact = new Map();
+  const groupMap = new Map();
+  tree.forEach((cat) => {
+    const multiSub = cat.subs.length > 1;
+    const g = { g: cat.k, cardIds: new Set(), items: new Map() };
+    groupMap.set(cat.k, g);
+    cat.subs.forEach((sub) => {
+      sub.items.forEach((item) => {
+        const display = multiSub ? sub.g + '·' + item : item;
+        if (g.items.has(display)) return;
+        const itemObj = { name: display, group: cat.k, label: cat.k + '·' + display, cardIds: new Set() };
+        g.items.set(display, itemObj);
+        const entry = { cat: cat.k, sub: sub.g, item, display, g, itemObj };
+        entries.push(entry);
+        const key = (cat.k + '|' + sub.g + '|' + item).toLowerCase();
+        if (!exact.has(key)) exact.set(key, entry);
+      });
+    });
+  });
+  const customMap = new Map();
+  const same = (a, b) => String(a || '').toLowerCase() === String(b || '').toLowerCase();
+  function findEntry(raw) {
+    let s = clean(raw).replace(/\s*·\s*/g, '·');
+    if (!s) return null;
+    if (s.indexOf('|') >= 0) {
+      const pipeParts = s.split('|').map(clean);
+      if (pipeParts.length === 3) {
+        const hit = exact.get((pipeParts[0] + '|' + pipeParts[1] + '|' + pipeParts[2]).toLowerCase());
+        if (hit) return hit;
+      }
+      s = pipeParts.filter(Boolean).join('·');
+    }
+    const parts = s.split('·').map(clean).filter(Boolean);
+    if (parts.length >= 2) {
+      if (parts.length === 3) {
+        const hit3 = exact.get((parts[0] + '|' + parts[1] + '|' + parts[2]).toLowerCase());
+        if (hit3) return hit3;
+      }
+      const head = parts[0];
+      const rest = parts.slice(1).join('·');
+      // 旧完整库格式「大类·条目」；导入后同名条目可能带「子分组·」前缀
+      const hitCat = entries.find((e) => same(e.cat, head) && (same(e.display, rest) || same(e.item, rest)));
+      if (hitCat) return hitCat;
+      // 「大类·分组·条目」
+      const hitFull = entries.find((e) => same(e.cat, parts[0]) && same(e.sub, parts[1]) && same(e.item, parts.slice(2).join('·')));
+      if (hitFull) return hitFull;
+      // 旧快捷 / 子分组格式「分组·条目」
+      const hitSub = entries.find((e) => same(e.sub, head) && (same(e.item, rest) || same(e.display, rest)));
+      return hitSub || null;
+    }
+    const hitItem = entries.find((e) => same(e.item, s));
+    if (hitItem) return hitItem;
+    return entries.find((e) => same(e.display, s)) || null;
+  }
+
+  let labeledCards = 0;
+  mathCards.forEach((card) => {
+    let hasCause = false;
+    (Array.isArray(card.reasons) ? card.reasons : []).forEach((raw) => {
+      const text = clean(raw);
+      if (!text) return;
+      hasCause = true;
+      const hit = findEntry(text);
+      if (hit) {
+        hit.itemObj.cardIds.add(card.id);
+        hit.g.cardIds.add(card.id);
+      } else {
+        if (!customMap.has(text)) customMap.set(text, { name: text, cardIds: new Set() });
+        customMap.get(text).cardIds.add(card.id);
+      }
+    });
+    if (hasCause) labeledCards++;
+  });
+
+  const groups = Array.from(groupMap.values()).map((g) => ({
+    g: g.g,
+    count: g.cardIds.size,
+    cardIds: Array.from(g.cardIds),
+    items: Array.from(g.items.values()).map((it) => ({
+      name: it.name,
+      group: g.g,
+      label: it.label,
+      count: it.cardIds.size,
+      cardIds: Array.from(it.cardIds)
+    }))
+  }));
+  const custom = Array.from(customMap.values()).map((c) => ({
+    name: c.name,
+    group: '自定义',
+    count: c.cardIds.size,
+    cardIds: Array.from(c.cardIds)
+  }));
+  return {
+    totalMath: mathCards.length,
+    labeledCards,
+    unlabeledCards: Math.max(0, mathCards.length - labeledCards),
+    groups,
+    quick: [],
+    custom,
+    source: 'xmind',
+    sourceName: clean(meta && meta.name)
+  };
+}
+
 const QUICK_GROUP = {
   '读题/漏信息': '读题',
   '计算错误': '算题',
@@ -52,6 +199,8 @@ export function parseMathReason(raw) {
 
 // 统计数学错题本里的错因使用情况；每道题在同一错因下只计一次
 export function buildMathCauseStats(cards) {
+  const imported = readImportedTree();
+  if (imported) return buildImportedCauseStats(cards, imported.tree, imported.meta);
   const mathCards = (cards || []).filter((c) => c && c.mode !== 'read');
   const groupMap = new Map();
   MATH_CAUSE_GROUPS.forEach((g) => {
@@ -122,7 +271,9 @@ export function buildMathCauseStats(cards) {
     unlabeledCards: Math.max(0, mathCards.length - labeledCards),
     groups,
     quick,
-    custom
+    custom,
+    source: 'default',
+    sourceName: ''
   };
 }
 

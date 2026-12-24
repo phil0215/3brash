@@ -151,10 +151,12 @@ export function renderHome(root, ctx) {
   const readRecent = readCards.slice().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
   const mathRecent = mathCards.slice().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
 
-  // 数学错因库（仅数学错题本）
+  // 数学错因库（仅数学错题本；支持从 XMind 导入后同步显示）
   const causeStats = buildMathCauseStats(mathCards);
   const causeFlat = flatCauseStats(causeStats);
   const causeMax = Math.max(1, ...causeFlat.slice(0, 8).map((c) => c.count));
+  const causeItemCount = causeStats.groups.reduce((a, g) => a + g.items.length, 0);
+  const causeSourceLabel = causeStats.source === 'xmind' ? ' · XMind 导入' : '';
 
   // 错题分布
   const sp = subjectSplit(cards);
@@ -290,7 +292,7 @@ export function renderHome(root, ctx) {
       // ==================== 02 数学 ====================
       '<section class="hub-section" id="hub-math" data-hub-section="math">' +
         sectionHead('02', 'MATHEMATICS', '数学',
-          '数学错题本只使用数学自己的错因库（5 类 15 项）；上面是错题本，下面旁边就是错因库，再往下接 SAT 数学题库。',
+          '数学错题本只使用数学自己的错因库（' + causeStats.groups.length + ' 类 ' + causeItemCount + ' 项）；上面是错题本，下面旁边就是错因库，再往下接 SAT 数学题库。',
           '<a class="btn sm" href="#/notebook?mode=math">' + icon('function', 'sm') + '<span>数学错题本</span></a>' +
           '<a class="btn sm primary" href="#/notebook?mode=math&amp;new=1">' + icon('edit', 'sm') + '<span>录数学错题</span></a>') +
         '<div class="hub-math-grid">' +
@@ -311,9 +313,12 @@ export function renderHome(root, ctx) {
           '</div>' +
           '<div class="hub-subblock panel hub-cause-lib" data-math-cause-lib>' +
             '<div class="hub-subhead"><div><h3>数学错因库</h3>' +
-              '<span class="hint">数学错题本专属 · ' + causeStats.groups.length + ' 类 ' + causeStats.groups.reduce((a, g) => a + g.items.length, 0) + ' 项 · 已标 ' + causeStats.labeledCards + ' / ' + mathCards.length + ' 道</span></div>' +
-              '<a class="btn ghost sm" href="#/notebook?mode=math&amp;causes=1">' + icon('edit', 'sm') + '<span>管理错因库</span></a></div>' +
-            '<div class="mcl-quick"><span class="mcl-label">卡片快捷错因</span><div class="mcl-chips">' + mclQuick + '</div></div>' +
+              '<span class="hint">数学错题本专属 · ' + causeStats.groups.length + ' 类 ' + causeItemCount + ' 项 · 已标 ' + causeStats.labeledCards + ' / ' + mathCards.length + ' 道' + causeSourceLabel + '</span></div>' +
+              '<div class="hub-sub-actions">' +
+                '<button class="btn sm" type="button" data-mcl-import-xmind title="导入 .xmind 错因导图">' + icon('upload', 'sm') + '<span>导入 XMind</span></button>' +
+                '<a class="btn ghost sm" href="#/notebook?mode=math&amp;causes=1">' + icon('edit', 'sm') + '<span>管理错因库</span></a>' +
+              '</div></div>' +
+            (causeStats.quick.length ? '<div class="mcl-quick"><span class="mcl-label">卡片快捷错因</span><div class="mcl-chips">' + mclQuick + '</div></div>' : '') +
             '<div class="mcl-groups">' + mclGroups + '</div>' +
             mclCustom +
             '<div class="mcl-tip">' + icon('info', 'sm') + '<span>点任意已标注的错因，直接开始练这类数学错题；阅读错题不套用这套错因库。</span></div>' +
@@ -406,6 +411,26 @@ export function renderHome(root, ctx) {
   root.querySelectorAll('[data-open-card]').forEach((el) => {
     el.addEventListener('click', () => ctx.openCardModal(el.getAttribute('data-open-card')));
   });
+
+  // 数学错因库：导入 XMind（首页直接换库，旧版错因库面板里也有入口）
+  const mclImportBtn = root.querySelector('[data-mcl-import-xmind]');
+  if (mclImportBtn) {
+    mclImportBtn.addEventListener('click', () => {
+      const api = window.CUOTI_XMIND;
+      if (!api || typeof api.open !== 'function') {
+        toast('XMind 导入脚本还没加载好，请刷新页面后再试');
+        return;
+      }
+      api.open({
+        source: 'home',
+        onDone(meta) {
+          if (meta && meta.message) toast(meta.message);
+          if (typeof ctx.rerender === 'function') ctx.rerender();
+        },
+        onError() { toast('无法打开文件选择器，请再点一次'); }
+      });
+    });
+  }
 
   // 数学错因库：点击已标注错因 → 只用数学错题开一组专项
   root.querySelectorAll('[data-mcl-train]').forEach((el) => {
