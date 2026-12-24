@@ -119,9 +119,8 @@ export function renderQuestion(root, ctx) {
                 '</div>'
               : '<div class="q-noimg">' +
                   '<span class="q-noimg-ic">' + icon('note', 'lg') + '</span>' +
-                  '<b>本题没有上传题目图片</b>' +
-                  '<p>请根据考点「' + escapeHtml(pointText || card.title) + '」回忆题目并作答；需要补充原题图片，可以去' +
-                    '<a href="' + oldHref + '">错题本补图</a>。</p>' +
+                  '<b>暂无题目图</b>' +
+                  '<p><a href="' + oldHref + '">去错题本补图</a></p>' +
                 '</div>') +
           '</div>' +
 
@@ -141,7 +140,6 @@ export function renderQuestion(root, ctx) {
               '<div><b>' + sessionStats(session).marked + '</b><span>已标记</span></div>' +
             '</div>' +
             '<div class="bar accent"><i style="width:' + Math.round(((idx + 1) / total) * 100) + '%"></i></div>' +
-            '<div class="q-side-tip">' + icon('lightbulb', 'sm') + '<span>先独立写出答案再提交；提交后可用「做对了 / 又错了」校准判定，系统会据此安排下次复习。</span></div>' +
           '</div>' +
           '<div class="q-side-card panel">' +
             '<h3>快捷操作</h3>' +
@@ -422,25 +420,25 @@ export function renderQuestion(root, ctx) {
 function renderAnswerWidget(card, q, mc, options) {
   if (mc) {
     return '<div class="answer-box">' +
-      '<div class="answer-head"><b>选择答案</b><span class="small muted">点击选项，或按键盘字母 / 数字选择</span></div>' +
+      '<div class="answer-head"><b>选择答案</b><span class="small muted">点击选项</span></div>' +
       '<div class="choice-list" role="group" aria-label="答案选项">' + options.map((l) => '<button type="button" class="choice-btn' + (q.answer === l ? ' sel' : '') + '" data-choice="' + l + '" aria-pressed="' + (q.answer === l ? 'true' : 'false') + '">' +
         '<span class="choice-letter">' + l + '</span><span class="choice-text">选项 ' + l + '</span></button>').join('') + '</div>' +
       '<div class="answer-actions">' +
         '<button class="btn primary lg" type="button" data-submit>' + icon('check', 'sm') + '<span>提交答案</span></button>' +
         '<button class="btn ghost" type="button" data-reveal>' + icon('eye', 'sm') + '<span>不会，直接看解析</span></button>' +
-        '<span class="small muted answer-tip">提交后才显示答案、解析与考点</span>' +
+        '<span class="small muted answer-tip">Enter 提交</span>' +
       '</div></div>';
   }
   const long = (card.answer || '').length > 26;
   return '<div class="answer-box">' +
-    '<div class="answer-head"><b>写出你的答案</b><span class="small muted">只写最终答案即可；提交后对照参考答案与解析自评</span></div>' +
+    '<div class="answer-head"><b>写出你的答案</b><span class="small muted">只写最终答案</span></div>' +
     (long
-      ? '<textarea class="input answer-input" data-answer-input rows="3" placeholder="输入你的答案…">' + escapeHtml(q.answer || '') + '</textarea>'
-      : '<input class="input answer-input" data-answer-input type="text" autocomplete="off" placeholder="例如 12、x=3、3/4、B" value="' + escapeHtml(q.answer || '') + '">') +
+      ? '<textarea class="input answer-input" data-answer-input rows="3" placeholder="输入答案">' + escapeHtml(q.answer || '') + '</textarea>'
+      : '<input class="input answer-input" data-answer-input type="text" autocomplete="off" placeholder="输入答案" value="' + escapeHtml(q.answer || '') + '">') +
     '<div class="answer-actions">' +
       '<button class="btn primary lg" type="button" data-submit>' + icon('check', 'sm') + '<span>提交答案</span></button>' +
       '<button class="btn ghost" type="button" data-reveal>' + icon('eye', 'sm') + '<span>不会，直接看解析</span></button>' +
-      '<span class="small muted answer-tip">按 Enter 也可以提交</span>' +
+      '<span class="small muted answer-tip">Enter 提交</span>' +
     '</div></div>';
 }
 
@@ -478,7 +476,7 @@ function renderFeedback(card, q, oldHref, ctx) {
       '<span class="fb-grade-label">本题判定</span>' +
       '<button type="button" class="grade-btn correct' + (grade === 'correct' ? ' on' : '') + '" data-grade="correct">' + icon('check', 'sm') + '做对了</button>' +
       '<button type="button" class="grade-btn wrong' + (grade === 'wrong' ? ' on' : '') + '" data-grade="wrong">' + icon('close', 'sm') + '又错了</button>' +
-      '<span class="small muted">' + (grade ? '可随时点按钮改判' : '请选择一个判定，否则交卷时记为待自评') + '</span>' +
+      '<span class="small muted">' + (grade ? '可改判' : '未选择将记为待自评') + '</span>' +
     '</div>' +
     (hasReadOpts
       ? '<div class="fb-section">' +
@@ -620,7 +618,7 @@ function openScratch(ctx, card, q) {
         '<button type="button" class="btn sm danger" data-scratch-clear>' + icon('trash', 'sm') + '<span>清空</span></button>' +
       '</div>' +
       '<div class="scratch-wrap"><canvas id="scratchCanvas" width="900" height="620"></canvas></div>' +
-      '<div class="tp-foot small muted">草稿只保存在本次练习的当前题目中，可随时清空重画；支持鼠标、触控笔和手指。</div>' +
+      '<div class="tp-foot small muted">仅当前题目保存</div>' +
     '</aside>';
   document.body.appendChild(layer);
   const releaseScratch = modalizeLayer(layer);
@@ -822,7 +820,7 @@ function openCalculator() {
     '<div class="calc-box" tabindex="-1" aria-label="计算器" style="outline:none">' +
       '<div class="calc-display"><div class="calc-expr" data-calc-expr>0</div><div class="calc-preview" data-calc-preview></div></div>' +
       '<div class="calc-grid">' + keys.map(([k, t]) => '<button type="button" class="calc-key ' + t + '" data-calc-key="' + escapeHtml(k) + '"' + (calcAria[k] ? ' aria-label="' + calcAria[k] + '"' : '') + '>' + k + '</button>').join('') + '</div>' +
-      '<div class="small muted calc-hint">支持括号、幂、百分比与常用函数；键盘可直接输入数字与运算符，按 Enter 或 = 结算。</div>' +
+      '<div class="small muted calc-hint">Enter 或 = 结算，C 清空</div>' +
     '</div>';
   let detachCalcKeys = null;
   openModal({

@@ -24,11 +24,10 @@ function subjectPanel(mode, ctx, now) {
   const pct = boardProgressPct(all, ctx.progress, now);
   const primary = due.count ? due : all;
   const title = isRead ? '阅读错题训练' : '数学错题训练';
-  const desc = isRead ? '阅读错题按状态直接练，也可以从专项训练按题型开练。' : '数学错题按复习状态开局，错因来自专属错因库。';
   const primaryLabel = !all.count ? '暂无可练题目' : (due.count ? '开始今日' + (isRead ? '阅读' : '数学') + '训练 · ' + due.count + ' 题' : '开始' + (isRead ? '阅读' : '数学') + '训练 · ' + all.count + ' 题');
   return '<section class="panel train-subj ' + (isRead ? 'is-read' : 'is-math') + '" data-train-subject="' + mode + '">' +
     '<div class="ts-head"><span class="ts-ic tone-' + (isRead ? 'blue' : 'ink') + '">' + icon(isRead ? 'read' : 'function') + '</span>' +
-      '<div class="ts-title"><h2>' + title + '</h2><p>' + desc + '</p></div>' +
+      '<div class="ts-title"><h2>' + title + '</h2></div>' +
       '<span class="chip ' + (all.count ? 'gray' : 'red') + '">' + all.count + ' 道错题</span></div>' +
     '<div class="ts-stats">' +
       '<button class="ts-stat" type="button" data-start-board="' + escapeHtml(due.id) + '"' + (due.count ? '' : ' disabled') + '><span>今日待重做</span><b>' + due.count + '</b></button>' +
@@ -44,7 +43,7 @@ function subjectPanel(mode, ctx, now) {
       (isRead ? '<button class="btn" type="button" data-open-read-special>' + icon('focus', 'sm') + '<span>阅读专项训练</span></button>' : '') +
       '<a class="btn" href="#/notebook?mode=' + mode + '">' + icon('edit', 'sm') + '<span>' + (isRead ? '阅读错题本' : '数学错题本') + '</span></a>' +
     '</div>' +
-    (all.count ? '' : '<div class="ts-empty">还没有' + (isRead ? '阅读' : '数学') + '错题，先到' + (isRead ? '阅读' : '数学') + '错题本录入，这一栏就能直接开练。</div>') +
+    (all.count ? '' : '<div class="ts-empty">还没有错题</div>') +
   '</section>';
 }
 
@@ -81,8 +80,7 @@ export function renderDrill(root, ctx) {
   root.innerHTML =
     '<section class="page drill-view">' +
       '<div class="page-head">' +
-        '<div><div class="eyebrow">WRONG-QUESTION TRAINING</div><h1>错题训练</h1>' +
-          '<p class="lede">数学、阅读分开练，优先清掉今天该重做的题；答题过程自动保存。</p></div>' +
+        '<div><div class="eyebrow">WRONG-QUESTION TRAINING</div><h1>错题训练</h1></div>' +
         '<div class="page-actions">' +
           '<span class="pill-stat">' + icon('layers', 'sm') + ' 共 ' + totalCards + ' 道错题</span>' +
           '<span class="pill-stat amber">' + icon('clock', 'sm') + ' 待重做 ' + dueCount + '</span>' +
@@ -93,7 +91,7 @@ export function renderDrill(root, ctx) {
         ? '<div class="resume-banner">' +
             '<div class="rb-main"><span class="rb-ic">' + icon('play') + '</span>' +
               '<div><b>上次练习没有做完：' + escapeHtml(session.boardTitle || '练习') + '</b>' +
-                '<span class="small muted">已作答 ' + ctx.sessionSummary(session).stats.answered + ' / ' + session.questionIds.length + ' 题 · 自动保存</span></div></div>' +
+                '<span class="small muted">已作答 ' + ctx.sessionSummary(session).stats.answered + ' / ' + session.questionIds.length + ' 题</span></div></div>' +
             '<div class="row"><button class="btn primary" type="button" data-resume-session>' + icon('play', 'sm') + '<span>继续练习</span></button>' +
               '<button class="btn ghost" type="button" data-drop-session>放弃</button></div>' +
           '</div>'
@@ -111,7 +109,7 @@ export function renderDrill(root, ctx) {
       (cards.length
         ? ''
         : '<div class="panel" style="margin-bottom:16px">' +
-          emptyBlock('book', '还没有可训练的错题', '三把刷会实时读取「错题本」。请先去错题本收录错题，再回到这里开始训练。',
+          emptyBlock('book', '还没有可训练的错题', '先到错题本录入错题。',
             '<div class="row" style="margin-top:8px"><a class="btn primary" href="#/notebook?new=1">去添加错题</a>' +
             '<button class="btn" type="button" data-refresh-data>' + icon('refresh', 'sm') + '刷新数据</button></div>') +
         '</div>') +
@@ -132,12 +130,12 @@ export function renderDrill(root, ctx) {
             '<button type="button" class="' + (settings.shuffle ? 'on' : '') + '" aria-pressed="' + (settings.shuffle ? 'true' : 'false') + '" data-set-shuffle="1">随机打乱</button>' +
           '</div></div>' +
         '<div class="to-item grow"><span class="to-label">' + icon('info', 'sm') + ' 规则</span>' +
-          '<span class="small muted">答对拉长复习间隔，答错或不会自动回到明日队列。</span></div>' +
+          '<span class="small muted">答对拉长间隔 · 答错回明日队列</span></div>' +
         '<button class="btn sm" type="button" data-go="settings">' + icon('settings', 'sm') + '<span>训练设置</span></button>' +
       '</div>' +
 
       '<section class="section-block">' +
-        '<div class="section-title"><h2>快速开始</h2><span class="hint">按复习状态和收录时间进入</span></div>' +
+        '<div class="section-title"><h2>快速开始</h2></div>' +
         '<div class="board-grid featured-grid">' + featured.map((b) => boardCardHtml(b, progress)).join('') + '</div>' +
       '</section>' +
 
@@ -149,7 +147,7 @@ export function renderDrill(root, ctx) {
             '<button type="button" class="' + (modeFilter === 'read' ? 'on' : '') + '" aria-pressed="' + (modeFilter === 'read' ? 'true' : 'false') + '" data-unit-mode="read">阅读</button>' +
           '</div></div>' +
         '<div class="unit-grid">' + unitToShow.map((u) => unitCardHtml(u, progress)).join('') +
-          '<a class="unit-add" href="#/notebook?new=1"><span class="ua-ic">' + icon('edit') + '</span><b>新建 / 编辑错题</b><span>录入错题或整理已有错题本</span></a>' +
+          '<a class="unit-add" href="#/notebook?new=1"><span class="ua-ic">' + icon('edit') + '</span><b>新建 / 编辑错题</b></a>' +
         '</div>' +
       '</section>' +
 
@@ -165,7 +163,7 @@ export function renderDrill(root, ctx) {
               '<div class="sp-tags">' + g.boards.slice(0, 3).map((b) => '<span class="chip">' + escapeHtml(b.title) + ' ' + b.count + '</span>').join('') +
                 (g.boards.length > 3 ? '<span class="chip gray">+' + (g.boards.length - 3) + '</span>' : '') + '</div>' +
             '</a>').join('') + '</div>'
-          : '<div class="panel">' + emptyBlock('special', '暂无可用的专项', '收录错题并标记错因后，会自动按错因、考点、题源与掌握度生成专项。') + '</div>') +
+          : '<div class="panel">' + emptyBlock('special', '暂无可用的专项', '收录错题后自动生成。') + '</div>') +
       '</section>' +
     '</section>';
 

@@ -125,9 +125,9 @@ ctx.restartPage = function () {
 };
 ctx.promptReopen = async function () {
   const ok = await confirmDialog({
-    title: '需要重新打开网页',
-    message: '外观设置已保存，重新打开网页后生效。当前页面不会立即切换，避免界面卡顿。',
-    confirmText: '立即重新打开',
+    title: '重新打开网页',
+    message: '外观设置已保存，重新打开网页后生效。',
+    confirmText: '立即重开',
     cancelText: '稍后'
   });
   if (ok) ctx.restartPage();
@@ -264,7 +264,7 @@ function mountShell() {
     const next = (pending.lang || active) === 'zh' ? 'en' : 'zh';
     ctx.queueUI({ lang: next });
     if (next === active) {
-      toast('已恢复当前设置，无需重新打开网页');
+      toast('已恢复当前设置');
       if (state.route === 'settings') renderRoute({ keepScroll: true });
       return;
     }
@@ -280,7 +280,7 @@ function mountShell() {
     const next = base === 'dark' ? 'light' : 'dark';
     ctx.queueUI({ theme: next });
     if (next === active) {
-      toast('已恢复当前设置，无需重新打开网页');
+      toast('已恢复当前设置');
     } else {
       await ctx.promptReopen();
     }
@@ -907,7 +907,7 @@ function globalHandlers() {
     } else if (d.type === 'cuoti:theme' && currentRouteKey === 'notebook' &&
       (d.theme === 'light' || d.theme === 'dark' || d.theme === 'system')) {
       ctx.queueUI({ theme: d.theme });
-      toast('外观设置已保存，重新打开网页后生效');
+      toast('重新打开网页后生效');
     } else if (d.type === 'cuoti:changed' && currentRouteKey === 'notebook') {
       const token = ++changedToken;
       loadCuotiData().then((data) => {

@@ -161,8 +161,7 @@ export function renderAnalytics(root, ctx) {
   root.innerHTML =
     '<section class="page analytics-view">' +
       '<div class="page-head">' +
-        '<div><div class="eyebrow">INSIGHTS · 错题分析</div><h1>错题分析</h1>' +
-          '<p class="lede">正确率、掌握度、每日错题曲线和错因分布，一眼看清最近的学习状态。</p></div>' +
+        '<div><div class="eyebrow">INSIGHTS · 错题分析</div><h1>错题分析</h1></div>' +
         '<div class="page-actions">' +
           '<div class="seg" role="group" aria-label="统计范围">' +
             [7, 30, 90].map((n) => '<button type="button" class="' + (range === n ? 'on' : '') + '" aria-pressed="' + (range === n ? 'true' : 'false') + '" data-analytics-range="' + n + '">近 ' + n + ' 天</button>').join('') +
@@ -182,7 +181,7 @@ export function renderAnalytics(root, ctx) {
 
       '<div class="analytics-grid">' +
         '<section class="panel an-activity span2">' +
-          '<div class="panel-head"><div><h2>每日题量趋势</h2><span class="hint">近 ' + range + ' 天' + (actTotal ? ' · 柱高为题量，深色为答对部分' : '') + '</span></div>' +
+          '<div class="panel-head"><div><h2>每日题量趋势</h2><span class="hint">近 ' + range + ' 天</span></div>' +
             (actTotal ? '<div class="legend"><span><i class="lg-total"></i>题量</span><span><i class="lg-correct"></i>答对</span></div>' : '') + '</div>' +
           '<div class="panel-body">' +
             (actTotal
@@ -198,12 +197,12 @@ export function renderAnalytics(root, ctx) {
                 '<div class="act-summary"><span>本段共作答 <b>' + actTotal + '</b> 题</span>' +
                   '<span>活跃 <b>' + activeDays + '</b> 天</span><span>日均 <b>' + (activeDays ? Math.round(actTotal / activeDays) : 0) + '</b> 题</span></div>'
               // 区间内没有任何作答时，30 根 2% 高的空柱 + 大片留白看起来像图表没加载出来；改为明确空态（高度与图表一致，切范围不跳动）
-              : '<div class="act-empty"><b>近 ' + range + ' 天还没有作答记录</b><span>完成一场训练后，这里会按天显示题量和答对比例。</span></div>') +
+              : '<div class="act-empty"><b>近 ' + range + ' 天暂无作答记录</b></div>') +
           '</div>' +
         '</section>' +
 
         '<section class="panel an-mastery">' +
-          '<div class="panel-head"><h2>掌握度结构</h2><span class="hint">按当前复习间隔</span></div>' +
+          '<div class="panel-head"><h2>掌握度结构</h2></div>' +
           '<div class="panel-body mastery-body">' +
             '<div class="donut-wrap">' + donut + '</div>' +
             '<div class="donut-legend">' + segs.map((s) => '<div class="dl-row"><span class="dl-dot" style="background:' + s.color + '"></span><span>' + s.label + '</span><b>' + s.value + '</b><small>' + (summary.total ? Math.round((s.value / summary.total) * 100) : 0) + '%</small></div>').join('') + '</div>' +
@@ -211,7 +210,7 @@ export function renderAnalytics(root, ctx) {
         '</section>' +
 
         '<section class="panel an-weak span2">' +
-          '<div class="panel-head"><div><h2>考点掌握度</h2><span class="hint">按掌握率从低到高排序，优先补最薄弱的考点</span></div>' +
+          '<div class="panel-head"><div><h2>考点掌握度</h2><span class="hint">掌握率从低到高</span></div>' +
             '<button class="btn ghost sm" type="button" data-go="special">考点专项 ' + icon('arrowRight', 'sm') + '</button></div>' +
           '<div class="panel-body">' +
             (points.length
@@ -224,12 +223,12 @@ export function renderAnalytics(root, ctx) {
                       '<span class="small muted">掌握率 ' + p.mastery + '%</span></div></div>' +
                   '<button class="btn sm" type="button" data-practice-point="' + escapeHtml(p.point) + '">' + icon('play', 'sm') + '<span>练这组</span></button>' +
                 '</div>').join('') + '</div>'
-              : '<div class="mini-empty">还没有带考点的错题。填写考点后会自动形成考点掌握度列表。</div>') +
+              : '<div class="mini-empty">暂无带考点的错题</div>') +
           '</div>' +
         '</section>' +
 
         '<section class="panel an-causes">' +
-          '<div class="panel-head"><h2>错因分析</h2><span class="hint">数学错题本错因库 · 题数 + 重做正确率</span></div>' +
+          '<div class="panel-head"><h2>错因分析</h2><span class="hint">数学错因库 · 题数与重做正确率</span></div>' +
           '<div class="panel-body">' +
             (causes.length
               ? '<div class="cause-analytics">' + causes.map((c) => {
@@ -237,17 +236,17 @@ export function renderAnalytics(root, ctx) {
                   return '<div class="ca-row"><div class="ca-top"><b>' + escapeHtml(c.name) + '</b><span class="small muted">' + c.count + ' 题 · ' + (causeAnswered ? '正确率 ' + Math.round((c.correct / causeAnswered) * 100) + '%' + (c.pending ? ' · 待自评 ' + c.pending : '') : '未重做') + '</span></div>' +
                   '<div class="bar accent"><i style="width:' + Math.round((c.count / causeMax) * 100) + '%"></i></div></div>';
                 }).join('') + '</div>'
-              : '<div class="mini-empty">错题本中还没有错因标记。</div>') +
+              : '<div class="mini-empty">暂无错因数据</div>') +
           '</div>' +
         '</section>' +
 
         '<section class="panel an-insights">' +
-          '<div class="panel-head"><h2>智能诊断</h2><span class="hint">根据当前记录生成</span></div>' +
+          '<div class="panel-head"><h2>智能诊断</h2></div>' +
           '<div class="panel-body"><div class="insight-list">' + insights.map((it) => '<div class="insight-row"><span class="in-ic ' + it.tone + '">' + icon(it.ic) + '</span><p>' + it.text + '</p></div>').join('') + '</div></div>' +
         '</section>' +
 
         '<section class="panel an-subject span2">' +
-          '<div class="panel-head"><h2>学科结构</h2><span class="hint">数学 / 阅读分科掌握情况</span></div>' +
+          '<div class="panel-head"><h2>学科结构</h2></div>' +
           '<div class="panel-body subject-grid">' +
             subjectCard('数学', mathS, 'accent', 'function') +
             subjectCard('阅读', readS, 'blue', 'read') +
@@ -277,14 +276,14 @@ export function renderAnalytics(root, ctx) {
                     '<td><button class="btn ghost sm" type="button" data-view-session="' + escapeHtml(r.id) + '">详情</button></td></tr>';
                   }).join('') +
                 '</tbody></table></div>'
-              : emptyBlock('chart', '所选时间范围内还没有练习记录', '完成一场训练后，这里会出现逐场成绩、正确率和用时。',
+              : emptyBlock('chart', '所选时间范围内还没有练习记录', '',
                   '<button class="btn primary" type="button" data-go="drill">去训练中心</button>')) +
           '</div>' +
         '</section>' +
       '</div>' +
 
       '<section class="section-block analytics-dist" data-analytics-dist>' +
-        '<div class="section-title"><h2>错题分布</h2><span class="hint">题量比例、阅读每日错题曲线、题型分布与数学错因分布</span>' +
+        '<div class="section-title"><h2>错题分布</h2>' +
           '<button class="btn ghost sm" type="button" data-go="home">回到首页编排 ' + icon('arrowRight', 'sm') + '</button></div>' +
         '<div class="hub-dist-grid">' +
           '<section class="panel hub-dist-ratio">' +
@@ -311,7 +310,7 @@ export function renderAnalytics(root, ctx) {
           '</section>' +
 
           '<section class="panel hub-dist-curve">' +
-            '<div class="panel-head"><div><h2>阅读每天平均错题</h2><span class="hint">近 ' + curveDays + ' 天 · 蓝线为每日阅读错题数，虚线为日均</span></div></div>' +
+            '<div class="panel-head"><div><h2>阅读每天平均错题</h2><span class="hint">近 ' + curveDays + ' 天 · 蓝线每日 · 虚线日均</span></div></div>' +
             '<div class="panel-body">' +
               '<div class="curve-stats">' +
                 '<div><span>累计阅读错题</span><b>' + readCurve.total + '<small>道</small></b></div>' +
@@ -320,13 +319,13 @@ export function renderAnalytics(root, ctx) {
                 '<div><span>单日最高</span><b>' + readCurve.max + '<small>道</small></b></div>' +
               '</div>' +
               '<div class="curve-chart">' + readingCurveSvg(readCurve, { width: curveWidth, title: '近 ' + curveDays + ' 天阅读每日错题曲线' }) + '</div>' +
-              (readCurve.total ? '' : '<div class="curve-empty-note">' + icon('chart', 'sm') + '<span>近 ' + curveDays + ' 天还没有阅读作答记录；完成阅读训练后会自动画出曲线。</span></div>') +
-              '<div class="curve-foot">统计口径：阅读练习结果中判错的题数；没有练习的日期按 0 计入日均。</div>' +
+              (readCurve.total ? '' : '<div class="curve-empty-note">' + icon('chart', 'sm') + '<span>暂无阅读作答记录</span></div>') +
+
             '</div>' +
           '</section>' +
 
           '<section class="panel hub-dist-type">' +
-            '<div class="panel-head"><div><h2>题型分布</h2><span class="hint">阅读按题型 · 数学按知识模块</span></div>' +
+            '<div class="panel-head"><div><h2>题型分布</h2></div>' +
               '<button class="btn ghost sm" type="button" data-go="special?group=domain">题型专项 ' + icon('arrowRight', 'sm') + '</button></div>' +
             '<div class="panel-body">' +
               (subjectSp.total
@@ -336,17 +335,17 @@ export function renderAnalytics(root, ctx) {
                     '<div class="hub-type-col"><div class="hub-type-head"><b>数学题型</b><span>' + distTypes.math.total + ' 道</span></div>' +
                       (distTypes.math.total ? '<div class="hub-type-rows">' + distTypes.math.rows.map((r) => '<div class="hub-type-row"><div class="hub-type-top"><span>' + escapeHtml(r.short) + '</span><b>' + r.count + '</b><small>' + r.pct + '%</small></div><div class="bar accent"><i style="width:' + r.pct + '%"></i></div></div>').join('') + '</div>' : '<div class="mini-empty">还没有数学错题。</div>') + '</div>' +
                   '</div>'
-                : '<div class="mini-empty">收录错题后，这里会按阅读题型和数学题型分别统计占比。</div>') +
+                : '<div class="mini-empty">暂无数据</div>') +
             '</div>' +
           '</section>' +
 
           '<section class="panel hub-dist-cause">' +
-            '<div class="panel-head"><div><h2>错因分布</h2><span class="hint">来自数学错因库 · 仅统计数学错题</span></div>' +
+            '<div class="panel-head"><div><h2>错因分布</h2><span class="hint">仅数学</span></div>' +
               '<a class="btn ghost sm" href="#/notebook?mode=math&amp;causes=1">错因库 ' + icon('arrowRight', 'sm') + '</a></div>' +
             '<div class="panel-body">' +
               (mathCauseFlat.length
                 ? '<div class="hub-cause-rows">' + mathCauseFlat.map((c) => '<div class="hub-cause-row"><div class="hub-cause-top"><span>' + escapeHtml(c.name) + '</span><b>' + c.count + ' 题</b><small>' + (subjectSp.math ? Math.round(c.count / subjectSp.math * 100) : 0) + '%</small></div><div class="bar accent"><i style="width:' + Math.round(c.count / mathCauseMax * 100) + '%"></i></div></div>').join('') + '</div>'
-                : '<div class="mini-empty">数学错题还没有标记错因。在数学错题本里勾选错因后，这里会按错因库统计分布。</div>') +
+                : '<div class="mini-empty">暂无错因数据</div>') +
               '<div class="hub-dist-foot"><span>已标注错因 <b>' + mathCauseStats.labeledCards + '</b> / ' + subjectSp.math + ' 道数学错题</span></div>' +
             '</div>' +
           '</section>' +

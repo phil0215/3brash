@@ -227,6 +227,10 @@ const PATTERNS = [
   [/^第 (\d+) 题 \/ 共 (\d+) 题$/, (m) => 'Question ' + m[1] + ' of ' + m[2]],
   [/^(\d+) \/ (\d+) 张$/, (m) => m[1] + ' / ' + m[2] + ' cards'],
   [/^(\d+) \/ (\d+)$/, (m) => m[1] + ' / ' + m[2]],
+  [/^近 (\d+) 天暂无作答记录$/, (m) => 'No activity in the last ' + m[1] + ' days'],
+  [/^近 (\d+) 天 · 蓝线每日 · 虚线日均$/, (m) => 'Last ' + m[1] + ' days · solid: daily · dashed: avg'],
+  [/^当前 (\d+) 个$/, (m) => m[1] + ' shown'],
+  [/^共 (\d+) 道$/, (m) => plural(m[1], 'question')],
   [/^(.+) (\d+)$/, (m) => { const base = translateCore(m[1]); return base === m[1] ? m[0] : base + ' ' + m[2]; }]
 ];
 

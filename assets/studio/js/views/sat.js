@@ -323,7 +323,7 @@ function drawHub(root, ctx, bank, token) {
       '<div class="sat-hist-main"><b>' + escapeHtml(h.title) + '</b><span class="muted">' + fmtDateTime(h.at) + ' · ' + escapeHtml(kindLabel) + '</span></div>' +
       '<div class="sat-hist-score"><b>' + h.correct + '/' + h.total + '</b><span class="muted">正确率 ' + acc + '%' + (h.scaled ? ' · 估分 ' + h.scaled : '') + '</span></div>' +
     '</div>';
-  }).join('') : '<p class="sat-empty-line">还没有 SAT 练习记录。做完一套卷或一组专项后，成绩会保存在这台设备上。</p>';
+  }).join('') : '<p class="sat-empty-line">暂无练习记录</p>';
   const resumeHtml = draft ? (() => {
     const answered = Object.keys(draft.answers || {}).filter((k) => String(draft.answers[k] || '').trim()).length;
     const kindLabel = draft.kind === 'paper' ? (draft.id === 'mock' ? '全真模考' : '单元卷') : draft.kind === 'wrong' ? '错题回顾' : '专项训练';
@@ -337,8 +337,7 @@ function drawHub(root, ctx, bank, token) {
   root.innerHTML =
     '<section class="page sat-page">' +
       '<div class="page-head">' +
-        '<div><div class="eyebrow">SAT MATH · 三把刷专项题库</div><h1>SAT 数学</h1>' +
-        '<p class="lede">1,245 道题按 27 个专项练，也可以直接开一套单元卷或 44 题全真模考，答完立即判分。</p></div>' +
+        '<div><div class="eyebrow">SAT MATH · 三把刷专项题库</div><h1>SAT 数学</h1></div>' +
         '<div class="row"><button class="btn primary" type="button" data-sat-paper="mock">' + icon('play') + '开始全真模考</button></div>' +
       '</div>' +
       '<div class="sat-stats">' +
@@ -349,12 +348,12 @@ function drawHub(root, ctx, bank, token) {
       '</div>' +
       resumeHtml +
       '<section class="panel sat-section">' +
-        '<div class="panel-head"><h2>' + icon('layers') + '试卷与模考</h2><span class="hint">按考试计时，答题卡可随时跳题，交卷后统一判分</span></div>' +
+        '<div class="panel-head"><h2>' + icon('layers') + '试卷与模考</h2></div>' +
         '<div class="panel-body">' +
           '<article class="sat-paper sat-paper-mock">' +
             '<div class="sat-paper-top"><span class="chip accent">全真模考</span><span class="chip">44 题 · 2 模块</span><span class="chip gray">70 分钟</span></div>' +
             '<h3>全真模考卷</h3>' +
-            '<p>按 4 个 Unit 配比组卷：模块一 22 题 35 分钟，模块二 22 题 35 分钟。交卷后给出原始分、参考估分和逐题核对。</p>' +
+            '<p>4 个 Unit 配比 · 2 模块 × 22 题 × 35 分钟</p>' +
             '<div class="sat-paper-foot"><span class="muted">每次开卷重新抽题</span>' +
             '<button class="btn primary" type="button" data-sat-paper="mock">' + icon('play') + '开始模考</button></div>' +
           '</article>' +
@@ -362,16 +361,16 @@ function drawHub(root, ctx, bank, token) {
         '</div>' +
       '</section>' +
       '<section class="panel sat-section">' +
-        '<div class="panel-head"><h2>' + icon('target') + '专项训练</h2><span class="hint">27 个专项 · 695 题；提交本题立即判分并显示答案与解析提示</span></div>' +
+        '<div class="panel-head"><h2>' + icon('target') + '专项训练</h2><span class="hint">27 个专项 · 695 题</span></div>' +
         '<div class="panel-body sat-units">' + topicsByUnit + '</div>' +
       '</section>' +
       '<section class="panel sat-section">' +
-        '<div class="panel-head"><h2>' + icon('book') + 'SAT 错题回顾与练习记录</h2><span class="hint">只保存在本机浏览器</span></div>' +
+        '<div class="panel-head"><h2>' + icon('book') + 'SAT 错题回顾与练习记录</h2><span class="hint">仅存本机</span></div>' +
         '<div class="panel-body">' +
           (wrongIds.length ?
-            '<div class="sat-wrong-banner"><div><b>错题回顾 · 已收集 ' + wrongIds.length + ' 道 SAT 错题</b><span class="muted">来自练习与试卷中答错或未作答的题目；做对后会从错题里移除。</span></div>' +
+            '<div class="sat-wrong-banner"><div><b>错题回顾 · 已收集 ' + wrongIds.length + ' 道 SAT 错题</b><span class="muted">答错或未作答的题 · 做对后移除</span></div>' +
             '<div class="row"><button class="btn accent sm" type="button" data-sat-wrong>' + icon('refresh') + '重练 SAT 错题</button><button class="btn ghost sm" type="button" data-sat-clearwrong>清空</button></div></div>'
-            : '<p class="sat-empty-line">SAT 错题回顾还空着。练习中答错或未作答的题会自动收进这里。</p>') +
+            : '<p class="sat-empty-line">暂无错题回顾</p>') +
           '<div class="sat-hist">' + histHtml + '</div>' +
         '</div>' +
       '</section>' +
@@ -690,8 +689,8 @@ function runSession(root, ctx, bank, session, token, tm) {
           '<span class="sat-choice-l">' + c.l + '</span><span class="sat-choice-body">' + (c.html || escapeHtml(c.txt || '')) + '</span></button>';
       }).join('') + '</div>';
     } else {
-      choicesHtml = '<div class="sat-gridwrap"><input class="sat-grid" data-sat-grid type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="输入答案，如 3/4 或 0.75" value="' + escapeHtml(ans) + '" aria-label="填空答案" data-qid="' + escapeHtml(qid) + '"' + (graded != null ? ' disabled' : '') + '>' +
-        '<p class="sat-grid-hint">填空题：直接填数字或分数；如果有多个答案，填任意一个正确值即可。</p></div>';
+      choicesHtml = '<div class="sat-gridwrap"><input class="sat-grid" data-sat-grid type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="输入答案" value="' + escapeHtml(ans) + '" aria-label="填空答案" data-qid="' + escapeHtml(qid) + '"' + (graded != null ? ' disabled' : '') + '>' +
+        '<p class="sat-grid-hint">数字或分数；多解填任意一个。</p></div>';
     }
 
     let feedbackHtml = '';
@@ -700,7 +699,7 @@ function runSession(root, ctx, bank, session, token, tm) {
       feedbackHtml = '<div class="sat-feedback ' + (ok ? 'ok' : 'bad') + '">' +
         '<div class="sat-feedback-head">' + icon(ok ? 'checkCircle' : 'xCircle') + '<b>' + (ok ? '回答正确' : '回答错误') + '</b>' +
         '<span class="sat-feedback-ans">你的答案：' + escapeHtml(yourLabel(q, ans)) + '　正确答案：' + escapeHtml(answerLabel(q)) + '</span></div>' +
-        '<div class="sat-feedback-body">' + (q.hint ? '<p><b>解析提示：</b>' + escapeHtml(q.hint) + '</p>' : '<p class="muted">这道题没有附文字解析提示，请对照正确答案与题干再核对一遍。</p>') +
+        '<div class="sat-feedback-body">' + (q.hint ? '<p><b>解析提示：</b>' + escapeHtml(q.hint) + '</p>' : '<p class="muted">暂无解析提示。</p>') +
         (q.source ? '<p class="sat-source">来源：' + escapeHtml(q.source) + '</p>' : '') + '</div>' +
       '</div>';
     }
@@ -813,7 +812,7 @@ function runSession(root, ctx, bank, session, token, tm) {
       cells += '<button class="' + cls + '" type="button" data-sat-jump="' + i + '"' + (dis ? ' disabled' : '') + '>' + (i + 1) + '</button>';
     }
     return (label ? '<div class="sat-sheet-label">' + escapeHtml(label) + '（' + (start + 1) + '–' + end + '）</div>' : '') + '<div class="sat-sheet-grid">' + cells + '</div>' +
-      (session.kind === 'paper' ? '<p class="sat-sheet-note">答题卡只能在本模块内跳题；进入下一模块后上一模块答案锁定。</p>' : '');
+      (session.kind === 'paper' ? '<p class="sat-sheet-note">仅可在本模块内跳题；进入下一模块后上一模块锁定。</p>' : '');
   }
 
   // 宽表格在手机上改为横向滚动，避免列被挤到逐字断行
@@ -837,7 +836,7 @@ function runSession(root, ctx, bank, session, token, tm) {
     const kindLabel = session.kind === 'paper' ? (session.id === 'mock' ? '全真模考' : '单元卷') : session.kind === 'wrong' ? '错题回顾' : '专项训练';
     let heroExtra = '';
     if (session.kind === 'paper' && session.id === 'mock' && r.scaled != null) {
-      heroExtra = '<div class="sat-score-box"><span>参考估分</span><b>' + r.scaled + '</b><small>/ 800（按公开区间线性换算，仅供参考）</small></div>';
+      heroExtra = '<div class="sat-score-box"><span>参考估分</span><b>' + r.scaled + '</b><small>/ 800</small></div>';
     }
     const reviewHtml = wrongItems.length ? wrongItems.map((it) => {
       const q = bankCache.map.get(it.qid);

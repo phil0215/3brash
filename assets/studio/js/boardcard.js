@@ -84,7 +84,7 @@ export function specialRowHtml(board, progress, opts) {
     '<span class="sr-ic tone-' + tone + '">' + icon(boardIcon(board)) + '</span>' +
     '<span class="sr-main">' +
       '<span class="sr-title">' + escapeHtml(board.title) + ' <span class="chip ' + (board.count ? 'gray' : 'red') + '">' + board.count + ' 题</span></span>' +
-      '<span class="sr-sub">' + escapeHtml(board.sub || '') + (board.desc ? ' · ' + escapeHtml(board.desc) : '') + '</span>' +
+      (board.sub ? '<span class="sr-sub">' + escapeHtml(board.sub) + '</span>' : '') +
       '<span class="sr-bar"><span class="bar ' + (tone === 'red' ? 'red' : tone === 'blue' ? 'blue' : '') + '"><i style="width:' + pctv + '%"></i></span>' +
       '<span class="small muted">已掌握 ' + pctv + '%</span></span>' +
     '</span>' +

@@ -2758,3 +2758,7 @@ html[data-theme=dark] .embed-folder-rail .efr-search-clear:hover{background:rgba
 html[data-theme="dark"] #causePanel .cm-edit .cd-del{color:#e0b48c}
 html[data-theme="dark"] #causePanel .cm-edit .cd-del:hover{background:rgba(201,138,99,.14)}
 .c.c-plain{display:none!important}
+
+/* 空图位只保留一个加号，去掉多余说明文字；补一下视觉居中 */
+.slot-empty{font-size:0!important;line-height:0!important;margin:0!important;padding:0!important;gap:0!important}
+.slot-empty:before{margin:0 auto!important}

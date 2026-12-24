@@ -30,7 +30,7 @@ function statusChip(st) {
 function sectionHead(num, kicker, title, desc, actions) {
   return '<div class="hub-sec-head">' +
     '<div class="hub-sec-title"><span class="hub-sec-num">' + num + '</span>' +
-      '<div><h2>' + title + '</h2><p class="hub-sec-sub">' + desc + '</p></div></div>' +
+      '<div><h2>' + title + '</h2>' + (desc ? '<p class="hub-sec-sub">' + desc + '</p>' : '') + '</div></div>' +
     (actions ? '<div class="hub-sec-actions">' + actions + '</div>' : '') +
   '</div>';
 }
@@ -82,12 +82,11 @@ function subjectTrainPanel(mode, ctx, now) {
   const primary = due.count ? due : all;
   const primaryLabel = !all.count ? '暂无可练题目' : (due.count ? '开始今日训练' : (isRead ? '开始阅读训练' : '开始数学训练'));
   const title = isRead ? '阅读错题训练' : '数学错题训练';
-  const sub = isRead ? '略读、语法、专项和阅读错题，按状态直接练。' : '数学错题按复习状态开练，错因来自专属错因库。';
   const addHref = '#/notebook?mode=' + mode + '&new=1';
   const nbHref = '#/notebook?mode=' + mode;
   return '<section class="panel hub-train-panel ' + (isRead ? 'is-read' : 'is-math') + '" data-train-subject="' + mode + '">' +
     '<div class="htp-head"><span class="htp-ic tone-' + (isRead ? 'blue' : 'ink') + '">' + icon(isRead ? 'read' : 'function') + '</span>' +
-      '<div><h3>' + title + '</h3><p>' + sub + '</p></div>' +
+      '<div><h3>' + title + '</h3></div>' +
       '<span class="chip ' + (all.count ? 'gray' : 'red') + '">' + all.count + ' 道</span></div>' +
     '<div class="htp-stats">' +
       '<button class="htp-stat" type="button" data-start-board="' + escapeHtml(due.id) + '"' + (due.count ? '' : ' disabled') + '><span>今日待重做</span><b>' + due.count + '</b></button>' +
@@ -176,9 +175,9 @@ export function renderHome(root, ctx) {
   const specialCard = '<button class="board-card tone-violet" type="button" data-open-read-special title="按阅读题型做专项训练">' +
     '<span class="bc-top"><span class="bc-ic">' + icon('focus') + '</span><span class="bc-count">' + readCards.length + ' 题</span></span>' +
     '<span class="bc-title">专项训练</span>' +
-    '<span class="bc-sub">按题型：略读 / 语法 / 词汇 / 细节 / 综合</span>' +
+    '<span class="bc-sub">略读 / 语法 / 词汇 / 细节 / 综合</span>' +
     '<span class="bc-foot"><span class="bc-progress"><span class="bar"><i style="width:' + readPct + '%"></i></span>' +
-      '<span class="bc-progress-label">5 类题型 · 点开选择</span></span><span class="bc-go">' + icon('arrowRight', 'sm') + '</span></span>' +
+      '<span class="bc-progress-label">5 类题型</span></span><span class="bc-go">' + icon('arrowRight', 'sm') + '</span></span>' +
   '</button>';
 
   // 错因库分组（数学错题本专属）
@@ -202,37 +201,37 @@ export function renderHome(root, ctx) {
   const curveHtml = '<div class="curve-chart">' + readingCurveSvg(rseries, { width: curveWidth, title: '近 14 天阅读每日错题曲线' }) + '</div>' +
     (rseries.total
       ? ''
-      : '<div class="curve-empty-note">' + icon('chart', 'sm') + '<span>近 14 天还没有阅读作答记录；完成阅读训练后，这里会自动画出每天的错题曲线。</span></div>');
+      : '<div class="curve-empty-note">' + icon('chart', 'sm') + '<span>近 14 天暂无阅读作答记录</span></div>');
 
   const typeHtml = sp.total
     ? '<div class="hub-type-cols">' +
         '<div class="hub-type-col"><div class="hub-type-head"><b>阅读题型</b><span>' + typeStats.read.total + ' 道</span></div>' +
-          typeRowsHtml(typeStats.read.rows, typeStats.read.total, '还没有阅读错题。') + '</div>' +
+          typeRowsHtml(typeStats.read.rows, typeStats.read.total, '暂无阅读错题') + '</div>' +
         '<div class="hub-type-col"><div class="hub-type-head"><b>数学题型</b><span>' + typeStats.math.total + ' 道</span></div>' +
-          typeRowsHtml(typeStats.math.rows, typeStats.math.total, '还没有数学错题。') + '</div>' +
+          typeRowsHtml(typeStats.math.rows, typeStats.math.total, '暂无数学错题') + '</div>' +
       '</div>'
-    : '<div class="mini-empty">收录错题后，这里会按阅读题型和数学题型分别统计占比。</div>';
+    : '<div class="mini-empty">暂无数据</div>';
 
   const causeHtml = causeFlat.length
     ? '<div class="hub-cause-rows">' + causeFlat.slice(0, 8).map((c) => (
         '<div class="hub-cause-row"><div class="hub-cause-top"><span>' + escapeHtml(c.name) + '</span><b>' + c.count + ' 题</b><small>' + (mathCards.length ? Math.round(c.count / mathCards.length * 100) : 0) + '%</small></div>' +
           '<div class="bar accent"><i style="width:' + Math.round(c.count / causeMax * 100) + '%"></i></div></div>'
       )).join('') + '</div>'
-    : '<div class="mini-empty">数学错题还没有标记错因。在数学错题本里勾选错因后，这里会按错因库统计分布。</div>';
+    : '<div class="mini-empty">暂无错因数据</div>';
 
   root.innerHTML =
     '<section class="page hub-view">' +
       (data.storageOk === false
-        ? '<div class="banner warn" style="margin-bottom:14px">' + icon('alert') + '<span>当前浏览器没有开放本机存储，练习记录可能无法保存。请换用 Chrome / Edge / Safari 正常窗口打开。</span></div>'
+        ? '<div class="banner warn" style="margin-bottom:14px">' + icon('alert') + '<span>浏览器未开放本机存储，练习记录可能无法保存。</span></div>'
         : '') +
       (cards.length === 0
-        ? '<div class="banner info" style="margin-bottom:14px">' + icon('info') + '<div><b>还没有读到错题。</b> 三把刷会自动读取「错题本」里的题目；先到错题本录入数学或阅读错题，首页的阅读训练、数学错题本和错题分布就会自动填满。</div></div>'
+        ? '<div class="banner info" style="margin-bottom:14px">' + icon('info') + '<div>还没有错题，先到错题本录入。</div></div>'
         : '') +
       (activeSess
         ? '<div class="resume-banner" data-home-resume>' +
             '<div class="rb-main"><span class="rb-ic">' + icon('play') + '</span>' +
               '<div><b>上次练习还没做完：' + escapeHtml(activeSess.boardTitle || '练习') + '</b>' +
-                '<span class="small muted">已作答 ' + activeAnswered + ' / ' + activeSess.questionIds.length + ' 题 · 自动保存</span></div></div>' +
+                '<span class="small muted">已作答 ' + activeAnswered + ' / ' + activeSess.questionIds.length + ' 题</span></div></div>' +
             '<div class="row"><button class="btn primary" type="button" data-home-resume-go>' + icon('play', 'sm') + '<span>继续练习</span></button>' +
               '<button class="btn ghost" type="button" data-home-resume-drop>放弃</button></div>' +
           '</div>'
@@ -242,7 +241,6 @@ export function renderHome(root, ctx) {
         '<div class="hub-hero-main">' +
           '<div class="hero-date">' + dateLabel + '</div>' +
           '<h1 data-en-html="' + ({ '夜深了': 'Still up? Let’s', '早上好': 'Good morning — let’s', '中午好': 'Good afternoon — let’s', '下午好': 'Good afternoon — let’s', '晚上好': 'Good evening — let’s' }[greeting()] || 'Hello — let’s') + ' <em>nail today’s questions</em>.">' + greeting() + '，把今天的题<em>刷透</em>。</h1>' +
-          '<p class="lede">先清今天待重做的题，再按阅读、数学和错题分布复盘。</p>' +
           '<div class="hero-actions">' +
             (heroStart
               ? '<button class="btn primary lg" type="button" data-start-board="' + heroStart + '">' + icon('play') + '<span>' + (dueIds.length ? '开始今日训练 · ' + dueIds.length + ' 题' : '开始全部错题训练') + '</span></button>'
@@ -267,8 +265,7 @@ export function renderHome(root, ctx) {
 
       // ==================== 01 阅读 ====================
       '<section class="hub-section" id="hub-reading" data-hub-section="reading">' +
-        sectionHead('01', 'READING', '阅读',
-          '略读、语法、专项和阅读错题都在这里。',
+        sectionHead('01', 'READING', '阅读', '',
           '<a class="btn sm" href="#/notebook?mode=read">' + icon('read', 'sm') + '<span>阅读错题本</span></a>' +
           '<a class="btn sm primary" href="#/notebook?mode=read&amp;new=1">' + icon('edit', 'sm') + '<span>新增阅读错题</span></a>' +
           '<a class="btn sm" href="#/notebook?tab=record">' + icon('video', 'sm') + '<span>录讲解</span></a>') +
@@ -285,15 +282,14 @@ export function renderHome(root, ctx) {
               '<a href="#/notebook?mode=read">打开阅读错题本</a></div></div>' +
           wrongListHtml(readRecent, ctx, now, {
             limit: 3,
-            emptyText: '还没有阅读错题。点右上角「新增阅读错题」开始录入，题目、题型和掌握状态会自动显示在这里。'
+            emptyText: '还没有阅读错题'
           }) +
         '</div>' +
       '</section>' +
 
       // ==================== 02 数学 ====================
       '<section class="hub-section" id="hub-math" data-hub-section="math">' +
-        sectionHead('02', 'MATHEMATICS', '数学',
-          '数学错题本、专属错因库（' + causeStats.groups.length + ' 类 ' + causeItemCount + ' 项）和 SAT 数学。',
+        sectionHead('02', 'MATHEMATICS', '数学', '',
           '<a class="btn sm" href="#/notebook?mode=math">' + icon('function', 'sm') + '<span>数学错题本</span></a>' +
           '<a class="btn sm primary" href="#/notebook?mode=math&amp;new=1">' + icon('edit', 'sm') + '<span>新增数学错题</span></a>' +
           '<a class="btn sm" href="#/notebook?tab=record">' + icon('video', 'sm') + '<span>录讲解</span></a>') +
@@ -310,7 +306,7 @@ export function renderHome(root, ctx) {
             '</div>' +
             wrongListHtml(mathRecent, ctx, now, {
               limit: 3,
-              emptyText: '还没有数学错题。点右上角「新增数学错题」开始录入，错因会自动按数学错因库统计。'
+              emptyText: '还没有数学错题'
             }) +
           '</div>' +
           '<div class="hub-subblock panel hub-cause-lib" data-math-cause-lib>' +
@@ -323,20 +319,18 @@ export function renderHome(root, ctx) {
             (causeStats.quick.length ? '<div class="mcl-quick"><span class="mcl-label">卡片快捷错因</span><div class="mcl-chips">' + mclQuick + '</div></div>' : '') +
             '<div class="mcl-groups">' + mclGroups + '</div>' +
             mclCustom +
-            '<div class="mcl-tip">' + icon('info', 'sm') + '<span>点任意已标注的错因，直接开始练这类数学错题。</span></div>' +
           '</div>' +
         '</div>' +
         '<div class="sat-strip hub-sat">' +
           '<span class="sat-strip-ic">' + icon('target') + '</span>' +
-          '<div class="sat-strip-main"><b>SAT 数学 · 题库、专项训练与模考卷</b><span class="small muted">1,245 道题 · 27 个专项 · 4 套单元卷 · 44 题全真模考（2 模块 × 35 分钟）</span></div>' +
+          '<div class="sat-strip-main"><b>SAT 数学</b><span class="small muted">1,245 题 · 27 专项 · 4 单元卷 · 44 题模考</span></div>' +
           '<div class="hub-sat-actions"><a class="btn sm primary" href="#/sat">进入 SAT 数学</a><a class="btn sm" href="#/sat/practice?paper=mock">开始模考</a></div>' +
         '</div>' +
       '</section>' +
 
       // ==================== 03 错题训练 ====================
       '<section class="hub-section" id="hub-training" data-hub-section="training">' +
-        sectionHead('03', 'WRONG-QUESTION TRAINING', '错题训练',
-          '数学、阅读分开练，点任意状态直接开局。',
+        sectionHead('03', 'WRONG-QUESTION TRAINING', '错题训练', '',
           '<a class="btn sm" href="#/drill">' + icon('drill', 'sm') + '<span>进入完整错题训练</span></a>') +
         '<div class="hub-train-grid">' +
           subjectTrainPanel('math', ctx, now) +
@@ -346,8 +340,7 @@ export function renderHome(root, ctx) {
 
       // ==================== 04 错题分布 ====================
       '<section class="hub-section" id="hub-analysis" data-hub-section="analysis">' +
-        sectionHead('04', 'WRONG-QUESTION DISTRIBUTION', '错题分布',
-          '错题比例、每日错题曲线、题型和错因，一页看清。',
+        sectionHead('04', 'WRONG-QUESTION DISTRIBUTION', '错题分布', '',
           '<a class="btn sm" href="#/analytics">' + icon('chart', 'sm') + '<span>打开完整错题分析</span></a>') +
         '<div class="hub-dist-grid">' +
           '<section class="panel hub-dist-ratio">' +
@@ -369,12 +362,12 @@ export function renderHome(root, ctx) {
                         '<b>' + val + '</b><small>' + pct + '%</small></div>'
                     ).join('') +
                   '</div>'
-                : '<div class="mini-empty">还没有错题。收录数学或阅读错题后，这里会显示两科占比与掌握状态比例。</div>') +
+                : '<div class="mini-empty">还没有错题</div>') +
             '</div>' +
           '</section>' +
 
           '<section class="panel hub-dist-curve">' +
-            '<div class="panel-head"><div><h2>阅读每天平均错题</h2><span class="hint">近 14 天 · 蓝线为每日错题数，虚线为日均</span></div></div>' +
+            '<div class="panel-head"><div><h2>阅读每天平均错题</h2><span class="hint">近 14 天 · 蓝线每日 · 虚线日均</span></div></div>' +
             '<div class="panel-body">' +
               '<div class="curve-stats">' +
                 '<div><span>累计阅读错题</span><b>' + rseries.total + '<small>道</small></b></div>' +
@@ -383,18 +376,17 @@ export function renderHome(root, ctx) {
                 '<div><span>单日最高</span><b>' + rseries.max + '<small>道</small></b></div>' +
               '</div>' +
               curveHtml +
-              '<div class="curve-foot">按阅读练习中判错的题数统计，没有练习的日期按 0 计入日均。</div>' +
             '</div>' +
           '</section>' +
 
           '<section class="panel hub-dist-type">' +
-            '<div class="panel-head"><div><h2>题型分布</h2><span class="hint">阅读按题型 · 数学按知识模块</span></div>' +
+            '<div class="panel-head"><div><h2>题型分布</h2></div>' +
               '<a class="btn ghost sm" href="#/special?group=domain">题型专项 ' + icon('arrowRight', 'sm') + '</a></div>' +
             '<div class="panel-body">' + typeHtml + '</div>' +
           '</section>' +
 
           '<section class="panel hub-dist-cause">' +
-            '<div class="panel-head"><div><h2>错因分布</h2><span class="hint">仅统计数学错题</span></div>' +
+            '<div class="panel-head"><div><h2>错因分布</h2><span class="hint">仅数学</span></div>' +
               '<a class="btn ghost sm" href="#/notebook?mode=math&amp;causes=1">错因库 ' + icon('arrowRight', 'sm') + '</a></div>' +
             '<div class="panel-body">' + causeHtml +
               '<div class="hub-dist-foot"><span>已标注错因 <b>' + causeStats.labeledCards + '</b> / ' + mathCards.length + ' 道数学错题</span>' +

@@ -7,7 +7,7 @@ import { confirmDialog, downloadText, toast } from '../ui.js';
 import { getLang, localizeNow } from '../i18n.js';
 
 function toggleRow(key, title, desc, on, tag) {
-  return '<div class="set-row"><div class="set-main"><b id="set-lbl-' + key + '">' + title + (tag ? '<span class="set-restart-tag">' + tag + '</span>' : '') + '</b><small>' + desc + '</small></div>' +
+  return '<div class="set-row"><div class="set-main"><b id="set-lbl-' + key + '">' + title + (tag ? '<span class="set-restart-tag">' + tag + '</span>' : '') + '</b>' + (desc ? '<small>' + desc + '</small>' : '') + '</div>' +
     '<button class="switch' + (on ? ' on' : '') + '" type="button" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" aria-labelledby="set-lbl-' + key + '" data-toggle="' + key + '"><i></i></button></div>';
 }
 
@@ -25,32 +25,31 @@ export function renderSettings(root, ctx) {
   const hasPending = !!(pending.theme || pending.lang || typeof pending.reduceMotion === 'boolean');
   const reopenBanner = hasPending
     ? '<div class="banner info set-reopen-banner" data-restart-banner>' + icon('info') +
-        '<div class="set-reopen-copy"><b>外观设置已保存：将在重新打开网页后生效。</b><span>当前页面不会立即切换，避免界面卡顿。</span></div>' +
-        '<button class="btn primary sm" type="button" data-restart-page>' + icon('refresh', 'sm') + '<span>立即重新打开</span></button></div>'
+        '<div class="set-reopen-copy"><b>外观设置已保存，重新打开网页后生效。</b></div>' +
+        '<button class="btn primary sm" type="button" data-restart-page>' + icon('refresh', 'sm') + '<span>立即重开</span></button></div>'
     : '';
 
   root.innerHTML =
     '<section class="page settings-view narrow">' +
       '<div class="page-head">' +
-        '<div><div class="eyebrow">PREFERENCES</div><h1>学习设置</h1>' +
-          '<p class="lede">调整训练节奏和界面外观；外观类改动在重新打开网页后生效，避免卡顿，数据只保存在本机。</p></div>' +
+        '<div><div class="eyebrow">PREFERENCES</div><h1>学习设置</h1></div>' +
       '</div>' +
       reopenBanner +
 
       '<div class="settings-grid">' +
         '<section class="panel set-section">' +
-          '<div class="panel-head"><div><h2>外观与主题</h2><span class="hint">外观改动保存后需重新打开网页生效</span></div></div>' +
+          '<div class="panel-head"><div><h2>外观与主题</h2></div></div>' +
           '<div class="panel-body">' +
-            '<div class="set-row"><div class="set-main"><b>界面主题<span class="set-restart-tag">重开网页生效</span></b><small>浅色纸张 / 深色夜间 / 跟随系统，保存后重新打开网页生效，避免切换时卡顿</small></div>' +
+            '<div class="set-row"><div class="set-main"><b>主题<span class="set-restart-tag">重开生效</span></b></div>' +
               '<div class="seg" role="group" aria-label="主题">' +
                 [['light', '浅色'], ['dark', '深色'], ['system', '跟随系统']].map(([v, l]) => '<button type="button" class="' + (shownTheme === v ? 'on' : '') + '" aria-pressed="' + (shownTheme === v ? 'true' : 'false') + '" data-theme-set="' + v + '">' + l + '</button>').join('') +
               '</div></div>' +
-            '<div class="set-row"><div class="set-main"><b>界面语言<span class="set-restart-tag">重开网页生效</span></b><small>保存后重新打开网页生效，避免切换时卡顿</small></div>' +
+            '<div class="set-row"><div class="set-main"><b>语言<span class="set-restart-tag">重开生效</span></b></div>' +
               '<div class="seg" role="group" aria-label="界面语言">' +
                 [['zh', '简体中文'], ['en', 'English']].map(([v, l]) => '<button type="button" class="' + (shownLang === v ? 'on' : '') + '" aria-pressed="' + (shownLang === v ? 'true' : 'false') + '" data-lang-set="' + v + '">' + l + '</button>').join('') +
               '</div></div>' +
-            toggleRow('reduceMotion', '减少动态效果', '关闭界面过渡与动画，适合低性能设备或晕动敏感；保存后重新打开网页生效。', shownReduce, '重开网页生效') +
-            '<div class="set-row"><div class="set-main"><b>题目字号</b><small>答题页题干的显示大小</small></div>' +
+            toggleRow('reduceMotion', '减少动态效果', '关闭过渡与动画', shownReduce, '重开生效') +
+            '<div class="set-row"><div class="set-main"><b>题目字号</b></div>' +
               '<div class="seg" role="group" aria-label="题目字号">' +
                 [[0.9, '小'], [1, '标准'], [1.15, '大'], [1.3, '特大']].map(([v, l]) => '<button type="button" class="' + (Number(settings.fontScale) === v ? 'on' : '') + '" aria-pressed="' + (Number(settings.fontScale) === v ? 'true' : 'false') + '" data-font-scale="' + v + '">' + l + '</button>').join('') +
               '</div></div>' +
@@ -58,25 +57,25 @@ export function renderSettings(root, ctx) {
         '</section>' +
 
         '<section class="panel set-section">' +
-          '<div class="panel-head"><div><h2>训练与计划</h2><span class="hint">即时生效，进行中的练习也会同步</span></div></div>' +
+          '<div class="panel-head"><div><h2>训练与计划</h2></div></div>' +
           '<div class="panel-body">' +
-            '<div class="set-row"><div class="set-main"><b>每日目标题量</b><small>用于工作台今日进度、热力图和复习计划</small></div>' +
-              '<select class="input set-select" data-setting-select="dailyGoal" aria-label="每日目标题量">' +
+            '<div class="set-row"><div class="set-main"><b>每日目标</b></div>' +
+              '<select class="input set-select" data-setting-select="dailyGoal" aria-label="每日目标">' +
                 [5, 10, 15, 20, 30, 40, 60].map((n) => '<option value="' + n + '"' + (Number(settings.dailyGoal) === n ? ' selected' : '') + '>' + n + ' 题 / 天</option>').join('') +
               '</select></div>' +
-            '<div class="set-row"><div class="set-main"><b>单次练习题量</b><small>板块练习默认抽取的数量，可选「全部」</small></div>' +
-              '<select class="input set-select" data-setting-select="sessionSize" aria-label="单次练习题量">' +
+            '<div class="set-row"><div class="set-main"><b>单次题量</b></div>' +
+              '<select class="input set-select" data-setting-select="sessionSize" aria-label="单次题量">' +
                 [10, 20, 30, 50, 0].map((n) => '<option value="' + n + '"' + (Number(settings.sessionSize) === n ? ' selected' : '') + '>' + (n ? n + ' 题' : '全部') + '</option>').join('') +
               '</select></div>' +
-            toggleRow('shuffle', '随机打乱题目顺序', '关闭时按板块原有顺序出题（最近收录在前）。', settings.shuffle) +
-            toggleRow('showTimer', '显示练习计时器', '做题时在右上角显示本场用时。', settings.showTimer) +
-            toggleRow('autoNext', '答对后自动进入下一题', '仅对自动判定为正确的题生效，答错或待自评时停留查看解析。', settings.autoNext) +
-            toggleRow('keyboard', '启用键盘快捷键', '← → 切题，Enter 提交，M 标记，S 草稿板，C 计算器，Esc 关闭浮层。', settings.keyboard) +
+            toggleRow('shuffle', '打乱题目顺序', '', settings.shuffle) +
+            toggleRow('showTimer', '显示计时器', '', settings.showTimer) +
+            toggleRow('autoNext', '答对自动下一题', '仅自动判对的题', settings.autoNext) +
+            toggleRow('keyboard', '键盘快捷键', '', settings.keyboard) +
           '</div>' +
         '</section>' +
 
         '<section class="panel set-section span2">' +
-          '<div class="panel-head"><div><h2>数据与备份</h2><span class="hint">只保存在本机 · 不含账号与云同步</span></div></div>' +
+          '<div class="panel-head"><div><h2>数据与备份</h2><span class="hint">仅保存在本机</span></div></div>' +
           '<div class="panel-body">' +
             '<div class="data-stats">' +
               '<div class="ds-item"><span>错题卡</span><b>' + (data.cards ? data.cards.length : 0) + '</b><small>' + (data.docs ? data.docs.length : 0) + ' 个文档</small></div>' +
@@ -94,12 +93,12 @@ export function renderSettings(root, ctx) {
               '<button class="btn danger" type="button" data-reset-progress>' + icon('trash', 'sm') + '<span>重置全部复习进度</span></button>' +
             '</div>' +
             '<div class="banner info" style="margin-top:14px">' + icon('info') +
-              '<div>这里的进度和备份只包含练习记录、设置与历史，不会改动错题本里的题目和图片；要备份错题本体，请在「错题本」里导出完整备份。</div></div>' +
+              '<div>备份不含错题本题目与图片。</div></div>' +
           '</div>' +
         '</section>' +
 
         '<section class="panel set-section">' +
-          '<div class="panel-head"><div><h2>快捷键</h2><span class="hint">答题页生效</span></div></div>' +
+          '<div class="panel-head"><div><h2>快捷键</h2></div></div>' +
           '<div class="panel-body shortcut-list">' +
             '<div><kbd>←</kbd><kbd>→</kbd><span>上一题 / 下一题</span></div>' +
             '<div><kbd>Enter</kbd><span>提交答案 / 进入下一题</span></div>' +
@@ -112,10 +111,9 @@ export function renderSettings(root, ctx) {
         '</section>' +
 
         '<section class="panel set-section">' +
-          '<div class="panel-head"><div><h2>关于三把刷</h2><span class="hint">本机离线可用</span></div></div>' +
+          '<div class="panel-head"><div><h2>关于三把刷</h2></div></div>' +
           '<div class="panel-body about-box">' +
             '<div class="about-brand"><span class="st-brand-mark">刷</span><div><b>三把刷</b><small>错题 · 刷题 · 测试 · XiaoLi Studio</small></div></div>' +
-            '<p class="small muted">错题本、错题训练、专项训练、SAT 数学题库、错题分析、复习计划与资料库都在同一套界面里。错题录入与编辑在「错题本」，原有题目、图片和回收站都会保留。</p>' +
             '<div class="about-meta"><span>版本 <b class="mono">' + escapeHtml(version) + '</b></span><span>存储 <b>IndexedDB（只读）+ localStorage</b></span></div>' +
             '<div class="row wrap" style="margin-top:12px">' +
               '<a class="btn sm" href="#/notebook">打开错题本 ' + icon('edit', 'sm') + '</a>' +

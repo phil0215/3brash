@@ -71,8 +71,7 @@ export function renderLibrary(root, ctx) {
   root.innerHTML =
     '<section class="page library-view">' +
       '<div class="page-head">' +
-        '<div><div class="eyebrow">LIBRARY</div><h1>错题资料库</h1>' +
-          '<p class="lede">搜索、筛选全部错题，点开就能看详情、单题重练或回到错题本编辑。</p></div>' +
+        '<div><div class="eyebrow">LIBRARY</div><h1>错题资料库</h1></div>' +
         '<div class="page-actions">' +
           '<a class="btn" href="#/notebook">' + icon('edit', 'sm') + '<span>打开错题本</span></a>' +
         '</div>' +
@@ -80,7 +79,7 @@ export function renderLibrary(root, ctx) {
 
       (cards.length
         ? '<section class="lib-docs">' +
-            '<div class="section-title"><h2>错题本文档</h2><span class="hint">' + docs.length + ' 个文档 · 点击卡片可筛选该文档</span></div>' +
+            '<div class="section-title"><h2>错题本文档</h2><span class="hint">' + docs.length + ' 个文档</span></div>' +
             '<div class="lib-doc-row">' +
               '<button class="lib-doc' + (docId === 'all' ? ' active' : '') + '" type="button" aria-pressed="' + (docId === 'all' ? 'true' : 'false') + '" data-lib-doc="all">' +
                 '<span class="ld-ic">' + icon('grid') + '</span><div><b>全部文档</b><small>' + cards.length + ' 道错题</small></div></button>' +
@@ -148,8 +147,8 @@ export function renderLibrary(root, ctx) {
               '</div>';
             }).join('')
           : '<div class="panel">' + (cards.length
-              ? emptyBlock('search', '没有符合条件的错题', '试试重置筛选，或换一个关键词。', '<button class="btn" type="button" data-lib-reset>重置筛选</button>')
-              : emptyBlock('book', '错题资料库还是空的', '在错题本新增题目后，会自动出现在这里。', '<a class="btn primary" href="#/notebook?new=1">去添加错题</a>')) +
+              ? emptyBlock('search', '没有符合条件的错题', '换个条件试试。', '<button class="btn" type="button" data-lib-reset>重置筛选</button>')
+              : emptyBlock('book', '错题资料库还是空的', '', '<a class="btn primary" href="#/notebook?new=1">去添加错题</a>')) +
             '</div>') +
       '</div>' +
 

@@ -60,8 +60,7 @@ export function renderSpecial(root, ctx) {
   root.innerHTML =
     '<section class="page special-view">' +
       '<div class="page-head">' +
-        '<div><div class="eyebrow">SPECIAL DRILLS</div><h1>专项训练</h1>' +
-          '<p class="lede">按错因、考点或题源集中练一类题，选一个专项开始。</p></div>' +
+        '<div><div class="eyebrow">SPECIAL DRILLS</div><h1>专项训练</h1></div>' +
         '<div class="page-actions">' +
           '<button class="btn" type="button" data-go="drill">' + icon('drill', 'sm') + '<span>训练中心</span></button>' +
           '<button class="btn primary" type="button" data-start-board="due"' + (boardDefs.byId.get('due').count ? '' : ' disabled') + '>' + icon('play', 'sm') + '<span>今日待重做 ' + boardDefs.byId.get('due').count + '</span></button>' +
@@ -77,7 +76,6 @@ export function renderSpecial(root, ctx) {
               groups.map((g) => '<button class="ss-item' + (activeGroup === g.id ? ' active' : '') + '" type="button" aria-pressed="' + (activeGroup === g.id ? 'true' : 'false') + '" data-special-group="' + escapeHtml(g.id) + '">' +
                 '<span class="ssi-ic">' + icon(GROUP_ICONS[g.id] || 'tag') + '</span><span class="ssi-main"><b>' + escapeHtml(g.title) + '</b><small>' + g.boards.length + ' 个专项</small></span>' +
                 '<span class="ssi-n">' + g.boards.reduce((a, b) => a + b.count, 0) + '</span></button>').join('') +
-              '<div class="ss-foot"><div class="small muted">覆盖题次按专项累计，同一道题可能出现在多个专项里。</div></div>' +
             '</aside>' +
             '<div class="special-main">' +
               '<div class="special-toolbar panel">' +
@@ -91,14 +89,14 @@ export function renderSpecial(root, ctx) {
                 '</select>' +
               '</div>' +
               '<div class="special-list-head"><div><h2>' + escapeHtml(activeGroup === 'all' ? '全部专项' : activeDef.title) + '</h2>' +
-                '<span class="small muted">' + escapeHtml(activeGroup === 'all' ? '把所有专项平铺展示，可按题量或掌握度排序。' : activeDef.desc) + ' · 当前 ' + boards.length + ' 个</span></div>' +
+                '<span class="small muted">当前 ' + boards.length + ' 个</span></div>' +
                 '<span class="chip gray">' + boards.reduce((a, b) => a + b.count, 0) + ' 题次</span></div>' +
               (boards.length
                 ? '<div class="special-list">' + boards.map((b) => specialRowHtml(b, progress)).join('') + '</div>'
-                : '<div class="panel">' + emptyBlock('search', '没有匹配的专项', '换一个关键词，或切回「全部专项」看看。') + '</div>') +
+                : '<div class="panel">' + emptyBlock('search', '没有匹配的专项', '换个关键词试试。') + '</div>') +
             '</div>' +
           '</div>'
-        : '<div class="panel">' + emptyBlock('special', '还没有可用的专项训练', '专项会从你的错题自动生成：标记错因、填写考点、选择题源后就会出现对应的专项题组。',
+        : '<div class="panel">' + emptyBlock('special', '还没有可用的专项训练', '收录错题后自动生成。',
             '<a class="btn primary" href="#/notebook?new=1">去添加错题</a>') + '</div>') +
     '</section>';
 

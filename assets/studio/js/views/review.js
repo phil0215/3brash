@@ -27,8 +27,7 @@ export function renderCheck(root, ctx) {
   root.innerHTML =
     '<section class="page check-view narrow">' +
       '<div class="page-head">' +
-        '<div><div class="eyebrow">REVIEW ANSWERS</div><h1>检查作答</h1>' +
-          '<p class="lede">交卷前确认一下：已答、未答和标记的题目都在这里。点题号可以回到那道题重新检查、校准判定或查看解析。</p></div>' +
+        '<div><div class="eyebrow">REVIEW ANSWERS</div><h1>检查作答</h1></div>' +
         '<div class="page-actions"><button class="btn" type="button" data-back-session>' + icon('arrowLeft', 'sm') + '<span>返回做题</span></button></div>' +
       '</div>' +
 
@@ -171,7 +170,7 @@ export function renderResult(root, ctx) {
           '<div class="rh-side-row"><span>标记</span><b>' + (result.marked || 0) + ' 题</b></div>' +
           '<div class="rh-side-row"><span>正确率</span><b>' + accText + '</b></div>' +
           '<div class="bar ' + (accuracy == null ? '' : accuracy >= 80 ? 'green' : accuracy >= 50 ? 'amber' : 'red') + '"><i style="width:' + (accuracy || 0) + '%"></i></div>' +
-          (blank > 0 ? '<div class="small muted" style="margin-top:6px">按已作答 ' + Math.max(0, total - blank) + ' 题计算，未作答不计入</div>' : '') +
+          (blank > 0 ? '<div class="small muted" style="margin-top:6px">未作答不计入</div>' : '') +
         '</div>' +
       '</div>' +
 

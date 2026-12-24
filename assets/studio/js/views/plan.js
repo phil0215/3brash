@@ -101,8 +101,7 @@ export function renderPlan(root, ctx) {
   root.innerHTML =
     '<section class="page plan-view">' +
       '<div class="page-head">' +
-        '<div><div class="eyebrow">STUDY PLAN</div><h1>复习计划</h1>' +
-          '<p class="lede">今天该重做哪些题、哪些还没练，都排在这里；答对后复习间隔自动拉长。</p></div>' +
+        '<div><div class="eyebrow">STUDY PLAN</div><h1>复习计划</h1></div>' +
         '<div class="page-actions">' +
           '<button class="btn" type="button" data-rebuild-plan>' + icon('refresh', 'sm') + '<span>重建计划</span></button>' +
           '<button class="btn primary" type="button" data-start-board="due"' + (queue.length ? '' : ' disabled') + '>' + icon('play', 'sm') + '<span>开始今日复习</span></button>' +
@@ -137,7 +136,7 @@ export function renderPlan(root, ctx) {
 
       '<div class="plan-grid">' +
         '<section class="panel plan-queue span2">' +
-          '<div class="panel-head"><div><h2>今日队列</h2><span class="hint">未练习 → 又错了 → 到期复习，共 ' + queue.length + ' 道</span></div>' +
+          '<div class="panel-head"><div><h2>今日队列</h2><span class="hint">共 ' + queue.length + ' 道</span></div>' +
             (queue.length ? '<button class="btn sm primary" type="button" data-start-board="due" data-all="1">' + icon('play', 'sm') + '<span>全部开始</span></button>' : '') + '</div>' +
           '<div class="panel-body">' +
             (queue.length
@@ -158,24 +157,23 @@ export function renderPlan(root, ctx) {
                   '</div>';
                 }).join('') + '</div>' +
                 (queue.length > 10 ? '<div class="small muted" style="margin-top:10px">只显示前 10 道，剩余 ' + (queue.length - 10) + ' 道会在整组练习里出现。</div>' : '')
-              : emptyBlock('checkCircle', cards.length ? '队列已清空' : '还没有错题可计划', cards.length ? '今天该复习的题都做完了。可以去做专项训练，或者明天再来。' : '错题本里还没有错题，先收录几道再来安排计划。',
+              : emptyBlock('checkCircle', cards.length ? '队列已清空' : '还没有错题可计划', cards.length ? '今天已清空。' : '先到错题本录入错题。',
                   cards.length ? '<button class="btn" type="button" data-go="special">去专项训练</button>' : '<a class="btn primary" href="#/notebook?new=1">去添加错题</a>')) +
           '</div>' +
         '</section>' +
 
         '<section class="panel plan-forecast">' +
-          '<div class="panel-head"><div><h2>未来 7 天预测</h2><span class="hint">按当前复习间隔推算</span></div></div>' +
+          '<div class="panel-head"><div><h2>未来 7 天预测</h2></div></div>' +
           '<div class="panel-body">' +
             '<div class="fc-chart">' + fc.map((f) => '<div class="fc-col" title="' + fmtDate(f.from) + '：' + f.count + ' 道">' +
               '<span class="fc-num">' + (f.count || '') + '</span>' +
               '<div class="fc-track"><div class="fc-bar' + (f.i === 0 ? ' today' : '') + '" style="height:' + (f.count ? Math.max(10, Math.round((f.count / fcMax) * 100)) : 3) + '%"></div></div>' +
               '<span class="fc-label">' + f.label + '</span></div>').join('') + '</div>' +
-            '<div class="small muted" style="margin-top:10px">答对后的下一次复习间隔会按 1 → 3 → 7 → 14 → 30 → 60 → 120 天逐渐拉长。</div>' +
           '</div>' +
         '</section>' +
 
         '<section class="panel plan-heat span2">' +
-          '<div class="panel-head"><div><h2>学习热力图</h2><span class="hint">最近 17 周 · 完成量相对每日目标</span></div>' +
+          '<div class="panel-head"><div><h2>学习热力图</h2><span class="hint">近 17 周</span></div>' +
             '<div class="hm-legend"><span>少</span><i class="lv0"></i><i class="lv1"></i><i class="lv2"></i><i class="lv3"></i><i class="lv4"></i><span>多</span></div></div>' +
           '<div class="panel-body">' +
             '<div class="heatmap-wrap">' +
@@ -190,23 +188,23 @@ export function renderPlan(root, ctx) {
         '</section>' +
 
         '<section class="panel plan-upcoming">' +
-          '<div class="panel-head"><h2>即将到期</h2><span class="hint">已掌握待复习</span></div>' +
+          '<div class="panel-head"><h2>即将到期</h2></div>' +
           '<div class="panel-body">' +
             (scheduled.length
               ? '<div class="up-list">' + scheduled.map(({ c, p }) => '<div class="up-row"><span class="up-dot"></span>' +
                   '<div class="up-main"><b>' + escapeHtml(c.title) + '</b><small>' + (c.mode === 'read' ? '阅读' : '数学') + ' · 间隔 ' + p.interval + ' 天 · ' + fmtRelative(p.lastAt) + '练过</small></div>' +
                   '<span class="chip amber">' + fmtDate(p.dueAt) + '</span></div>').join('') + '</div>'
-              : '<div class="mini-empty">还没有等待到期的已掌握题目。做对一道题后，它会按间隔出现在这里。</div>') +
+              : '<div class="mini-empty">暂无待复习题目</div>') +
           '</div>' +
         '</section>' +
 
         '<section class="panel plan-rules span2">' +
-          '<div class="panel-head"><h2>复习规则</h2><span class="hint">透明、可解释的间隔复习</span></div>' +
+          '<div class="panel-head"><h2>复习规则</h2></div>' +
           '<div class="panel-body rules-grid">' +
-            '<div class="rule"><span class="rule-n">1</span><b>未练习优先</b><p>新收录的错题立即进入今日队列，排在队列最前面。</p></div>' +
-            '<div class="rule"><span class="rule-n">2</span><b>做对拉长间隔</b><p>连续做对会依次安排 1、3、7、14、30、60、120 天后的复习。</p></div>' +
-            '<div class="rule"><span class="rule-n">3</span><b>又错了回到明日</b><p>答错或点「不会」会标记为「又错了」，连续做对次数归零并回到队列。</p></div>' +
-            '<div class="rule"><span class="rule-n">4</span><b>数据只在本机</b><p>复习进度存在浏览器 localStorage，不登录、不上传；可在设置里备份和恢复。</p></div>' +
+            '<div class="rule"><span class="rule-n">1</span><b>未练习优先</b><p>新错题立即进入今日队列。</p></div>' +
+            '<div class="rule"><span class="rule-n">2</span><b>做对拉长间隔</b><p>连续答对：1、3、7、14、30、60、120 天后复习。</p></div>' +
+            '<div class="rule"><span class="rule-n">3</span><b>又错了回到明日</b><p>答错或「不会」标记为「又错了」，连续答对次数归零。</p></div>' +
+            '<div class="rule"><span class="rule-n">4</span><b>数据只在本机</b><p>进度保存在本机，可在设置中备份。</p></div>' +
           '</div>' +
         '</section>' +
       '</div>' +

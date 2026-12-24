@@ -78,7 +78,6 @@ export function renderNotebook(root, ctx) {
           '<button class="btn sm primary" type="button" data-nb-new>' + icon('note', 'sm') + '<span>新建错题</span></button>' +
         '</div>' +
       '</header>' +
-      '<div class="notebook-note">在这里直接录入、编辑数学与阅读错题，也可以切到「录错题」边写边讲；错题列表与筛选在「错题资料库」，学习与重做在「工作台 / 训练中心」。</div>' +
       '<div class="notebook-frame-wrap">' +
         '<iframe id="notebookFrame" name="sanbashua-notebook" class="notebook-frame" src="' + src + '" title="三把刷错题本 · 录入与编辑" allow="clipboard-read; clipboard-write"></iframe>' +
       '</div>' +

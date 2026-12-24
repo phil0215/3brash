@@ -309,10 +309,9 @@ export function mountRecorder(host, ctx) {
       '<div class="rec-intro">' +
         '<div>' +
           '<div class="rec-eyebrow">' + icon('video', 'sm') + '<span>录错题</span></div>' +
-          '<h1>把题目放上来，边写边讲，录成视频</h1>' +
-          '<p>点「开始录制」后，题目、手写笔迹和麦克风讲解一起录下来；录完自动存进本机缓存，随时回看或下载。</p>' +
+          '<h1>录错题视频</h1>' +
         '</div>' +
-        '<div class="rec-local-tip">' + icon('info', 'sm') + '<span>视频只保存在这台设备</span></div>' +
+        '<div class="rec-local-tip">' + icon('info', 'sm') + '<span>仅存本机</span></div>' +
       '</div>' +
 
       '<div class="rec-stage">' +
@@ -321,9 +320,7 @@ export function mountRecorder(host, ctx) {
             '<canvas id="recCanvas" class="rec-canvas" width="' + W + '" height="' + H + '" aria-label="录题画布：用触控笔、手指或鼠标直接在题目上书写讲解">你的浏览器不支持画布。</canvas>' +
             '<div class="rec-board-empty" data-rec-empty>' +
               icon('video') +
-              '<b>题目会出现在这里</b>' +
-              '<span>从错题本选一道题，或上传 / 粘贴 / 拖入题目图片</span>' +
-              '<span>也可以先在空白画布上直接写</span>' +
+              '<b>选择或上传题目</b>' +
             '</div>' +
           '</div>' +
           '<div class="rec-tools" role="toolbar" aria-label="书写工具">' +
@@ -359,7 +356,6 @@ export function mountRecorder(host, ctx) {
               '<button class="btn sm" type="button" data-rec-pick-card>' + icon('book', 'sm') + '<span>从错题本选</span></button>' +
               '<button class="btn sm" type="button" data-rec-upload>' + icon('upload', 'sm') + '<span>上传题目图</span></button>' +
             '</div>' +
-            '<p class="rec-tip">支持触控笔、手指或鼠标书写；可拖入图片，或<span class="rec-kbd">按 <kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>V</kbd> </span>粘贴题目截图。</p>' +
             '<input type="file" accept="image/*" data-rec-file hidden aria-label="选择题目图片">' +
           '</section>' +
 
@@ -369,11 +365,11 @@ export function mountRecorder(host, ctx) {
               '<span class="rec-badge" data-rec-badge><i></i><span data-rec-badge-text>待录制</span></span>' +
               '<span class="rec-clock" data-rec-clock>00:00</span>' +
             '</div>' +
-            '<label class="rec-field"><span>视频标题（可选）</span><input class="rec-input" type="text" maxlength="60" data-rec-title placeholder="比如：二次函数最值错题讲解" autocomplete="off"></label>' +
+            '<label class="rec-field"><span>标题（可选）</span><input class="rec-input" type="text" maxlength="60" data-rec-title autocomplete="off"></label>' +
             '<label class="rec-mic" data-rec-micwrap><input type="checkbox" data-rec-mic><span class="rec-mic-ui">' + icon('mic', 'sm') + '<span>同时录麦克风讲解</span></span></label>' +
             '<button class="btn primary rec-mainbtn" type="button" data-rec-start>' + icon('record', 'sm') + '<span>开始录制</span></button>' +
             '<button class="btn danger rec-mainbtn" type="button" data-rec-stop hidden>' + icon('stop', 'sm') + '<span data-rec-stop-text>结束并保存</span></button>' +
-            '<p class="rec-hint" data-rec-status role="status" aria-live="polite">' + (supported ? '题目和笔迹都会录进视频；默认同时录下麦克风讲解。' : '当前浏览器不支持画布录制，请换用新版 Chrome / Edge / Safari。') + '</p>' +
+            '<p class="rec-hint" data-rec-status role="status" aria-live="polite">' + (supported ? '' : '浏览器不支持画布录制，请换用新版 Chrome / Edge / Safari。') + '</p>' +
           '</section>' +
         '</aside>' +
       '</div>' +
@@ -382,7 +378,7 @@ export function mountRecorder(host, ctx) {
         '<div class="rec-lib-head">' +
           '<div>' +
             '<h2 id="recLibTitle">已保存的录题视频 <span class="chip" data-rec-count>0</span></h2>' +
-            '<p data-rec-store-note>保存在本机浏览器缓存里，刷新页面或断网也能回看；清理浏览器站点数据会一并清除。</p>' +
+            '<p data-rec-store-note>仅保存在本机。</p>' +
           '</div>' +
         '</div>' +
         '<div class="rec-list" data-rec-list></div>' +
@@ -695,7 +691,7 @@ export function mountRecorder(host, ctx) {
     if (!cards.length) {
       openModal({
         title: '从错题本选题目',
-        body: '<div class="rec-picker"><p class="rec-picker-tip">错题资料库还是空的。可以直接上传或粘贴题目图片，也可以先去错题本新增一道错题，再回来录制讲解。</p></div>',
+        body: '<div class="rec-picker"><p class="rec-picker-tip">错题本还是空的。</p></div>',
         foot: '<button class="btn ghost" type="button" data-modal-close>关闭</button>' +
           '<a class="btn primary" href="#/notebook?new=1" data-modal-close>' + icon('note', 'sm') + '<span>去新增错题</span></a>'
       });
@@ -717,8 +713,7 @@ export function mountRecorder(host, ctx) {
     if (!items.length) { toast('没有找到可用的错题'); return; }
     const capped = items.length > 120;
     const shown = capped ? items.slice(0, 120) : items;
-    let html = '<div class="rec-picker"><p class="rec-picker-tip">选一道错题作为画布里的题目：带题目图的直接铺原图；没有题目图的会自动生成一张题目纸（标题、考点、错因），同样可以书写讲解。'
-      + (capped ? ' 这里按最近更新列出 120 道，更早的题目可以先保存图片后上传。' : '') + '</p><div class="rec-picker-list">';
+    let html = '<div class="rec-picker">' + (capped ? '<p class="rec-picker-tip">仅显示最近 120 道。</p>' : '') + '<div class="rec-picker-list">';
     shown.forEach((it, i) => {
       const thumb = it.kind === 'image'
         ? '<span class="rec-pick-thumb"><img loading="lazy" alt="" src="' + escapeHtml(it.src) + '"></span>'
@@ -1080,7 +1075,7 @@ export function mountRecorder(host, ctx) {
       storeNoteEl.textContent = '本机存储不可用（可能是隐私模式或存储空间受限）；本次录制的视频可先下载保存。';
       storeNoteEl.classList.add('warn');
     } else {
-      storeNoteEl.textContent = '保存在本机浏览器缓存里，刷新页面或断网也能回看；清理浏览器站点数据会一并清除。';
+      storeNoteEl.textContent = '仅保存在本机。';
       storeNoteEl.classList.remove('warn');
     }
   }
@@ -1116,7 +1111,7 @@ export function mountRecorder(host, ctx) {
     }
     if (!records.length) {
       listEl.innerHTML = '<div class="rec-list-empty">' + icon('video') +
-        '<b>还没有录题视频</b><span>选好题目，写上讲题过程，点「开始录制」；录完会自动保存在这里。</span></div>';
+        '<b>暂无录题视频</b></div>';
       return;
     }
     listEl.innerHTML = records.map(cardHtml).join('');
