@@ -761,8 +761,8 @@ select.input.sort-input, select.input.lib-status, select.input.lib-sort, select.
 .sat-resume-text b { font-size: 15px; }
 .sat-resume-text .muted { font-size: 12.5px; }
 .sat-section { margin-bottom: 16px; }
-.sat-section .panel-head h2 { display: inline-flex; align-items: center; gap: 5px; }
-.sat-section .panel-head h2 .ic { width: 17px; height: 17px; color: var(--muted); }
+.sat-section .panel-head h2 { display: inline-flex; align-items: flex-start; gap: 5px; max-width: 100%; min-width: 0; }
+.sat-section .panel-head h2 .ic { width: 17px; height: 17px; color: var(--muted); flex: none; margin-top: 3px; }
 .sat-paper {
   background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px;
   display: flex; flex-direction: column; gap: 7px; min-width: 0;
@@ -1011,7 +1011,7 @@ select.input.sort-input, select.input.lib-status, select.input.lib-sort, select.
 }
 @media (max-width: 720px) {
   .sat-section .panel-head { flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px 14px 0; }
-  .sat-section .panel-head h2 { white-space: nowrap; }
+  .sat-section .panel-head h2 { white-space: normal; overflow-wrap: anywhere; line-height: 1.35; }
   .sat-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .sat-stat { padding: 10px 12px; }
   .sat-stat b { font-size: 18px; }
@@ -1983,6 +1983,8 @@ body.st-testing .st-view > * { flex: 1 1 auto; min-height: 0; }
 .sat-choice-row.is-elim .sat-choice-l { opacity: .55; }
 .sat-exam .sat-tool-drawer { top: 61px; bottom: 64px; }
 .sat-scratch-wrap { display: flex; flex-direction: column; gap: 10px; }
+.sat-ann-wrap { display: flex; flex-direction: column; gap: 12px; }
+.sat-ann-wrap .rd-ann-summary, .sat-ann-wrap .rd-ann-list { margin-bottom: 0; }
 .sat-scratch-note { font-size: 12px; color: var(--muted); line-height: 1.5; }
 .sat-scratch-canvas { flex: 1 1 auto; min-height: 300px; width: 100%; border-radius: 12px; border: 1px solid var(--line-strong); background-color: var(--surface); background-image: radial-gradient(var(--line-strong) 1px, transparent 1px); background-size: 18px 18px; touch-action: none; cursor: crosshair; }
 .sat-scratch-actions { justify-content: flex-end; }

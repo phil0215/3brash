@@ -251,6 +251,21 @@ const PATTERNS = [
   [/^近 (\d+) 天暂无作答记录$/, (m) => 'No activity in the last ' + m[1] + ' days'],
   [/^近 (\d+) 天 · 蓝线每日 · 虚线日均$/, (m) => 'Last ' + m[1] + ' days · solid: daily · dashed: avg'],
   [/^当前 (\d+) 个$/, (m) => m[1] + ' shown'],
+  // XMind 导入预览 / 结果提示
+  [/^(.+) · (\d+) 个画布 · XMind$/, (m) => m[1] + ' · ' + plural(m[2], 'sheet') + ' · XMind'],
+  [/^共 (\d+) 类 · (\d+) 条$/, (m) => plural(m[1], 'category', 'categories') + ' · ' + plural(m[2], 'item')],
+  [/^(\d+) 组 · (\d+) 条$/, (m) => plural(m[1], 'group') + ' · ' + plural(m[2], 'item')],
+  [/^(.+) 等 (\d+) 条$/, (m) => m[1] + ' · ' + m[2] + ' total'],
+  [/^该大类还有 (\d+) 个分组，导入后会完整保存$/, (m) => 'This category has ' + m[1] + ' more ' + (Number(m[1]) === 1 ? 'group' : 'groups') + '; the full content will be saved'],
+  [/^还有 (\d+) 个大类，导入后会完整保存$/, (m) => m[1] + ' more ' + (Number(m[1]) === 1 ? 'category' : 'categories') + '; the full content will be saved'],
+  [/^保留现有错因库，追加新分组 \/ 新条目 · 合并后 (\d+) 类 · (\d+) 项$/, (m) => 'Keep the current cause library and add new groups / items · ' + plural(m[1], 'category', 'categories') + ' · ' + plural(m[2], 'item') + ' after merging'],
+  [/^只保留这份 XMind 内容（替换前自动备份，(\d+) 类 · (\d+) 项）$/, (m) => 'Keep only this XMind content (auto-backup before replacing, ' + plural(m[1], 'category', 'categories') + ' · ' + plural(m[2], 'item') + ')'],
+  [/^导入只修改错因分类树；错题本里的错题和已记录的错因次数不会被删除。 XMind 节点数量超过上限，已按上限截断导入。$/, () => 'Importing only updates the cause tree; notebook mistakes and recorded cause counts are kept. This XMind file exceeded the node limit, so the import was truncated.'],
+  [/^已替换错因库：(\d+) 大类 · (\d+) 条错因$/, (m) => 'Cause library replaced: ' + plural(m[1], 'category', 'categories') + ' · ' + plural(m[2], 'cause')],
+  [/^已合并 XMind：新增 (\d+) 条错因（共 (\d+) 类 (\d+) 项）$/, (m) => 'XMind merged: ' + plural(m[1], 'new cause') + ' (' + plural(m[2], 'category', 'categories') + ', ' + plural(m[3], 'item') + ' total)'],
+  [/^这个文件有 (.+)，超过了 48MB 上限。请确认选择的是从 XMind 导出的 \.xmind 文件。$/, (m) => 'This file is ' + m[1] + ', over the 48MB limit. Make sure you selected an .xmind file exported from XMind.'],
+  [/^XMind 文件使用了不支持的压缩方式（(.+)）$/, (m) => 'The XMind file uses unsupported compression (' + m[1] + ')'],
+  [/^导入没有保存：(.+)$/, (m) => 'Import was not saved: ' + translateCore(m[1])],
   [/^共 (\d+) 道$/, (m) => plural(m[1], 'question')],
   [/^(.+) (\d+)$/, (m) => { const base = translateCore(m[1]); return base === m[1] ? m[0] : base + ' ' + m[2]; }]
 ];

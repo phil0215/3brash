@@ -809,6 +809,16 @@ export function renderReadingPractice(root, ctx) {
     }
   }
   ctx.setCleanup(cleanup);
+  ctx.setLiveApply(function () {
+    if (!alive || !sess || !bank) return;
+    const wrap = root.querySelector('.rd-practice-page');
+    if (!wrap) return;
+    const scale = String((ctx.settings && ctx.settings.fontScale) || 1);
+    if (wrap.style.getPropertyValue('--rd-scale') !== scale) wrap.style.setProperty('--rd-scale', scale);
+    const wantTimer = ctx.settings ? ctx.settings.showTimer !== false : true;
+    const hasTimer = !!wrap.querySelector('.rd-timer');
+    if (wantTimer !== hasTimer) paint({ keepScroll: true });
+  });
 
   root.innerHTML = '<section class="rd-practice-page is-loading"><div class="rd-loading rd-loading-lg"><span class="rd-spinner" aria-hidden="true"></span><span>正在准备阅读训练…</span></div></section>';
 

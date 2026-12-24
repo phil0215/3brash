@@ -495,6 +495,28 @@ function satScratchDrawerHtml() {
     '</div>';
 }
 
+function satAnnDrawerHtml(ann) {
+  const hls = ann && Array.isArray(ann.hls) ? ann.hls : [];
+  const notes = ann && Array.isArray(ann.notes) ? ann.notes : [];
+  const items = [];
+  hls.forEach((quote, i) => {
+    items.push('<div class="rd-ann-item"><div class="rd-ann-item-main"><div class="rd-ann-quote">' + escapeHtml(quote) + '</div></div>' +
+      '<button class="rd-note-del" type="button" data-sat-ann-del-hl="' + i + '" aria-label="删除高亮" title="删除高亮">' + icon('close', 'sm') + '</button></div>');
+  });
+  notes.forEach((n, i) => {
+    const q = n && n.quote ? '<div class="rd-ann-quote">' + escapeHtml(n.quote) + '</div>' : '';
+    items.push('<div class="rd-ann-item"><div class="rd-ann-item-main">' + q + '<p>' + escapeHtml(n && n.text ? n.text : '') + '</p></div>' +
+      '<button class="rd-note-del" type="button" data-sat-ann-del-note="' + i + '" aria-label="删除批注" title="删除批注">' + icon('close', 'sm') + '</button></div>');
+  });
+  return satDrawerHead('标注') +
+    '<div class="rd-drawer-body sat-ann-wrap">' +
+      '<div class="sat-scratch-note">划选题干或选项文字可高亮或写批注</div>' +
+      '<div class="rd-ann-summary"><span><b>' + hls.length + '</b> 处高亮</span><span><b>' + notes.length + '</b> 条批注</span></div>' +
+      (items.length ? '<div class="rd-ann-list">' + items.join('') + '</div>' : '<div class="rd-ann-empty">' + icon('pen') + '<span>本题还没有标注</span></div>') +
+      (items.length ? '<button class="btn sm ghost rd-ann-clear" type="button" data-sat-ann-clear>' + icon('eraser', 'sm') + '<span>清除本题标注</span></button>' : '') +
+    '</div>';
+}
+
 // ---------- 练习/考试 ----------
 export function renderSatPractice(root, ctx) {
   const token = { dead: false };
@@ -567,11 +589,13 @@ function runSession(root, ctx, bank, session, token, tm) {
   const scratchMap = {};
   let scratchCur = null;
   let autoNextTimer = null;
+  let satPendingSel = null;
+  let satSelTimer = null;
+  let satNoteEditing = null;
 
   const save = () => saveDraft(session);
   const qAt = (i) => bankCache.map.get(session.qids[i]);
   session.marked = session.marked && typeof session.marked === 'object' && !Array.isArray(session.marked) ? session.marked : {};
-  const satScale = satScaleOf(ctx);
   const timerVisible = () => (ctx.settings ? ctx.settings.showTimer !== false : true);
   function isMarked(qid) { return !!(session.marked && session.marked[qid]); }
   function clearAutoNext() {
@@ -877,6 +901,251 @@ function runSession(root, ctx, bank, session, token, tm) {
     scratchCur = null;
     drawScratch();
   }
+
+  // ---------- 标注：高亮 / 批注（按题保存） ----------
+  function annFor(qid) {
+    if (!qid) return { hls: [], notes: [] };
+    if (!session.ann || typeof session.ann !== 'object' || Array.isArray(session.ann)) session.ann = {};
+    let a = session.ann[qid];
+    if (!a || typeof a !== 'object' || Array.isArray(a)) a = session.ann[qid] = {};
+    if (!Array.isArray(a.hls)) a.hls = [];
+    if (!Array.isArray(a.notes)) a.notes = [];
+    return a;
+  }
+  function hideSatAnnBar() {
+    const bar = root.querySelector('[data-sat-ann-bar]');
+    if (bar) bar.hidden = true;
+    satPendingSel = null;
+  }
+  function hideSatNotePop() {
+    const pop = root.querySelector('[data-sat-note-pop]');
+    if (pop) pop.hidden = true;
+    satNoteEditing = null;
+  }
+  function selectionInSat() {
+    const sel = window.getSelection ? window.getSelection() : null;
+    if (!sel || !sel.rangeCount || sel.isCollapsed) return null;
+    const range = sel.getRangeAt(0);
+    const raw = String(sel.toString() || '').replace(/\s+/g, ' ').trim();
+    if (!raw) return null;
+    const anchor = range.commonAncestorContainer;
+    const el = anchor && anchor.nodeType === 1 ? anchor : anchor && anchor.parentElement;
+    if (!el || !el.closest) return null;
+    if (el.closest('.sat-sheet, .rd-tool-drawer, .rd-note-pop, .rd-ann-bar, .sat-fig, svg, .rd-opt-x, .sat-choice-l')) return null;
+    if (!el.closest('.sat-stem, .sat-choice-body, .sat-choice')) return null;
+    if (!el.closest('.sat-bmain')) return null;
+    let rect = null;
+    try { rect = range.getBoundingClientRect(); } catch (e) { /* ignore */ }
+    if (!rect || (!rect.width && !rect.height)) {
+      try { const rs = range.getClientRects(); if (rs && rs.length) rect = rs[0]; } catch (e) { /* ignore */ }
+    }
+    if (!rect) return null;
+    return { range: range.cloneRange(), quote: raw.slice(0, 160), rect: rect, inChoice: !!el.closest('.sat-choice') };
+  }
+  function updateSatAnnBar() {
+    if (token.dead || !session || session.finished) return;
+    if (satNoteEditing) return;
+    // 先处理弹层/输入框，避免搜索框或设置层打开后浮条残留在底层。
+    if (document.querySelector('.st-modal-layer, .st-search-layer, .st-set-layer, .st-account-layer')) {
+      const b0 = root.querySelector('[data-sat-ann-bar]');
+      if (b0) b0.hidden = true;
+      return;
+    }
+    const ae = document.activeElement;
+    if (ae && ae.matches && ae.matches('textarea, input')) {
+      const b1 = root.querySelector('[data-sat-ann-bar]');
+      if (b1) b1.hidden = true;
+      return;
+    }
+    const cur = selectionInSat();
+    const bar = root.querySelector('[data-sat-ann-bar]');
+    if (!cur) {
+      if (bar) bar.hidden = true;
+      satPendingSel = null;
+      return;
+    }
+    satPendingSel = cur;
+    if (!bar) return;
+    bar.hidden = false;
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const bw = bar.offsetWidth || 136, bh = bar.offsetHeight || 38;
+    let left = Math.min(Math.max(bw / 2 + 8, cur.rect.left + cur.rect.width / 2), vw - bw / 2 - 8);
+    // 浮条不能压住题号/考点，也不要在划选题干时盖住下面或上面的选项；
+    // 上下都放不下时退到页脚上方的空白处，绝不挡题。
+    const blockers = Array.from(root.querySelectorAll('.sat-qmeta, .sat-choice'))
+      .filter((el) => !(cur.inChoice && el.classList.contains('sat-choice')))
+      .map((el) => el.getBoundingClientRect());
+    const hits = (top) => blockers.some((r) => !(left + bw / 2 <= r.left || left - bw / 2 >= r.right || top + bh <= r.top || top >= r.bottom));
+    const above = cur.rect.top - bh - 10;
+    const below = cur.rect.bottom + 10;
+    let top;
+    if (above >= 64 && !hits(above)) top = above;
+    else if (below + bh <= vh - 76 && !hits(below)) top = below;
+    else { top = Math.max(64, vh - bh - 88); left = vw / 2; }
+    bar.style.left = left + 'px';
+    bar.style.top = top + 'px';
+  }
+  function onSatSelectionChange() {
+    if (token.dead) return;
+    if (satSelTimer) clearTimeout(satSelTimer);
+    satSelTimer = setTimeout(function () { satSelTimer = null; if (!token.dead) updateSatAnnBar(); }, 110);
+  }
+  function onSatBarDown(ev) {
+    if (ev.target && ev.target.closest && ev.target.closest('[data-sat-ann-bar]')) ev.preventDefault();
+  }
+  function onSatScroll(ev) {
+    const t = ev.target;
+    if (t && t.classList && t.classList.contains('sat-bmain')) {
+      const bar = root.querySelector('[data-sat-ann-bar]');
+      if (bar) bar.hidden = true;
+    }
+  }
+  function clearSatSelection() {
+    try { window.getSelection().removeAllRanges(); } catch (e) { /* ignore */ }
+  }
+  function wrapQuoteInBlock(block, re) {
+    const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT, null);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach((node) => {
+      const parent = node.parentElement;
+      if (!parent || parent.closest('svg, .sat-fig, .rd-ann-hl, script, style')) return;
+      const text = node.nodeValue || '';
+      re.lastIndex = 0;
+      if (!re.test(text)) return;
+      re.lastIndex = 0;
+      const frag = document.createDocumentFragment();
+      let last = 0, m, changed = false;
+      while ((m = re.exec(text))) {
+        if (!m[0]) { re.lastIndex++; continue; }
+        if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        const mark = document.createElement('mark');
+        mark.className = 'rd-ann-hl sat-ann-hl';
+        mark.textContent = m[0];
+        frag.appendChild(mark);
+        last = m.index + m[0].length;
+        changed = true;
+      }
+      if (!changed) return;
+      if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+      node.parentNode.replaceChild(frag, node);
+    });
+  }
+  function applyAnnHighlights(qid) {
+    const a = session.ann && session.ann[qid];
+    if (!a || !Array.isArray(a.hls) || !a.hls.length) return;
+    const blocks = root.querySelectorAll('.sat-qcard .sat-stem, .sat-qcard .sat-choice-body');
+    a.hls.forEach((quote) => {
+      if (!quote) return;
+      const pat = String(quote).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+      if (!pat) return;
+      let re;
+      try { re = new RegExp(pat, 'g'); } catch (e) { return; }
+      blocks.forEach((block) => wrapQuoteInBlock(block, re));
+    });
+  }
+  function addSatHighlight() {
+    if (!satPendingSel) return;
+    const quote = satPendingSel.quote;
+    const qid = session.qids[session.idx];
+    const a = annFor(qid);
+    if (a.hls.indexOf(quote) >= 0) {
+      hideSatAnnBar();
+      toast('这段文字已经高亮');
+      return;
+    }
+    const before = root.querySelectorAll('.sat-ann-hl').length;
+    a.hls.push(quote);
+    save();
+    satPendingSel = null;
+    clearSatSelection();
+    paint();
+    const after = root.querySelectorAll('.sat-ann-hl').length;
+    if (after <= before) {
+      const at = a.hls.indexOf(quote);
+      if (at >= 0) a.hls.splice(at, 1);
+      save();
+      paint();
+      toast('这段文字无法高亮，请调整选区');
+    }
+  }
+  function openSatNotePop() {
+    if (!satPendingSel) return;
+    const pop = root.querySelector('[data-sat-note-pop]');
+    if (!pop) return;
+    satNoteEditing = { quote: satPendingSel.quote, rect: satPendingSel.rect };
+    const bar = root.querySelector('[data-sat-ann-bar]');
+    if (bar) bar.hidden = true;
+    const quoteEl = pop.querySelector('[data-sat-note-quote]');
+    if (quoteEl) quoteEl.textContent = satNoteEditing.quote;
+    const ta = pop.querySelector('[data-sat-note-input]');
+    if (ta) ta.value = '';
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const r = satNoteEditing.rect;
+    const w = Math.min(320, vw - 24);
+    let left = Math.min(Math.max(12, r.left), Math.max(12, vw - w - 12));
+    let top = r.bottom + 10;
+    if (top > vh - 185) top = Math.max(70, r.top - 175);
+    pop.style.left = left + 'px';
+    pop.style.top = top + 'px';
+    pop.hidden = false;
+    setTimeout(() => { if (!token.dead && ta) ta.focus(); }, 0);
+  }
+  function saveSatNote() {
+    if (!satNoteEditing) return;
+    const ta = root.querySelector('[data-sat-note-input]');
+    const text = String(ta && ta.value || '').trim();
+    if (!text) { toast('请输入批注内容'); if (ta) ta.focus(); return; }
+    const qid = session.qids[session.idx];
+    const a = annFor(qid);
+    a.notes.push({ quote: satNoteEditing.quote || '', text: text.slice(0, 1000), at: Date.now() });
+    save();
+    satNoteEditing = null;
+    satPendingSel = null;
+    clearSatSelection();
+    paint();
+  }
+  function onSatAnnClick(ev) {
+    const t = ev.target;
+    if (!t || !t.closest) return;
+    if (t.closest('[data-sat-ann-hl]')) { addSatHighlight(); return; }
+    if (t.closest('[data-sat-ann-note]')) { openSatNotePop(); return; }
+    if (t.closest('[data-sat-note-cancel]')) { hideSatNotePop(); hideSatAnnBar(); clearSatSelection(); return; }
+    if (t.closest('[data-sat-note-save]')) { saveSatNote(); return; }
+    const qid = session.qids[session.idx];
+    const delHl = t.closest('[data-sat-ann-del-hl]');
+    if (delHl) {
+      const i = Number(delHl.getAttribute('data-sat-ann-del-hl'));
+      const a = annFor(qid);
+      if (Number.isInteger(i) && i >= 0 && i < a.hls.length) {
+        a.hls.splice(i, 1);
+        save();
+        paint();
+      }
+      return;
+    }
+    const delNote = t.closest('[data-sat-ann-del-note]');
+    if (delNote) {
+      const i = Number(delNote.getAttribute('data-sat-ann-del-note'));
+      const a = annFor(qid);
+      if (Number.isInteger(i) && i >= 0 && i < a.notes.length) {
+        a.notes.splice(i, 1);
+        save();
+        paint();
+      }
+      return;
+    }
+    if (t.closest('[data-sat-ann-clear]')) {
+      const a = annFor(qid);
+      a.hls = [];
+      a.notes = [];
+      save();
+      hideSatAnnBar();
+      hideSatNotePop();
+      paint();
+      toast('已清除本题标注');
+    }
+  }
   function renderToolDrawer() {
     const page = root.querySelector('.sat-exam');
     if (!page) return;
@@ -892,7 +1161,9 @@ function runSession(root, ctx, bank, session, token, tm) {
     dr.hidden = false;
     if (activeTool === 'calc') { dr.innerHTML = satCalcDrawerHtml(); syncCalc(); }
     else if (activeTool === 'ref') { dr.innerHTML = satRefDrawerHtml(); }
-    else { dr.innerHTML = satScratchDrawerHtml(); initScratch(); }
+    else if (activeTool === 'ann') { dr.innerHTML = satAnnDrawerHtml(annFor(session.qids[session.idx])); }
+    else if (activeTool === 'scratch') { dr.innerHTML = satScratchDrawerHtml(); initScratch(); }
+    else { dr.hidden = true; dr.innerHTML = ''; }
   }
   function scratchResize() { if (activeTool === 'scratch') drawScratch(); }
   window.addEventListener('resize', scratchResize);
@@ -923,6 +1194,7 @@ function runSession(root, ctx, bank, session, token, tm) {
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (tgt && tgt.isContentEditable)) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'Escape') {
+      if (satNoteEditing) { hideSatNotePop(); hideSatAnnBar(); clearSatSelection(); e.preventDefault(); return; }
       if (activeTool) { activeTool = ''; renderToolDrawer(); e.preventDefault(); return; }
       if (sheetOpen) { sheetOpen = false; paint(); e.preventDefault(); return; }
       return;
@@ -960,7 +1232,23 @@ function runSession(root, ctx, bank, session, token, tm) {
   }
   document.addEventListener('keydown', onKeyDown);
   // 路由切换时 renderRoute 会调用我们登记的 cleanup；把按键监听也挂进去
-  ctx.setCleanup(() => { token.dead = true; clearAutoNext(); setExamMode(false); document.removeEventListener('keydown', onKeyDown); window.removeEventListener('resize', scratchResize); tm.clearTimer(); });
+  ctx.setCleanup(() => {
+    token.dead = true;
+    clearAutoNext();
+    setExamMode(false);
+    document.removeEventListener('keydown', onKeyDown);
+    window.removeEventListener('resize', scratchResize);
+    document.removeEventListener('selectionchange', onSatSelectionChange);
+    if (satSelTimer) { clearTimeout(satSelTimer); satSelTimer = null; }
+    root.removeEventListener('mousedown', onSatBarDown);
+    root.removeEventListener('click', onSatAnnClick);
+    root.removeEventListener('scroll', onSatScroll, true);
+    tm.clearTimer();
+  });
+  document.addEventListener('selectionchange', onSatSelectionChange);
+  root.addEventListener('mousedown', onSatBarDown);
+  root.addEventListener('click', onSatAnnClick);
+  root.addEventListener('scroll', onSatScroll, true);
 
   // 结果页「再练一次 / 只重练错题」：换一个新 token 与 cleanup，避免旧监听干扰新一局
   function relaunch(ns) {
@@ -1067,7 +1355,7 @@ function runSession(root, ctx, bank, session, token, tm) {
     const qTopic = questionTopicLabel(q);
     const qSource = metaText(q.source);
     root.innerHTML =
-      '<section class="sat-run sat-exam' + (activeTool ? ' has-tool' : '') + '" style="--sat-scale:' + satScale + ';">' +
+      '<section class="sat-run sat-exam' + (activeTool ? ' has-tool' : '') + '" style="--sat-scale:' + satScaleOf(ctx) + ';">' +
         '<header class="sat-bbar">' +
           '<div class="sat-bbar-left">' +
             '<button class="btn ghost sm sat-exit" type="button" data-sat-exit aria-label="退出" title="退出">' + icon('arrowLeft', 'sm') + '<span class="rd-btn-label">退出</span></button>' +
@@ -1078,6 +1366,7 @@ function runSession(root, ctx, bank, session, token, tm) {
             toolBtn('calc', 'calculator', '计算器') +
             toolBtn('ref', 'sigma', 'Reference') +
             toolBtn('scratch', 'pen', '草稿') +
+            toolBtn('ann', 'note', '标注') +
             (session.kind === 'paper' && timerVisible() ? '<span class="sat-timer" data-sat-timer title="本模块剩余时间">' + timerText + '</span>' : '') +
             '<button class="btn sm rd-sheet-btn" type="button" data-sat-sheet-btn aria-label="答题卡" title="答题卡">' + icon('grid', 'sm') + '<span class="rd-btn-label">答题卡</span></button>' +
             (session.kind === 'paper' ? '<button class="btn primary sm sat-submit-top" type="button" data-sat-paper-submit>' + (lastMod ? '交卷' : '完成本模块') + '</button>' : '') +
@@ -1099,6 +1388,15 @@ function runSession(root, ctx, bank, session, token, tm) {
           '</section>' +
         '</div>' +
         footHtml +
+        '<div class="rd-ann-bar" data-sat-ann-bar hidden>' +
+          '<button type="button" class="rd-ann-act" data-sat-ann-hl>' + icon('pen', 'sm') + '<span>高亮</span></button>' +
+          '<button type="button" class="rd-ann-act" data-sat-ann-note>' + icon('note', 'sm') + '<span>批注</span></button>' +
+        '</div>' +
+        '<div class="rd-note-pop" data-sat-note-pop hidden>' +
+          '<div class="rd-note-quote" data-sat-note-quote></div>' +
+          '<textarea data-sat-note-input rows="3" placeholder="输入批注内容…"></textarea>' +
+          '<div class="rd-note-actions"><button class="btn sm ghost" type="button" data-sat-note-cancel>取消</button><button class="btn sm primary" type="button" data-sat-note-save>保存批注</button></div>' +
+        '</div>' +
         '<div class="rd-tool-drawer sat-tool-drawer" id="satToolDrawer" data-sat-drawer hidden></div>' +
         '<div class="sat-sheet-backdrop" data-sat-sheet-close' + (sheetOpen ? '' : ' hidden') + '></div>' +
         '<aside class="sat-sheet' + (sheetOpen ? ' open' : '') + '" aria-label="答题卡"' + (sheetOpen ? '' : ' hidden') + '>' +
@@ -1161,6 +1459,7 @@ function runSession(root, ctx, bank, session, token, tm) {
     });
     renderToolDrawer();
     wrapWideTables(root);
+    applyAnnHighlights(qid);
     if (oldScroll) {
       const newMain = root.querySelector('.sat-bmain');
       if (newMain) newMain.scrollTop = oldScroll;
@@ -1236,7 +1535,7 @@ function runSession(root, ctx, bank, session, token, tm) {
     }).join('') : '<p class="sat-empty-line">这套题全部答对了，没有需要回顾的错题。</p>';
 
     root.innerHTML =
-      '<section class="page sat-result" style="--sat-scale:' + satScale + ';">' +
+      '<section class="page sat-result" style="--sat-scale:' + satScaleOf(ctx) + ';">' +
         '<div class="panel sat-result-hero">' +
           '<div class="sat-result-main">' +
             '<span class="eyebrow">SAT 数学 · ' + escapeHtml(kindLabel) + '</span>' +
@@ -1280,6 +1579,18 @@ function runSession(root, ctx, bank, session, token, tm) {
       relaunch(ns);
     });
   }
+
+  ctx.setLiveApply(function () {
+    if (token.dead) return;
+    const page = root.querySelector('.sat-run, .sat-result');
+    if (!page) return;
+    page.style.setProperty('--sat-scale', String(satScaleOf(ctx)));
+    if (session.kind === 'paper' && !session.finished) {
+      const want = ctx.settings ? ctx.settings.showTimer !== false : true;
+      const has = !!page.querySelector('.sat-timer');
+      if (want !== has) paint();
+    }
+  });
 
   paint();
   if (session.kind === 'paper') startTimer();

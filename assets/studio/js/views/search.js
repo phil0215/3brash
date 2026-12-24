@@ -53,6 +53,26 @@ function L(zh, en) { return isEn() ? en : zh; }
 function norm(s) {
   return String(s == null ? '' : s).normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim();
 }
+// 中文连写查询（如“公式速查”“数学公式”）不靠空格分词：精确子串不命中时，按汉字先后顺序宽松匹配。
+// 只对 3 个字符以上的纯中文串生效，不改变英文/单词与已能精确命中查询的行为。
+function tokenMatch(hay, token, relaxed) {
+  const t = norm(token);
+  if (!t) return true;
+  const h = String(hay || '');
+  if (h.indexOf(t) >= 0) return true;
+  if (!relaxed) return false;
+  if (t.length < 3 || /[a-z0-9]/i.test(t)) return false;
+  const chars = t.match(/[\u3400-\u9fff]/g) || [];
+  if (chars.length < 2) return false;
+  const onlyCjk = h.replace(/[^\u3400-\u9fff]/g, '');
+  let pos = 0;
+  for (let i = 0; i < chars.length; i++) {
+    const at = onlyCjk.indexOf(chars[i], pos);
+    if (at < 0) return false;
+    pos = at + 1;
+  }
+  return true;
+}
 function stripTags(html) {
   if (!html) return '';
   if (typeof document === 'undefined') return String(html).replace(/<[^>]*>/g, ' ');
@@ -221,6 +241,37 @@ function guideEntries() {
     },
     keywords: ['sat', '题库', '来源', '声明', '条款', '说明', 'source', 'terms', 'disclaimer', 'college board'], weight: 9,
     hay: norm('SAT 题库来源与使用说明 source terms disclaimer 题目 选项 图形 公开 备考 资料 SAT-Math 个人 备考 College Board 条款 声明 说明')
+  });
+  out.push({
+    group: 'guides', icon: 'calculator', title: '考试工具与考场规则', titleEn: 'Test Tools & Exam Rules',
+    desc: '计算器 · 计时器 · Reference · 草稿 · 标注 · 答题卡 · 标记与排除',
+    descEn: 'Calculator · timer · Reference · scratch · annotations · answer sheet · flags & elimination',
+    fields: isEn() ? [
+      { label: 'Calculator', labelEn: 'Calculator', text: 'Built-in calculator with arithmetic, parentheses, powers, roots, trig, logs and percent; keyboard input works.' },
+      { label: 'Timer', labelEn: 'Timer', text: 'Shows the remaining time for the current module; toggle it live in Settings → Practice.' },
+      { label: 'Reference', labelEn: 'Reference', text: 'Opens the formula sheet for algebra, geometry, statistics and probability.' },
+      { label: 'Scratch', labelEn: 'Scratch', text: 'Handwriting canvas saved per question, kept when switching questions.' },
+      { label: 'Annotations', labelEn: 'Annotations', text: 'Select question or choice text to highlight it or add notes; open Annotations to review or remove them.' },
+      { label: 'Answer sheet', labelEn: 'Answer sheet', text: 'Shows answered, current and flagged questions; paper mode only jumps within the current module.' },
+      { label: 'Flags & elimination', labelEn: 'Flags & elimination', text: 'Flag questions to revisit, and cross out choices with the slash button.' }
+    ] : [
+      { label: '计算器', labelEn: 'Calculator', text: '四则、括号、乘方、根号、三角函数、对数与百分号，支持键盘输入。' },
+      { label: '计时器', labelEn: 'Timer', text: '显示当前模块剩余时间；可在 设置 → 训练 → 显示计时器 中即时开关。' },
+      { label: 'Reference', labelEn: 'Reference', text: '查看代数、几何、统计与概率公式表。' },
+      { label: '草稿', labelEn: 'Scratch', text: '可手写演算的画布，按题保存，切换题目不会丢失。' },
+      { label: '标注', labelEn: 'Annotations', text: '划选题干或选项文字可高亮或写批注；在「标注」里集中查看、删除。' },
+      { label: '答题卡', labelEn: 'Answer sheet', text: '显示已答、当前与标记题目；试卷模式仅可在当前模块内跳题。' },
+      { label: '标记与排除', labelEn: 'Flags & elimination', text: '「标记」用来回头检查；选择题可用选项右侧的斜线划掉排除。' }
+    ],
+    action: {
+      type: 'info', title: isEn() ? 'Test Tools & Exam Rules' : '考试工具与考场规则',
+      html: isEn()
+        ? '<div class="st-search-guide"><h4>Test Tools &amp; Exam Rules</h4><ul><li><b>Calculator:</b> arithmetic, parentheses, powers, roots, trig, logs and percent, with keyboard input.</li><li><b>Timer:</b> remaining time for the current module; turn it on or off instantly in Settings → Practice.</li><li><b>Reference:</b> formula sheet for algebra, geometry, statistics and probability.</li><li><b>Scratch:</b> handwriting canvas saved per question.</li><li><b>Annotations:</b> select question or choice text to highlight it or attach a note; review and remove annotations from the Annotations tool.</li><li><b>Answer sheet, flags &amp; elimination:</b> jump within the current module in paper mode, flag questions to revisit, and cross out choices with the slash button.</li><li><b>Exam mode:</b> the sidebar hides automatically during SAT practice and the paper timer follows your timer setting.</li></ul></div>'
+        : '<div class="st-search-guide"><h4>考试工具与考场规则</h4><ul><li><b>计算器：</b>支持四则、括号、乘方、根号、三角函数、对数与百分号，支持键盘输入。</li><li><b>计时器：</b>显示当前模块剩余时间；可在 设置 → 训练 → 显示计时器 中即时开关。</li><li><b>Reference：</b>查看代数、几何、统计与概率公式表。</li><li><b>草稿：</b>按题保存的手写演算画布。</li><li><b>标注：</b>划选题干或选项文字可高亮或写批注，并在「标注」工具中集中查看、删除。</li><li><b>答题卡、标记与排除：</b>试卷模式仅可在当前模块内跳题；可标记题目，也可用选项右侧斜线排除选项。</li><li><b>考场模式：</b>进入 SAT 训练或考试后自动隐藏侧栏；试卷计时器跟随你的计时器设置。</li></ul></div>'
+    },
+    keywords: ['计算器', 'calculator', 'calc', '计时器', 'timer', '倒计时', 'countdown', 'reference', '公式表', '草稿', 'scratch', '标注', '高亮', '批注', 'annotation', 'annotations', 'highlight', 'note', 'notes', 'note taking', '答题卡', 'answer sheet', '标记', 'flag', '排除', 'eliminate', 'cross out', '考试工具', '考场规则', 'terms', 'rules', 'help'],
+    weight: 9,
+    hay: norm('考试工具与考场规则 test tools exam rules 计算器 calculator calc 计时器 timer 倒计时 countdown reference 公式表 草稿 scratch 标注 高亮 批注 annotation annotations highlight note 答题卡 answer sheet 标记 flag 排除 eliminate cross out 考试工具 考场规则 terms rules help')
   });
   out.push({
     group: 'guides', icon: 'formula', title: '公式参考', titleEn: 'Formula Sheet',
@@ -439,7 +490,8 @@ function buildSatIndex(bank) {
     const qs = (t.ids || []).map((id) => qMap.get(id)).filter(Boolean);
     const qText = qs.map((q) => {
       const stem = stripTags(q.stem);
-      const hint = stripTags(q.hint || '');
+      const rawHint = stripTags(q.hint || '');
+      const hint = isEn() && CJK_RE.test(rawHint) ? '' : rawHint;
       return stem + (hint ? ' ' + hint : '');
     }).join('\n');
     return {
@@ -490,7 +542,7 @@ function loadReadingIndex() {
     if (isSearchOpen() && inputEl && inputEl.value.trim()) renderResults();
   });
 }
-function readingEntries(tokens, fullNorm) {
+function readingEntries(tokens, fullNorm, relaxed) {
   const out = [];
   const bank = readingIndex;
   if (readingState !== 'ready' || !bank || !bank.total) return out;
@@ -498,7 +550,7 @@ function readingEntries(tokens, fullNorm) {
     const cat = categoryInfo(set.category);
     const passageText = set.passages.map((p) => (p.title || '') + ' ' + stripTags(p.html || '')).join(' ');
     const hay = norm([set.title, set.subtitle, set.source, (set.tags || []).join(' '), cat.full, cat.fullEn, cat.label, cat.labelEn, passageText, '阅读 reading passage set 套卷 练习 题库'].join(' '));
-    if (!tokens.every((t) => hay.indexOf(norm(t)) >= 0)) return;
+    if (!tokens.every((t) => tokenMatch(hay, t, relaxed))) return;
     let score = 0;
     const tn = norm(set.title);
     if (tn === fullNorm) score += 80; else if (tn.indexOf(fullNorm) >= 0) score += 40;
@@ -520,7 +572,7 @@ function readingEntries(tokens, fullNorm) {
     const optionsText = (q.options || []).map((o) => o.text).join(' ');
     const vocabText = (q.vocab || []).map((v) => [v.w, v.pos, v.zh].filter(Boolean).join(' ')).join(' ');
     const hay = norm([q.stem, optionsText, q.explanation, q.skill, vocabText, q.setTitle, cat.full, cat.fullEn, cat.label, cat.labelEn, '阅读 reading question 题目 错题'].join(' '));
-    if (!tokens.every((t) => hay.indexOf(norm(t)) >= 0)) return;
+    if (!tokens.every((t) => tokenMatch(hay, t, relaxed))) return;
     let score = 0;
     const tn = norm(q.stem);
     const sn = norm(q.setTitle);
@@ -619,27 +671,34 @@ function fieldText(f) {
 }
 function snippetFor(e, tokens) {
   const fields = e.fields || [];
+  const fullNorm = norm((tokens || []).join(' '));
+  let best = null;
+  let bestScore = -1;
   for (let i = 0; i < fields.length; i++) {
     const f = fields[i];
     const raw = String(f.text == null ? '' : f.text);
     if (!raw.trim()) continue;
     if (f.label === '标题') continue;
     const shown = fieldText(f);
-    const n = norm(raw + ' ' + shown);
-    if (tokens.some((t) => n.indexOf(norm(t)) >= 0)) {
-      const label = isEn() ? (f.labelEn || f.label) : f.label;
-      const sep = isEn() ? ': ' : '：';
-      const ex = excerpt(shown, tokens);
-      return label + sep + ex;
-    }
+    const n = norm(raw + ' ' + shown + ' ' + (f.label || '') + ' ' + (f.labelEn || ''));
+    let score = 0;
+    (tokens || []).forEach((t) => { if (n.indexOf(norm(t)) >= 0) score += 1; });
+    if (!score) continue;
+    if (fullNorm && n.indexOf(fullNorm) >= 0) score += 3;
+    if (score > bestScore) { best = f; bestScore = score; }
+  }
+  if (best) {
+    const label = isEn() ? (best.labelEn || best.label) : best.label;
+    const sep = isEn() ? ': ' : '：';
+    return label + sep + excerpt(fieldText(best), tokens);
   }
   return displayDesc(e);
 }
-function satEntries(tokens, fullNorm) {
+function satEntries(tokens, fullNorm, relaxed) {
   const out = [];
   if (satState === 'ready' && satTopics) {
     satTopics.forEach((tp) => {
-      if (!tokens.every((t) => tp.hay.indexOf(norm(t)) >= 0)) return;
+      if (!tokens.every((t) => tokenMatch(tp.hay, t, relaxed))) return;
       const titleZh = tp.name;
       let score = 0;
       const tn = norm(tp.name) + ' ' + norm(tp.nameEn);
@@ -671,11 +730,11 @@ function satEntries(tokens, fullNorm) {
       });
     });
     satPapers.forEach((p) => {
-      if (!tokens.every((t) => p.hay.indexOf(norm(t)) >= 0)) return;
+      if (!tokens.every((t) => tokenMatch(p.hay, t, relaxed))) return;
       const descZh = '单元卷 · ' + (p.descZh ? p.descZh + ' · ' : '') + p.count + ' 题';
       out.push({
         group: 'sat', icon: 'library', title: p.name, titleEn: p.nameEn, desc: descZh, descEn: p.descEn,
-        fields: p.descZh ? [{ label: '单元卷', labelEn: 'Unit paper', text: p.descZh }] : [],
+        fields: p.descZh ? [{ label: '单元卷', labelEn: 'Unit paper', text: isEn() ? safeDescEn(p.descZh, p.id, p.descEn) : p.descZh }] : [],
         metaText: p.count + ' 题', metaTextEn: p.count + ' questions',
         action: { type: 'route', hash: '#/sat/practice?paper=' + encodeURIComponent(p.id) },
         keywords: ['sat', 'unit', 'paper', '单元卷', '试卷'], weight: 6,
@@ -689,31 +748,42 @@ function satEntries(tokens, fullNorm) {
 function searchAll(tokens, rawQuery) {
   const fullNorm = norm(rawQuery);
   const base = baseEntries || [];
-  const byGroup = new Map();
-  const push = (e, score) => {
-    if (!e || !e.group) return;
-    if (!byGroup.has(e.group)) byGroup.set(e.group, []);
-    byGroup.get(e.group).push({ e, score: score == null ? scoreEntry(e, tokens, fullNorm) : score, idx: byGroup.get(e.group).length });
+  const pass = (relaxed) => {
+    const byGroup = new Map();
+    const push = (e, score) => {
+      if (!e || !e.group) return;
+      if (!byGroup.has(e.group)) byGroup.set(e.group, []);
+      byGroup.get(e.group).push({ e, score: score == null ? scoreEntry(e, tokens, fullNorm) : score, idx: byGroup.get(e.group).length });
+    };
+    base.forEach((e) => {
+      // 索引和关键词一起参与匹配，避免维护了 keywords 却因旧 hay 漏检
+      const hay = norm([e.hay || '', displayTitle(e), displayDesc(e), (e.keywords || []).join(' ')].join(' '));
+      if (!tokens.every((t) => tokenMatch(hay, t, relaxed))) return;
+      push(e);
+    });
+    satEntries(tokens, fullNorm, relaxed).forEach((e) => push(e, e._score + (e.weight || 0)));
+    readingEntries(tokens, fullNorm, relaxed).forEach((e) => push(e, e._score + (e.weight || 0)));
+    const groups = [];
+    flatRows = [];
+    GROUP_ORDER.forEach((g) => {
+      const arr = byGroup.get(g);
+      if (!arr || !arr.length) return;
+      arr.sort((a, b) => b.score - a.score || a.idx - b.idx);
+      const cap = GROUP_LIMIT[g] || 8;
+      const items = arr.slice(0, cap).map((x) => x.e);
+      items.forEach((it) => { it._rowIndex = flatRows.length; flatRows.push(it); });
+      groups.push({ group: g, items });
+    });
+    return groups;
   };
-  base.forEach((e) => {
-    const hay = e.hay || norm([displayTitle(e), displayDesc(e), (e.keywords || []).join(' ')].join(' '));
-    if (!tokens.every((t) => hay.indexOf(norm(t)) >= 0)) return;
-    push(e);
+  // 先精确匹配；只有全部无结果时，才对中文连写查询启用宽松匹配，避免噪音。
+  const strict = pass(false);
+  if (strict.length) return strict;
+  const canRelax = tokens.some((t) => {
+    const x = norm(t);
+    return x.length >= 3 && !/[a-z0-9]/i.test(x) && (x.match(/[\u3400-\u9fff]/g) || []).length >= 2;
   });
-  satEntries(tokens, fullNorm).forEach((e) => push(e, e._score + (e.weight || 0)));
-  readingEntries(tokens, fullNorm).forEach((e) => push(e, e._score + (e.weight || 0)));
-  const groups = [];
-  flatRows = [];
-  GROUP_ORDER.forEach((g) => {
-    const arr = byGroup.get(g);
-    if (!arr || !arr.length) return;
-    arr.sort((a, b) => b.score - a.score || a.idx - b.idx);
-    const cap = GROUP_LIMIT[g] || 8;
-    const items = arr.slice(0, cap).map((x) => x.e);
-    items.forEach((it) => { it._rowIndex = flatRows.length; flatRows.push(it); });
-    groups.push({ group: g, items });
-  });
-  return groups;
+  return canRelax ? pass(true) : strict;
 }
 
 // ---------- 渲染 ----------

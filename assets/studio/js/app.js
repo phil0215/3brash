@@ -66,8 +66,10 @@ const ctx = {
   boardDefs: { featured: [], units: [], specialGroups: [], all: [], byId: new Map() },
   session: null, lastResult: null,
   params: {},
-  resetCleanup() { if (cleanupFn) { try { cleanupFn(); } catch (e) { /* ignore */ } cleanupFn = null; } },
-  setCleanup(fn) { cleanupFn = fn; }
+  liveApply: null,
+  resetCleanup() { if (cleanupFn) { try { cleanupFn(); } catch (e) { /* ignore */ } cleanupFn = null; } ctx.liveApply = null; },
+  setCleanup(fn) { cleanupFn = fn; },
+  setLiveApply(fn) { ctx.liveApply = typeof fn === 'function' ? fn : null; }
 };
 
 // ---- 整体界面设置（主题 / 语言 / 减少动态效果）：保存为待生效，重开网页后一次性应用，避免当场重绘整页卡顿 ----
@@ -567,6 +569,9 @@ ctx.applySettings = function (patch) {
   }
   applyTheme(ctx.settings.theme, ctx.settings.reduceMotion);
   rebuild();
+  if (typeof ctx.liveApply === 'function') {
+    try { ctx.liveApply(ctx.settings); } catch (e) { console.error('[studio] live settings apply failed', e); }
+  }
 };
 
 ctx.reloadProgress = function () {
