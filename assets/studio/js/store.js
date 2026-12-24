@@ -22,10 +22,15 @@ export const DEFAULT_SETTINGS = {
   shuffle: false,
   showTimer: true,
   autoNext: false,
+  autoNextDelay: 500,
   fontScale: 1,
   keyboard: true,
   theme: 'light',
-  reduceMotion: false
+  reduceMotion: false,
+  showNavBadge: true,
+  showHomeStreak: true,
+  showLastResult: true,
+  analyticsRange: 30
 };
 
 // ---------- localStorage helpers ----------
@@ -622,10 +627,15 @@ export function sanitizeSettings(raw) {
   out.shuffle = src.shuffle === true;
   out.showTimer = src.showTimer !== false;
   out.autoNext = src.autoNext === true;
+  out.autoNextDelay = enumNumber(src.autoNextDelay, [300, 500, 1000], DEFAULT_SETTINGS.autoNextDelay);
   out.fontScale = enumNumber(src.fontScale, [0.9, 1, 1.15, 1.3], DEFAULT_SETTINGS.fontScale);
   out.keyboard = src.keyboard !== false;
   out.theme = (src.theme === 'dark' || src.theme === 'system') ? src.theme : 'light';
   out.reduceMotion = src.reduceMotion === true;
+  out.showNavBadge = src.showNavBadge !== false;
+  out.showHomeStreak = src.showHomeStreak !== false;
+  out.showLastResult = src.showLastResult !== false;
+  out.analyticsRange = enumNumber(src.analyticsRange, [7, 30, 90], DEFAULT_SETTINGS.analyticsRange);
   return out;
 }
 
@@ -761,7 +771,7 @@ export function studioExport() {
   };
 }
 
-const SETTINGS_KEYS = ['dailyGoal', 'sessionSize', 'shuffle', 'showTimer', 'autoNext', 'fontScale', 'keyboard', 'theme', 'reduceMotion'];
+const SETTINGS_KEYS = ['dailyGoal', 'sessionSize', 'shuffle', 'showTimer', 'autoNext', 'autoNextDelay', 'fontScale', 'keyboard', 'theme', 'reduceMotion', 'showNavBadge', 'showHomeStreak', 'showLastResult', 'analyticsRange'];
 
 function isPlainObj(v) {
   return Boolean(v) && typeof v === 'object' && !Array.isArray(v);

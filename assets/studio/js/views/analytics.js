@@ -43,7 +43,7 @@ function activityBuckets(history, range, now) {
 export function renderAnalytics(root, ctx) {
   const { data, progress, settings, history, state, boardDefs } = ctx;
   const now = Date.now();
-  const range = Number(state.analyticsRange) || 30;
+  const range = Number(state.analyticsRange) || Number(settings.analyticsRange) || 30;
   const rh = rangeHistory(history, range, now);
   const cards = data.cards || [];
   const cardMap = new Map(cards.map((c) => [c.id, c]));
@@ -354,7 +354,9 @@ export function renderAnalytics(root, ctx) {
     '</section>';
 
   root.querySelectorAll('[data-analytics-range]').forEach((b) => b.addEventListener('click', () => {
-    state.analyticsRange = Number(b.getAttribute('data-analytics-range'));
+    const next = Number(b.getAttribute('data-analytics-range'));
+    state.analyticsRange = next;
+    if (typeof ctx.applySettings === 'function') ctx.applySettings({ analyticsRange: next });
     renderAnalytics(root, ctx);
   }));
   root.querySelectorAll('[data-practice-point]').forEach((b) => b.addEventListener('click', () => {

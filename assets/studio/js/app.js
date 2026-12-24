@@ -17,14 +17,14 @@ import { renderSpecial } from './views/special.js';
 import { renderAnalytics } from './views/analytics.js';
 import { renderPlan } from './views/plan.js';
 import { renderLibrary } from './views/library.js';
-import { renderSettings } from './views/settings.js';
+import { openSettingsSheet, closeSettingsSheet, closeSettingsSheetImmediate, isSettingsOpen } from './views/settings.js';
 import { renderQuestion } from './views/question.js';
 import { renderCheck, renderResult, showSessionModal } from './views/review.js';
 import { openCardModal } from './views/cardmodal.js';
 import { renderNotebook, notebookMetaText } from './views/notebook.js';
 import { renderSat, renderSatPractice } from './views/sat.js';
 import { addHrefForBoard } from './boardcard.js';
-import { startI18n, getLang, writeLangPref, localizeNow, updateLangLabels } from './i18n.js';
+import { startI18n, getLang, writeLangPref, localizeNow, updateLangLabels, translateText } from './i18n.js';
 
 const BUILD = window.__STUDIO_BUILD || 'studio';
 const ROUTE_TITLES = {
@@ -35,7 +35,7 @@ const ROUTE_TITLES = {
 
 const state = {
   route: 'home', params: {},
-  analyticsRange: 30, unitMode: 'all', specialGroup: null, specialQuery: '', specialSort: 'default',
+  analyticsRange: null, unitMode: 'all', specialGroup: null, specialQuery: '', specialSort: 'default',
   libQuery: '', libMode: 'all', libStatus: 'all', libDoc: 'all', libSort: 'recent', libLimit: 30,
   resultFilter: 'all'
 };
@@ -47,7 +47,7 @@ let activeLightboxClose = null;
 
 // ---- 跨标签页联动 ----
 // 错题本（旧版应用）或另一个 Studio 标签页改了题目 / 进度 / 设置，本页不手动刷新也会即时跟上。
-const SOFT_RENDER_ROUTES = ['home', 'drill', 'special', 'analytics', 'plan', 'library', 'settings'];
+const SOFT_RENDER_ROUTES = ['home', 'drill', 'special', 'analytics', 'plan', 'library'];
 let tabDataSig = '';
 let tabProgressSig = '';
 let tabHistorySig = '';
@@ -301,6 +301,18 @@ function mountShell() {
     saveSideMini(mini);
     refreshSideUi();
   };
+  const getSidebarMode = () => shellEl.classList.contains('side-hidden') ? 'hidden' : (shellEl.classList.contains('side-mini') ? 'mini' : 'expanded');
+  const setSidebarMode = (mode) => {
+    const m = mode === 'hidden' || mode === 'mini' ? mode : 'expanded';
+    shellEl.classList.remove('side-hidden', 'side-mini');
+    saveSideHidden(m === 'hidden');
+    saveSideMini(m === 'mini');
+    if (m === 'hidden') shellEl.classList.add('side-hidden');
+    else if (m === 'mini') shellEl.classList.add('side-mini');
+    refreshSideUi();
+  };
+  ctx.getSidebarMode = getSidebarMode;
+  ctx.setSidebarMode = setSidebarMode;
   if (sideToggle) sideToggle.addEventListener('click', () => setSideMini(!shellEl.classList.contains('side-mini')));
   if (sideClose) sideClose.addEventListener('click', () => setSideHidden(true, { focus: true }));
   if (sideOpen) sideOpen.addEventListener('click', () => setSideHidden(false, { focus: true }));
@@ -392,7 +404,7 @@ function updateNav() {
   const badge = document.querySelector('[data-nav-count="due"]');
   if (badge) {
     badge.textContent = dueCount > 99 ? '99+' : String(dueCount);
-    badge.hidden = !dueCount;
+    badge.hidden = !dueCount || (ctx.settings && ctx.settings.showNavBadge === false);
   }
 }
 
@@ -418,6 +430,29 @@ function dismissToolLayers() {
   document.querySelectorAll('.tool-layer').forEach((layer) => closeToolLayer(layer));
 }
 
+function paintNav(route, params) {
+  const p = params || {};
+  const navKey = activeNavFor(route);
+  const nbMode = (p.causes === '1' || p.mode === 'math' || !(p.mode === 'read' || p.mode === 'reading')) ? 'math' : 'read';
+  const navActive = (a, routeAttr, modeAttr) => {
+    if (a.getAttribute(routeAttr) !== navKey) return false;
+    const m = a.getAttribute(modeAttr);
+    if (m) return route === 'notebook' && nbMode === m;
+    return true;
+  };
+  document.querySelectorAll('.st-nav-item').forEach((a) => a.classList.toggle('active', navActive(a, 'data-route', 'data-nav-mode')));
+  document.querySelectorAll('.st-sheet-link').forEach((a) => a.classList.toggle('active', navActive(a, 'data-sheet-route', 'data-sheet-mode')));
+}
+
+function openSettingsOverlay(opts) {
+  if (isSettingsOpen()) return;
+  const o = Object.assign({}, opts || {});
+  if (parseHash().route === 'settings') o.deepLink = true;
+  openSettingsSheet(ctx, o);
+  paintNav('settings', null);
+  document.title = translateText('三把刷 · 学习设置');
+}
+
 function renderRoute(opts) {
   if (!rootEl) return;
   const o = opts || {};
@@ -426,9 +461,21 @@ function renderRoute(opts) {
   dismissToolLayers();
   closeModal();
   const prevKey = currentRouteKey;
-  const { route, params } = parseHash();
+  const parsed = parseHash();
   const known = ['home', 'sat', 'sat/practice', 'notebook', 'drill', 'special', 'analytics', 'plan', 'library', 'settings', 'drill/session', 'drill/check', 'drill/result'];
-  const safeRoute = known.indexOf(route) >= 0 ? route : 'home';
+  let safeRoute = known.indexOf(parsed.route) >= 0 ? parsed.route : 'home';
+  let params = parsed.params;
+  const wantsSettings = safeRoute === 'settings';
+  if (wantsSettings) {
+    // 设置是覆盖在当前页面上的滑入窗口：已有页面时保持原页在下层，不整页跳走
+    if (currentRouteKey && rootEl.childElementCount) {
+      openSettingsOverlay({ deepLink: true });
+      return;
+    }
+    safeRoute = 'home';
+    params = {};
+  }
+  if (isSettingsOpen() && safeRoute !== prevKey) closeSettingsSheetImmediate(ctx, { silent: true });
   state.route = safeRoute;
   state.params = params;
   ctx.params = params;
@@ -451,20 +498,7 @@ function renderRoute(opts) {
   }
 
   closeMobileMore();
-  const navKey = activeNavFor(safeRoute);
-  const nbMode = (params.causes === '1' || params.mode === 'math' || !(params.mode === 'read' || params.mode === 'reading')) ? 'math' : 'read';
-  const navActive = (a, routeAttr, modeAttr) => {
-    if (a.getAttribute(routeAttr) !== navKey) return false;
-    const m = a.getAttribute(modeAttr);
-    if (m) return safeRoute === 'notebook' && nbMode === m;
-    return true;
-  };
-  document.querySelectorAll('.st-nav-item').forEach((a) => {
-    a.classList.toggle('active', navActive(a, 'data-route', 'data-nav-mode'));
-  });
-  document.querySelectorAll('.st-sheet-link').forEach((a) => {
-    a.classList.toggle('active', navActive(a, 'data-sheet-route', 'data-sheet-mode'));
-  });
+  paintNav(safeRoute, params);
   const appShell = document.querySelector('.st-app');
   if (appShell) appShell.classList.toggle('notebook-mode', safeRoute === 'notebook');
   document.body.classList.toggle('notebook-open', safeRoute === 'notebook');
@@ -474,7 +508,7 @@ function renderRoute(opts) {
   ctx.resetCleanup();
   const renderers = {
     home: renderHome, sat: renderSat, 'sat/practice': renderSatPractice, notebook: renderNotebook, drill: renderDrill, special: renderSpecial, analytics: renderAnalytics,
-    plan: renderPlan, library: renderLibrary, settings: renderSettings,
+    plan: renderPlan, library: renderLibrary,
     'drill/session': renderQuestion, 'drill/check': renderCheck, 'drill/result': renderResult
   };
   const fn = renderers[safeRoute] || renderHome;
@@ -489,6 +523,7 @@ function renderRoute(opts) {
   }
   localizeNow();
   if (!o.keepScroll) window.scrollTo(0, 0);
+  if (wantsSettings) openSettingsOverlay({ deepLink: true });
   // 后台有待刷新的跨标签页更新：切到可安全重绘的页面后立刻补上
   if (pendingTabRender && !isSessionRoute(safeRoute) && safeRoute !== 'notebook' && !tabRefreshTimer) {
     scheduleTabRefresh(80);
@@ -501,12 +536,14 @@ function syncSessionSettings(sess, settings) {
   if (!sess.settings || typeof sess.settings !== 'object' || Array.isArray(sess.settings)) sess.settings = {};
   sess.settings.showTimer = settings.showTimer !== false;
   sess.settings.autoNext = settings.autoNext === true;
+  sess.settings.autoNextDelay = settings.autoNextDelay;
   sess.settings.fontScale = settings.fontScale;
   sess.settings.keyboard = settings.keyboard !== false;
   return true;
 }
 
 ctx.applySettings = function (patch) {
+  if (patch && Object.prototype.hasOwnProperty.call(patch, 'analyticsRange')) state.analyticsRange = null;
   ctx.settings = sanitizeSettings(Object.assign({}, ctx.settings, patch || {}));
   if (!saveSettings(ctx.settings)) toast('设置已生效，但本机存储空间不足，刷新后可能无法保留');
   // 进行中的练习、以及尚未载入内存的本机断点，都同步一份最新设置，避免恢复时读到过期开关
@@ -808,8 +845,45 @@ ctx.resetProgress = function () {
   return true;
 };
 
+ctx.refreshAfterSettings = function () {
+  const cur = currentRouteKey || 'home';
+  if (cur === 'notebook') return;
+  if ((cur === 'drill/session' || cur === 'drill/check') && !ctx.peekSession()) {
+    window.location.hash = '#/home';
+    return;
+  }
+  if (cur === 'drill/result' && !ctx.lastResult) {
+    window.location.hash = '#/drill';
+    return;
+  }
+  if (SOFT_RENDER_ROUTES.indexOf(cur) >= 0 || isSessionRoute(cur) || cur === 'drill/result') {
+    renderRoute({ keepScroll: true });
+  }
+};
+
+ctx.onSettingsClosed = function (info) {
+  const cur = currentRouteKey || 'home';
+  if (info && info.deepLink && parseHash().route === 'settings') {
+    const keep = window.location.pathname + window.location.search;
+    try { history.replaceState(null, '', keep + '#/' + cur); } catch (e) { /* ignore */ }
+  }
+  paintNav(cur, state.params || {});
+  document.title = translateText('三把刷 · ' + (ROUTE_TITLES[cur] || '工作台'));
+  if (info && info.dirty && !info.navigate) ctx.refreshAfterSettings();
+};
+
 // ---------- global listeners ----------
 function globalHandlers() {
+  // 设置入口统一打开滑入窗口，不切整页路由；侧栏、手机「更多」、训练页按钮共用
+  document.addEventListener('click', (e) => {
+    const trigger = e.target && e.target.closest && e.target.closest('a[href="#/settings"], [data-route="settings"], [data-sheet-route="settings"], [data-go="settings"]');
+    if (!trigger) return;
+    e.preventDefault();
+    e.stopPropagation();
+    closeMobileMore();
+    openSettingsOverlay({ deepLink: false });
+  }, true);
+
   document.addEventListener('click', (e) => {
     const go = e.target.closest && e.target.closest('[data-go]');
     if (go) {
@@ -886,7 +960,7 @@ function globalHandlers() {
       const cur = ctx.settings || loadSettings();
       const merged = Object.assign({}, cur);
       let functionalChanged = false;
-      ['dailyGoal', 'sessionSize', 'shuffle', 'showTimer', 'autoNext', 'fontScale', 'keyboard'].forEach((k) => {
+      ['dailyGoal', 'sessionSize', 'shuffle', 'showTimer', 'autoNext', 'autoNextDelay', 'fontScale', 'keyboard', 'showNavBadge', 'showHomeStreak', 'showLastResult', 'analyticsRange'].forEach((k) => {
         if (next[k] !== cur[k]) { merged[k] = next[k]; functionalChanged = true; }
       });
       const pendingPatch = {};

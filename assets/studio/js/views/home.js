@@ -257,7 +257,7 @@ export function renderHome(root, ctx) {
         '<div class="hero-goal">' +
           '<div class="hg-top"><span>今日目标</span><b>' + doneToday + '<small> / ' + goal + ' 题</small></b></div>' +
           '<div class="bar"><i style="width:' + goalPct + '%"></i></div>' +
-          '<div class="hg-foot"><span>' + (doneToday >= goal ? '今天的目标已完成' : '再刷 ' + (goal - doneToday) + ' 题就达标') + '</span><span class="hg-streak">' + icon('fire', 'sm') + '连续 ' + streak + ' 天</span></div>' +
+          '<div class="hg-foot"><span>' + (doneToday >= goal ? '今天的目标已完成' : '再刷 ' + (goal - doneToday) + ' 题就达标') + '</span>' + (settings.showHomeStreak !== false ? '<span class="hg-streak">' + icon('fire', 'sm') + '连续 ' + streak + ' 天</span>' : '') + '</div>' +
         '</div>' +
       '</header>' +
 

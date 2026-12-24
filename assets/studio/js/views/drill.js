@@ -97,7 +97,7 @@ export function renderDrill(root, ctx) {
           '</div>'
         : '') +
 
-      (last
+      (last && settings.showLastResult !== false
         ? (() => {
             const lastAcc = recordAccuracy(last);
             const lastAccText = lastAcc == null ? '' : ' · ' + lastAcc + '% 正确率';

@@ -50,6 +50,7 @@ export function createSession(board, data, progress, settings, opts) {
     settings: {
       showTimer: !settings || settings.showTimer !== false,
       autoNext: !!(settings && settings.autoNext),
+      autoNextDelay: (settings && [300, 500, 1000].indexOf(Number(settings.autoNextDelay)) >= 0) ? Number(settings.autoNextDelay) : 500,
       fontScale: (settings && settings.fontScale) || 1,
       keyboard: !settings || settings.keyboard !== false
     }
@@ -108,6 +109,7 @@ function hydrateSession(raw) {
   raw.settings = {
     showTimer: st.showTimer !== false,
     autoNext: st.autoNext === true,
+    autoNextDelay: [300, 500, 1000].indexOf(Number(st.autoNextDelay)) >= 0 ? Number(st.autoNextDelay) : 500,
     fontScale: [0.9, 1, 1.15, 1.3].indexOf(fs) >= 0 ? fs : 1,
     keyboard: st.keyboard !== false
   };

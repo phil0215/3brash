@@ -345,6 +345,7 @@ export function renderQuestion(root, ctx) {
     const res = submitAnswer(ctx.session, card, raw, {});
     if (!res || res.error) { toast(res && res.error || '提交失败'); return; }
     const autoNext = ctx.settings ? ctx.settings.autoNext === true : session.settings.autoNext === true;
+    const autoNextDelay = Math.max(150, Number(ctx.settings ? ctx.settings.autoNextDelay : session.settings.autoNextDelay) || 500);
     if (res.grade === 'correct' && autoNext && !isLast) {
       toast('回答正确');
       const mySession = ctx.session;
@@ -358,7 +359,7 @@ export function renderQuestion(root, ctx) {
         const cur = currentQuestion(ctx.session);
         if (!cur || !cur.submitted || cur.grade !== 'correct' || cur.autoGrade !== 'match') return;
         goNext();
-      }, 420);
+      }, autoNextDelay);
     }
     rerender();
   }
