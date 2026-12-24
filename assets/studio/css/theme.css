@@ -1397,6 +1397,11 @@ body.reduce-motion .st-set-content.pane-in .st-set-pane {
 }
 .st-search-state-ic .ic { width: 20px; height: 20px; }
 .st-search-state b { font-size: 14.5px; color: var(--ink); }
+.st-search-inline-state {
+  flex-direction: row; flex-wrap: wrap; gap: 8px;
+  padding: 12px 16px 8px; font-size: 12.5px; text-align: left;
+}
+.st-search-inline-state .btn { flex: none; }
 .st-search-spinner {
   width: 18px; height: 18px; border: 2px solid var(--line-strong); border-top-color: var(--accent);
   border-radius: 50%; animation: stSearchSpin .7s linear infinite;

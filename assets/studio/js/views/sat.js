@@ -2,7 +2,7 @@
 // 题库数据在 assets/sat/data.js（约 2MB），只有进入 SAT 数学时才动态载入，不拖慢工作台首屏。
 import { icon } from '../icons.js';
 import { escapeHtml, fmtDateTime, fmtDuration, fmtClock, uid, sanitizeShortcuts, normalizeShortcutKey } from '../store.js';
-import { toast, confirmDialog } from '../ui.js';
+import { toast, confirmDialog, enterExamFullscreen, exitExamFullscreen } from '../ui.js';
 import { getLang, translateText } from '../i18n.js';
 import { REFERENCE_SECTIONS, calcTransform, fmtCalc, CALC_KEYS, CALC_ARIA } from './question.js';
 
@@ -639,6 +639,7 @@ function runSession(root, ctx, bank, session, token, tm) {
   let satPendingSel = null;
   let satSelTimer = null;
   let satNoteEditing = null;
+  let examModeOn = false;
 
   const save = () => saveDraft(session);
   const qAt = (i) => bankCache.map.get(session.qids[i]);
@@ -690,8 +691,12 @@ function runSession(root, ctx, bank, session, token, tm) {
   }
 
   function setExamMode(on) {
-    document.body.classList.toggle('st-testing', !!on);
-    document.documentElement.classList.toggle('st-testing', !!on);
+    on = !!on;
+    document.body.classList.toggle('st-testing', on);
+    document.documentElement.classList.toggle('st-testing', on);
+    if (on && !examModeOn) enterExamFullscreen();
+    else if (!on && examModeOn) exitExamFullscreen();
+    examModeOn = on;
   }
 
   function exitToHub() {
@@ -719,20 +724,25 @@ function runSession(root, ctx, bank, session, token, tm) {
   }
 
   function tick() {
-    if (token.dead || session.finished || session.kind !== 'paper') return;
-    const remaining = Math.max(0, (session.moduleEndsAt || 0) - Date.now());
+    if (token.dead || session.finished) return;
     const el = root.querySelector('[data-sat-timer]');
-    if (el) {
-      el.textContent = fmtClock(remaining);
-      el.classList.toggle('urgent', remaining <= 5 * 60000);
+    if (session.kind === 'paper') {
+      const remaining = Math.max(0, (session.moduleEndsAt || 0) - Date.now());
+      if (el) {
+        el.textContent = fmtClock(remaining);
+        el.classList.toggle('urgent', remaining <= 5 * 60000);
+      }
+      if (remaining <= 0) {
+        tm.clearTimer();
+        advanceModule(true);
+      }
+      return;
     }
-    if (remaining <= 0) {
-      tm.clearTimer();
-      advanceModule(true);
-    }
+    // 专项 / 错题回顾 / 单题练习：像真实考场一样显示本场已用时，不设倒计时也不自动交卷。
+    if (el) el.textContent = fmtClock(Math.max(0, Date.now() - (session.startedAt || Date.now())));
   }
   function startTimer() {
-    if (session.kind !== 'paper' || session.finished) { tm.setTimer(null); return; }
+    if (session.finished) { tm.setTimer(null); return; }
     tm.setTimer(tick);
     tick();
   }
@@ -1394,7 +1404,10 @@ function runSession(root, ctx, bank, session, token, tm) {
     '</footer>';
 
     const eyebrow = session.kind === 'paper' ? 'SAT 数学 · 试卷' : session.kind === 'wrong' ? 'SAT 数学 · 错题回顾' : session.kind === 'question' ? 'SAT 数学 · 单题练习' : 'SAT 数学 · 专项训练';
-    const timerText = session.kind === 'paper' ? fmtClock(Math.max(0, (session.moduleEndsAt || 0) - Date.now())) : '';
+    const timerText = session.kind === 'paper'
+      ? fmtClock(Math.max(0, (session.moduleEndsAt || 0) - Date.now()))
+      : fmtClock(Math.max(0, Date.now() - (session.startedAt || Date.now())));
+    const timerLabel = session.kind === 'paper' ? '本模块剩余时间' : '本场用时';
     const toolBtn = (tool, ic, label) =>
       '<button class="btn ghost sm rd-tool-btn" type="button" data-sat-tool="' + tool + '" aria-expanded="' + (activeTool === tool ? 'true' : 'false') + '" aria-controls="satToolDrawer" title="' + escapeHtml(label) + '" aria-label="' + escapeHtml(label) + '">' +
         icon(ic, 'sm') + '<span class="rd-btn-label">' + escapeHtml(label) + '</span></button>';
@@ -1414,7 +1427,7 @@ function runSession(root, ctx, bank, session, token, tm) {
             toolBtn('ref', 'sigma', 'Reference') +
             toolBtn('scratch', 'pen', '草稿') +
             toolBtn('ann', 'note', '标注') +
-            (session.kind === 'paper' && timerVisible() ? '<span class="sat-timer" data-sat-timer title="本模块剩余时间">' + timerText + '</span>' : '') +
+            (timerVisible() ? '<span class="sat-timer" role="timer" data-sat-timer title="' + timerLabel + '">' + timerText + '</span>' : '') +
             '<button class="btn sm rd-sheet-btn" type="button" data-sat-sheet-btn aria-label="答题卡" title="答题卡">' + icon('grid', 'sm') + '<span class="rd-btn-label">答题卡</span></button>' +
             (session.kind === 'paper' ? '<button class="btn primary sm sat-submit-top" type="button" data-sat-paper-submit>' + (lastMod ? '交卷' : '完成本模块') + '</button>' : '') +
           '</div>' +
@@ -1551,6 +1564,7 @@ function runSession(root, ctx, bank, session, token, tm) {
 
   // ---------- 结果页 ----------
   function paintResult() {
+    tm.clearTimer();
     setExamMode(false);
     const r = session.results;
     const acc = r.total ? Math.round(r.correct / r.total * 100) : 0;
@@ -1634,7 +1648,7 @@ function runSession(root, ctx, bank, session, token, tm) {
     const page = root.querySelector('.sat-run, .sat-result');
     if (!page) return;
     page.style.setProperty('--sat-scale', String(satScaleOf(ctx)));
-    if (session.kind === 'paper' && !session.finished) {
+    if (!session.finished) {
       const want = ctx.settings ? ctx.settings.showTimer !== false : true;
       const has = !!page.querySelector('.sat-timer');
       if (want !== has) paint();
@@ -1642,5 +1656,5 @@ function runSession(root, ctx, bank, session, token, tm) {
   });
 
   paint();
-  if (session.kind === 'paper') startTimer();
+  startTimer();
 }

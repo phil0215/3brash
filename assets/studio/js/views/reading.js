@@ -5,7 +5,7 @@ import {
   escapeHtml, fmtClock, fmtDuration, uid, getCardProgress, cardStatus, statusLabel, fmtRelative,
   DEFAULT_SHORTCUTS, sanitizeShortcuts, normalizeShortcutKey
 } from '../store.js';
-import { toast, confirmDialog, openModal, closeModal } from '../ui.js';
+import { toast, confirmDialog, openModal, closeModal, enterExamFullscreen, exitExamFullscreen } from '../ui.js';
 import { readingTypeLabel } from '../insights.js';
 import { REFERENCE_SECTIONS, calcTransform, fmtCalc, CALC_KEYS, CALC_ARIA } from './question.js';
 import {
@@ -789,11 +789,13 @@ export function renderReadingPractice(root, ctx) {
 
   document.body.classList.add('st-testing');
   document.documentElement.classList.add('st-testing');
+  enterExamFullscreen();
 
   function cleanup() {
     alive = false;
     document.body.classList.remove('st-testing');
     document.documentElement.classList.remove('st-testing');
+    exitExamFullscreen();
     if (tickTimer) { clearInterval(tickTimer); tickTimer = null; }
     if (autoNextTimer) { clearTimeout(autoNextTimer); autoNextTimer = null; }
     if (selTimer) { clearTimeout(selTimer); selTimer = null; }

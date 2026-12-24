@@ -200,6 +200,29 @@ export function applyTheme(theme, reduceMotion) {
   if (meta) meta.setAttribute('content', resolved === 'dark' ? '#0D0F14' : '#F4F6F9');
 }
 
+// 沉浸考场：开始测试时把整页切到浏览器全屏（不支持或被拒绝时仍由 CSS 的 st-testing 全宽布局兜底）。
+// 只在进入/离开考场时调用；用户中途按 Esc 退出全屏后，不会在下一题又强行抢回全屏。
+export function enterExamFullscreen() {
+  if (document.fullscreenElement || document.webkitFullscreenElement) return;
+  const el = document.documentElement;
+  const req = el && (el.requestFullscreen || el.webkitRequestFullscreen);
+  if (!req) return;
+  try {
+    const ret = req.call(el, { navigationUI: 'hide' });
+    if (ret && typeof ret.catch === 'function') ret.catch(() => {});
+  } catch (e) { /* ignore */ }
+}
+
+export function exitExamFullscreen() {
+  if (!document.fullscreenElement && !document.webkitFullscreenElement) return;
+  const exit = document.exitFullscreen || document.webkitExitFullscreen;
+  if (!exit) return;
+  try {
+    const ret = exit.call(document);
+    if (ret && typeof ret.catch === 'function') ret.catch(() => {});
+  } catch (e) { /* ignore */ }
+}
+
 export function simpleDonut(segments, opts) {
   const o = opts || {};
   const total = segments.reduce((a, s) => a + (s.value || 0), 0);

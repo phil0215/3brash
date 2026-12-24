@@ -578,10 +578,13 @@ function buildSatIndex(bank) {
   }).filter(Boolean);
   return { topics, papers, questions };
 }
+let satRetry = 0;
 function loadSatIndex() {
   if (satState === 'ready' || satState === 'loading') return;
   satState = 'loading';
-  import('../../../sat/data.js').then((mod) => {
+  // 失败后浏览器会缓存同一模块 URL 的拒绝结果，重试时换查询串强制重新拉取题库。
+  const url = satRetry ? '../../../sat/data.js?retry=' + satRetry : '../../../sat/data.js';
+  import(url).then((mod) => {
     const bank = mod && (mod.SAT_BANK || mod.default);
     if (!bank) throw new Error('empty bank');
     const idx = buildSatIndex(bank);
@@ -924,6 +927,8 @@ function renderResults() {
   if (!groups.length) {
     if (satState === 'loading' || satState === 'idle' || readingState === 'loading' || readingState === 'idle') {
       listEl.innerHTML = '<div class="st-search-state"><span class="st-search-spinner" aria-hidden="true"></span><span>' + L('正在检索题库…', 'Searching question bank…') + '</span></div>';
+    } else if (satState === 'error') {
+      listEl.innerHTML = '<div class="st-search-state" role="status"><span class="st-search-state-ic">' + icon('search') + '</span><b>' + L('SAT 题库暂时无法载入', 'SAT questions could not be loaded') + '</b><span>' + L('检查网络后再试一次，其他功能仍可正常搜索。', 'Check your connection and try again. Other features are still searchable.') + '</span><button type="button" class="btn sm ghost" data-search-retry-sat>' + L('重试', 'Retry') + '</button></div>';
     } else {
       listEl.innerHTML = '<div class="st-search-state"><span class="st-search-state-ic">' + icon('search') + '</span><b>' + L('没有找到相关内容', 'No results found') + '</b><span>' + L('换个关键词试试，功能、错题、题目、单词都能搜。', 'Try another keyword — search features, mistakes, questions and words.') + '</span></div>';
     }
@@ -949,6 +954,11 @@ function renderResults() {
     });
     html += '</section>';
   });
+  if (satState === 'loading' || satState === 'idle') {
+    html += '<div class="st-search-state st-search-inline-state" role="status"><span class="st-search-spinner" aria-hidden="true"></span><span>' + L('正在载入 SAT 题库，题目结果稍后自动出现…', 'Loading SAT questions — matches will appear automatically…') + '</span></div>';
+  } else if (satState === 'error') {
+    html += '<div class="st-search-state st-search-inline-state" role="status"><span>' + L('SAT 题库暂时无法载入。', 'SAT questions could not be loaded.') + '</span><button type="button" class="btn sm ghost" data-search-retry-sat>' + L('重试', 'Retry') + '</button></div>';
+  }
   html += '<div class="st-search-foot-hint"><span><kbd>↑</kbd><kbd>↓</kbd>' + L('选择', 'Navigate') + '</span><span><kbd>Enter</kbd>' + L('打开', 'Open') + '</span><span><kbd>Esc</kbd>' + L('关闭', 'Close') + '</span></div>';
   listEl.innerHTML = html;
   updateActive(0, false);
@@ -1032,6 +1042,16 @@ function onLayerClick(ev) {
     const q = sug.getAttribute('data-search-suggest') || '';
     if (inputEl) { inputEl.value = q; inputEl.focus(); try { inputEl.setSelectionRange(q.length, q.length); } catch (e) { /* ignore */ } }
     renderResults();
+    return;
+  }
+  if (t.closest('[data-search-retry-sat]')) {
+    ev.preventDefault();
+    if (satState === 'error') {
+      satRetry += 1;
+      loadSatIndex();
+      renderResults();
+      if (inputEl) inputEl.focus();
+    }
     return;
   }
   const row = t.closest('[data-search-result]');
