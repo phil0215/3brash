@@ -392,10 +392,17 @@ export function renderQuestion(root, ctx) {
     if (!key) return;
     if (key === sc.prev) { e.preventDefault(); goPrev(); return; }
     if (key === sc.next) { e.preventDefault(); nextStep(); return; }
-    if (key === sc.mark) { e.preventDefault(); const markBtn = root.querySelector('[data-mark]'); if (markBtn) markBtn.click(); return; }
-    if (key === sc.scratch) { e.preventDefault(); openScratch(ctx, card, q); return; }
-    if (key === sc.calc) { e.preventDefault(); openCalculator(); return; }
     const qq = currentQuestion(ctx.session);
+    // 选择题未提交时，A–H / 1–8 首先代表选项：默认 C 是「计算器」键，不能抢走选项 C
+    // （阅读、SAT 考场同一规则；自定义成非选项字母如 Y / X 后仍可直接开工具）
+    const isOptionKey = !!(qq && !qq.submitted && mc) && (
+      options.indexOf(key) >= 0 || (/^[1-8]$/.test(key) && Number(key) <= options.length)
+    );
+    if (!isOptionKey) {
+      if (key === sc.mark) { e.preventDefault(); const markBtn = root.querySelector('[data-mark]'); if (markBtn) markBtn.click(); return; }
+      if (key === sc.scratch) { e.preventDefault(); openScratch(ctx, card, q); return; }
+      if (key === sc.calc) { e.preventDefault(); openCalculator(); return; }
+    }
     if (!qq || !qq.submitted) {
       if (key === sc.submit) {
         if (!mc || qq.answer || (root.querySelector('[data-answer-input]') && root.querySelector('[data-answer-input]').value)) {
