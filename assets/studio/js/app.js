@@ -89,23 +89,32 @@ function closeMobileMore() {
 }
 
 function shellHtml() {
-  const navLearn = [
-    ['home', '工作台', 'home', '1'],
-    ['sat', 'SAT 数学', 'target', '4'],
-    ['notebook', '错题本', 'note', '3'],
-    ['drill', '错题训练', 'drill', '2'],
-    ['special', '专项训练', 'special', ''],
-    ['analytics', '错题分析', 'chart', ''],
-    ['plan', '复习计划', 'calendar', ''],
-    ['library', '错题资料库', 'library', '']
+  const navDeskLearn = [
+    ['home', '工作台', 'home', 'home'],
+    ['sat', 'SAT 数学', 'target', 'sat'],
+    ['notebook?mode=math', '数学错题本', 'function', 'notebook', 'math'],
+    ['notebook?mode=read', '阅读错题本', 'read', 'notebook', 'read'],
+    ['drill', '错题训练', 'drill', 'drill'],
+    ['special', '专项训练', 'special', 'special'],
+    ['analytics', '错题分析', 'chart', 'analytics'],
+    ['plan', '复习计划', 'calendar', 'plan'],
+    ['library', '错题资料库', 'library', 'library']
   ];
-  const navSys = [['settings', '学习设置', 'settings', '']];
+  const navDeskSys = [['settings', '学习设置', 'settings', 'settings']];
+  const navMob = [
+    ['home', '工作台', 'home', '1'],
+    ['drill', '错题训练', 'drill', '2'],
+    ['notebook', '错题本', 'note', '3'],
+    ['sat', 'SAT 数学', 'target', '4']
+  ];
   const moreLinks = [
-    ['special', '专项训练', 'special', '按错因、考点集中练一类题'],
-    ['analytics', '错题分析', 'chart', '掌握度、正确率与错题分布'],
-    ['plan', '复习计划', 'calendar', '按间隔复习安排今天该做的题'],
-    ['library', '错题资料库', 'library', '搜索、筛选与查看全部错题'],
-    ['settings', '学习设置', 'settings', '外观、题量、计时与数据备份']
+    ['notebook?mode=math', '数学错题本', 'function', '录入、编辑与整理数学错题', 'notebook', 'math'],
+    ['notebook?mode=read', '阅读错题本', 'read', '录入、编辑与整理阅读错题', 'notebook', 'read'],
+    ['special', '专项训练', 'special', '按错因、考点集中练一类题', 'special', ''],
+    ['analytics', '错题分析', 'chart', '掌握度、正确率与错题分布', 'analytics', ''],
+    ['plan', '复习计划', 'calendar', '按间隔复习安排今天该做的题', 'plan', ''],
+    ['library', '错题资料库', 'library', '搜索、筛选与查看全部错题', 'library', ''],
+    ['settings', '学习设置', 'settings', '外观、题量、计时与数据备份', 'settings', '']
   ];
   return '<div class="st-app">' +
     '<aside class="st-side">' +
@@ -115,10 +124,11 @@ function shellHtml() {
       '</a>' +
       '<nav class="st-nav" aria-label="主导航">' +
         '<div class="st-nav-label">学习</div>' +
-        navLearn.map(([r, label, ic, order]) => '<a class="st-nav-item' + (order ? ' is-mobile-main' : ' is-mobile-more') + '" href="#/' + r + '" data-route="' + r + '"' + (order ? ' data-mobile-order="' + order + '"' : '') + ' title="' + label + '" aria-label="' + label + '">' + icon(ic) + '<span>' + label + '</span>' +
-          (r === 'drill' ? '<span class="st-nav-badge" data-nav-count="due" hidden>0</span>' : '') + '</a>').join('') +
+        navDeskLearn.map(([r, label, ic, route, mode]) => '<a class="st-nav-item is-desktop-nav" href="#/' + r + '" data-route="' + route + '"' + (mode ? ' data-nav-mode="' + mode + '"' : '') + ' title="' + label + '" aria-label="' + label + '">' + icon(ic) + '<span>' + label + '</span>' +
+          (route === 'drill' ? '<span class="st-nav-badge" data-nav-count="due" hidden>0</span>' : '') + '</a>').join('') +
         '<div class="st-nav-label">系统</div>' +
-        navSys.map(([r, label, ic]) => '<a class="st-nav-item is-mobile-more" href="#/' + r + '" data-route="' + r + '" title="' + label + '" aria-label="' + label + '">' + icon(ic) + '<span>' + label + '</span></a>').join('') +
+        navDeskSys.map(([r, label, ic, route]) => '<a class="st-nav-item is-desktop-nav" href="#/' + r + '" data-route="' + route + '" title="' + label + '" aria-label="' + label + '">' + icon(ic) + '<span>' + label + '</span></a>').join('') +
+        navMob.map(([r, label, ic, order]) => '<a class="st-nav-item is-mobile-only" href="#/' + r + '" data-route="' + r + '" data-mobile-order="' + order + '" title="' + label + '" aria-label="' + label + '">' + icon(ic) + '<span>' + label + '</span></a>').join('') +
         '<button class="st-nav-item st-more-btn" type="button" data-mobile-more aria-expanded="false" aria-controls="mobileMoreSheet" aria-label="更多功能">' + icon('menu') + '<span>更多</span></button>' +
       '</nav>' +
       '<div class="st-side-foot">' +
@@ -130,8 +140,8 @@ function shellHtml() {
         '<div class="st-sheet-panel" role="dialog" aria-modal="true" aria-label="更多功能">' +
           '<div class="st-sheet-head"><div><b>更多功能</b><span>学习工具都在这里</span></div>' +
             '<button class="icon-btn" type="button" data-mobile-more-close aria-label="关闭">' + icon('close') + '</button></div>' +
-          '<div class="st-sheet-links">' + moreLinks.map(([r, label, ic, desc]) =>
-            '<a class="st-sheet-link" href="#/' + r + '" data-sheet-route="' + r + '"><span class="sl-ic">' + icon(ic) + '</span>' +
+          '<div class="st-sheet-links">' + moreLinks.map(([r, label, ic, desc, route, mode]) =>
+            '<a class="st-sheet-link" href="#/' + r + '" data-sheet-route="' + route + '"' + (mode ? ' data-sheet-mode="' + mode + '"' : '') + '><span class="sl-ic">' + icon(ic) + '</span>' +
               '<span class="sl-main"><b>' + label + '</b><small>' + desc + '</small></span>' + icon('chevronRight', 'sm') + '</a>').join('') +
           '</div>' +
         '</div>' +
@@ -308,11 +318,18 @@ function renderRoute(opts) {
 
   closeMobileMore();
   const navKey = activeNavFor(safeRoute);
+  const nbMode = (params.causes === '1' || params.mode === 'math' || !(params.mode === 'read' || params.mode === 'reading')) ? 'math' : 'read';
+  const navActive = (a, routeAttr, modeAttr) => {
+    if (a.getAttribute(routeAttr) !== navKey) return false;
+    const m = a.getAttribute(modeAttr);
+    if (m) return safeRoute === 'notebook' && nbMode === m;
+    return true;
+  };
   document.querySelectorAll('.st-nav-item').forEach((a) => {
-    a.classList.toggle('active', a.getAttribute('data-route') === navKey);
+    a.classList.toggle('active', navActive(a, 'data-route', 'data-nav-mode'));
   });
   document.querySelectorAll('.st-sheet-link').forEach((a) => {
-    a.classList.toggle('active', a.getAttribute('data-sheet-route') === navKey);
+    a.classList.toggle('active', navActive(a, 'data-sheet-route', 'data-sheet-mode'));
   });
   const appShell = document.querySelector('.st-app');
   if (appShell) appShell.classList.toggle('notebook-mode', safeRoute === 'notebook');
