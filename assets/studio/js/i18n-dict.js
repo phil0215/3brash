@@ -37,7 +37,7 @@ export const EN = {
   "切换语言": "Switch language",
   "侧栏已隐藏，点左上角按钮可随时展开": "Sidebar hidden. Use the top-left button to show it again.",
   "界面语言": "Language",
-  "即时切换中文 / English，不需要刷新页面": "Switch between 简体中文 and English instantly, no reload",
+  "即时切换中文 / English，不需要刷新页面": "Switch between Chinese and English instantly, no reload",
   "外观与主题": "Appearance",
   "主题会同步到内嵌的错题本": "Theme also applies to the embedded notebook",
   "调整训练节奏和界面外观，所有改动即时生效，数据只保存在本机。": "Tune your practice rhythm and interface. Changes apply instantly; data stays on this device.",
@@ -1190,5 +1190,8 @@ export const EN = {
   "仅当前题目保存": "Saved for this question only",
   "Enter 或 = 结算，C 清空": "Enter or = to evaluate, C to clear",
   "未作答不计入": "Unanswered excluded",
-  "暂无录题视频": "No recorded videos yet"
+  "暂无录题视频": "No recorded videos yet",
+  "还没有阅读错题": "No reading mistakes yet",
+  "还没有数学错题": "No math mistakes yet",
+  "简体中文": "Simplified Chinese"
 };
