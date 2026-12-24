@@ -235,11 +235,6 @@ function shellHtml() {
         navMob.map(([r, label, ic, order]) => '<a class="st-nav-item is-mobile-only" href="#/' + r + '" data-route="' + r + '" data-mobile-order="' + order + '" title="' + label + '" aria-label="' + label + '">' + icon(ic) + '<span>' + label + '</span></a>').join('') +
         '<button class="st-nav-item st-more-btn" type="button" data-mobile-more aria-expanded="false" aria-controls="mobileMoreSheet" aria-label="更多功能">' + icon('menu') + '<span>更多</span></button>' +
       '</nav>' +
-      '<div class="st-side-foot">' +
-        '<button class="st-side-link" type="button" data-theme-toggle title="切换深浅色" aria-label="切换深浅色">' + icon('moon') + '<span data-theme-label>深色模式</span></button>' +
-        '<button class="st-side-link st-lang-toggle" type="button" data-lang-toggle title="切换语言" aria-label="切换语言">' + icon('globe') + '<span class="st-lang-full" data-lang-full>English</span><span class="st-lang-short" data-lang-short>EN</span></button>' +
-        '<div class="st-side-meta"><span>数据仅保存在本机</span></div>' +
-      '</div>' +
       '<div class="st-sheet" id="mobileMoreSheet" hidden>' +
         '<div class="st-sheet-backdrop" data-mobile-more-close></div>' +
         '<div class="st-sheet-panel" role="dialog" aria-modal="true" aria-label="更多功能">' +
@@ -277,35 +272,6 @@ function mountShell() {
   };
   if (sideToggle) sideToggle.addEventListener('click', () => setSideHidden(true, { focus: true, notice: true }));
   if (sideOpen) sideOpen.addEventListener('click', () => setSideHidden(false, { focus: true }));
-  const langBtn = app.querySelector('[data-lang-toggle]');
-  if (langBtn) langBtn.addEventListener('click', async () => {
-    const pending = ctx.getPendingUI();
-    const active = getLang();
-    const next = (pending.lang || active) === 'zh' ? 'en' : 'zh';
-    ctx.queueUI({ lang: next });
-    if (next === active) {
-      toast('已恢复当前设置');
-      if (state.route === 'settings') renderRoute({ keepScroll: true });
-      return;
-    }
-    await ctx.promptReopen();
-    if (state.route === 'settings') renderRoute({ keepScroll: true });
-  });
-  app.querySelector('[data-theme-toggle]').addEventListener('click', async () => {
-    const pending = ctx.getPendingUI();
-    const active = ctx.settings.theme;
-    const cur = pending.theme || active;
-    const resolved = document.documentElement.getAttribute('data-theme');
-    const base = cur === 'system' ? (resolved === 'dark' ? 'dark' : 'light') : cur;
-    const next = base === 'dark' ? 'light' : 'dark';
-    ctx.queueUI({ theme: next });
-    if (next === active) {
-      toast('已恢复当前设置');
-    } else {
-      await ctx.promptReopen();
-    }
-    if (state.route === 'settings') renderRoute({ keepScroll: true });
-  });
   const sheet = app.querySelector('#mobileMoreSheet');
   if (sheet) {
     app.querySelector('[data-mobile-more]').addEventListener('click', () => {
@@ -322,15 +288,6 @@ function mountShell() {
       if (e.key === 'Escape' && !sheet.hidden) closeMobileMore();
     });
   }
-  updateThemeButton();
-}
-
-function updateThemeButton() {
-  const resolved = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-  const btn = document.querySelector('[data-theme-toggle]');
-  if (!btn) return;
-  const dark = resolved === 'dark';
-  btn.innerHTML = icon(dark ? 'sun' : 'moon') + '<span data-theme-label>' + (dark ? '浅色模式' : '深色模式') + '</span>';
 }
 
 function dataSignature(data) {
@@ -530,7 +487,6 @@ ctx.applySettings = function (patch) {
     } catch (e) { /* 断点损坏交给 peekSession 清理，不影响设置保存 */ }
   }
   applyTheme(ctx.settings.theme, ctx.settings.reduceMotion);
-  updateThemeButton();
   rebuild();
 };
 
@@ -768,7 +724,6 @@ ctx.reloadData = async function () {
     ctx.settings = loadSettings();
     ctx.lastResult = loadLastResult();
     applyTheme(ctx.settings.theme, ctx.settings.reduceMotion);
-    updateThemeButton();
     rebuild();
     renderRoute();
     toast('已重新读取错题本数据');
@@ -783,7 +738,6 @@ ctx.reloadAll = function () {
   ctx.settings = loadSettings();
   ctx.lastResult = loadLastResult();
   applyTheme(ctx.settings.theme, ctx.settings.reduceMotion);
-  updateThemeButton();
   rebuild();
   renderRoute();
 };
@@ -863,7 +817,6 @@ function globalHandlers() {
         ctx.lastResult = lastResult;
         ctx.settings = settings;
         applyTheme(ctx.settings.theme, ctx.settings.reduceMotion);
-        updateThemeButton();
         rebuild();
       } catch (e) { /* 读取失败也照常回到 Studio，数据仍在 IndexedDB 里 */ }
     }
@@ -946,7 +899,6 @@ function globalHandlers() {
     const onSystemTheme = () => {
       if (!ctx.settings || ctx.settings.theme !== 'system') return;
       applyTheme('system', ctx.settings.reduceMotion);
-      updateThemeButton();
     };
     if (mq.addEventListener) mq.addEventListener('change', onSystemTheme);
     else if (mq.addListener) mq.addListener(onSystemTheme);
@@ -994,7 +946,7 @@ async function init() {
     console.error('[studio] boot failed', err);
     app.innerHTML = '<div class="studio-boot" data-boot-failed="1"><div class="boot-mark">!</div><b>三把刷启动失败</b><span>' + String(err && err.message || err) + '</span>' +
       '<div class="row" style="margin-top:12px"><button class="btn primary" onclick="location.reload()">重新加载</button>' +
-      '<a class="btn" href="/cuoti/">回到三把刷首页</a></div></div>';
+      '<a class="btn" href="/3brash/">回到三把刷首页</a></div></div>';
   }
 }
 

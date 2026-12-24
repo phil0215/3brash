@@ -6,7 +6,7 @@ push.py 只会 PUT，删不了；这里直接用 Contents API 的 DELETE。
 import json, re, urllib.parse, urllib.request
 
 TOKEN = re.search(r"ghp_[A-Za-z0-9]+", open("push.py", encoding="utf-8").read()).group(0)
-API = "https://api.github.com/repos/phil0215/cuoti/contents/"
+API = "https://api.github.com/repos/phil0215/3brash/contents/"
 DEAD = [
     "app.min.js", "config.js", "config.min.js", "print.css", "print.min.css",
     "styles.min.css", "pdf.min.js", "pdf.worker.min.js",

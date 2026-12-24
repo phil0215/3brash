@@ -399,7 +399,7 @@ function __zzMain(){
     clearTimeout(zzRHT);
     zzRHT = setTimeout(function () {
       var p = location.pathname;
-      if (!(p === "/" || /\/home\/?$/.test(p) || /^\/cuoti\/?$/.test(p))) return;
+      if (!(p === "/" || /\/home\/?$/.test(p) || /^\/3brash\/?$/.test(p))) return;
       if (typeof window.HOME2_REFRESH === "function") {
         try { window.HOME2_REFRESH(); } catch (e) {}
       }

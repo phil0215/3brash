@@ -199,7 +199,7 @@ async def main():
             async with pg.expect_download(timeout=15000) as dl:
                 await pg.evaluate("()=>window.CUOTI_EXPORT_CAUSE()")
             dd = await dl.value
-            pth = "/tmp/cuoti_cause.md"
+            pth = "/tmp/3brash_cause.md"
             await dd.save_as(pth)
             body = open(pth, encoding="utf-8").read()
             ok("错因库能导出 Markdown", body.startswith("# 错因库") and "题目信息遗漏" in body)
@@ -307,7 +307,7 @@ async def main():
             async with pg.expect_download(timeout=60000) as dl:
                 await pg.locator("#rail .bar .menu .mi, #rail .bar .menu button").first.click()
             d = await dl.value
-            path = "/tmp/cuoti_smoke.pdf"
+            path = "/tmp/3brash_smoke.pdf"
             await d.save_as(path)
             ok("导出 PDF", os.path.getsize(path) > 20000, os.path.getsize(path))
         except Exception as e:

@@ -8,7 +8,7 @@
     p = p.replace(/\/+$/, "");
     var mm = /[?&]id=([^&]*)/.exec(location.search);
     var id = mm ? decodeURIComponent(mm[1]) : null;
-    /* 不靠 ROOT 精确匹配：/cuoti 前缀算错一次就整页掉回首页，这个坑踩过。
+    /* 不靠 ROOT 精确匹配：/3brash 前缀算错一次就整页掉回首页，这个坑踩过。
        直接看尾巴，怎么拼都能认出来。 */
     var v = "";
     if (/\/(reading)$/.test(p)) v = "reading";

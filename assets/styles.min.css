@@ -2673,7 +2673,7 @@ html[data-theme=dark] .zz-fchev:hover{background:rgba(255,255,255,.1);color:#e9e
 .fold-menu .fm-i[data-act="back"]{color:#8b8172}
 html[data-theme=dark] .fold-menu .fm-i[data-act="back"]{color:#a89f90!important}
 
-/* 嵌入 Studio 错题本时的竖条文件夹栏；独立旧版 /cuoti/home/ 不显示 */
+/* 嵌入 Studio 错题本时的竖条文件夹栏；独立旧版 /3brash/home/ 不显示 */
 #embedFolderRail,.embed-fold-open,.embed-fold-mask{display:none!important}
 html.cuoti-embed #embedFolderRail{display:flex!important;flex-direction:column;flex:0 0 206px;width:206px;height:100%;min-height:0;background:#f6f4f0;border-right:1px solid #e6e1d7;box-sizing:border-box;z-index:60}
 html.cuoti-embed[data-theme="dark"] #embedFolderRail{background:#171512;border-right-color:#2b2722}

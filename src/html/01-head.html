@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#f5f2ea" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a1120" media="(prefers-color-scheme: dark)">
 <title>三把刷</title>
-<link rel="canonical" href="https://phil0215.github.io/cuoti/"><link rel="manifest" href="/cuoti/manifest.webmanifest">
-<link rel="apple-touch-icon" sizes="180x180" href="/cuoti/apple-touch-icon.png">
+<link rel="canonical" href="https://phil0215.github.io/3brash/"><link rel="manifest" href="/3brash/manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="/3brash/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -15,7 +15,7 @@
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f5f5f3'/%3E%3Ctext x='32' y='45' font-size='38' font-family='serif' text-anchor='middle' fill='%231a1a1a'%3E%E9%94%99%3C/text%3E%3C/svg%3E">
 <script>
-/* 地址：/cuoti/home /cuoti/math /cuoti/reading，带 ?id= 直接打开某一道
+/* 地址：/3brash/home /3brash/math /3brash/reading，带 ?id= 直接打开某一道
    老的 ?v=xxx 链接照样能用，打开后悄悄把尾巴去掉 */
 (function () {
   /* 路由没跑完之前先别把首页糊上来：/math 打开时闪一下首页再跳，最容易让人觉得"卡住了" */
@@ -31,7 +31,7 @@
   var ROOT = rootPath().replace(/\/$/, "");
   window.__ROOT = ROOT;
 
-  var BUILD = "2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1";
+  var BUILD = "2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1.1";
   window.__BUILD = BUILD;
   window.BUILD = BUILD;
   /* 第301轮 #277：装个 Service Worker —— 设置里写着「Works offline」，没有它断网就只剩浏览器错误页。
@@ -149,8 +149,8 @@ window.addEventListener("load", function () {
   } catch (e) {}
 });
 </script>
-<link rel="stylesheet" href="styles.css?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1" onerror="__cssRetry(this)">
-<link rel="stylesheet" href="print.css?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1" onerror="__cssRetry(this)">
+<link rel="stylesheet" href="styles.css?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1.1" onerror="__cssRetry(this)">
+<link rel="stylesheet" href="print.css?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1.1" onerror="__cssRetry(this)">
 <script>
 /* 英文首屏先挂 pending，主脚本翻译完成前不显示静态中文，避免先闪中文再变英文 */
 (function () {
@@ -164,7 +164,7 @@ window.addEventListener("load", function () {
 })();
 </script>
 <script>
-/* 路由把地址改成 /cuoti/math（没有尾斜杠）后，相对路径会往上多跳一级，
+/* 路由把地址改成 /3brash/math（没有尾斜杠）后，相对路径会往上多跳一级，
    所以这里在 head 就把导出样式的绝对地址记下来，导出时用这个 */
 window.__PRINT_CSS = (function () {
   var l = document.querySelector('link[href*="print"]');

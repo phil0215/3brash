@@ -22,9 +22,9 @@ function recentDoc(ctx, mode) {
   return list[0] || null;
 }
 function editorSrc(mode, docId) {
-  if (docId) return '/cuoti/' + (mode === 'read' ? 'reading' : 'math') + '/?embed=1&id=' + encodeURIComponent(docId);
+  if (docId) return '/3brash/' + (mode === 'read' ? 'reading' : 'math') + '/?embed=1&id=' + encodeURIComponent(docId);
   // 没有指定文档时统一进数学编辑器；它的「新建错题」面板可以选择数学或阅读模板
-  return '/cuoti/math/?embed=1';
+  return '/3brash/math/?embed=1';
 }
 
 export function renderNotebook(root, ctx) {

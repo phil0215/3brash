@@ -1,13 +1,18 @@
 <!DOCTYPE html>
 <html lang="zh-CN" data-page-mode="fixed" data-page-box="fixed" data-page-height="fixed">
 <head>
+<script>
+/* 直接打开 /3brash/math 时进入 Studio 对应错题本；作为编辑器内嵌（?embed=1）时保持原页面 */
+(function(){var q=location.search||'';if(/([?&])embed=1(&|$)/.test(q))return;var m=/[?&]id=([^&]*)/.exec(q);try{sessionStorage.setItem('cuoti:studio:tab-session:v1','1')}catch(e){};location.replace('/3brash/#/notebook?mode=math'+(m?'&id='+m[1]:''));})();
+</script>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f5f2ea" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a1120" media="(prefers-color-scheme: dark)">
 <title>数学错题本 · 三把刷</title>
-<link rel="canonical" href="https://phil0215.github.io/cuoti/math"><link rel="manifest" href="/cuoti/manifest.webmanifest">
-<link rel="apple-touch-icon" sizes="180x180" href="/cuoti/apple-touch-icon.png">
+<link rel="canonical" href="https://phil0215.github.io/3brash/math"><link rel="manifest" href="/3brash/manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="/3brash/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -15,7 +20,7 @@
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f5f5f3'/%3E%3Ctext x='32' y='45' font-size='38' font-family='serif' text-anchor='middle' fill='%231a1a1a'%3E%E9%94%99%3C/text%3E%3C/svg%3E">
 <script>
-/* 地址：/cuoti/home /cuoti/math /cuoti/reading，带 ?id= 直接打开某一道
+/* 地址：/3brash/home /3brash/math /3brash/reading，带 ?id= 直接打开某一道
    老的 ?v=xxx 链接照样能用，打开后悄悄把尾巴去掉 */
 (function () {
   /* 路由没跑完之前先别把首页糊上来：/math 打开时闪一下首页再跳，最容易让人觉得"卡住了" */
@@ -31,7 +36,7 @@
   var ROOT = rootPath().replace(/\/$/, "");
   window.__ROOT = ROOT;
 
-  var BUILD = "2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1";
+  var BUILD = "2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1.1";
   window.__BUILD = BUILD;
   window.BUILD = BUILD;
   /* 第301轮 #277：装个 Service Worker —— 设置里写着「Works offline」，没有它断网就只剩浏览器错误页。
@@ -149,8 +154,8 @@ window.addEventListener("load", function () {
   } catch (e) {}
 });
 </script>
-<link rel="stylesheet" href="/cuoti/assets/styles.min.css?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1" onerror="__cssRetry(this)">
-<link rel="stylesheet" href="/cuoti/assets/print.min.css?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1" onerror="__cssRetry(this)">
+<link rel="stylesheet" href="/3brash/assets/styles.min.css?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1.1" onerror="__cssRetry(this)">
+<link rel="stylesheet" href="/3brash/assets/print.min.css?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1.1" onerror="__cssRetry(this)">
 <script>
 /* 英文首屏先挂 pending，主脚本翻译完成前不显示静态中文，避免先闪中文再变英文 */
 (function () {
@@ -164,7 +169,7 @@ window.addEventListener("load", function () {
 })();
 </script>
 <script>
-/* 路由把地址改成 /cuoti/math（没有尾斜杠）后，相对路径会往上多跳一级，
+/* 路由把地址改成 /3brash/math（没有尾斜杠）后，相对路径会往上多跳一级，
    所以这里在 head 就把导出样式的绝对地址记下来，导出时用这个 */
 window.__PRINT_CSS = (function () {
   var l = document.querySelector('link[href*="print"]');
@@ -208,7 +213,7 @@ window.__PRINT_CSS = (function () {
 })();
 </script>
 <style id="cuoti-embed-css">
-/* 嵌入 Studio 的「错题本」视图：隐藏旧的独立侧栏，保留首页/编辑器全部功能；独立打开 /cuoti/home/ 时完全不受影响 */
+/* 嵌入 Studio 的「错题本」视图：隐藏旧的独立侧栏，保留首页/编辑器全部功能；独立打开 /3brash/home/ 时完全不受影响 */
 html.cuoti-embed body { padding-left: 0 !important; }
 html.cuoti-embed #home > .side,
 html.cuoti-embed #home > #zzSideNav,
@@ -253,7 +258,7 @@ html.cuoti-embed .studio-entry { display: none !important; }
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 4.5h10l3 3v12h-13z"/><path d="M8 4.5v12M11 9h5"/></svg>
         <span>笔记</span>
       </button>
-      <a class="snrow" href="/cuoti/" style="text-decoration:none" title="打开三把刷 · 错题本与训练工作台">
+      <a class="snrow" href="/3brash/" style="text-decoration:none" title="打开三把刷 · 错题本与训练工作台">
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.8 14.2 9l5.5.4-4.2 3.6 1.3 5.4L12 15.6 7.2 18.4l1.3-5.4L4.3 9.4 9.8 9z"/></svg>
         <span>训练工作台</span>
       </a>
@@ -299,7 +304,7 @@ html.cuoti-embed .studio-entry { display: none !important; }
     <div class="m2-head">
       <h2 id="m2Title">三把刷</h2>
       <span id="m2Count"></span>
-      <a class="studio-entry" href="/cuoti/" title="打开三把刷 · 错题本与训练工作台">训练工作台 <span aria-hidden="true">→</span></a>
+      <a class="studio-entry" href="/3brash/" title="打开三把刷 · 错题本与训练工作台">训练工作台 <span aria-hidden="true">→</span></a>
       <div class="m2-view" id="m2View" role="group" aria-label="怎么摆">
         <button class="mv on" type="button" data-view="list" aria-label="一行一道" title="一行一道">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
@@ -984,11 +989,11 @@ html.cuoti-embed .studio-entry { display: none !important; }
 
 <input type="file" id="fileInput" accept="image/*" hidden>
 
-<script src="/cuoti/assets/config.points.min.js?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1" onerror="window.__cfgFail()"></script>
-<script src="/cuoti/assets/config.form.min.js?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1" onerror="window.__cfgFail()"></script>
-<script src="/cuoti/assets/config.read.min.js?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1" onerror="window.__cfgFail()"></script>
-<script id="appjs" src="/cuoti/assets/app.min.js?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1" onerror="window.__appFail()"></script>
-<script src="/cuoti/assets/pagesize.js?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1"></script>
+<script src="/3brash/assets/config.points.min.js?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1.1" onerror="window.__cfgFail()"></script>
+<script src="/3brash/assets/config.form.min.js?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1.1" onerror="window.__cfgFail()"></script>
+<script src="/3brash/assets/config.read.min.js?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1.1" onerror="window.__cfgFail()"></script>
+<script id="appjs" src="/3brash/assets/app.min.js?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1.1" onerror="window.__appFail()"></script>
+<script src="/3brash/assets/pagesize.js?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1.1"></script>
 <script>
 /* 三个 config 都到位了，把重载计数清掉，下次真坏了还能再救一次 */
 try {
@@ -1133,7 +1138,7 @@ try {
     var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
     if (!a) return;
     var href = a.getAttribute('href') || '';
-    if (href.indexOf('/cuoti/studio') === 0 || href === '/cuoti/' || href === '/cuoti') {
+    if (href.indexOf('/3brash/studio') === 0 || href === '/3brash/' || href === '/3brash') {
       e.preventDefault();
       send('cuoti:go', { hash: '#/home' });
     }
@@ -1171,6 +1176,6 @@ try {
   });
 })();
 </script>
-<script src="/cuoti/assets/xmind-import.js?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1"></script>
+<script src="/3brash/assets/xmind-import.js?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1.1"></script>
 </body>
 </html>

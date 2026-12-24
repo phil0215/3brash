@@ -19,8 +19,8 @@ import sys
 import time
 import urllib.request
 
-REPO = "phil0215/cuoti"
-LIVE = "https://phil0215.github.io/cuoti/assets/app.min.js"
+REPO = "phil0215/3brash"
+LIVE = "https://phil0215.github.io/3brash/assets/app.min.js"
 
 # 规则一律用「正则 + 反引号捕获」，不写死压缩后的变量名。
 # 原因：作者每次重建，esbuild 都会把局部变量重命名（bt→wt、M→A、Ft→Ht…），

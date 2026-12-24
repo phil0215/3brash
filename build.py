@@ -16,7 +16,7 @@ SRC = os.path.dirname(os.path.abspath(__file__)) + "/"
 OUT = SRC + "site/"
 BUILD = SRC + "build/"
 PAGES = ["home", "math", "reading"]
-BASE = "https://phil0215.github.io/cuoti"
+BASE = "https://phil0215.github.io/3brash"
 
 def _find_esbuild():
     """PATH 优先，其次常见全局安装位置；都没有就明确报错，别留一个 /tmp 的软链坑。"""
@@ -102,7 +102,7 @@ html = html.replace('href="print.css', 'href="assets/print.min.css')
 for _n in ("points", "form", "read"):
     html = html.replace('src="config.%s.js' % _n, 'src="assets/config.%s.min.js' % _n)
 
-# 资源一律走站点绝对路径：路由把 /cuoti/math/ 改成 /cuoti/math 后，相对 ../assets 会解析到域名根，刷新或重试样式就丢
+# 资源一律走站点绝对路径：路由把 /3brash/math/ 改成 /3brash/math 后，相对 ../assets 会解析到域名根，刷新或重试样式就丢
 _SITE_PATH = "/" + BASE.split("/", 3)[3] + "/"
 html = html.replace('href="assets/', 'href="' + _SITE_PATH + 'assets/')
 html = html.replace('src="assets/', 'src="' + _SITE_PATH + 'assets/')
@@ -119,7 +119,7 @@ else:
 def fix(h, page):
     h = h.replace('href="assets/', 'href="/%s/assets/' % BASE.split("/", 3)[3])
     h = h.replace('src="assets/', 'src="/%s/assets/' % BASE.split("/", 3)[3])
-    # 子页面在 /cuoti/home/ 下面，清单文件要往上跳一级才找得到
+    # 子页面在 /3brash/home/ 下面，清单文件要往上跳一级才找得到
     site_path = "/" + BASE.split("/", 3)[3] + "/"
     h = h.replace('href="manifest.webmanifest"', 'href="%smanifest.webmanifest"' % site_path)
     h = h.replace('href="apple-touch-icon.png"', 'href="%sapple-touch-icon.png"' % site_path)
@@ -143,8 +143,8 @@ for f in ("src/pagesize.js", "pdf.min.js", "pdf.worker.min.js"):
 shutil.copy2(SRC + "version.json", OUT + "version.json")
 
 # 404 必须跳回本项目的 /<repo>/home，不能写死 "/home"：
-# 这是 project site（挂在 /cuoti/ 下），"/home" 会落到域名根目录 → 再 404 一次。
-_SITE_PATH = "/" + BASE.split("/", 3)[3]          # /cuoti
+# 这是 project site（挂在 /3brash/ 下），"/home" 会落到域名根目录 → 再 404 一次。
+_SITE_PATH = "/" + BASE.split("/", 3)[3]          # /3brash
 open(OUT + "404.html", "w", encoding="utf-8").write(
     '<!doctype html><meta charset="utf-8"><title>没有这个页面</title>'
     '<meta name="viewport" content="width=device-width,initial-scale=1">'
