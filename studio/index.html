@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f5f2ec">
-  <meta name="description" content="Cuoti 错题本与训练工作台：错题录入编辑、训练中心、专项训练、答题检查、学习报告、复习计划与错题资料库，全部本机保存。">
-  <title>Cuoti · 错题本与训练工作台</title>
+  <meta name="description" content="三把刷：错题本、数学与阅读训练、专项训练、学习报告、复习计划，以及 SAT 数学 27 个专项和全真模考卷，全部本机保存。">
+  <title>三把刷 · 错题本 · 刷题 · 测试</title>
   <link rel="manifest" href="/cuoti/manifest.webmanifest">
   <link rel="icon" type="image/png" href="/cuoti/icon-192.png">
   <link rel="apple-touch-icon" href="/cuoti/apple-touch-icon.png">
   <script>
     (function () {
-      var BUILD = "2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.5";
+      var BUILD = "2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.6";
       window.__STUDIO_BUILD = BUILD;
       window.__BUILD = BUILD;
       try {
@@ -27,9 +27,9 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="/cuoti/assets/studio/css/base.css?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.5">
-  <link rel="stylesheet" href="/cuoti/assets/studio/css/views.css?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.5">
-  <link rel="stylesheet" href="/cuoti/assets/studio/css/session.css?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.5">
+  <link rel="stylesheet" href="/cuoti/assets/studio/css/base.css?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.6">
+  <link rel="stylesheet" href="/cuoti/assets/studio/css/views.css?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.6">
+  <link rel="stylesheet" href="/cuoti/assets/studio/css/session.css?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.6">
   <style>
     html { background: #f5f2ec; }
     html[data-theme="dark"] { background: #161513; }
@@ -39,16 +39,16 @@
 <body>
   <div id="app">
     <div class="studio-boot">
-      <div class="boot-mark">C</div>
-      <b>正在打开 Cuoti…</b>
-      <span>读取本机错题与学习记录</span>
+      <div class="boot-mark">刷</div>
+      <b>正在打开三把刷…</b>
+      <span>读取本机错题、SAT 数学题库与学习记录</span>
     </div>
   </div>
   <noscript>
     <div style="padding:32px;text-align:center;font-family:sans-serif">
       <h2>需要启用 JavaScript</h2>
-      <p>Cuoti Studio 是纯本机运行的错题训练工作台，请启用 JavaScript 后重新打开。</p>
-      <p><a href="/cuoti/home/">打开错题本兼容入口</a></p>
+      <p>三把刷是纯本机运行的错题、刷题与测试工作台，请启用 JavaScript 后重新打开。</p>
+      <p><a href="/cuoti/">打开三把刷</a></p>
     </div>
   </noscript>
   <script>
@@ -67,11 +67,11 @@
         if (!app || !app.querySelector('.studio-boot') || app.querySelector('[data-boot-failed]')) return;
         failed = true;
         app.innerHTML = '<div class="studio-boot" data-boot-failed="1"><div class="boot-mark">!</div>' +
-          '<b>Studio 没能加载起来</b>' +
-          '<span>多半是网络不稳，或某个脚本没下载成功。错题都存在本机，不会丢。</span>' +
+          '<b>三把刷没能加载起来</b>' +
+          '<span>多半是网络不稳，或某个脚本没下载成功。错题和记录都存在本机，不会丢。</span>' +
           '<div class="row" style="margin-top:12px">' +
           '<button class="btn primary" type="button" id="bootRetry">重新加载</button>' +
-          '<a class="btn" href="/cuoti/home/">打开错题本兼容入口</a></div></div>';
+          '<a class="btn" href="/cuoti/">重新打开三把刷</a></div></div>';
         var btn = document.getElementById('bootRetry');
         if (btn) btn.addEventListener('click', function () { location.reload(); });
       };
@@ -82,6 +82,6 @@
       setTimeout(function () { window.__studioBootFail(); }, 8000);
     })();
   </script>
-  <script type="module" src="/cuoti/assets/studio/js/app.js?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.5" onerror="window.__studioBootFail()"></script>
+  <script type="module" src="/cuoti/assets/studio/js/app.js?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.6" onerror="window.__studioBootFail()"></script>
 </body>
 </html>

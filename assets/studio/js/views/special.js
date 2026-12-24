@@ -1,4 +1,4 @@
-// Cuoti Studio · 专项训练
+// 三把刷 · 专项训练
 import { escapeHtml, getCardProgress, cardStatus, statusLabel } from '../store.js';
 import { icon } from '../icons.js';
 import { specialRowHtml, bindBoardCards, boardProgressPct } from '../boardcard.js';
@@ -99,7 +99,7 @@ export function renderSpecial(root, ctx) {
             '</div>' +
           '</div>'
         : '<div class="panel">' + emptyBlock('special', '还没有可用的专项训练', '专项会从你的错题自动生成：标记错因、填写考点、选择题源后就会出现对应的专项题组。',
-            '<a class="btn primary" href="#/notebook">去错题本收录错题</a>') + '</div>') +
+            '<a class="btn primary" href="#/notebook?new=1">去添加错题</a>') + '</div>') +
     '</section>';
 
   bindBoardCards(root, ctx);

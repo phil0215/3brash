@@ -1,4 +1,4 @@
-// Cuoti Studio · board card helpers
+// 三把刷 · board card helpers
 import { escapeHtml, getCardProgress, cardStatus } from './store.js';
 import { icon } from './icons.js';
 import { toast } from './ui.js';

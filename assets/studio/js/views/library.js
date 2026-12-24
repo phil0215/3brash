@@ -1,4 +1,4 @@
-// Cuoti Studio · 错题资料库
+// 三把刷 · 错题资料库
 import {
   escapeHtml, fmtRelative, getCardProgress, cardStatus, statusLabel
 } from '../store.js';
@@ -135,7 +135,7 @@ export function renderLibrary(root, ctx) {
             }).join('')
           : '<div class="panel">' + (cards.length
               ? emptyBlock('search', '没有符合条件的错题', '试试重置筛选，或换一个关键词。', '<button class="btn" type="button" data-lib-reset>重置筛选</button>')
-              : emptyBlock('book', '错题资料库还是空的', '在错题本新增题目后，会自动出现在这里。', '<a class="btn primary" href="#/notebook">去错题本添加错题</a>')) +
+              : emptyBlock('book', '错题资料库还是空的', '在错题本新增题目后，会自动出现在这里。', '<a class="btn primary" href="#/notebook?new=1">去添加错题</a>')) +
             '</div>') +
       '</div>' +
 

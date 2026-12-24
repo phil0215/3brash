@@ -1,4 +1,4 @@
-// Cuoti Studio · 学习设置
+// 三把刷 · 学习设置
 import {
   escapeHtml, studioExport, isStudioBackup
 } from '../store.js';
@@ -78,7 +78,7 @@ export function renderSettings(root, ctx) {
               '<button class="btn danger" type="button" data-reset-progress>' + icon('trash', 'sm') + '<span>重置全部复习进度</span></button>' +
             '</div>' +
             '<div class="banner info" style="margin-top:14px">' + icon('info') +
-              '<div>Studio 的进度和备份只包含练习记录、设置与历史，不会修改或删除错题本里的题目、图片和回收站。要完整备份错题本体，请到错题本内的「设置 → 数据与备份」。</div></div>' +
+              '<div>三把刷的进度和备份只包含练习记录、设置与历史，不会修改或删除错题本里的题目、图片和回收站；SAT 数学练习记录单独保存在 SAT 数学页面。要完整备份错题本体，请在「错题本」里导出旧版完整备份。</div></div>' +
           '</div>' +
         '</section>' +
 
@@ -96,13 +96,14 @@ export function renderSettings(root, ctx) {
         '</section>' +
 
         '<section class="panel set-section">' +
-          '<div class="panel-head"><div><h2>关于 Studio</h2><span class="hint">本机离线可用</span></div></div>' +
+          '<div class="panel-head"><div><h2>关于三把刷</h2><span class="hint">本机离线可用</span></div></div>' +
           '<div class="panel-body about-box">' +
-            '<div class="about-brand"><span class="st-brand-mark">C</span><div><b>Cuoti Studio</b><small>错题训练工作台 · XiaoLi Studio</small></div></div>' +
-            '<p class="small muted">训练中心、专项训练、答题检查、草稿板、公式参考、科学计算器、学习报告、复习计划与资料库都在这一套界面里；错题录入、编辑与导出已并入「错题本」，所有原有错题、图片、文件夹与回收站都会保留。</p>' +
+            '<div class="about-brand"><span class="st-brand-mark">刷</span><div><b>三把刷</b><small>错题 · 刷题 · 测试 · XiaoLi Studio</small></div></div>' +
+            '<p class="small muted">三把刷把错题本、训练中心、专项训练、SAT 数学题库（27 个专项、4 套单元卷、44 题全真模考）、答题检查、草稿板、公式参考、科学计算器、学习报告、复习计划与资料库放在同一套界面里；错题录入与编辑在「错题本」，原有错题、图片、文件夹与回收站都会保留。</p>' +
             '<div class="about-meta"><span>版本 <b class="mono">' + escapeHtml(version) + '</b></span><span>存储 <b>IndexedDB（只读）+ localStorage</b></span></div>' +
             '<div class="row wrap" style="margin-top:12px">' +
               '<a class="btn sm" href="#/notebook">打开错题本 ' + icon('edit', 'sm') + '</a>' +
+              '<a class="btn sm" href="#/sat">SAT 数学</a>' +
               '<a class="btn sm" href="#/drill">训练中心</a>' +
               '<a class="btn sm" href="#/plan">复习计划</a>' +
             '</div>' +

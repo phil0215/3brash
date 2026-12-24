@@ -1,8 +1,10 @@
-# 错题卡 · Cuoti
+# 三把刷
 
-一道错题，一页纸。XiaoLi Studio 出品。
+错题 · 刷题 · 测试。XiaoLi Studio 出品。
 
-纯静态网页：没有后端、没有账号、不联网，所有内容都存在你自己浏览器的 IndexedDB 里。
+纯静态网页：没有后端、没有账号、不联网，错题、练习记录与设置都存在你自己浏览器的本机存储里。
+
+> 原「错题思 / Cuoti」已升级为「三把刷」：保留数学 / 阅读错题本与训练工作台，新增 SAT 数学题库（27 个专项、4 套单元卷、44 题全真模考）。旧 `/cuoti/home/` 地址会自动回到工作台。
 
 线上地址：<https://phil0215.github.io/cuoti/>
 
@@ -14,7 +16,7 @@
 
 这个工具把每道错题做成一张卡：题目原图、当时错在哪、正确解法、下次怎么改，全在同一页上。写完导出 A4 PDF，打印出来夹进本子，手写复盘。
 
-数学和阅读分开两本，互不影响。
+数学和阅读错题分开两本，互不影响；工作台里还提供训练中心、专项训练、学习报告、复习计划与错题资料库，以及独立的 SAT 数学模块（三把刷）。
 
 ---
 
@@ -24,16 +26,16 @@
 
 ```
 /
-├── index.html            入口（直接打开就是旧版首页）
-├── home/index.html       首页路由
+├── index.html            三把刷主入口（工作台，hash 路由）
 ├── math/index.html       数学错题本
 ├── reading/index.html    阅读错题本
-├── studio/index.html     Cuoti Studio 训练工作台（独立入口，hash 路由）
+├── studio/index.html     三把刷工作台同步入口（与 index.html 保持一致）
 ├── 404.html              找不到页面时回首页
 ├── version.json          线上版本号，页面靠它判断有没有新版
 │
 ├── assets/               所有会被浏览器加载的东西
-│   ├── studio/          Studio 的 CSS / JS（store、boards、session、11 个视图模块）
+│   ├── studio/          三把刷工作台的 CSS / JS（store、boards、session、视图模块）
+│   ├── sat/             SAT 数学离线题库数据（data.js，按需加载）
 │   ├── app.min.js             主程序（由 src/js 拼成）
 │   ├── styles.min.css         样式（由 src/css 拼成）
 │   ├── print.min.css          打印/导出用（由 src/print 拼成）
@@ -78,11 +80,13 @@
 
 ---
 
-## Cuoti Studio 训练工作台
+## 三把刷工作台
 
-入口：<https://phil0215.github.io/cuoti/studio/>。旧版首页右上角和左侧栏都有「训练工作台」入口，旧入口 `/cuoti/`、`/cuoti/home/`、`/cuoti/math/`、`/cuoti/reading/` 与编辑器不变。
+入口：<https://phil0215.github.io/cuoti/>（`/cuoti/studio/` 与主入口内容一致）。原独立错题首页 `/cuoti/home/` 已删除，旧书签会由 404 页面自动跳回工作台；`/cuoti/math/` 与 `/cuoti/reading/` 继续保留，用于错题录入与编辑。
 
-Studio 是独立的纯静态多模块应用（`assets/studio/js/*`），包含工作台、训练中心、专项训练、答题会话（草稿板 / 公式参考 / 科学计算器 / 做题轨迹 / 答题卡）、检查与结果、学习报告、复习计划、错题资料库和学习设置。
+三把刷是纯静态多模块应用（`assets/studio/js/*`），包含工作台、SAT 数学、错题本、训练中心、专项训练、答题会话（草稿板 / 公式参考 / 科学计算器 / 做题轨迹 / 答题卡）、检查与结果、学习报告、复习计划、错题资料库和学习设置。
+
+- SAT 数学由 `assets/studio/js/views/sat.js` 与按需加载的 `assets/sat/data.js` 组成：1,245 道题、27 个专项、4 套单元卷（来自原题库 paper 字段）和 44 题两模块全真模考（固定配比、非自适应）；练习记录、断点与 SAT 错题回顾保存在本机 `localStorage` 的 `cuoti:sat:*` 命名空间。
 
 - 对旧数据只读：读取旧版 IndexedDB `cuoti` 的 `idx:本机` / `lib:本机` 与 `item:<id>`，不写旧库；旧版编辑器继续负责新建、修改、图片和回收站。
 - Studio 自己的间隔复习进度、历史、会话、设置存在 `localStorage` 的 `cuoti:studio:*` 命名空间里，不引入账号与云同步。
@@ -95,7 +99,7 @@ Studio 是独立的纯静态多模块应用（`assets/studio/js/*`），包含�
 
 **旧构建脚本已冻结**：`src/` 分片和线上 `assets/` 已经分叉，直接跑 `python3 build.py` 会生成缺补丁的 `site/`，不要使用。线上发布直接维护根目录的 `assets/`、四个 `index.html` 和 `version.json`。
 
-改版本号要同步两类位置：四个入口页（`index.html`、`home/index.html`、`math/index.html`、`reading/index.html`）里的 `?v=`，以及 `version.json` 的 `v`（`src/html/01-head.html` 的 `var BUILD` 也一并保持同步，避免以后参考时对不上）。
+改版本号要同步以下位置：`version.json` 的 `v`，`index.html`、`studio/index.html`、`math/index.html`、`reading/index.html` 里的 `?v=`，`sw.js` 的 `BUILD`，以及 `src/html/01-head.html` 的 `var BUILD`（避免以后参考时对不上）。
 
 发布顺序：先推 `assets/` 与 `version.json`，再推四个入口页，避免中间几秒页面指向还不存在的资源。线上核验 `version.json`、资源哈希和页面无 JS 报错后再结束。
 

@@ -1,16 +1,14 @@
-/* 错题本 Service Worker —— 只做两件事：
+/* 三把刷 Service Worker —— 只做两件事：
    1) 联网时永远拿最新的（network-first），别让缓存把新版本挡掉；
    2) 断网/地铁里打开时，用上一次的页面和脚本兜底，让「离线也能用」这句承诺成立。
    每次发布改 BUILD；activate 时清掉旧缓存。 */
 'use strict';
 
-var BUILD = '2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.5';
+var BUILD = '2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.6';
 var CACHE = 'cuoti-' + BUILD;
 var SHELL = [
   './',
   './index.html',
-  './home/',
-  './home/index.html',
   './math/',
   './math/index.html',
   './reading/',
@@ -52,6 +50,8 @@ var SHELL = [
   './assets/studio/js/views/review.js',
   './assets/studio/js/views/cardmodal.js',
   './assets/studio/js/views/notebook.js',
+  './assets/studio/js/views/sat.js',
+  './assets/sat/data.js',
   './icon-192.png',
   './icon-512.png',
   './icon-maskable.png',

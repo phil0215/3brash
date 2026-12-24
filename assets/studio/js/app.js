@@ -1,4 +1,4 @@
-// Cuoti Studio · app bootstrap & router
+// 三把刷 · app bootstrap & router
 import {
   loadCuotiData, loadProgress, loadSettings, saveSettings,
   loadHistory, saveHistory, clearActiveSession, loadActiveSession, saveActiveSession,
@@ -22,12 +22,13 @@ import { renderQuestion } from './views/question.js';
 import { renderCheck, renderResult, showSessionModal } from './views/review.js';
 import { openCardModal } from './views/cardmodal.js';
 import { renderNotebook, notebookMetaText } from './views/notebook.js';
+import { renderSat, renderSatPractice } from './views/sat.js';
 
 const BUILD = window.__STUDIO_BUILD || 'studio';
 const ROUTE_TITLES = {
-  home: '工作台', notebook: '错题本', drill: '训练中心', special: '专项训练', analytics: '学习报告',
+  home: '工作台', sat: 'SAT 数学', notebook: '错题本', drill: '训练中心', special: '专项训练', analytics: '学习报告',
   plan: '复习计划', library: '错题资料库', settings: '学习设置',
-  'drill/session': '做题', 'drill/check': '检查作答', 'drill/result': '本场结果'
+  'sat/practice': 'SAT 数学练习', 'drill/session': '做题', 'drill/check': '检查作答', 'drill/result': '本场结果'
 };
 
 const state = {
@@ -77,32 +78,33 @@ function parseHash() {
 }
 
 function shellHtml() {
-  const nav = [
+  const navLearn = [
     ['home', '工作台', 'home'],
+    ['sat', 'SAT 数学', 'target'],
     ['notebook', '错题本', 'note'],
     ['drill', '训练中心', 'drill'],
     ['special', '专项训练', 'special'],
     ['analytics', '学习报告', 'chart'],
     ['plan', '复习计划', 'calendar'],
-    ['library', '错题资料库', 'library'],
-    ['settings', '学习设置', 'settings']
+    ['library', '错题资料库', 'library']
   ];
+  const navSys = [['settings', '学习设置', 'settings']];
   return '<div class="st-app">' +
     '<aside class="st-side">' +
       '<a class="st-brand" href="#/home">' +
-        '<span class="st-brand-mark">C</span>' +
-        '<span class="st-brand-text"><b>Cuoti Studio</b><span>错题工作台</span></span>' +
+        '<span class="st-brand-mark">刷</span>' +
+        '<span class="st-brand-text"><b>三把刷</b><span>错题 · 刷题 · 测试</span></span>' +
       '</a>' +
       '<nav class="st-nav" aria-label="主导航">' +
         '<div class="st-nav-label">学习</div>' +
-        nav.slice(0, 7).map(([r, label, ic]) => '<a class="st-nav-item" href="#/' + r + '" data-route="' + r + '" title="' + label + '" aria-label="' + label + '">' + icon(ic) + '<span>' + label + '</span>' +
+        navLearn.map(([r, label, ic]) => '<a class="st-nav-item" href="#/' + r + '" data-route="' + r + '" title="' + label + '" aria-label="' + label + '">' + icon(ic) + '<span>' + label + '</span>' +
           (r === 'drill' ? '<span class="st-nav-badge" data-nav-count="due" hidden>0</span>' : '') + '</a>').join('') +
         '<div class="st-nav-label">系统</div>' +
-        nav.slice(7).map(([r, label, ic]) => '<a class="st-nav-item" href="#/' + r + '" data-route="' + r + '" title="' + label + '" aria-label="' + label + '">' + icon(ic) + '<span>' + label + '</span></a>').join('') +
+        navSys.map(([r, label, ic]) => '<a class="st-nav-item" href="#/' + r + '" data-route="' + r + '" title="' + label + '" aria-label="' + label + '">' + icon(ic) + '<span>' + label + '</span></a>').join('') +
       '</nav>' +
       '<div class="st-side-foot">' +
         '<button class="st-side-link" type="button" data-theme-toggle title="切换深浅色" aria-label="切换深浅色">' + icon('moon') + '<span data-theme-label>深色模式</span></button>' +
-        '<div class="st-side-meta"><span>错题本 + Studio</span><span>本机存储</span></div>' +
+        '<div class="st-side-meta"><span>三把刷 · SAT 数学 / 错题本</span><span>本机存储</span></div>' +
       '</div>' +
     '</aside>' +
     '<main class="st-main"><div class="st-view" id="view"></div></main>' +
@@ -205,6 +207,7 @@ function updateNav() {
 }
 
 function activeNavFor(route) {
+  if (route.indexOf('sat') === 0) return 'sat';
   if (route.indexOf('drill') === 0) return 'drill';
   if (route === 'special') return 'special';
   return route;
@@ -234,7 +237,7 @@ function renderRoute(opts) {
   closeModal();
   const prevKey = currentRouteKey;
   const { route, params } = parseHash();
-  const known = ['home', 'notebook', 'drill', 'special', 'analytics', 'plan', 'library', 'settings', 'drill/session', 'drill/check', 'drill/result'];
+  const known = ['home', 'sat', 'sat/practice', 'notebook', 'drill', 'special', 'analytics', 'plan', 'library', 'settings', 'drill/session', 'drill/check', 'drill/result'];
   const safeRoute = known.indexOf(route) >= 0 ? route : 'home';
   state.route = safeRoute;
   state.params = params;
@@ -264,12 +267,12 @@ function renderRoute(opts) {
   const appShell = document.querySelector('.st-app');
   if (appShell) appShell.classList.toggle('notebook-mode', safeRoute === 'notebook');
   document.body.classList.toggle('notebook-open', safeRoute === 'notebook');
-  document.title = 'Cuoti · ' + (ROUTE_TITLES[safeRoute] || '工作台');
+  document.title = '三把刷 · ' + (ROUTE_TITLES[safeRoute] || '工作台');
   updateNav();
 
   ctx.resetCleanup();
   const renderers = {
-    home: renderHome, notebook: renderNotebook, drill: renderDrill, special: renderSpecial, analytics: renderAnalytics,
+    home: renderHome, sat: renderSat, 'sat/practice': renderSatPractice, notebook: renderNotebook, drill: renderDrill, special: renderSpecial, analytics: renderAnalytics,
     plan: renderPlan, library: renderLibrary, settings: renderSettings,
     'drill/session': renderQuestion, 'drill/check': renderCheck, 'drill/result': renderResult
   };
@@ -281,7 +284,7 @@ function renderRoute(opts) {
     rootEl.innerHTML = '<section style="padding:40px 0"><div class="panel" style="padding:24px"><h2>页面出了点问题</h2>' +
       '<p class="muted" style="margin:8px 0 16px">' + String(err && err.message || err) + '</p>' +
       '<div class="row"><button class="btn primary" onclick="location.reload()">重新加载</button>' +
-      '<a class="btn" href="/cuoti/home/">打开错题本</a></div></div></section>';
+      '<a class="btn" href="#/home">回到工作台</a></div></div></section>';
   }
   if (!o.keepScroll) window.scrollTo(0, 0);
   // 后台有待刷新的跨标签页更新：切到可安全重绘的页面后立刻补上
@@ -718,7 +721,7 @@ function globalHandlers() {
 // ---------- boot ----------
 async function init() {
   const app = document.getElementById('app');
-  app.innerHTML = '<div class="studio-boot"><div class="boot-mark">C</div><b>正在打开 Cuoti Studio…</b><span>读取本机错题与学习记录</span></div>';
+  app.innerHTML = '<div class="studio-boot"><div class="boot-mark">刷</div><b>正在打开三把刷…</b><span>读取本机错题、SAT 数学题库与学习记录</span></div>';
   try {
     // 旧版遗留的 cuoti:studio:ui:v1（侧栏折叠/旧主题镜像）已无任何读取方，启动时顺手清掉，别占本机存储
     try { localStorage.removeItem('cuoti:studio:ui:v1'); } catch (e) { /* 隐私模式下忽略 */ }
@@ -735,9 +738,9 @@ async function init() {
     renderRoute();
   } catch (err) {
     console.error('[studio] boot failed', err);
-    app.innerHTML = '<div class="studio-boot" data-boot-failed="1"><div class="boot-mark">!</div><b>Studio 启动失败</b><span>' + String(err && err.message || err) + '</span>' +
+    app.innerHTML = '<div class="studio-boot" data-boot-failed="1"><div class="boot-mark">!</div><b>三把刷启动失败</b><span>' + String(err && err.message || err) + '</span>' +
       '<div class="row" style="margin-top:12px"><button class="btn primary" onclick="location.reload()">重新加载</button>' +
-      '<a class="btn" href="/cuoti/home/">打开错题本兼容入口</a></div></div>';
+      '<a class="btn" href="/cuoti/">回到三把刷首页</a></div></div>';
   }
 }
 

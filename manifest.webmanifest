@@ -1,6 +1,6 @@
 {
- "name": "错题本",
- "short_name": "错题本",
+ "name": "三把刷 · 错题本与刷题工作台",
+ "short_name": "三把刷",
  "start_url": "/cuoti/",
  "scope": "/cuoti/",
  "display": "standalone",

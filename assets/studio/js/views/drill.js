@@ -1,4 +1,4 @@
-// Cuoti Studio · 训练中心（板块选择）
+// 三把刷 · 训练中心（板块选择）
 import { escapeHtml, recordAccuracy } from '../store.js';
 import { icon } from '../icons.js';
 import { boardCardHtml, boardIcon, boardProgressPct, bindBoardCards, boardToneClass } from '../boardcard.js';
@@ -44,6 +44,11 @@ export function renderDrill(root, ctx) {
         '</div>' +
       '</div>' +
 
+      '<div class="sat-strip"><span class="sat-strip-ic">' + icon('target') + '</span>' +
+        '<div class="sat-strip-main"><b>SAT 数学 · 专项训练与全真模考卷</b><span class="small muted">1,245 道题 · 27 个专项 · 4 套单元卷 · 44 题模考，答完立即判分</span></div>' +
+        '<a class="btn sm primary" href="#/sat">进入 SAT 数学</a>' +
+      '</div>' +
+
       '<div class="train-options panel">' +
         '<div class="to-item"><span class="to-label">' + icon('filterList', 'sm') + ' 本次题量</span>' +
           '<select class="input sm-input" data-set-session-size aria-label="本次题量">' +
@@ -81,8 +86,8 @@ export function renderDrill(root, ctx) {
       (cards.length
         ? '' :
         '<div class="panel" style="margin-bottom:20px">' +
-          emptyBlock('book', '还没有可训练的错题', 'Studio 会实时读取「错题本」。请先去错题本收录错题，再回到这里开始训练。',
-            '<div class="row" style="margin-top:8px"><a class="btn primary" href="#/notebook">打开错题本</a>' +
+          emptyBlock('book', '还没有可训练的错题', '三把刷会实时读取「错题本」。请先去错题本收录错题，再回到这里开始训练。',
+            '<div class="row" style="margin-top:8px"><a class="btn primary" href="#/notebook?new=1">去添加错题</a>' +
             '<button class="btn" type="button" data-refresh-data>' + icon('refresh', 'sm') + '刷新数据</button></div>') +
         '</div>') +
 
@@ -99,7 +104,7 @@ export function renderDrill(root, ctx) {
             '<button type="button" class="' + (modeFilter === 'read' ? 'on' : '') + '" aria-pressed="' + (modeFilter === 'read' ? 'true' : 'false') + '" data-unit-mode="read">阅读</button>' +
           '</div></div>' +
         '<div class="unit-grid">' + unitToShow.map((u) => unitCardHtml(u, progress)).join('') +
-          '<a class="unit-add" href="#/notebook"><span class="ua-ic">' + icon('edit') + '</span><b>进入错题本</b><span>新建、编辑或整理错题</span></a>' +
+          '<a class="unit-add" href="#/notebook?new=1"><span class="ua-ic">' + icon('edit') + '</span><b>新建 / 编辑错题</b><span>录入错题或整理已有错题本</span></a>' +
         '</div>' +
       '</section>' +
 
