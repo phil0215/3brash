@@ -127,6 +127,7 @@ body {
 .st-brand-text span { font-size: 10.5px; letter-spacing: .04em; text-transform: none; color: var(--faint); }
 .st-nav { gap: 4px; }
 .st-nav-label { font-size: 11.5px; padding: 14px 11px 6px; letter-spacing: .03em; color: var(--faint); font-weight: 650; }
+.st-nav-item.st-nav-break, .st-nav-label.st-nav-break { margin-top: 10px; }
 .st-nav-item {
   padding: 10px 11px;
   border-radius: 11px;
@@ -784,6 +785,7 @@ html[data-lang="en"] .st-brand-text span { font-size: 8.3px; letter-spacing: 0; 
 }
 .st-nav-item {
   transition: background .15s, color .15s, gap .42s cubic-bezier(.22,.75,.22,1),
+    margin .42s cubic-bezier(.22,.75,.22,1),
     padding-left .42s cubic-bezier(.22,.75,.22,1), padding-right .42s cubic-bezier(.22,.75,.22,1),
     padding-top .42s cubic-bezier(.22,.75,.22,1), padding-bottom .42s cubic-bezier(.22,.75,.22,1);
 }

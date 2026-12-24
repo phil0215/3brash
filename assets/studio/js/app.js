@@ -209,6 +209,7 @@ function shellHtml() {
     ['plan', '复习计划', 'calendar', 'plan'],
     ['library', '错题资料库', 'library', 'library']
   ];
+  const navDeskBreaks = new Set(['sat', 'notebook?mode=math', 'drill', 'analytics']);
   const navDeskSys = [['settings', '学习设置', 'settings', 'settings']];
   const navMob = [
     ['home', '工作台', 'home', '1'],
@@ -243,9 +244,9 @@ function shellHtml() {
       '</div>' +
       '<nav class="st-nav" aria-label="主导航">' +
         '<div class="st-nav-label">学习</div>' +
-        navDeskLearn.map(([r, label, ic, route, mode]) => '<a class="st-nav-item is-desktop-nav" href="#/' + r + '" data-route="' + route + '"' + (mode ? ' data-nav-mode="' + mode + '"' : '') + ' title="' + label + '" aria-label="' + label + '">' + icon(ic) + '<span>' + label + '</span>' +
+        navDeskLearn.map(([r, label, ic, route, mode]) => '<a class="st-nav-item is-desktop-nav' + (navDeskBreaks.has(r) ? ' st-nav-break' : '') + '" href="#/' + r + '" data-route="' + route + '"' + (mode ? ' data-nav-mode="' + mode + '"' : '') + ' title="' + label + '" aria-label="' + label + '">' + icon(ic) + '<span>' + label + '</span>' +
           (route === 'drill' ? '<span class="st-nav-badge" data-nav-count="due" hidden>0</span>' : '') + '</a>').join('') +
-        '<div class="st-nav-label">系统</div>' +
+        '<div class="st-nav-label st-nav-break">系统</div>' +
         navDeskSys.map(([r, label, ic, route]) => '<a class="st-nav-item is-desktop-nav" href="#/' + r + '" data-route="' + route + '" title="' + label + '" aria-label="' + label + '">' + icon(ic) + '<span>' + label + '</span></a>').join('') +
         navMob.map(([r, label, ic, order]) => '<a class="st-nav-item is-mobile-only" href="#/' + r + '" data-route="' + r + '" data-mobile-order="' + order + '" title="' + label + '" aria-label="' + label + '">' + icon(ic) + '<span>' + label + '</span></a>').join('') +
         '<button class="st-nav-item st-more-btn" type="button" data-mobile-more aria-expanded="false" aria-controls="mobileMoreSheet" aria-label="更多功能">' + icon('menu') + '<span>更多</span></button>' +
