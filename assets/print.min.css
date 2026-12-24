@@ -55,3 +55,4 @@
 .doc .cols:has(>.col.right:empty)>.col.left{flex:1 1 100%!important;max-width:100%!important}
 .doc .cols:has(>.col.left:empty)>.col.left{display:none!important}
 .doc .cols:has(>.col.left:empty)>.col.right{flex:1 1 100%!important;max-width:100%!important}
+.c.c-plain{display:none!important}

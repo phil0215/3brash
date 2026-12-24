@@ -2757,3 +2757,4 @@ html[data-theme=dark] .embed-folder-rail .efr-search-clear:hover{background:rgba
 .cm-edit .cd-del:hover{background:rgba(176,106,74,.10)}
 html[data-theme="dark"] #causePanel .cm-edit .cd-del{color:#e0b48c}
 html[data-theme="dark"] #causePanel .cm-edit .cd-del:hover{background:rgba(201,138,99,.14)}
+.c.c-plain{display:none!important}

@@ -250,7 +250,6 @@ export function cardDetailFields(card, opts) {
     ['solution', '解析', c.solutionText, 'wide'],
     ['cod', 'COD', c.cod, 'wide'],
     ['trans', '考点翻译', c.trans, 'wide'],
-    ['plain', '人话', c.plain, 'wide'],
     ['right', '正确选项', right, ''],
     ['wrongopt', '错误选项', c.wrongopt, ''],
     ['vocab', '生词', c.vocab, '']
