@@ -1,7 +1,7 @@
 // 三把刷 · SAT 数学（专项训练 / 单元卷 / 全真模考）
 // 题库数据在 assets/sat/data.js（约 2MB），只有进入 SAT 数学时才动态载入，不拖慢工作台首屏。
 import { icon } from '../icons.js';
-import { escapeHtml, fmtDateTime, fmtDuration, fmtClock, uid } from '../store.js';
+import { escapeHtml, fmtDateTime, fmtDuration, fmtClock, uid, sanitizeShortcuts, normalizeShortcutKey } from '../store.js';
 import { toast, confirmDialog } from '../ui.js';
 
 const HISTORY_KEY = 'cuoti:sat:history:v1';
@@ -629,19 +629,22 @@ function runSession(root, ctx, bank, session, token, tm) {
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || e.ctrlKey || e.metaKey || e.altKey) return;
     const q = qAt(session.idx);
     if (!q) return;
-    if (q.choices && /^[a-dA-D]$/.test(e.key)) {
-      const allow = !(session.kind === 'topic' || session.kind === 'wrong') || !(session.graded && session.graded[q.id] != null);
-      if (allow) { e.preventDefault(); selectChoice(e.key.toUpperCase()); }
-      return;
-    }
-    if (e.key === 'ArrowLeft') { e.preventDefault(); goIdx(session.idx - 1); return; }
-    if (e.key === 'ArrowRight') {
+    const sc = sanitizeShortcuts(ctx.settings && ctx.settings.shortcuts);
+    const key = normalizeShortcutKey(e.key);
+    if (key && key === sc.prev) { e.preventDefault(); goIdx(session.idx - 1); return; }
+    if (key && key === sc.next) {
       if (sheetOpen) return;
       if (session.kind === 'topic' || session.kind === 'wrong') {
         const graded = session.graded && session.graded[q.id] != null;
         if (!graded) return;
       }
       e.preventDefault(); goIdx(session.idx + 1);
+      return;
+    }
+    if (q.choices && /^[a-dA-D]$/.test(e.key)) {
+      const allow = !(session.kind === 'topic' || session.kind === 'wrong') || !(session.graded && session.graded[q.id] != null);
+      if (allow) { e.preventDefault(); selectChoice(e.key.toUpperCase()); }
+      return;
     }
   }
   document.addEventListener('keydown', onKeyDown);

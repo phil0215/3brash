@@ -1,5 +1,5 @@
 // 三把刷 · 学习设置（底部滑入的居中设置窗口）
-import { escapeHtml, studioExport, isStudioBackup, DEFAULT_SETTINGS } from '../store.js';
+import { escapeHtml, studioExport, isStudioBackup, DEFAULT_SETTINGS, DEFAULT_SHORTCUTS, SHORTCUT_IDS, sanitizeShortcuts, normalizeShortcutKey, shortcutKeyLabel } from '../store.js';
 import { icon } from '../icons.js';
 import { confirmDialog, downloadText, toast } from '../ui.js';
 import { getLang, translateTree } from '../i18n.js';
@@ -13,8 +13,18 @@ const CATS = [
   { id: 'about', label: '关于三把刷', icon: 'info' }
 ];
 
+const SHORTCUT_ACTIONS = [
+  { id: 'prev', label: '上一题' },
+  { id: 'next', label: '下一题' },
+  { id: 'submit', label: '提交答案 / 下一题' },
+  { id: 'mark', label: '标记 / 取消标记本题' },
+  { id: 'scratch', label: '打开草稿板' },
+  { id: 'calc', label: '打开计算器' }
+];
+
 let sheetLayer = null;
 let sheetCtx = null;
+let recordingShortcut = null;
 let activeCat = 'appearance';
 let returnFocus = null;
 let closeTimer = null;
@@ -163,17 +173,42 @@ function dataPane(ctx) {
   '</div>';
 }
 
-function shortcutsPane() {
+function shortcutLabelOf(id) {
+  const row = SHORTCUT_ACTIONS.find((a) => a.id === id);
+  return row ? row.label : '';
+}
+
+function shortcutRowHtml(action, shortcuts) {
+  const cur = shortcuts[action.id] || DEFAULT_SHORTCUTS[action.id];
+  const isDefault = cur === DEFAULT_SHORTCUTS[action.id];
+  const isRec = recordingShortcut === action.id;
+  const aria = isRec ? '按下新按键，Esc 取消' : '修改快捷键';
+  return '<div class="sc-row">' +
+    '<span class="sc-name">' + action.label + '</span>' +
+    '<div class="sc-ctrl">' +
+      '<button class="sc-key-btn' + (isRec ? ' is-recording' : '') + '" type="button" data-shortcut-edit="' + action.id + '" data-focus-key="sc:' + action.id + '" aria-label="' + aria + '" title="' + aria + '" aria-pressed="' + (isRec ? 'true' : 'false') + '">' +
+        (isRec ? '<span class="sc-rec-label">按下新键…</span>' : '<kbd>' + escapeHtml(shortcutKeyLabel(cur)) + '</kbd>') +
+      '</button>' +
+      '<button class="icon-btn sc-reset-btn" type="button" data-shortcut-reset="' + action.id + '" data-focus-key="sc-reset:' + action.id + '" aria-label="恢复默认快捷键" title="恢复默认快捷键"' + (isDefault || isRec ? ' disabled' : '') + '>' + icon('refresh', 'sm') + '</button>' +
+    '</div></div>';
+}
+
+function shortcutsPane(ctx) {
+  const shortcuts = sanitizeShortcuts(ctx && ctx.settings && ctx.settings.shortcuts);
+  const allDefault = SHORTCUT_IDS.every((id) => shortcuts[id] === DEFAULT_SHORTCUTS[id]);
+  const rows = SHORTCUT_ACTIONS.map((a) => shortcutRowHtml(a, shortcuts)).join('');
   return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-shortcuts" aria-labelledby="st-set-tab-shortcuts">' +
     '<h3 class="st-set-pane-title">快捷键</h3>' +
-    '<div class="shortcut-list">' +
-      '<div><kbd>←</kbd><kbd>→</kbd><span>上一题 / 下一题</span></div>' +
-      '<div><kbd>Enter</kbd><span>提交答案 / 进入下一题</span></div>' +
-      '<div><kbd>1</kbd>–<kbd>8</kbd> 或 <kbd>A</kbd>–<kbd>H</kbd><span>选择选项</span></div>' +
-      '<div><kbd>M</kbd><span>标记 / 取消标记本题</span></div>' +
-      '<div><kbd>S</kbd><span>打开草稿板（Esc 关闭）</span></div>' +
-      '<div><kbd>C</kbd><span>打开计算器（Enter 或 = 结算，C 清空）</span></div>' +
-      '<div><kbd>Esc</kbd><span>关闭当前浮层</span></div>' +
+    '<div class="sc-editor">' +
+      '<div class="sc-head">' +
+        '<span class="small muted">' + (recordingShortcut ? '按 Esc 取消' : '点击按键修改') + '</span>' +
+        '<button class="btn sm" type="button" data-shortcut-reset-all data-focus-key="sc:reset-all"' + (allDefault || recordingShortcut ? ' disabled' : '') + '>全部恢复默认</button>' +
+      '</div>' +
+      '<div class="sc-list">' + rows + '</div>' +
+      '<div class="shortcut-list sc-fixed">' +
+        '<div><kbd>1</kbd>–<kbd>8</kbd> 或 <kbd>A</kbd>–<kbd>H</kbd><span>选择选项</span></div>' +
+        '<div><kbd>Esc</kbd><span>关闭当前浮层</span></div>' +
+      '</div>' +
     '</div>' +
   '</div>';
 }
@@ -212,7 +247,7 @@ function renderSheet(opts) {
     activeCat === 'practice' ? practicePane(ctx) :
     activeCat === 'overview' ? overviewPane(ctx) :
     activeCat === 'data' ? dataPane(ctx) :
-    activeCat === 'shortcuts' ? shortcutsPane() :
+    activeCat === 'shortcuts' ? shortcutsPane(ctx) :
     aboutPane(ctx);
   layer.querySelector('[data-set-nav]').innerHTML = navHtml;
   layer.querySelector('[data-set-pending]').innerHTML = info.banner;
@@ -291,10 +326,50 @@ function onLayerClick(e) {
   if (tab) {
     const id = tab.getAttribute('data-set-cat');
     if (id && id !== activeCat && CATS.some((c) => c.id === id)) {
+      recordingShortcut = null;
       activeCat = id;
       renderSheet({ resetScroll: true, focusKey: 'tab:' + id, animate: true });
     }
     return;
+  }
+  const scEdit = t.closest('[data-shortcut-edit]');
+  if (scEdit) {
+    const id = scEdit.getAttribute('data-shortcut-edit');
+    if (SHORTCUT_IDS.indexOf(id) >= 0) {
+      recordingShortcut = recordingShortcut === id ? null : id;
+      renderSheet({ keepScroll: true, focusKey: 'sc:' + id });
+    }
+    return;
+  }
+  const scResetAll = t.closest('[data-shortcut-reset-all]');
+  if (scResetAll) {
+    if (scResetAll.disabled) return;
+    recordingShortcut = null;
+    applyPatch({ shortcuts: Object.assign({}, DEFAULT_SHORTCUTS) }, 'sc:prev');
+    toast('快捷键已恢复默认');
+    return;
+  }
+  const scReset = t.closest('[data-shortcut-reset]');
+  if (scReset) {
+    if (scReset.disabled) return;
+    const id = scReset.getAttribute('data-shortcut-reset');
+    const shortcuts = sanitizeShortcuts(ctx.settings && ctx.settings.shortcuts);
+    const def = DEFAULT_SHORTCUTS[id];
+    if (!def || shortcuts[id] === def) return;
+    recordingShortcut = null;
+    const used = SHORTCUT_IDS.find((k) => k !== id && shortcuts[k] === def);
+    if (used) {
+      toast('该按键已被「' + shortcutLabelOf(used) + '」占用');
+      return;
+    }
+    applyPatch({ shortcuts: Object.assign({}, shortcuts, { [id]: def }) }, 'sc:' + id);
+    toast('快捷键已更新');
+    return;
+  }
+  // 点击设置窗里的其他控件时退出按键录制，避免录制态残留
+  if (recordingShortcut) {
+    recordingShortcut = null;
+    renderSheet({ keepScroll: true });
   }
   if (t.closest('[data-restart-page]')) { ctx.restartPage(); return; }
   const themeBtn = t.closest('[data-theme-set]');
@@ -390,9 +465,10 @@ function onLayerClick(e) {
   }
   const restore = t.closest('[data-restore-defaults]');
   if (restore) {
-    confirmDialog({ title: '恢复默认设置？', message: '会把外观、训练与统计偏好恢复为默认值，不会删除错题和练习记录。', confirmText: '恢复默认' }).then((ok) => {
+    confirmDialog({ title: '恢复默认设置？', message: '会把外观、快捷键、训练与统计偏好恢复为默认值，不会删除错题和练习记录。', confirmText: '恢复默认' }).then((ok) => {
       if (!ok || !sheetCtx) return;
       const c = sheetCtx;
+      recordingShortcut = null;
       applyPatch({
         dailyGoal: DEFAULT_SETTINGS.dailyGoal,
         sessionSize: DEFAULT_SETTINGS.sessionSize,
@@ -402,6 +478,7 @@ function onLayerClick(e) {
         autoNextDelay: DEFAULT_SETTINGS.autoNextDelay,
         fontScale: DEFAULT_SETTINGS.fontScale,
         keyboard: DEFAULT_SETTINGS.keyboard,
+        shortcuts: Object.assign({}, DEFAULT_SHORTCUTS),
         showNavBadge: DEFAULT_SETTINGS.showNavBadge,
         showHomeStreak: DEFAULT_SETTINGS.showHomeStreak,
         showLastResult: DEFAULT_SETTINGS.showLastResult,
@@ -431,9 +508,49 @@ function onLayerChange(e) {
 }
 
 function onKeyDown(e) {
-  if (!sheetLayer) return;
+  if (!sheetLayer || closing) return;
   // 确认框等模态层打开时，把键盘交给它自己处理
   if (document.querySelector('.st-modal-layer')) return;
+  if (recordingShortcut) {
+    const id = recordingShortcut;
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      recordingShortcut = null;
+      renderSheet({ keepScroll: true, focusKey: 'sc:' + id });
+      return;
+    }
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      recordingShortcut = null;
+      renderSheet({ keepScroll: true, focusKey: 'sc:' + id });
+      return;
+    }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'Shift' || e.key === 'Control' || e.key === 'Alt' || e.key === 'Meta' || e.key === 'CapsLock') return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.repeat) return;
+    const key = normalizeShortcutKey(e.key);
+    if (!key) {
+      toast('这个按键不能设为快捷键');
+      return;
+    }
+    const shortcuts = sanitizeShortcuts(sheetCtx && sheetCtx.settings && sheetCtx.settings.shortcuts);
+    const conflict = SHORTCUT_IDS.find((k) => k !== id && shortcuts[k] === key);
+    if (conflict) {
+      toast('该按键已被「' + shortcutLabelOf(conflict) + '」占用');
+      return;
+    }
+    recordingShortcut = null;
+    if (shortcuts[id] === key) {
+      renderSheet({ keepScroll: true, focusKey: 'sc:' + id });
+      return;
+    }
+    applyPatch({ shortcuts: Object.assign({}, shortcuts, { [id]: key }) }, 'sc:' + id);
+    toast('快捷键已更新');
+    return;
+  }
   if (e.key === 'Escape') {
     e.preventDefault();
     e.stopPropagation();
@@ -467,6 +584,7 @@ export function isSettingsOpen() {
 export function openSettingsSheet(ctx, opts) {
   if (sheetLayer) {
     if (!closing) { sheetCtx = ctx; renderSheet({ keepScroll: true }); return; }
+    recordingShortcut = null;
     clearTimeout(closeTimer);
     closeTimer = null;
     if (keyHandler) { document.removeEventListener('keydown', keyHandler, true); keyHandler = null; }
@@ -482,6 +600,7 @@ export function openSettingsSheet(ctx, opts) {
   deepLinkOpen = !!(opts && opts.deepLink);
   dirty = false;
   closing = false;
+  recordingShortcut = null;
   returnFocus = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
   lockPageScroll();
   const layer = document.createElement('div');
@@ -529,6 +648,7 @@ function finishClose(ctx, opts) {
   closing = false;
   dirty = false;
   deepLinkOpen = false;
+  recordingShortcut = null;
   returnFocus = null;
   layer.remove();
   document.body.classList.remove('st-set-open');

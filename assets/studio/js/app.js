@@ -2,7 +2,7 @@
 import {
   loadCuotiData, loadProgress, loadSettings, saveSettings,
   loadHistory, saveHistory, clearActiveSession, loadActiveSession, saveActiveSession,
-  studioImport, resetStudioProgress, sanitizeSettings
+  studioImport, resetStudioProgress, sanitizeSettings, SHORTCUT_IDS
 } from './store.js';
 import { buildBoards } from './boards.js';
 import {
@@ -539,6 +539,7 @@ function syncSessionSettings(sess, settings) {
   sess.settings.autoNextDelay = settings.autoNextDelay;
   sess.settings.fontScale = settings.fontScale;
   sess.settings.keyboard = settings.keyboard !== false;
+  sess.settings.shortcuts = settings.shortcuts;
   return true;
 }
 
@@ -960,8 +961,11 @@ function globalHandlers() {
       const cur = ctx.settings || loadSettings();
       const merged = Object.assign({}, cur);
       let functionalChanged = false;
-      ['dailyGoal', 'sessionSize', 'shuffle', 'showTimer', 'autoNext', 'autoNextDelay', 'fontScale', 'keyboard', 'showNavBadge', 'showHomeStreak', 'showLastResult', 'analyticsRange'].forEach((k) => {
-        if (next[k] !== cur[k]) { merged[k] = next[k]; functionalChanged = true; }
+      ['dailyGoal', 'sessionSize', 'shuffle', 'showTimer', 'autoNext', 'autoNextDelay', 'fontScale', 'keyboard', 'shortcuts', 'showNavBadge', 'showHomeStreak', 'showLastResult', 'analyticsRange'].forEach((k) => {
+        const same = k === 'shortcuts'
+          ? !!next.shortcuts && !!cur.shortcuts && SHORTCUT_IDS.every((id) => next.shortcuts[id] === cur.shortcuts[id])
+          : next[k] === cur[k];
+        if (!same) { merged[k] = next[k]; functionalChanged = true; }
       });
       const pendingPatch = {};
       if (next.theme !== cur.theme) pendingPatch.theme = next.theme;

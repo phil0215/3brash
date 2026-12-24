@@ -2,7 +2,7 @@
 import {
   KEYS, loadJSON, saveJSON, loadSettings, loadActiveSession, saveActiveSession, clearActiveSession,
   saveProgress, loadHistory, saveHistory, applyGrade, checkAnswer,
-  uid, sanitizeSessionRecord
+  uid, sanitizeSessionRecord, sanitizeShortcuts
 } from './store.js';
 
 const RESULT_KEY = 'cuoti:studio:result:v1';
@@ -52,7 +52,8 @@ export function createSession(board, data, progress, settings, opts) {
       autoNext: !!(settings && settings.autoNext),
       autoNextDelay: (settings && [300, 500, 1000].indexOf(Number(settings.autoNextDelay)) >= 0) ? Number(settings.autoNextDelay) : 500,
       fontScale: (settings && settings.fontScale) || 1,
-      keyboard: !settings || settings.keyboard !== false
+      keyboard: !settings || settings.keyboard !== false,
+      shortcuts: sanitizeShortcuts(settings && settings.shortcuts)
     }
   };
   ids.forEach((id) => {
@@ -111,7 +112,8 @@ function hydrateSession(raw) {
     autoNext: st.autoNext === true,
     autoNextDelay: [300, 500, 1000].indexOf(Number(st.autoNextDelay)) >= 0 ? Number(st.autoNextDelay) : 500,
     fontScale: [0.9, 1, 1.15, 1.3].indexOf(fs) >= 0 ? fs : 1,
-    keyboard: st.keyboard !== false
+    keyboard: st.keyboard !== false,
+    shortcuts: sanitizeShortcuts(st.shortcuts)
   };
   raw.questions = raw.questions && typeof raw.questions === 'object' && !Array.isArray(raw.questions) ? raw.questions : {};
   // 丢掉已被过滤掉的非法/重复题号留下的孤儿作答记录，避免断点文件越滚越大
@@ -160,8 +162,10 @@ export function loadOrHydrateSession() {
   sess.settings = {
     showTimer: cur.showTimer !== false,
     autoNext: cur.autoNext === true,
+    autoNextDelay: [300, 500, 1000].indexOf(Number(cur.autoNextDelay)) >= 0 ? Number(cur.autoNextDelay) : 500,
     fontScale: cur.fontScale,
-    keyboard: cur.keyboard !== false
+    keyboard: cur.keyboard !== false,
+    shortcuts: sanitizeShortcuts(cur.shortcuts)
   };
   return sess;
 }

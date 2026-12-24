@@ -16,6 +16,49 @@ export const SOURCE_LABELS = {
   real: '真题模考', train: '专训题', high: '高频题', td: 'TD', paper: '卷子', other: '其他'
 };
 
+export const DEFAULT_SHORTCUTS = {
+  prev: 'ArrowLeft',
+  next: 'ArrowRight',
+  submit: 'Enter',
+  mark: 'M',
+  scratch: 'S',
+  calc: 'C'
+};
+export const SHORTCUT_IDS = ['prev', 'next', 'submit', 'mark', 'scratch', 'calc'];
+
+// 只接受单键：字母/数字、方向键、Enter。字母统一大写，保证大小写写法不会变成两个不同按键。
+export function normalizeShortcutKey(raw) {
+  if (typeof raw !== 'string') return '';
+  const s = raw.trim();
+  if (s === 'ArrowLeft' || s === 'ArrowRight' || s === 'ArrowUp' || s === 'ArrowDown' || s === 'Enter') return s;
+  if (/^[A-Za-z0-9]$/.test(s)) return s.toUpperCase();
+  return '';
+}
+
+export function shortcutKeyLabel(key) {
+  const k = normalizeShortcutKey(key);
+  if (k === 'ArrowLeft') return '←';
+  if (k === 'ArrowRight') return '→';
+  if (k === 'ArrowUp') return '↑';
+  if (k === 'ArrowDown') return '↓';
+  return k || '—';
+}
+
+export function sanitizeShortcuts(raw) {
+  const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  const out = {};
+  const used = new Set();
+  const pool = 'QWERTYUIOPASDFGHJKLZXCVBNM0123456789'.split('');
+  SHORTCUT_IDS.forEach((id) => {
+    let k = normalizeShortcutKey(src[id]);
+    if (!k || used.has(k)) k = normalizeShortcutKey(DEFAULT_SHORTCUTS[id]);
+    if (used.has(k)) k = pool.find((x) => !used.has(x)) || '';
+    if (k) used.add(k);
+    out[id] = k;
+  });
+  return out;
+}
+
 export const DEFAULT_SETTINGS = {
   dailyGoal: 10,
   sessionSize: 20,
@@ -25,6 +68,7 @@ export const DEFAULT_SETTINGS = {
   autoNextDelay: 500,
   fontScale: 1,
   keyboard: true,
+  shortcuts: sanitizeShortcuts(DEFAULT_SHORTCUTS),
   theme: 'light',
   reduceMotion: false,
   showNavBadge: true,
@@ -630,6 +674,7 @@ export function sanitizeSettings(raw) {
   out.autoNextDelay = enumNumber(src.autoNextDelay, [300, 500, 1000], DEFAULT_SETTINGS.autoNextDelay);
   out.fontScale = enumNumber(src.fontScale, [0.9, 1, 1.15, 1.3], DEFAULT_SETTINGS.fontScale);
   out.keyboard = src.keyboard !== false;
+  out.shortcuts = sanitizeShortcuts(src.shortcuts);
   out.theme = (src.theme === 'dark' || src.theme === 'system') ? src.theme : 'light';
   out.reduceMotion = src.reduceMotion === true;
   out.showNavBadge = src.showNavBadge !== false;
@@ -771,7 +816,7 @@ export function studioExport() {
   };
 }
 
-const SETTINGS_KEYS = ['dailyGoal', 'sessionSize', 'shuffle', 'showTimer', 'autoNext', 'autoNextDelay', 'fontScale', 'keyboard', 'theme', 'reduceMotion', 'showNavBadge', 'showHomeStreak', 'showLastResult', 'analyticsRange'];
+const SETTINGS_KEYS = ['dailyGoal', 'sessionSize', 'shuffle', 'showTimer', 'autoNext', 'autoNextDelay', 'fontScale', 'keyboard', 'shortcuts', 'theme', 'reduceMotion', 'showNavBadge', 'showHomeStreak', 'showLastResult', 'analyticsRange'];
 
 function isPlainObj(v) {
   return Boolean(v) && typeof v === 'object' && !Array.isArray(v);

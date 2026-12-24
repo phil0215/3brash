@@ -1,7 +1,7 @@
 // Cuoti Studio · 答题界面（做题视图 + 草稿板 / 公式参考 / 计算器 / 做题轨迹 / 答题卡）
 import {
   escapeHtml, fmtClock, fmtDateTime, parseAnswerLetters, getCardProgress, cardStatus, cardDetailFields,
-  lastSaveFailed
+  lastSaveFailed, sanitizeShortcuts, normalizeShortcutKey, shortcutKeyLabel
 } from '../store.js';
 import { cardPoint } from '../points.js';
 import {
@@ -52,6 +52,7 @@ export function renderQuestion(root, ctx) {
   const total = session.questionIds.length;
   const submitted = !!q.submitted;
   const live = (ctx.settings && typeof ctx.settings === 'object') ? ctx.settings : (session.settings || {});
+  const shortcuts = sanitizeShortcuts(live.shortcuts);
   const scaleRaw = Number(live.fontScale);
   const scale = [0.9, 1, 1.15, 1.3].indexOf(scaleRaw) >= 0 ? scaleRaw : 1;
   const letters = parseAnswerLetters(card.answer);
@@ -80,7 +81,7 @@ export function renderQuestion(root, ctx) {
           saveChipHtml(saveFailed) +
         '</div>' +
         '<div class="sp-actions">' +
-          '<button class="tool-btn mark' + (q.marked ? ' on' : '') + '" type="button" data-mark title="标记本题 (M)">' + icon('flag', 'sm') + '<span data-mark-label>' + (q.marked ? '已标记' : '标记') + '</span></button>' +
+          '<button class="tool-btn mark' + (q.marked ? ' on' : '') + '" type="button" data-mark title="标记本题">' + icon('flag', 'sm') + '<span data-mark-label>' + (q.marked ? '已标记' : '标记') + '</span></button>' +
           '<button class="tool-btn" type="button" data-font title="切换题目字号">' + icon('type', 'sm') + '<span>Aa</span></button>' +
           '<button class="tool-btn" type="button" data-tool="nav">' + icon('grid', 'sm') + '<span>答题卡</span></button>' +
         '</div>' +
@@ -126,7 +127,7 @@ export function renderQuestion(root, ctx) {
 
           '<div class="q-answer-area">' +
             (!submitted
-              ? renderAnswerWidget(card, q, mc, options)
+              ? renderAnswerWidget(card, q, mc, options, shortcuts)
               : renderFeedback(card, q, oldHref, ctx)) +
           '</div>' +
         '</article>' +
@@ -384,18 +385,23 @@ export function renderQuestion(root, ctx) {
     if (typing) return;
     const keyboardOn = ctx.settings ? ctx.settings.keyboard !== false : session.settings.keyboard !== false;
     if (!keyboardOn) return;
-    if (e.key === 'ArrowLeft') { e.preventDefault(); goPrev(); return; }
-    if (e.key === 'ArrowRight') { e.preventDefault(); nextStep(); return; }
-    if (e.key === 'm' || e.key === 'M') { e.preventDefault(); root.querySelector('[data-mark]').click(); return; }
-    if (e.key === 's' || e.key === 'S') { e.preventDefault(); openScratch(ctx, card, q); return; }
-    if (e.key === 'c' || e.key === 'C') { e.preventDefault(); openCalculator(); return; }
+    // 每次按键读取当前设置，设置窗刚改完快捷键也能立刻生效
+    const curSettings = (ctx.settings && typeof ctx.settings === 'object') ? ctx.settings : (session.settings || {});
+    const sc = sanitizeShortcuts(curSettings.shortcuts);
+    const key = normalizeShortcutKey(e.key);
+    if (!key) return;
+    if (key === sc.prev) { e.preventDefault(); goPrev(); return; }
+    if (key === sc.next) { e.preventDefault(); nextStep(); return; }
+    if (key === sc.mark) { e.preventDefault(); const markBtn = root.querySelector('[data-mark]'); if (markBtn) markBtn.click(); return; }
+    if (key === sc.scratch) { e.preventDefault(); openScratch(ctx, card, q); return; }
+    if (key === sc.calc) { e.preventDefault(); openCalculator(); return; }
     const qq = currentQuestion(ctx.session);
     if (!qq || !qq.submitted) {
-      if (e.key === 'Enter') {
+      if (key === sc.submit) {
         if (!mc || qq.answer || (root.querySelector('[data-answer-input]') && root.querySelector('[data-answer-input]').value)) {
-          e.preventDefault(); doSubmit();
+          e.preventDefault(); doSubmit(); return;
         }
-        return;
+        // 选择题还没选答案时不吞掉这个键：若它同时是选项键，先正常选上选项
       }
       if (mc) {
         // 字母：大小写都按大写比对（a/A 都能选 A）；数字 1–8 选第 n 个选项
@@ -403,7 +409,7 @@ export function renderQuestion(root, ctx) {
         if (options.indexOf(up) >= 0) { e.preventDefault(); selectChoice(up); }
         else if (/^[1-8]$/.test(e.key) && Number(e.key) <= options.length) { e.preventDefault(); selectChoice(options[Number(e.key) - 1]); }
       }
-    } else if (e.key === 'Enter') {
+    } else if (key === sc.submit) {
       e.preventDefault(); goNext();
     }
   };
@@ -418,7 +424,8 @@ export function renderQuestion(root, ctx) {
   });
 }
 
-function renderAnswerWidget(card, q, mc, options) {
+function renderAnswerWidget(card, q, mc, options, shortcuts) {
+  const submitHint = '<span class="small muted answer-tip"><kbd class="sc-inline-key">' + escapeHtml(shortcutKeyLabel(shortcuts.submit)) + '</kbd><span>提交</span></span>';
   if (mc) {
     return '<div class="answer-box">' +
       '<div class="answer-head"><b>选择答案</b><span class="small muted">点击选项</span></div>' +
@@ -427,7 +434,7 @@ function renderAnswerWidget(card, q, mc, options) {
       '<div class="answer-actions">' +
         '<button class="btn primary lg" type="button" data-submit>' + icon('check', 'sm') + '<span>提交答案</span></button>' +
         '<button class="btn ghost" type="button" data-reveal>' + icon('eye', 'sm') + '<span>不会，直接看解析</span></button>' +
-        '<span class="small muted answer-tip">Enter 提交</span>' +
+        submitHint +
       '</div></div>';
   }
   const long = (card.answer || '').length > 26;
@@ -439,7 +446,7 @@ function renderAnswerWidget(card, q, mc, options) {
     '<div class="answer-actions">' +
       '<button class="btn primary lg" type="button" data-submit>' + icon('check', 'sm') + '<span>提交答案</span></button>' +
       '<button class="btn ghost" type="button" data-reveal>' + icon('eye', 'sm') + '<span>不会，直接看解析</span></button>' +
-      '<span class="small muted answer-tip">Enter 提交</span>' +
+      submitHint +
     '</div></div>';
 }
 

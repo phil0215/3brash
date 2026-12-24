@@ -1079,3 +1079,33 @@ body.reduce-motion .st-set-content.pane-in .st-set-pane {
   transition: none !important;
   animation: none !important;
 }
+
+/* 学习设置 · 快捷键编辑 */
+.sc-editor { display: flex; flex-direction: column; gap: 10px; }
+.sc-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 32px; }
+.sc-head .btn { flex: none; }
+.sc-list { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden; }
+.sc-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 12px; min-height: 54px; }
+.sc-row + .sc-row { border-top: 1px solid var(--line); }
+.sc-name { font-size: 13.5px; color: var(--ink); min-width: 0; overflow-wrap: anywhere; }
+.sc-ctrl { display: flex; align-items: center; gap: 6px; flex: none; }
+.sc-key-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 58px; min-height: 38px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--ink); cursor: pointer; transition: border-color .15s, background .15s, color .15s, box-shadow .15s; }
+.sc-key-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+.sc-key-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft); border-color: var(--accent); }
+.sc-key-btn kbd { min-width: 34px; height: 26px; font-size: 12px; background: var(--surface); border-bottom-width: 2px; pointer-events: none; }
+.sc-key-btn.is-recording { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-strong); box-shadow: 0 0 0 3px var(--accent-soft); }
+.sc-key-btn.is-recording:hover { border-color: var(--accent); background: var(--accent-soft); }
+.sc-rec-label { font-size: 12px; font-weight: 650; white-space: nowrap; }
+[data-theme="dark"] .sc-key-btn.is-recording { color: var(--accent); }
+.sc-reset-btn { width: 36px; height: 36px; flex: none; }
+.sc-reset-btn[disabled] { opacity: .32; cursor: not-allowed; }
+.sc-fixed { margin-top: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); gap: 8px; }
+.sc-fixed > div { font-size: 12.5px; }
+.sc-fixed span { color: var(--muted); }
+.answer-tip { display: inline-flex; align-items: center; gap: 5px; }
+.answer-tip .sc-inline-key { height: 22px; min-width: 22px; padding: 0 5px; font-size: 10px; font-family: var(--mono); }
+@media (max-width: 420px) {
+  .sc-row { padding: 8px 10px; gap: 8px; }
+  .sc-name { font-size: 13px; }
+  .sc-key-btn { min-width: 54px; padding: 0 8px; }
+}
