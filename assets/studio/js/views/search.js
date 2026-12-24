@@ -11,7 +11,7 @@ import { REFERENCE_SECTIONS, openReferenceModal } from './question.js';
 const RECENT_KEY = 'cuoti:studio:search-recent:v1';
 const CJK_RE = /[\u3400-\u9fff]/;
 const MAX_RECENT = 6;
-const GROUP_ORDER = ['features', 'settings', 'guides', 'cards', 'vocab', 'docs', 'causes', 'training', 'reading', 'sat'];
+const GROUP_ORDER = ['features', 'settings', 'guides', 'cards', 'vocab', 'docs', 'causes', 'training', 'reading', 'sat', 'satq'];
 const GROUP_LABEL = {
   features: ['功能', 'Features'],
   settings: ['学习设置', 'Study Settings'],
@@ -22,9 +22,10 @@ const GROUP_LABEL = {
   causes: ['错因库', 'Cause Library'],
   training: ['专项训练', 'Focused Practice'],
   reading: ['阅读题库', 'Reading Bank'],
-  sat: ['SAT 数学', 'SAT Math']
+  sat: ['SAT 数学', 'SAT Math'],
+  satq: ['SAT 题目', 'SAT Questions']
 };
-const GROUP_LIMIT = { features: 8, settings: 8, guides: 8, cards: 12, vocab: 10, docs: 6, causes: 8, training: 8, reading: 8, sat: 8 };
+const GROUP_LIMIT = { features: 8, settings: 8, guides: 8, cards: 12, vocab: 10, docs: 6, causes: 8, training: 8, reading: 8, sat: 8, satq: 6 };
 
 let layer = null;
 let ctxRef = null;
@@ -45,6 +46,7 @@ let baseEntries = [];
 let satState = 'idle'; // idle | loading | ready | error
 let satTopics = null;
 let satPapers = null;
+let satQuestions = null;
 let readingState = 'idle'; // idle | loading | ready | error
 let readingIndex = null;
 
@@ -75,9 +77,13 @@ function tokenMatch(hay, token, relaxed) {
 }
 function stripTags(html) {
   if (!html) return '';
-  if (typeof document === 'undefined') return String(html).replace(/<[^>]*>/g, ' ');
+  const raw = String(html);
+  if (typeof document === 'undefined') return raw.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
   const d = document.createElement('div');
-  d.innerHTML = String(html);
+  // 块级元素与换行之间补空格，避免题干里的公式与下一段英文粘成 bIn / bThe
+  d.innerHTML = raw
+    .replace(/<br\s*\/?>/gi, ' ')
+    .replace(/<\/(p|div|li|tr|td|th|h[1-6]|section|article)>/gi, '$& ');
   return (d.textContent || '').replace(/\s+/g, ' ').trim();
 }
 function stripEntities(s) {
@@ -112,18 +118,21 @@ function rememberQuery(q) {
 
 // ---------- 静态索引：功能 / 设置 / 说明与公式 ----------
 function featureEntries() {
-  const e = (title, titleEn, desc, descEn, ic, action, keywords, weight) => ({
-    group: 'features', icon: ic, title, titleEn, desc, descEn,
-    keywords, action, weight: weight || 10,
-    hay: norm([title, titleEn, desc, descEn].concat(keywords || []).join(' '))
-  });
+  const e = (title, titleEn, desc, descEn, ic, action, keywords, weight) => {
+    const kw = (keywords || []).concat(['功能', 'feature', 'features']);
+    return {
+      group: 'features', icon: ic, title, titleEn, desc, descEn,
+      keywords: kw, action, weight: weight || 10,
+      hay: norm([title, titleEn, desc, descEn].concat(kw).join(' '))
+    };
+  };
   return [
     e('工作台', 'Dashboard', '学习总览、今日任务与快捷入口', 'Study overview, today’s plan and quick actions', 'home', { type: 'route', hash: '#/home' }, ['首页', '主页', '概览', 'dashboard', 'home'], 12),
     e('SAT 数学', 'SAT Math', '1,245 道题 · 27 个专项 · 4 套单元卷 · 全真模考', '1,245 questions · 27 topics · 4 unit papers · full mock', 'sigma', { type: 'route', hash: '#/sat' }, ['sat', 'math', '数学', '代数', '几何', 'algebra', 'geometry'], 12),
     e('SAT 全真模考', 'SAT Full Mock', '44 题 · 2 模块 × 35 分钟，答完立即判分', '44 questions · 2 modules × 35 min · instant scoring', 'clock', { type: 'route', hash: '#/sat/practice?paper=mock' }, ['模考', '模考卷', '全真', 'mock', 'exam', 'paper'], 11),
     e('SAT 错题回顾', 'SAT Mistake Review', '重做答错或未作答的 SAT 题目', 'Redo SAT questions you missed or left blank', 'xCircle', { type: 'route', hash: '#/sat/practice?wrong=1' }, ['sat 错题', '错题回顾', 'review', 'wrong'], 10),
     e('数学错题本', 'Math Notebook', '录入、编辑与整理数学错题', 'Add, edit and organize math mistakes', 'wrongBook', { type: 'route', hash: '#/notebook?mode=math' }, ['数学', '错题本', 'notebook', 'math'], 12),
-    e('阅读错题本', 'Reading Notebook', '录入、编辑与整理阅读错题', 'Add, edit and organize reading mistakes', 'read', { type: 'route', hash: '#/notebook?mode=read' }, ['阅读', '错题本', 'notebook', 'reading'], 12),
+    e('阅读错题本', 'Reading Notebook', '录入、编辑与整理阅读错题，查看题目里记录的单词', 'Add, edit and organize reading mistakes; review words saved in each question', 'read', { type: 'route', hash: '#/notebook?mode=read' }, ['阅读', '错题本', 'notebook', 'reading', '单词', '单词本', '词汇', 'vocab'], 12),
     e('录错题 · 录讲解', 'Record Mistake · Record Explanation', '边写边讲，录制可保存、可回看的讲解视频', 'Write and explain on screen, record a saved video walkthrough', 'video', { type: 'route', hash: '#/notebook?tab=record' }, ['录题', '录错题', '录视频', '视频', '讲解', 'record', 'video'], 11),
     e('数学错因库', 'Math Cause Library', '数学专属错因库，支持 XMind 文件导入', 'Math-only cause library with XMind import', 'tag', { type: 'route', hash: '#/notebook?mode=math&causes=1' }, ['错因', '错因库', 'xmind', '导入', 'cause', 'library'], 11),
     e('错题训练', 'Mistake Practice', '分数学与阅读两部分，按板块重做错题', 'Math and reading practice by board', 'drill', { type: 'route', hash: '#/drill' }, ['训练', '练习', '刷题', 'practice', 'drill'], 11),
@@ -204,6 +213,29 @@ function guideEntries() {
     },
     keywords: ['复习', '规则', '间隔', '遗忘', '打卡', 'review', 'rules', 'interval', 'spaced', 'schedule'], weight: 10,
     hay: norm('复习规则 review rules 未练习优先 做对拉长间隔 又错了回到明日 数据只在本机 间隔 遗忘 复习 规则 review rules interval spaced new first correct extends tomorrow data stays on device')
+  });
+  out.push({
+    group: 'guides', icon: 'info', title: '使用帮助与搜索说明', titleEn: 'Help & Search Guide',
+    desc: '功能、设置、错题、题目、错题本、单词、解析与条款都能搜，SAT 题目可直达',
+    descEn: 'Search features, settings, mistakes, questions, notebooks, words, explanations and terms; jump straight to SAT questions',
+    fields: isEn() ? [
+      { label: 'Search scope', labelEn: 'Search scope', text: 'Features, study settings, mistakes, reading and SAT questions, notebooks, words, causes, study boards, guides, terms and formulas.' },
+      { label: 'How to search', labelEn: 'How to search', text: 'Type a stem, choice, formula, knowledge point, question ID or keyword. Use arrow keys to choose, Enter to open and Esc to close.' },
+      { label: 'SAT questions', labelEn: 'SAT questions', text: 'Matching SAT questions open directly in exam mode at the exact question.' }
+    ] : [
+      { label: '搜索范围', labelEn: 'Search scope', text: '功能页面、学习设置、错题、阅读与 SAT 题目、错题本、单词、错因、训练板块、说明条款与公式。' },
+      { label: '怎么搜', labelEn: 'How to search', text: '输入题干、选项、公式、知识点、题号或关键词；↑↓ 选择，Enter 打开，Esc 关闭。' },
+      { label: 'SAT 题目直达', labelEn: 'SAT questions', text: '命中的 SAT 题目会直接进入考场模式并定位到那一题。' }
+    ],
+    action: {
+      type: 'info', title: isEn() ? 'Help & Search Guide' : '使用帮助与搜索说明',
+      html: isEn()
+        ? '<div class="st-search-guide"><h4>Help &amp; Search Guide</h4><ul><li><b>What you can search:</b> features, study settings, mistakes, reading and SAT questions, notebooks, words, causes, study boards, guides, terms and formulas.</li><li><b>How to search:</b> type a stem, choice, formula, knowledge point, question ID or keyword. Use ↑↓ to choose, Enter to open, Esc to close.</li><li><b>Words:</b> search “words” or “wordbook” to find vocabulary saved in reading mistakes.</li><li><b>Explanations:</b> search “explanation” or “solution” to find formula notes and explanations; SAT hints and reading explanations are indexed with their questions.</li><li><b>SAT questions:</b> matching SAT Math questions open directly in exam mode at that exact question.</li></ul></div>'
+        : '<div class="st-search-guide"><h4>使用帮助与搜索说明</h4><ul><li><b>可以搜什么：</b>功能页面、学习设置、错题、阅读与 SAT 题目、错题本、单词、错因、训练板块、说明条款与公式。</li><li><b>怎么搜：</b>输入题干、选项、公式、知识点、题号或关键词；↑↓ 选择，Enter 打开，Esc 关闭。</li><li><b>单词：</b>搜「单词」或「单词本」可以找到阅读错题里记录的词汇。</li><li><b>解释与解析：</b>搜「解析」或「解释」可以找到公式说明与题目解析，SAT 解析提示与阅读解析随题目一起检索。</li><li><b>SAT 题目直达：</b>命中的 SAT 数学题会直接打开考场模式并定位到该题。</li></ul></div>'
+    },
+    keywords: ['使用帮助', '帮助', '搜索说明', '功能总览', '功能', '怎么用', '解释', '解析', '答案', '单词本', 'help', 'guide', 'search help', 'features', 'how to', 'explanation', 'solution', 'wordbook'],
+    weight: 12,
+    hay: norm('使用帮助与搜索说明 help search guide 功能总览 功能 帮助 怎么用 搜索范围 解释 解析 答案 单词 单词本 错题 题目 错题本 学习设置 公式 条款 说明 search scope features settings mistakes questions notebooks words explanations terms formulas')
   });
   out.push({
     group: 'guides', icon: 'info', title: '数据与隐私说明', titleEn: 'Data & Privacy',
@@ -370,9 +402,9 @@ function buildDynamicEntries(ctx) {
           ],
           metaText: '单词', metaTextEn: 'Word',
           action: { type: 'card', id: c.id },
-          keywords: ['单词', '生词', '词汇', 'vocabulary', 'vocab', 'word'],
+          keywords: ['单词', '单词本', '生词', '词汇', 'vocabulary', 'vocab', 'word', 'wordbook'],
           weight: 8,
-          hay: norm([line, c.title, c.cod, c.point, c.docTitle, '单词 生词 词汇 vocabulary vocab word'].join(' '))
+          hay: norm([line, c.title, c.cod, c.point, c.docTitle, '单词 单词本 生词 词汇 vocabulary vocab word wordbook'].join(' '))
         });
       });
     }
@@ -512,7 +544,39 @@ function buildSatIndex(bank) {
       hay: norm([name, nameEn, p.desc || '', unit ? unit.cn + ' ' + unit.en : '', '单元卷 unit paper 试卷 exam'].join(' '))
     };
   });
-  return { topics, papers };
+  // 全题库逐题索引：题干 / 选项 / 解析提示 / 知识点 / 题号都参与检索；命中后可直接定位到该题。
+  const topicByQid = new Map();
+  (bank.topics || []).forEach((t) => (t.ids || []).forEach((id) => {
+    if (!topicByQid.has(id)) topicByQid.set(id, t.id);
+  }));
+  const topicMap = new Map(topics.map((t) => [t.id, t]));
+  const questions = (bank.questions || []).map((q) => {
+    const qid = String(q.id || '').trim();
+    if (!qid) return null;
+    const stem = stripTags(q.stem || '');
+    const rawHint = stripTags(q.hint || '');
+    const hint = isEn() && CJK_RE.test(rawHint) ? '' : rawHint;
+    const choices = (q.choices || []).map((c) => String(c.txt || '').replace(/\s+/g, ' ').trim()).filter(Boolean).join(' ');
+    const tid = topicByQid.get(qid) || '';
+    const top = tid ? topicMap.get(tid) : null;
+    const rawTopic = String((top ? top.name : q.topic) || '').trim();
+    const topicLabel = rawTopic.replace(/^Topic\s*\d+\s*·\s*/i, '').trim() || rawTopic || '题目';
+    const topicLabelEn = top ? top.nameEn : safeTitleEn(topicLabel, 'Question');
+    const title = clip(stem, 64) || ('SAT · ' + qid);
+    const parts = [stem, choices, topicLabel, topicLabelEn, qid, top ? top.name : '', top ? top.nameEn : '', 'sat math question 题目'];
+    if (hint) parts.push(hint, '解析 解释 explanation solution');
+    const fields = [];
+    if (stem) fields.push({ label: '题目', labelEn: 'Question', text: clip(stem, 260) });
+    if (hint) fields.push({ label: '解析', labelEn: 'Explanation', text: clip(hint, 260) });
+    return {
+      id: qid, topicId: tid, title, titleEn: title,
+      desc: 'SAT 数学 · ' + topicLabel + ' · ' + qid,
+      descEn: 'SAT Math · ' + topicLabelEn + ' · ' + qid,
+      fields, metaText: qid,
+      hay: norm(parts.join(' '))
+    };
+  }).filter(Boolean);
+  return { topics, papers, questions };
 }
 function loadSatIndex() {
   if (satState === 'ready' || satState === 'loading') return;
@@ -523,6 +587,7 @@ function loadSatIndex() {
     const idx = buildSatIndex(bank);
     satTopics = idx.topics;
     satPapers = idx.papers;
+    satQuestions = idx.questions;
     satState = 'ready';
     if (isSearchOpen() && inputEl && inputEl.value.trim()) renderResults();
   }).catch(() => {
@@ -741,6 +806,30 @@ function satEntries(tokens, fullNorm, relaxed) {
         hay: p.hay
       });
     });
+    if (satQuestions && satQuestions.length) {
+      const fn = norm(fullNorm);
+      satQuestions.forEach((sq) => {
+        if (!tokens.every((t) => tokenMatch(sq.hay, t, relaxed))) return;
+        const qn = norm(sq.id);
+        let score = 4;
+        if (fn && sq.hay.indexOf(fn) >= 0) score += 24;
+        if (fn && qn === fn) score += 70;
+        tokens.forEach((t) => {
+          const tn = norm(t);
+          if (!tn) return;
+          if (sq.hay.indexOf(tn) >= 0) score += 8;
+          if (qn.indexOf(tn) >= 0) score += 14;
+        });
+        const hash = sq.topicId
+          ? '#/sat/practice?topic=' + encodeURIComponent(sq.topicId) + '&q=' + encodeURIComponent(sq.id)
+          : '#/sat/practice?q=' + encodeURIComponent(sq.id);
+        out.push({
+          group: 'satq', icon: 'sigma', title: sq.title, titleEn: sq.titleEn, desc: sq.desc, descEn: sq.descEn,
+          fields: sq.fields, metaText: sq.metaText, metaTextEn: sq.metaText,
+          action: { type: 'route', hash }, weight: 4, _score: score, hay: sq.hay
+        });
+      });
+    }
   }
   return out;
 }

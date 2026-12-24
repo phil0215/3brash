@@ -31,7 +31,7 @@
     fbPanel.hidden = false;
     if (fbMask) fbMask.hidden = false;
     fbCountUp();
-    fbTipSet("点「复制」，把文字和截图复制下来，再发给 XiaoLi Studio。");
+    fbTipSet("点「复制」，把文字和截图复制下来，再发给 NoxCat Studio。");
     setTimeout(function () { if (fbText) fbText.focus(); }, 80);
   }
 

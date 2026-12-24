@@ -211,8 +211,27 @@ function createWrongSession(bank, wrongMap, onlyIds, settings) {
     qids: ids, answers: {}, graded: {}, marked: {}, idx: 0, startedAt: Date.now(), finished: false, results: null
   };
 }
+function createQuestionSession(bank, qid) {
+  const id = String(qid || '').trim();
+  const q = bank.questions.find((x) => x.id === id);
+  if (!q) return null;
+  return {
+    v: 1, kind: 'question', id: 'q:' + id, title: 'SAT · ' + id,
+    sub: 'Unit ' + q.unit + ' · ' + id, qids: [id], answers: {}, graded: {}, marked: {}, idx: 0,
+    startedAt: Date.now(), finished: false, results: null
+  };
+}
 function cleanTopicName(t) {
   return String(t.title || '').replace(/^Topic\s*\d+\s*·\s*/i, '').trim() || String(t.title || '');
+}
+function isPracticeKind(session) {
+  return !!session && (session.kind === 'topic' || session.kind === 'wrong' || session.kind === 'question');
+}
+function sessionKindLabel(kind, target) {
+  if (kind === 'paper') return target === 'mock' ? '全真模考' : '单元卷';
+  if (kind === 'wrong') return '错题回顾';
+  if (kind === 'question') return '单题练习';
+  return '专项训练';
 }
 function metaText(s) {
   const raw = String(s || '').trim();
@@ -229,6 +248,19 @@ function questionTopicLabel(q) {
   if (!/[\u4e00-\u9fff]/.test(t)) return t;
   const m = raw.match(/^(\d+(?:\.\d+)*)/);
   return m ? 'Topic ' + m[1] : '';
+}
+// 历史/断点标题可能是中文模式下写入的；英文界面统一兜底，避免整段中文标题泄露
+function sessionTitleOf(title, kind, target) {
+  const raw = String(title || '').trim();
+  if (getLang() !== 'en' || !/[\u4e00-\u9fff]/.test(raw)) return raw;
+  const t = translateText(raw);
+  if (t && !/[\u4e00-\u9fff]/.test(t)) return t;
+  if (kind === 'question' && /^q:/.test(String(target || ''))) return 'SAT · ' + String(target).slice(2);
+  if (kind === 'topic') {
+    const m = raw.match(/^(\d+(?:\.\d+)*)/);
+    if (m) return 'Topic ' + m[1];
+  }
+  return sessionKindLabel(kind, target);
 }
 
 // ---------- 结果与记录 ----------
@@ -253,7 +285,7 @@ function recordWrongItems(session, results) {
     if (!it.ok) {
       const old = map[it.qid] || { count: 0, lastAt: 0 };
       map[it.qid] = { count: (old.count || 0) + 1, lastAt: now };
-    } else if (session.kind === 'topic' || session.kind === 'wrong') {
+    } else if (isPracticeKind(session)) {
       delete map[it.qid];
     }
   });
@@ -344,17 +376,17 @@ function drawHub(root, ctx, bank, token) {
   }).join('');
   const histHtml = history.length ? history.slice(0, 10).map((h) => {
     const acc = h.total ? Math.round(h.correct / h.total * 100) : 0;
-    const kindLabel = h.kind === 'paper' ? (h.target === 'mock' ? '全真模考' : '单元卷') : h.kind === 'wrong' ? '错题回顾' : '专项训练';
+    const kindLabel = sessionKindLabel(h.kind, h.target);
     return '<div class="sat-hist-row">' +
-      '<div class="sat-hist-main"><b>' + escapeHtml(h.title) + '</b><span class="muted">' + fmtDateTime(h.at) + ' · ' + escapeHtml(kindLabel) + '</span></div>' +
+      '<div class="sat-hist-main"><b>' + escapeHtml(sessionTitleOf(h.title, h.kind, h.target)) + '</b><span class="muted">' + fmtDateTime(h.at) + ' · ' + escapeHtml(kindLabel) + '</span></div>' +
       '<div class="sat-hist-score"><b>' + h.correct + '/' + h.total + '</b><span class="muted">正确率 ' + acc + '%' + (h.scaled ? ' · 估分 ' + h.scaled : '') + '</span></div>' +
     '</div>';
   }).join('') : '<p class="sat-empty-line">暂无练习记录</p>';
   const resumeHtml = draft ? (() => {
     const answered = Object.keys(draft.answers || {}).filter((k) => String(draft.answers[k] || '').trim()).length;
-    const kindLabel = draft.kind === 'paper' ? (draft.id === 'mock' ? '全真模考' : '单元卷') : draft.kind === 'wrong' ? '错题回顾' : '专项训练';
+    const kindLabel = sessionKindLabel(draft.kind, draft.id);
     return '<div class="panel sat-resume">' +
-      '<div class="sat-resume-text"><span class="chip accent">' + escapeHtml(kindLabel) + ' · 未完成</span><b>' + escapeHtml(draft.title) + '</b>' +
+      '<div class="sat-resume-text"><span class="chip accent">' + escapeHtml(kindLabel) + ' · 未完成</span><b>' + escapeHtml(sessionTitleOf(draft.title, draft.kind, draft.id)) + '</b>' +
       '<span class="muted">已作答 ' + answered + ' / ' + draft.qids.length + ' 题' + (draft.kind === 'paper' ? ' · 计时仍在继续' : '') + '</span></div>' +
       '<div class="row"><button class="btn primary" type="button" data-sat-resume>继续练习</button><button class="btn ghost" type="button" data-sat-drop>放弃</button></div>' +
     '</div>';
@@ -410,7 +442,7 @@ function drawHub(root, ctx, bank, token) {
     const id = btn.getAttribute('data-sat-paper');
     const existing = loadDraft();
     if (existing) {
-      const ok = await confirmDialog({ title: '开始新的试卷？', message: '还有一场没有做完的「' + existing.title + '」。开始新试卷会覆盖上次断点，已经完成的记录不受影响。', confirmText: '开始新试卷', cancelText: '再想想' });
+      const ok = await confirmDialog({ title: '开始新的试卷？', message: '还有一场没有做完的「' + sessionTitleOf(existing.title, existing.kind, existing.id) + '」。开始新试卷会覆盖上次断点，已经完成的记录不受影响。', confirmText: '开始新试卷', cancelText: '再想想' });
       if (!ok) return;
     }
     const sess = createPaperSession(bank, id);
@@ -422,7 +454,7 @@ function drawHub(root, ctx, bank, token) {
     const id = btn.getAttribute('data-sat-topic');
     const existing = loadDraft();
     if (existing) {
-      const ok = await confirmDialog({ title: '开始新的专项？', message: '还有一场没有做完的「' + existing.title + '」。开始新专项会覆盖上次断点，已经完成的记录不受影响。', confirmText: '开始新专项', cancelText: '再想想' });
+      const ok = await confirmDialog({ title: '开始新的专项？', message: '还有一场没有做完的「' + sessionTitleOf(existing.title, existing.kind, existing.id) + '」。开始新专项会覆盖上次断点，已经完成的记录不受影响。', confirmText: '开始新专项', cancelText: '再想想' });
       if (!ok) return;
     }
     const sess = createTopicSession(bank, id, ctx.settings);
@@ -444,7 +476,7 @@ function drawHub(root, ctx, bank, token) {
   if (wrongBtn) wrongBtn.addEventListener('click', () => {
     const existing = loadDraft();
     if (existing) {
-      confirmDialog({ title: '开始错题回顾？', message: '还有一场没有做完的「' + existing.title + '」，开始错题回顾会覆盖上次断点。', confirmText: '开始回顾', cancelText: '再想想' }).then((ok) => {
+      confirmDialog({ title: '开始错题回顾？', message: '还有一场没有做完的「' + sessionTitleOf(existing.title, existing.kind, existing.id) + '」，开始错题回顾会覆盖上次断点。', confirmText: '开始回顾', cancelText: '再想想' }).then((ok) => {
         if (!ok) return;
         const sess = createWrongSession(bank, loadWrong(), null, ctx.settings);
         if (!sess) { toast('SAT 错题库是空的'); return; }
@@ -528,6 +560,7 @@ export function renderSatPractice(root, ctx) {
   loadBank().then(async (bank) => {
     if (token.dead) return;
     const params = ctx.params || {};
+    const focusQ = params.q ? String(params.q).trim() : '';
     let session = null;
     if (params.resume) {
       session = loadDraft();
@@ -535,7 +568,7 @@ export function renderSatPractice(root, ctx) {
     } else if (params.paper) {
       const existing = loadDraft();
       if (existing) {
-        const ok = await confirmDialog({ title: '开始新的试卷？', message: '还有一场没有做完的「' + existing.title + '」。确定会覆盖上次断点。', confirmText: '开始新试卷', cancelText: '再想想' });
+        const ok = await confirmDialog({ title: '开始新的试卷？', message: '还有一场没有做完的「' + sessionTitleOf(existing.title, existing.kind, existing.id) + '」。开始新试卷会覆盖上次断点，已经完成的记录不受影响。', confirmText: '开始新试卷', cancelText: '再想想' });
         if (token.dead) return;
         if (!ok) { window.location.hash = '#/sat'; return; }
       }
@@ -543,13 +576,23 @@ export function renderSatPractice(root, ctx) {
     } else if (params.topic) {
       const existing = loadDraft();
       if (existing) {
-        const ok = await confirmDialog({ title: '开始新的专项？', message: '还有一场没有做完的「' + existing.title + '」。确定会覆盖上次断点。', confirmText: '开始新专项', cancelText: '再想想' });
+        const ok = await confirmDialog({ title: '开始新的专项？', message: '还有一场没有做完的「' + sessionTitleOf(existing.title, existing.kind, existing.id) + '」。开始新专项会覆盖上次断点，已经完成的记录不受影响。', confirmText: '开始新专项', cancelText: '再想想' });
         if (token.dead) return;
         if (!ok) { window.location.hash = '#/sat'; return; }
       }
       session = createTopicSession(bank, params.topic, ctx.settings);
     } else if (params.wrong) {
       session = createWrongSession(bank, loadWrong(), null, ctx.settings);
+    } else if (focusQ) {
+      const exists = bank.questions.some((q) => q.id === focusQ);
+      if (!exists) { toast('没有找到这道题'); window.location.hash = '#/sat'; return; }
+      const existing = loadDraft();
+      if (existing) {
+        const ok = await confirmDialog({ title: '开始新的单题练习？', message: '还有一场没有做完的「' + sessionTitleOf(existing.title, existing.kind, existing.id) + '」。开始单题练习会覆盖上次断点，已经完成的记录不受影响。', confirmText: '开始单题练习', cancelText: '再想想' });
+        if (token.dead) return;
+        if (!ok) { window.location.hash = '#/sat'; return; }
+      }
+      session = createQuestionSession(bank, focusQ);
     } else {
       session = loadDraft();
     }
@@ -557,6 +600,10 @@ export function renderSatPractice(root, ctx) {
     // 防御：题库里找不到的题目直接剔除，避免空白页
     session.qids = session.qids.filter((id) => bankCache.map.has(id));
     if (!session.qids.length) { saveDraft(null); toast('题目已失效，请重新开始'); window.location.hash = '#/sat'; return; }
+    if (focusQ && session.kind !== 'paper') {
+      const focusIdx = session.qids.indexOf(focusQ);
+      if (focusIdx >= 0) session.idx = focusIdx;
+    }
     if (session.idx < 0 || session.idx >= session.qids.length) session.idx = 0;
     session.marked = session.marked && typeof session.marked === 'object' && !Array.isArray(session.marked) ? session.marked : {};
     if (session.kind === 'paper') {
@@ -605,13 +652,13 @@ function runSession(root, ctx, bank, session, token, tm) {
     clearAutoNext();
     const st = ctx.settings || {};
     if (st.autoNext !== true) return;
-    if (session.kind !== 'topic' && session.kind !== 'wrong') return;
+    if (!isPracticeKind(session)) return;
     if (idx >= session.qids.length - 1) return;
     const delay = Math.max(150, Number(st.autoNextDelay) || 500);
     autoNextTimer = setTimeout(() => {
       autoNextTimer = null;
       if (token.dead || session.finished) return;
-      if (session.kind !== 'topic' && session.kind !== 'wrong') return;
+      if (!isPracticeKind(session)) return;
       if (session.idx !== idx) return;
       if (window.location.hash.indexOf('/sat/practice') < 0) return;
       if (activeTool || sheetOpen) return;
@@ -757,7 +804,7 @@ function runSession(root, ctx, bank, session, token, tm) {
     const q = qAt(session.idx);
     if (!q || !q.choices) return;
     const qid = q.id;
-    if (session.kind === 'topic' || session.kind === 'wrong') {
+    if (isPracticeKind(session)) {
       if (session.graded && session.graded[qid] != null) return;
     }
     session.answers[qid] = letter;
@@ -1170,7 +1217,7 @@ function runSession(root, ctx, bank, session, token, tm) {
 
   function stepNext() {
     if (sheetOpen) return;
-    const isTopic = session.kind === 'topic' || session.kind === 'wrong';
+    const isTopic = isPracticeKind(session);
     const q = qAt(session.idx);
     if (!q) return;
     if (isTopic) {
@@ -1208,7 +1255,7 @@ function runSession(root, ctx, bank, session, token, tm) {
     if (!keyboardOn) return;
     const q = qAt(session.idx);
     if (!q) return;
-    const isTopic = session.kind === 'topic' || session.kind === 'wrong';
+    const isTopic = isPracticeKind(session);
     const graded = isTopic && session.graded && session.graded[q.id] != null;
     const sc = sanitizeShortcuts(ctx.settings && ctx.settings.shortcuts);
     const key = normalizeShortcutKey(e.key);
@@ -1269,7 +1316,7 @@ function runSession(root, ctx, bank, session, token, tm) {
     const oldMain = root.querySelector('.sat-bmain');
     const oldScroll = oldMain && !(opts && opts.resetScroll) ? oldMain.scrollTop : 0;
     const total = session.qids.length;
-    const isTopic = session.kind === 'topic' || session.kind === 'wrong';
+    const isTopic = isPracticeKind(session);
     const mod = session.kind === 'paper' ? currentModule(session) : null;
     const idxInMod = mod ? session.idx - mod.start : session.idx;
     const modCount = mod ? mod.end - mod.start : total;
@@ -1346,7 +1393,7 @@ function runSession(root, ctx, bank, session, token, tm) {
       '</div>' +
     '</footer>';
 
-    const eyebrow = session.kind === 'paper' ? 'SAT 数学 · 试卷' : session.kind === 'wrong' ? 'SAT 数学 · 错题回顾' : 'SAT 数学 · 专项训练';
+    const eyebrow = session.kind === 'paper' ? 'SAT 数学 · 试卷' : session.kind === 'wrong' ? 'SAT 数学 · 错题回顾' : session.kind === 'question' ? 'SAT 数学 · 单题练习' : 'SAT 数学 · 专项训练';
     const timerText = session.kind === 'paper' ? fmtClock(Math.max(0, (session.moduleEndsAt || 0) - Date.now())) : '';
     const toolBtn = (tool, ic, label) =>
       '<button class="btn ghost sm rd-tool-btn" type="button" data-sat-tool="' + tool + '" aria-expanded="' + (activeTool === tool ? 'true' : 'false') + '" aria-controls="satToolDrawer" title="' + escapeHtml(label) + '" aria-label="' + escapeHtml(label) + '">' +
@@ -1360,7 +1407,7 @@ function runSession(root, ctx, bank, session, token, tm) {
           '<div class="sat-bbar-left">' +
             '<button class="btn ghost sm sat-exit" type="button" data-sat-exit aria-label="退出" title="退出">' + icon('arrowLeft', 'sm') + '<span class="rd-btn-label">退出</span></button>' +
             '<div class="sat-run-title"><span class="eyebrow">' + eyebrow + '</span>' +
-              '<div class="sat-run-sub"><b>' + escapeHtml(session.title) + '</b><span>·</span><span>' + (mod ? escapeHtml(mod.label) + ' · ' : '') + '第 ' + (session.idx + 1) + ' / ' + total + ' 题</span></div></div>' +
+              '<div class="sat-run-sub"><b>' + escapeHtml(sessionTitleOf(session.title, session.kind, session.id)) + '</b><span>·</span><span>' + (mod ? escapeHtml(mod.label) + ' · ' : '') + '第 ' + (session.idx + 1) + ' / ' + total + ' 题</span></div></div>' +
           '</div>' +
           '<div class="sat-run-tools">' +
             toolBtn('calc', 'calculator', '计算器') +
@@ -1509,7 +1556,7 @@ function runSession(root, ctx, bank, session, token, tm) {
     const acc = r.total ? Math.round(r.correct / r.total * 100) : 0;
     const dur = Math.max(0, (session.finishedAt || Date.now()) - (session.startedAt || Date.now()));
     const wrongItems = r.items.filter((it) => !it.ok);
-    const kindLabel = session.kind === 'paper' ? (session.id === 'mock' ? '全真模考' : '单元卷') : session.kind === 'wrong' ? '错题回顾' : '专项训练';
+    const kindLabel = sessionKindLabel(session.kind, session.id);
     let heroExtra = '';
     if (session.kind === 'paper' && session.id === 'mock' && r.scaled != null) {
       heroExtra = '<div class="sat-score-box"><span>参考估分</span><b>' + r.scaled + '</b><small>/ 800</small></div>';
@@ -1539,7 +1586,7 @@ function runSession(root, ctx, bank, session, token, tm) {
         '<div class="panel sat-result-hero">' +
           '<div class="sat-result-main">' +
             '<span class="eyebrow">SAT 数学 · ' + escapeHtml(kindLabel) + '</span>' +
-            '<h1>' + escapeHtml(session.title) + ' · 已完成</h1>' +
+            '<h1>' + escapeHtml(sessionTitleOf(session.title, session.kind, session.id)) + ' · 已完成</h1>' +
             '<div class="sat-result-stats">' +
               '<div class="sat-stat"><b>' + r.correct + ' / ' + r.total + '</b><span>答对题数</span></div>' +
               '<div class="sat-stat"><b>' + acc + '%</b><span>正确率</span></div>' +
@@ -1564,7 +1611,7 @@ function runSession(root, ctx, bank, session, token, tm) {
 
     const again = root.querySelector('[data-sat-again]');
     if (again) again.addEventListener('click', () => {
-      const ns = session.kind === 'paper' ? createPaperSession(bank, session.id) : session.kind === 'topic' ? createTopicSession(bank, session.id, ctx.settings) : createWrongSession(bank, loadWrong(), null, ctx.settings);
+      const ns = session.kind === 'paper' ? createPaperSession(bank, session.id) : session.kind === 'topic' ? createTopicSession(bank, session.id, ctx.settings) : session.kind === 'question' ? createQuestionSession(bank, session.qids[0]) : createWrongSession(bank, loadWrong(), null, ctx.settings);
       if (!ns) { toast('暂时没有可重练的题目'); window.location.hash = '#/sat'; return; }
       relaunch(ns);
     });
@@ -1574,7 +1621,9 @@ function runSession(root, ctx, bank, session, token, tm) {
       const ns = createWrongSession(bank, loadWrong(), ids, ctx.settings) || {
         v: 1, kind: 'wrong', id: 'wrong-result', title: '错题重练', sub: ids.length + ' 题', qids: ids, answers: {}, graded: {}, marked: {}, idx: 0, startedAt: Date.now(), finished: false, results: null
       };
-      ns.title = '错题重练 · ' + session.title;
+      ns.title = getLang() === 'en'
+        ? ('Mistake drill · ' + sessionTitleOf(session.title, session.kind, session.id))
+        : ('错题重练 · ' + session.title);
       ns.id = 'wrong-result';
       relaunch(ns);
     });

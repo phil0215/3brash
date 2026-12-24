@@ -134,11 +134,11 @@
     /* ---- 反馈 ---- */
     "哪里不对": "Something's broken", "想要的功能": "Feature request", "其他": "Other",
     "贴图": "Attach",
-    "点「复制」，把文字和截图复制下来，再发给 XiaoLi Studio。":
-      "Tap Copy to copy the text and screenshots, then send them to XiaoLi Studio.",
+    "点「复制」，把文字和截图复制下来，再发给 NoxCat Studio。":
+      "Tap Copy to copy the text and screenshots, then send them to NoxCat Studio.",
     "我提过的": "My feedback", "复制": "Copy",
     /* ---- 关于 ---- */
-    "关于错题卡": "About Cuoti", "XiaoLi Studio 出品 · 2026": "by XiaoLi Studio · 2026",
+    "关于错题卡": "About Cuoti", "NoxCat Studio 出品 · 2026": "by NoxCat Studio · 2026",
     "这是什么": "What is this", 
     "一道错题一页纸。题目截图、错在哪、怎么改、正确解法，写在同一张卡上，导出 A4 PDF 打印出来，夹进本子手写复盘。":
       "One mistake, one page. Screenshot, cause, fix and worked solution live on the same card. Export an A4 PDF, print it, and review it by hand.",
@@ -165,8 +165,8 @@
     "清理浏览器数据会连错题一起清掉，这个我们没法替你恢复。":
       "Clearing browser data deletes your mistakes too; we can't recover them for you.",
     "联系": "Contact",
-    "XiaoLi Studio。问题、建议、想加的功能，走左上角「反馈」，或者首页左下角的「反馈」。":
-      "XiaoLi Studio. For questions, ideas or features, use Feedback at the top left or at the bottom of the sidebar.",
+    "NoxCat Studio。问题、建议、想加的功能，走左上角「反馈」，或者首页左下角的「反馈」。":
+      "NoxCat Studio. For questions, ideas or features, use Feedback at the top left or at the bottom of the sidebar.",
     "数据格式 v1": "Data format v1",
     /* ---- 词典界面 ---- */
     "是不是想查：": "Did you mean:",

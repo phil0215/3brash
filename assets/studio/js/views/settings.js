@@ -218,7 +218,7 @@ function aboutPane(ctx) {
   return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-about" aria-labelledby="st-set-tab-about">' +
     '<h3 class="st-set-pane-title">关于三把刷</h3>' +
     '<div class="about-box">' +
-      '<div class="about-brand"><span class="st-brand-mark">刷</span><div><b>三把刷</b><small>错题 · 刷题 · 测试 · XiaoLi Studio</small></div></div>' +
+      '<div class="about-brand"><span class="st-brand-mark">刷</span><div><b>三把刷</b><small>错题 · 刷题 · 测试 · NoxCat Studio</small></div></div>' +
       '<div class="about-meta"><span>版本 <b class="mono">' + escapeHtml(version) + '</b></span><span>存储 <b>IndexedDB（只读）+ localStorage</b></span></div>' +
       '<div class="row wrap set-about-links">' +
         '<a class="btn sm" href="#/notebook">打开错题本 ' + icon('edit', 'sm') + '</a>' +
