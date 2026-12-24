@@ -500,11 +500,6 @@ export function startI18n() {
   });
 }
 
-// 只写入偏好、不切换当前页面；供「重开网页后生效」的待生效设置使用
-export function writeLangPref(next) {
-  savePref(next === 'en' ? 'en' : 'zh');
-}
-
 export function setLang(next) {
   lang = next === 'en' ? 'en' : 'zh';
   savePref(lang);
@@ -514,3 +509,15 @@ export function setLang(next) {
 }
 
 export function toggleLang() { setLang(lang === 'zh' ? 'en' : 'zh'); return lang; }
+
+// 另一个标签页（或旧版错题本）改了语言：只同步当前页的运行时语言，绝不回写存储，
+// 避免两个标签页在 storage 事件里互相覆盖、把刚切换的语言又写回旧值。
+export function syncLangFromStorage() {
+  const next = readPref();
+  if (next === lang) return false;
+  lang = next;
+  localizeNow();
+  updateLangLabels();
+  refreshLegacyFrames(lang);
+  return true;
+}

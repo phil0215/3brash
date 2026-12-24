@@ -2,7 +2,7 @@
 import { escapeHtml, studioExport, isStudioBackup, DEFAULT_SETTINGS, DEFAULT_SHORTCUTS, SHORTCUT_IDS, sanitizeShortcuts, normalizeShortcutKey, shortcutKeyLabel } from '../store.js';
 import { icon } from '../icons.js';
 import { confirmDialog, downloadText, toast } from '../ui.js';
-import { getLang, translateTree } from '../i18n.js';
+import { getLang, setLang, translateTree } from '../i18n.js';
 
 const CATS = [
   { id: 'appearance', label: '外观与显示', icon: 'sun' },
@@ -60,9 +60,9 @@ function rowHtml(title, desc, control, cls) {
   return '<div class="set-row' + (cls ? ' ' + cls : '') + '"><div class="set-main"><b>' + title + '</b>' + (desc ? '<small>' + desc + '</small>' : '') + '</div>' + control + '</div>';
 }
 
-function toggleRow(key, title, desc, on, tag) {
+function toggleRow(key, title, desc, on) {
   return '<div class="set-row">' +
-    '<div class="set-main"><b>' + title + (tag ? '<span class="set-restart-tag">' + tag + '</span>' : '') + '</b>' + (desc ? '<small>' + desc + '</small>' : '') + '</div>' +
+    '<div class="set-main"><b>' + title + '</b>' + (desc ? '<small>' + desc + '</small>' : '') + '</div>' +
     '<button class="switch' + (on ? ' on' : '') + '" type="button" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" aria-label="' + title + '" data-toggle="' + key + '" data-focus-key="tog:' + key + '"><i></i></button></div>';
 }
 
@@ -85,31 +85,16 @@ function selectRow(key, title, ariaLabel, options, current, desc) {
     '</select></div>';
 }
 
-function pendingInfo(ctx) {
-  const pending = ctx.getPendingUI ? ctx.getPendingUI() : {};
-  const settings = ctx.settings;
-  const shownTheme = pending.theme || settings.theme;
-  const shownLang = pending.lang || getLang();
-  const shownReduce = typeof pending.reduceMotion === 'boolean' ? pending.reduceMotion : settings.reduceMotion;
-  const hasPending = !!(pending.theme || pending.lang || typeof pending.reduceMotion === 'boolean');
-  const banner = hasPending
-    ? '<div class="banner info set-reopen-banner" data-restart-banner>' + icon('info') +
-        '<div class="set-reopen-copy"><b>外观设置已保存，重新打开网页后生效。</b></div>' +
-        '<button class="btn primary sm" type="button" data-restart-page data-focus-key="restart-page">' + icon('refresh', 'sm') + '<span>立即重开</span></button></div>'
-    : '';
-  return { pending, shownTheme, shownLang, shownReduce, banner };
-}
-
-function appearancePane(ctx, info) {
+function appearancePane(ctx) {
   const settings = ctx.settings;
   const sidebarMode = typeof ctx.getSidebarMode === 'function' ? ctx.getSidebarMode() : 'expanded';
   return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-appearance" aria-labelledby="st-set-tab-appearance">' +
     '<h3 class="st-set-pane-title">外观与显示</h3>' +
-    rowHtml('主题<span class="set-restart-tag">重开生效</span>', '',
-      choiceSeg('data-theme-set', '', [['light', '浅色'], ['dark', '深色'], ['system', '跟随系统']], info.shownTheme, 'theme', '主题')) +
-    rowHtml('语言<span class="set-restart-tag">重开生效</span>', '',
-      choiceSeg('data-lang-set', '', [['zh', '简体中文'], ['en', 'English']], info.shownLang, 'lang', '界面语言')) +
-    toggleRow('reduceMotion', '减少动态效果', '', info.shownReduce, '重开生效') +
+    rowHtml('主题', '',
+      choiceSeg('data-theme-set', '', [['light', '浅色'], ['dark', '深色'], ['system', '跟随系统']], settings.theme, 'theme', '主题')) +
+    rowHtml('语言', '',
+      choiceSeg('data-lang-set', '', [['zh', '简体中文'], ['en', 'English']], getLang(), 'lang', '界面语言')) +
+    toggleRow('reduceMotion', '减少动态效果', '', settings.reduceMotion === true) +
     rowHtml('题目字号', '',
       choiceSeg('data-font-scale', '', [[0.9, '小'], [1, '标准'], [1.15, '大'], [1.3, '特大']], Number(settings.fontScale), 'font', '题目字号')) +
     rowHtml('侧栏显示', '',
@@ -238,19 +223,17 @@ function renderSheet(opts) {
   const prevFocus = document.activeElement && layer.contains(document.activeElement) ? document.activeElement.getAttribute('data-focus-key') : null;
   const contentEl0 = layer.querySelector('[data-set-content]');
   const prevScroll = contentEl0 ? contentEl0.scrollTop : 0;
-  const info = pendingInfo(ctx);
   const navHtml = CATS.map((c) =>
     '<button type="button" class="st-set-tab" role="tab" id="st-set-tab-' + c.id + '" aria-selected="' + (activeCat === c.id ? 'true' : 'false') + '" aria-controls="st-set-panel-' + c.id + '" tabindex="' + (activeCat === c.id ? '0' : '-1') + '" data-set-cat="' + c.id + '" data-focus-key="tab:' + c.id + '">' +
       icon(c.icon) + '<span>' + c.label + '</span></button>').join('');
   const paneHtml =
-    activeCat === 'appearance' ? appearancePane(ctx, info) :
+    activeCat === 'appearance' ? appearancePane(ctx) :
     activeCat === 'practice' ? practicePane(ctx) :
     activeCat === 'overview' ? overviewPane(ctx) :
     activeCat === 'data' ? dataPane(ctx) :
     activeCat === 'shortcuts' ? shortcutsPane(ctx) :
     aboutPane(ctx);
   layer.querySelector('[data-set-nav]').innerHTML = navHtml;
-  layer.querySelector('[data-set-pending]').innerHTML = info.banner;
   const contentEl = layer.querySelector('[data-set-content]');
   contentEl.innerHTML = paneHtml;
   contentEl.scrollTop = o.resetScroll ? 0 : prevScroll;
@@ -273,6 +256,12 @@ function renderSheet(opts) {
     }
   }
   if (getLang() === 'en') translateTree(layer);
+}
+
+// 供跨标签页设置/语言同步后刷新当前已打开的设置窗口（控件高亮与文案跟随最新状态）
+export function refreshSettingsSheet() {
+  if (!sheetLayer || closing) return;
+  renderSheet({ keepScroll: true, focusKey: 'tab:' + activeCat });
 }
 
 function applyPatch(patch, focusKey) {
@@ -373,18 +362,18 @@ function onLayerClick(e) {
     recordingShortcut = null;
     renderSheet({ keepScroll: true });
   }
-  if (t.closest('[data-restart-page]')) { ctx.restartPage(); return; }
   const themeBtn = t.closest('[data-theme-set]');
   if (themeBtn) {
     const v = themeBtn.getAttribute('data-theme-set');
-    ctx.queueUI({ theme: v });
-    renderSheet({ keepScroll: true, focusKey: 'theme:' + v });
+    if (v !== ctx.settings.theme) applyPatch({ theme: v }, 'theme:' + v);
     return;
   }
   const langBtn = t.closest('[data-lang-set]');
   if (langBtn) {
     const v = langBtn.getAttribute('data-lang-set');
-    ctx.queueUI({ lang: v });
+    if (v === getLang()) return;
+    dirty = true;
+    setLang(v);
     renderSheet({ keepScroll: true, focusKey: 'lang:' + v });
     return;
   }
@@ -413,12 +402,6 @@ function onLayerClick(e) {
   const tog = t.closest('[data-toggle]');
   if (tog) {
     const key = tog.getAttribute('data-toggle');
-    if (key === 'reduceMotion') {
-      const info = pendingInfo(ctx);
-      ctx.queueUI({ reduceMotion: !info.shownReduce });
-      renderSheet({ keepScroll: true, focusKey: 'tog:reduceMotion' });
-      return;
-    }
     const patch = {};
     patch[key] = !(ctx.settings[key] === true);
     applyPatch(patch, 'tog:' + key);
@@ -481,12 +464,14 @@ function onLayerClick(e) {
         fontScale: DEFAULT_SETTINGS.fontScale,
         keyboard: DEFAULT_SETTINGS.keyboard,
         shortcuts: Object.assign({}, DEFAULT_SHORTCUTS),
+        theme: DEFAULT_SETTINGS.theme,
+        reduceMotion: DEFAULT_SETTINGS.reduceMotion,
         showNavBadge: DEFAULT_SETTINGS.showNavBadge,
         showHomeStreak: DEFAULT_SETTINGS.showHomeStreak,
         showLastResult: DEFAULT_SETTINGS.showLastResult,
         analyticsRange: DEFAULT_SETTINGS.analyticsRange
       }, null);
-      c.queueUI({ theme: DEFAULT_SETTINGS.theme, lang: 'zh', reduceMotion: DEFAULT_SETTINGS.reduceMotion });
+      if (getLang() !== 'zh') setLang('zh');
       if (typeof c.setSidebarMode === 'function') c.setSidebarMode('expanded');
       renderSheet({ keepScroll: true, focusKey: 'act:defaults' });
       toast('已恢复默认设置');
@@ -623,7 +608,6 @@ export function openSettingsSheet(ctx, opts) {
         '<div class="st-set-title">' + icon('settings') + '<h2 id="stSetTitle">学习设置</h2></div>' +
         '<button class="icon-btn st-set-close" type="button" data-set-close aria-label="关闭设置" title="关闭设置" data-focus-key="close">' + icon('close') + '</button>' +
       '</header>' +
-      '<div class="st-set-pending" data-set-pending></div>' +
       '<div class="st-set-body">' +
         '<nav class="st-set-nav" role="tablist" aria-label="设置分类" data-set-nav></nav>' +
         '<div class="st-set-main"><div class="st-set-content" data-set-content></div></div>' +

@@ -149,21 +149,20 @@ function featureEntries() {
 
 function settingsEntries(ctx) {
   const s = ctx.settings || {};
-  const pending = typeof ctx.getPendingUI === 'function' ? (ctx.getPendingUI() || {}) : {};
   const mode = typeof ctx.getSidebarMode === 'function' ? ctx.getSidebarMode() : 'expanded';
   const delay = Number(s.autoNextDelay) || 500;
   const range = Number(s.analyticsRange) || 30;
-  const theme = pending.theme || s.theme || 'light';
-  const lang = pending.lang || getLang();
+  const theme = s.theme || 'light';
+  const lang = getLang();
   const ent = (title, titleEn, desc, descEn, cat, focusKey, keywords, weight) => ({
     group: 'settings', icon: 'settings', title, titleEn, desc, descEn, keywords,
     action: { type: 'settings', cat, focusKey: focusKey || null }, weight: weight || 8,
     hay: norm([title, titleEn, desc, descEn].concat(keywords || []).join(' '))
   });
   return [
-    ent('主题', 'Theme', '浅色、深色或跟随系统（重开网页后生效）', 'Light, dark or follow system (takes effect after reload)', 'appearance', 'theme:' + theme, ['外观', '深色', '浅色', 'theme', 'dark', 'light'], 8),
-    ent('语言', 'Language', '简体中文 / English（重开网页后生效）', '简体中文 / English (takes effect after reload)', 'appearance', 'lang:' + lang, ['中文', '英文', '翻译', 'language', 'english'], 8),
-    ent('减少动态效果', 'Reduce Motion', '关闭侧栏、面板与页面动效（重开网页后生效）', 'Turn off sidebar, sheet and page animations (takes effect after reload)', 'appearance', 'tog:reduceMotion', ['动画', '动效', 'motion', 'animation'], 7),
+    ent('主题', 'Theme', '浅色、深色或跟随系统，选择后立即切换', 'Light, dark or follow system, switches instantly', 'appearance', 'theme:' + theme, ['外观', '深色', '浅色', '即时', 'theme', 'dark', 'light'], 8),
+    ent('语言', 'Language', '简体中文 / English，切换后立即生效', '简体中文 / English, switches instantly', 'appearance', 'lang:' + lang, ['中文', '英文', '翻译', '即时', 'language', 'english'], 8),
+    ent('减少动态效果', 'Reduce Motion', '关闭侧栏、面板与页面动效，开关立即生效', 'Turn off sidebar, sheet and page animations, applies instantly', 'appearance', 'tog:reduceMotion', ['动画', '动效', '即时', 'motion', 'animation'], 7),
     ent('题目字号', 'Question Font Size', '刷题页题目文字大小：小 / 标准 / 大 / 特大', 'Question text size: small, standard, large or extra large', 'appearance', 'font:' + Number(s.fontScale || 1), ['字体', '字号', 'font', 'size'], 7),
     ent('侧栏显示', 'Sidebar Display', '展开、仅图标或隐藏侧栏', 'Expanded, icons only or hidden', 'appearance', 'side:' + mode, ['侧边栏', '折叠', '最小化', 'sidebar', 'expand', 'mini'], 7),
     ent('侧栏待复习角标', 'Sidebar Due Badge', '显示或隐藏「错题训练」旁的待复习数量', 'Show or hide the due count beside Mistake Practice', 'appearance', 'tog:showNavBadge', ['角标', '徽标', 'badge', 'due', 'count'], 6),
@@ -245,20 +244,11 @@ function guideEntries() {
     action: {
       type: 'info', title: isEn() ? 'Data & Privacy' : '数据与隐私说明',
       html: isEn()
-        ? '<div class="st-search-guide"><h4>Data &amp; Privacy</h4><p>Mistake data stays in this browser’s IndexedDB and localStorage. Studio backups include practice progress, history and settings, but do not include notebook questions and images.</p><p>Changing theme, language or reduce motion takes effect after reopening the page.</p></div>'
-        : '<div class="st-search-guide"><h4>数据与隐私说明</h4><p>错题数据保存在本机浏览器的 IndexedDB 与 localStorage 中。Studio 备份包含练习进度、记录与设置，但不含错题本题目与图片。</p><p>主题、语言与减少动态效果修改后，需要重新打开网页才生效。</p></div>'
+        ? '<div class="st-search-guide"><h4>Data &amp; Privacy</h4><p>Mistake data stays in this browser’s IndexedDB and localStorage. Studio backups include practice progress, history and settings, but do not include notebook questions and images.</p><p>Every setting, including theme, language and reduce motion, applies immediately and stays on this device.</p></div>'
+        : '<div class="st-search-guide"><h4>数据与隐私说明</h4><p>错题数据保存在本机浏览器的 IndexedDB 与 localStorage 中。Studio 备份包含练习进度、记录与设置，但不含错题本题目与图片。</p><p>包括主题、语言与减少动态效果在内的所有设置都会立即生效，并只保存在本机。</p></div>'
     },
     keywords: ['隐私', '数据', '备份', '条款', '说明', 'privacy', 'data', 'backup', 'terms', 'device'], weight: 9,
     hay: norm('数据与隐私说明 data privacy terms 数据 本机 备份 不含 错题本题目 图片 条款 说明 backup indexdb localStorage')
-  });
-  out.push({
-    group: 'guides', icon: 'info', title: '外观设置重开生效', titleEn: 'Reopen for Appearance Changes',
-    desc: '主题、语言、减少动态效果修改后，整体界面设置重开网页执行',
-    descEn: 'Theme, language and reduce motion are applied after reopening the page',
-    fields: [{ label: '说明', labelEn: 'Details', text: isEn() ? 'Appearance changes are queued and applied on the next page load to avoid a full-page repaint.' : '主题、语言、减少动态效果修改后先保存为待生效，重新打开网页后一次性应用，避免当场重绘整页卡顿。' }],
-    action: { type: 'settings', cat: 'appearance', focusKey: 'theme:' + ((ctxRef && ctxRef.settings && ctxRef.settings.theme) || 'light') },
-    keywords: ['重开', '刷新', '生效', '主题', '语言', 'reload', 'restart', 'apply', 'appearance'], weight: 7,
-    hay: norm('外观设置重开生效 reopen restart apply 主题 语言 减少动态效果 重开 刷新 生效 appearance theme language reduce motion')
   });
   out.push({
     group: 'guides', icon: 'info', title: 'SAT 题库来源与使用说明', titleEn: 'SAT Question Bank Source & Terms',
