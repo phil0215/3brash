@@ -267,6 +267,8 @@ function renderSheet(opts) {
       const tab = target.getAttribute('data-set-cat');
       if (tab && nav && nav.scrollWidth > nav.clientWidth + 2) {
         try { target.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) { /* ignore */ }
+      } else if (o.scrollToFocus) {
+        try { target.scrollIntoView({ block: 'center', inline: 'nearest' }); } catch (e) { /* ignore */ }
       }
     }
   }
@@ -582,8 +584,16 @@ export function isSettingsOpen() {
 }
 
 export function openSettingsSheet(ctx, opts) {
+  const o = opts || {};
+  const hasCat = !!(o.cat && CATS.some((c) => c.id === o.cat));
+  const hasFocus = typeof o.focusKey === 'string' && o.focusKey.length > 0;
   if (sheetLayer) {
-    if (!closing) { sheetCtx = ctx; renderSheet({ keepScroll: true }); return; }
+    if (!closing) {
+      sheetCtx = ctx;
+      if (hasCat) activeCat = o.cat;
+      renderSheet({ keepScroll: !hasFocus, focusKey: hasFocus ? o.focusKey : null, scrollToFocus: hasFocus, animate: false });
+      return;
+    }
     recordingShortcut = null;
     clearTimeout(closeTimer);
     closeTimer = null;
@@ -597,6 +607,7 @@ export function openSettingsSheet(ctx, opts) {
     document.body.classList.remove('st-set-open');
   }
   sheetCtx = ctx;
+  if (hasCat) activeCat = o.cat;
   deepLinkOpen = !!(opts && opts.deepLink);
   dirty = false;
   closing = false;
@@ -625,9 +636,9 @@ export function openSettingsSheet(ctx, opts) {
   layer.addEventListener('change', onLayerChange);
   keyHandler = onKeyDown;
   document.addEventListener('keydown', keyHandler, true);
-  renderSheet({ resetScroll: true, focusKey: null, animate: false });
+  renderSheet({ resetScroll: !hasFocus, focusKey: hasFocus ? o.focusKey : null, scrollToFocus: hasFocus, animate: false });
   const sheet = layer.querySelector('.st-set-sheet');
-  if (sheet) { try { sheet.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+  if (sheet && !hasFocus) { try { sheet.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
   // 先让浏览器画出底部初始帧，再加 is-open 触发滑入，避免首帧直接跳到位
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {

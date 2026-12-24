@@ -1,0 +1,944 @@
+// 三把刷 · 全局搜索：功能、设置、说明/公式、错题、题目、错题本、单词、错因库、专项训练与 SAT 题库
+import { icon } from '../icons.js';
+import { escapeHtml } from '../store.js';
+import { getLang, translateText } from '../i18n.js';
+import { openModal } from '../ui.js';
+import { buildMathCauseStats } from '../mathcauses.js';
+import { openReadingSpecialModal } from '../reading.js';
+import { REFERENCE_SECTIONS, openReferenceModal } from './question.js';
+
+const RECENT_KEY = 'cuoti:studio:search-recent:v1';
+const CJK_RE = /[\u3400-\u9fff]/;
+const MAX_RECENT = 6;
+const GROUP_ORDER = ['features', 'settings', 'guides', 'cards', 'vocab', 'docs', 'causes', 'training', 'sat'];
+const GROUP_LABEL = {
+  features: ['功能', 'Features'],
+  settings: ['学习设置', 'Study Settings'],
+  guides: ['说明与公式', 'Guides & Formulas'],
+  cards: ['错题与题目', 'Mistakes & Questions'],
+  vocab: ['单词', 'Words'],
+  docs: ['错题本', 'Notebooks'],
+  causes: ['错因库', 'Cause Library'],
+  training: ['专项训练', 'Focused Practice'],
+  sat: ['SAT 数学', 'SAT Math']
+};
+const GROUP_LIMIT = { features: 8, settings: 8, guides: 8, cards: 12, vocab: 10, docs: 6, causes: 8, training: 8, sat: 8 };
+
+let layer = null;
+let ctxRef = null;
+let listEl = null;
+let inputEl = null;
+let clearBtn = null;
+let flatRows = [];
+let activeIndex = 0;
+let closing = false;
+let closeTimer = null;
+let composing = false;
+let savedFocus = null;
+let scrollLock = null;
+let keyHandler = null;
+
+let baseEntries = [];
+let satState = 'idle'; // idle | loading | ready | error
+let satTopics = null;
+let satPapers = null;
+
+function isEn() { return getLang() === 'en'; }
+function L(zh, en) { return isEn() ? en : zh; }
+function norm(s) {
+  return String(s == null ? '' : s).normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim();
+}
+function stripTags(html) {
+  if (!html) return '';
+  if (typeof document === 'undefined') return String(html).replace(/<[^>]*>/g, ' ');
+  const d = document.createElement('div');
+  d.innerHTML = String(html);
+  return (d.textContent || '').replace(/\s+/g, ' ').trim();
+}
+function stripEntities(s) {
+  return String(s || '').replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ');
+}
+function clip(s, n) {
+  const t = String(s || '').replace(/\s+/g, ' ').trim();
+  return t.length > n ? t.slice(0, n - 1).trimEnd() + '…' : t;
+}
+function safeTitleEn(s, fallback) {
+  const t = translateText(s);
+  return t && (!CJK_RE.test(t) || !CJK_RE.test(s)) ? t : (fallback || t || s);
+}
+function normalizeReasons(reasons) {
+  if (!Array.isArray(reasons)) return '';
+  return reasons.map((r) => String(r == null ? '' : r).replace(/[|\u001f]/g, ' ')).join(' · ');
+}
+function readRecent() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+    return Array.isArray(arr) ? arr.filter((x) => typeof x === 'string' && x.trim()).slice(0, MAX_RECENT) : [];
+  } catch (e) { return []; }
+}
+function rememberQuery(q) {
+  const s = String(q || '').trim();
+  if (!s) return;
+  try {
+    const next = [s].concat(readRecent().filter((x) => norm(x) !== norm(s))).slice(0, MAX_RECENT);
+    localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+  } catch (e) { /* ignore */ }
+}
+
+// ---------- 静态索引：功能 / 设置 / 说明与公式 ----------
+function featureEntries() {
+  const e = (title, titleEn, desc, descEn, ic, action, keywords, weight) => ({
+    group: 'features', icon: ic, title, titleEn, desc, descEn,
+    keywords, action, weight: weight || 10,
+    hay: norm([title, titleEn, desc, descEn].concat(keywords || []).join(' '))
+  });
+  return [
+    e('工作台', 'Dashboard', '学习总览、今日任务与快捷入口', 'Study overview, today’s plan and quick actions', 'home', { type: 'route', hash: '#/home' }, ['首页', '主页', '概览', 'dashboard', 'home'], 12),
+    e('SAT 数学', 'SAT Math', '1,245 道题 · 27 个专项 · 4 套单元卷 · 全真模考', '1,245 questions · 27 topics · 4 unit papers · full mock', 'sigma', { type: 'route', hash: '#/sat' }, ['sat', 'math', '数学', '代数', '几何', 'algebra', 'geometry'], 12),
+    e('SAT 全真模考', 'SAT Full Mock', '44 题 · 2 模块 × 35 分钟，答完立即判分', '44 questions · 2 modules × 35 min · instant scoring', 'clock', { type: 'route', hash: '#/sat/practice?paper=mock' }, ['模考', '模考卷', '全真', 'mock', 'exam', 'paper'], 11),
+    e('SAT 错题回顾', 'SAT Mistake Review', '重做答错或未作答的 SAT 题目', 'Redo SAT questions you missed or left blank', 'xCircle', { type: 'route', hash: '#/sat/practice?wrong=1' }, ['sat 错题', '错题回顾', 'review', 'wrong'], 10),
+    e('数学错题本', 'Math Notebook', '录入、编辑与整理数学错题', 'Add, edit and organize math mistakes', 'wrongBook', { type: 'route', hash: '#/notebook?mode=math' }, ['数学', '错题本', 'notebook', 'math'], 12),
+    e('阅读错题本', 'Reading Notebook', '录入、编辑与整理阅读错题', 'Add, edit and organize reading mistakes', 'read', { type: 'route', hash: '#/notebook?mode=read' }, ['阅读', '错题本', 'notebook', 'reading'], 12),
+    e('录错题 · 录讲解', 'Record Mistake · Record Explanation', '边写边讲，录制可保存、可回看的讲解视频', 'Write and explain on screen, record a saved video walkthrough', 'video', { type: 'route', hash: '#/notebook?tab=record' }, ['录题', '录错题', '录视频', '视频', '讲解', 'record', 'video'], 11),
+    e('数学错因库', 'Math Cause Library', '数学专属错因库，支持 XMind 文件导入', 'Math-only cause library with XMind import', 'tag', { type: 'route', hash: '#/notebook?mode=math&causes=1' }, ['错因', '错因库', 'xmind', '导入', 'cause', 'library'], 11),
+    e('错题训练', 'Mistake Practice', '分数学与阅读两部分，按板块重做错题', 'Math and reading practice by board', 'drill', { type: 'route', hash: '#/drill' }, ['训练', '练习', '刷题', 'practice', 'drill'], 11),
+    e('专项训练', 'Focused Practice', '按错因、考点、题型与掌握度集中练习', 'Practice by cause, topic, type and mastery', 'special', { type: 'route', hash: '#/special' }, ['专项', '专项训练', 'focus', 'special'], 10),
+    e('阅读专项训练', 'Reading Focused Practice', '略读、语法、词汇、细节与综合阅读训练', 'Skim, grammar, vocabulary, evidence and mixed reading', 'focus', { type: 'readingSpecial' }, ['阅读', '略读', '语法', '词汇', '细节', 'reading', 'skim', 'grammar', 'vocab', 'evidence'], 10),
+    e('错题分析', 'Mistake Analytics', '错题分布、每日平均曲线、题型与错因统计', 'Mistake breakdown, daily average trend, question types and causes', 'chart', { type: 'route', hash: '#/analytics' }, ['分析', '数据', '统计', '曲线', '比例', 'analytics', 'stats', 'chart'], 10),
+    e('复习计划', 'Review Plan', '按间隔复习安排今天该做的题', 'Spaced review plan for what to do today', 'calendar', { type: 'route', hash: '#/plan' }, ['计划', '复习', '间隔', 'plan', 'schedule', 'review'], 10),
+    e('错题资料库', 'Mistake Library', '搜索、筛选与查看全部错题', 'Search, filter and browse all mistakes', 'library', { type: 'route', hash: '#/library' }, ['资料库', '错题库', 'library', 'browse'], 10),
+    e('公式参考', 'Formula Sheet', '代数、几何、统计概率与阅读答题策略速查', 'Algebra, geometry, stats, probability and reading strategy reference', 'formula', { type: 'formulaAll' }, ['公式', '速查', 'formula', 'reference'], 9),
+    e('账户与头像', 'Account & Avatar', '修改头像与昵称', 'Change avatar and display name', 'user', { type: 'account' }, ['账户', '头像', '昵称', '个人资料', 'account', 'profile', 'avatar', 'nickname'], 9),
+    e('学习设置', 'Study Settings', '外观、训练、数据、快捷键与关于', 'Appearance, practice, data, shortcuts and about', 'settings', { type: 'settings' }, ['设置', '选项', 'settings', 'preferences'], 10)
+  ];
+}
+
+function settingsEntries(ctx) {
+  const s = ctx.settings || {};
+  const pending = typeof ctx.getPendingUI === 'function' ? (ctx.getPendingUI() || {}) : {};
+  const mode = typeof ctx.getSidebarMode === 'function' ? ctx.getSidebarMode() : 'expanded';
+  const delay = Number(s.autoNextDelay) || 500;
+  const range = Number(s.analyticsRange) || 30;
+  const theme = pending.theme || s.theme || 'light';
+  const lang = pending.lang || getLang();
+  const ent = (title, titleEn, desc, descEn, cat, focusKey, keywords, weight) => ({
+    group: 'settings', icon: 'settings', title, titleEn, desc, descEn, keywords,
+    action: { type: 'settings', cat, focusKey: focusKey || null }, weight: weight || 8,
+    hay: norm([title, titleEn, desc, descEn].concat(keywords || []).join(' '))
+  });
+  return [
+    ent('主题', 'Theme', '浅色、深色或跟随系统（重开网页后生效）', 'Light, dark or follow system (takes effect after reload)', 'appearance', 'theme:' + theme, ['外观', '深色', '浅色', 'theme', 'dark', 'light'], 8),
+    ent('语言', 'Language', '简体中文 / English（重开网页后生效）', '简体中文 / English (takes effect after reload)', 'appearance', 'lang:' + lang, ['中文', '英文', '翻译', 'language', 'english'], 8),
+    ent('减少动态效果', 'Reduce Motion', '关闭侧栏、面板与页面动效（重开网页后生效）', 'Turn off sidebar, sheet and page animations (takes effect after reload)', 'appearance', 'tog:reduceMotion', ['动画', '动效', 'motion', 'animation'], 7),
+    ent('题目字号', 'Question Font Size', '刷题页题目文字大小：小 / 标准 / 大 / 特大', 'Question text size: small, standard, large or extra large', 'appearance', 'font:' + Number(s.fontScale || 1), ['字体', '字号', 'font', 'size'], 7),
+    ent('侧栏显示', 'Sidebar Display', '展开、仅图标或隐藏侧栏', 'Expanded, icons only or hidden', 'appearance', 'side:' + mode, ['侧边栏', '折叠', '最小化', 'sidebar', 'expand', 'mini'], 7),
+    ent('侧栏待复习角标', 'Sidebar Due Badge', '显示或隐藏「错题训练」旁的待复习数量', 'Show or hide the due count beside Mistake Practice', 'appearance', 'tog:showNavBadge', ['角标', '徽标', 'badge', 'due', 'count'], 6),
+    ent('每日目标', 'Daily Goal', '每天计划完成的刷题数量', 'Number of questions planned each day', 'practice', 'sel:dailyGoal', ['目标', '每天', 'goal', 'daily'], 8),
+    ent('单次题量', 'Session Size', '每场练习抽多少道题', 'How many questions per session', 'practice', 'sel:sessionSize', ['题量', '数量', 'session', 'size'], 7),
+    ent('打乱题目顺序', 'Shuffle Questions', '每场练习随机打乱出题顺序', 'Shuffle question order in each session', 'practice', 'tog:shuffle', ['随机', '顺序', 'shuffle', 'random'], 7),
+    ent('显示计时器', 'Show Timer', '做题时显示本场用时', 'Show elapsed time while practicing', 'practice', 'tog:showTimer', ['计时', '时间', 'timer', 'clock'], 7),
+    ent('答对自动下一题', 'Auto-advance When Correct', '仅自动判对的题自动进入下一题', 'Advance automatically only when the answer is auto-graded correct', 'practice', 'tog:autoNext', ['自动', '下一题', 'auto', 'next'], 7),
+    ent('自动切题等待', 'Auto-advance Delay', '开启自动下一题时的停留时间：0.3 / 0.5 / 1 秒', 'Delay before auto-advancing: 0.3, 0.5 or 1 second', 'practice', 'delay:' + delay, ['自动切题', '等待', 'delay', 'auto'], 6),
+    ent('键盘快捷键', 'Keyboard Shortcuts', '做题时启用键盘快捷键', 'Enable keyboard shortcuts during practice', 'practice', 'tog:keyboard', ['快捷键', '键盘', 'keyboard', 'shortcut'], 7),
+    ent('首页显示连续打卡', 'Show Streak on Home', '在首页显示连续学习天数', 'Show your study streak on the dashboard', 'overview', 'tog:showHomeStreak', ['连续', '打卡', 'streak', 'home'], 6),
+    ent('显示上一场成绩', 'Show Last Result', '在训练页顶部显示上一场成绩', 'Show last session result at the top of Mistake Practice', 'overview', 'tog:showLastResult', ['成绩', '结果', 'result', 'last'], 6),
+    ent('错题分析时间范围', 'Analytics Range', '错题分析统计近 7 / 30 / 90 天', 'Analytics range: last 7, 30 or 90 days', 'overview', 'range:' + range, ['分析', '范围', '时间', 'analytics', 'range'], 6),
+    ent('导出 Studio 备份', 'Export Studio Backup', '导出练习进度、记录与设置；不含错题本题目与图片', 'Export progress, history and settings; notebook questions and images are not included', 'data', 'act:export', ['备份', '导出', 'backup', 'export'], 8),
+    ent('导入 Studio 备份', 'Import Studio Backup', '从备份文件恢复练习进度、记录与设置', 'Restore progress, history and settings from a backup file', 'data', null, ['备份', '导入', '恢复', 'import', 'restore', 'backup'], 8),
+    ent('清除断点练习', 'Clear Paused Session', '丢弃未做完的练习断点', 'Discard the unfinished practice session', 'data', 'act:session', ['断点', '清除', '练习', 'session', 'clear'], 6),
+    ent('清空练习记录', 'Clear Practice History', '清空历史场次与上一场成绩', 'Clear session history and last result', 'data', 'act:history', ['历史', '记录', '清空', 'history', 'clear'], 6),
+    ent('重置全部复习进度', 'Reset All Review Progress', '把所有错题的复习进度清空', 'Reset review progress for every mistake', 'data', 'act:progress', ['重置', '进度', '复习', 'reset', 'progress'], 6),
+    ent('恢复默认设置', 'Restore Default Settings', '把学习设置恢复为初始值', 'Restore study settings to their defaults', 'data', 'act:defaults', ['默认', '恢复', 'reset', 'defaults'], 6),
+    ent('快捷键', 'Keyboard Shortcuts', '查看并修改上一题、下一题、提交、标记等快捷键', 'View and customize previous, next, submit, mark and other shortcut keys', 'shortcuts', 'sc:prev', ['快捷键', '按键', 'shortcut', 'keys'], 8),
+    ent('关于三把刷', 'About Sanbashua', '版本信息与快捷入口', 'Version information and quick links', 'about', null, ['关于', '版本', 'about', 'version'], 5)
+  ];
+}
+
+function guideEntries() {
+  const out = [];
+  out.push({
+    group: 'guides', icon: 'calendar', title: '复习规则', titleEn: 'Review Rules',
+    desc: '未练习优先 · 做对拉长间隔 · 又错了回到明日 · 数据保存在本机',
+    descEn: 'New first · correct answers extend intervals · wrong again returns tomorrow · data stays on device',
+    fields: isEn() ? [
+      { label: 'New first', labelEn: 'New first', text: 'New mistakes enter today’s queue immediately.' },
+      { label: 'Correct extends intervals', labelEn: 'Correct extends intervals', text: 'After consecutive correct answers, review after 1, 3, 7, 14, 30, 60 and 120 days.' },
+      { label: 'Wrong again → tomorrow', labelEn: 'Wrong again → tomorrow', text: 'An incorrect answer or “Don’t know” marks it “Wrong again” and resets the streak.' },
+      { label: 'Data stays on device', labelEn: 'Data stays on device', text: 'Progress is saved in this browser; export a backup from Settings.' }
+    ] : [
+      { label: '未练习优先', labelEn: 'New first', text: '新错题立即进入今日队列。' },
+      { label: '做对拉长间隔', labelEn: 'Correct extends intervals', text: '连续答对：1、3、7、14、30、60、120 天后复习。' },
+      { label: '又错了回到明日', labelEn: 'Wrong again → tomorrow', text: '答错或「不会」标记为「又错了」，连续答对次数归零。' },
+      { label: '数据只在本机', labelEn: 'Data stays on device', text: '进度保存在这台设备的浏览器里，可在设置中导出备份。' }
+    ],
+    action: {
+      type: 'info', title: isEn() ? 'Review Rules' : '复习规则',
+      html: isEn()
+        ? '<div class="st-search-guide"><h4>Review Rules</h4><ol><li><b>New first:</b> new mistakes enter today’s queue immediately.</li><li><b>Correct answers extend intervals:</b> after consecutive correct answers, review after 1, 3, 7, 14, 30, 60 and 120 days.</li><li><b>Wrong again → tomorrow:</b> an incorrect answer or “Don’t know” marks it “Wrong again” and resets the streak.</li><li><b>Data stays on device:</b> progress is saved in this browser; export a backup from Settings.</li></ol></div>'
+        : '<div class="st-search-guide"><h4>复习规则</h4><ol><li><b>未练习优先：</b>新错题立即进入今日队列。</li><li><b>做对拉长间隔：</b>连续答对后，按 1、3、7、14、30、60、120 天复习。</li><li><b>又错了回到明日：</b>答错或选「不会」会标记为「又错了」，连续答对次数归零。</li><li><b>数据只在本机：</b>学习进度保存在这台设备的浏览器里，可在设置中导出备份。</li></ol></div>'
+    },
+    keywords: ['复习', '规则', '间隔', '遗忘', '打卡', 'review', 'rules', 'interval', 'spaced', 'schedule'], weight: 10,
+    hay: norm('复习规则 review rules 未练习优先 做对拉长间隔 又错了回到明日 数据只在本机 间隔 遗忘 复习 规则 review rules interval spaced new first correct extends tomorrow data stays on device')
+  });
+  out.push({
+    group: 'guides', icon: 'info', title: '数据与隐私说明', titleEn: 'Data & Privacy',
+    desc: '数据保存在本机；备份不含错题本题目与图片',
+    descEn: 'Data stays on this device; backups exclude notebook questions and images',
+    fields: [{ label: '说明', labelEn: 'Details', text: isEn() ? 'Mistake data stays in this browser’s IndexedDB and localStorage; backups exclude notebook questions and images.' : '错题数据保存在本机浏览器的 IndexedDB 与 localStorage 中；Studio 备份不含错题本题目与图片。' }],
+    action: {
+      type: 'info', title: isEn() ? 'Data & Privacy' : '数据与隐私说明',
+      html: isEn()
+        ? '<div class="st-search-guide"><h4>Data &amp; Privacy</h4><p>Mistake data stays in this browser’s IndexedDB and localStorage. Studio backups include practice progress, history and settings, but do not include notebook questions and images.</p><p>Changing theme, language or reduce motion takes effect after reopening the page.</p></div>'
+        : '<div class="st-search-guide"><h4>数据与隐私说明</h4><p>错题数据保存在本机浏览器的 IndexedDB 与 localStorage 中。Studio 备份包含练习进度、记录与设置，但不含错题本题目与图片。</p><p>主题、语言与减少动态效果修改后，需要重新打开网页才生效。</p></div>'
+    },
+    keywords: ['隐私', '数据', '备份', '条款', '说明', 'privacy', 'data', 'backup', 'terms', 'device'], weight: 9,
+    hay: norm('数据与隐私说明 data privacy terms 数据 本机 备份 不含 错题本题目 图片 条款 说明 backup indexdb localStorage')
+  });
+  out.push({
+    group: 'guides', icon: 'info', title: '外观设置重开生效', titleEn: 'Reopen for Appearance Changes',
+    desc: '主题、语言、减少动态效果修改后，整体界面设置重开网页执行',
+    descEn: 'Theme, language and reduce motion are applied after reopening the page',
+    fields: [{ label: '说明', labelEn: 'Details', text: isEn() ? 'Appearance changes are queued and applied on the next page load to avoid a full-page repaint.' : '主题、语言、减少动态效果修改后先保存为待生效，重新打开网页后一次性应用，避免当场重绘整页卡顿。' }],
+    action: { type: 'settings', cat: 'appearance', focusKey: 'theme:' + ((ctxRef && ctxRef.settings && ctxRef.settings.theme) || 'light') },
+    keywords: ['重开', '刷新', '生效', '主题', '语言', 'reload', 'restart', 'apply', 'appearance'], weight: 7,
+    hay: norm('外观设置重开生效 reopen restart apply 主题 语言 减少动态效果 重开 刷新 生效 appearance theme language reduce motion')
+  });
+  out.push({
+    group: 'guides', icon: 'info', title: 'SAT 题库来源与使用说明', titleEn: 'SAT Question Bank Source & Terms',
+    desc: '题目、选项与图形数据整理自公开 SAT 数学备考资料（SAT-Math），仅供个人备考使用；与 College Board 无隶属或授权关系。',
+    descEn: 'Questions, options and figures are compiled from publicly available SAT Math prep materials (SAT-Math), for personal study only; not affiliated with or endorsed by College Board.',
+    fields: [{ label: '条款', labelEn: 'Terms', text: isEn() ? 'For personal study only; not affiliated with or endorsed by College Board.' : '仅供个人备考使用；与 College Board 无隶属或授权关系。' }],
+    action: {
+      type: 'info', title: isEn() ? 'SAT Question Bank Source & Terms' : 'SAT 题库来源与使用说明',
+      html: isEn()
+        ? '<div class="st-search-guide"><h4>SAT Question Bank Source &amp; Terms</h4><p>Questions, options and figures are compiled from publicly available SAT Math prep materials (SAT-Math), for personal study only; not affiliated with or endorsed by College Board.</p></div>'
+        : '<div class="st-search-guide"><h4>SAT 题库来源与使用说明</h4><p>题目、选项与图形数据整理自公开 SAT 数学备考资料（SAT-Math），仅供个人备考使用；与 College Board 无隶属或授权关系。</p></div>'
+    },
+    keywords: ['sat', '题库', '来源', '声明', '条款', '说明', 'source', 'terms', 'disclaimer', 'college board'], weight: 9,
+    hay: norm('SAT 题库来源与使用说明 source terms disclaimer 题目 选项 图形 公开 备考 资料 SAT-Math 个人 备考 College Board 条款 声明 说明')
+  });
+  out.push({
+    group: 'guides', icon: 'formula', title: '公式参考', titleEn: 'Formula Sheet',
+    desc: '代数、几何、统计概率与阅读答题策略速查',
+    descEn: 'Algebra, geometry, stats, probability and reading strategy quick reference',
+    action: { type: 'formulaAll' }, keywords: ['公式', '速查', '参考', 'formula', 'reference'], weight: 9,
+    hay: norm('公式参考 formula sheet reference 代数 几何 统计 概率 阅读 答题 策略')
+  });
+  REFERENCE_SECTIONS.forEach((sec) => {
+    const secEn = translateText(sec.title);
+    sec.cards.forEach((card) => {
+      const nameEn = safeTitleEn(card.title);
+      const formula = stripEntities(card.formula);
+      const formulaEn = translateText(formula);
+      const useFormulaEn = isEn() && formulaEn && !CJK_RE.test(formulaEn);
+      out.push({
+        group: 'guides', icon: 'formula', title: card.title, titleEn: nameEn,
+        desc: L('公式参考 · ', 'Formula sheet · ') + sec.title,
+        descEn: 'Formula sheet · ' + secEn,
+        fields: [{ label: L('公式', 'Formula'), labelEn: 'Formula', text: isEn() ? (useFormulaEn ? formulaEn : nameEn) : formula }],
+        action: { type: 'formula', title: card.title },
+        keywords: [sec.title, secEn, '公式', 'formula', 'reference', '速查'],
+        weight: 6,
+        hay: norm([card.title, nameEn, sec.title, secEn, formula, formulaEn].join(' '))
+      });
+    });
+  });
+  return out;
+}
+
+function bodyZhHtml(s) { return '<div class="st-search-guide"><p>' + escapeHtml(s) + '</p></div>'; }
+function bodyEnHtml(s) { return '<div class="st-search-guide"><p>' + escapeHtml(s) + '</p></div>'; }
+
+// ---------- 动态索引：错题 / 单词 / 错题本 / 错因库 / 训练板块 ----------
+function causeLabelEn(label, name) {
+  const raw = String(label || name || '');
+  const parts = raw.split('·').map((x) => x.trim()).filter(Boolean);
+  if (parts.length === 2) {
+    const a = translateText(parts[0]);
+    const b = translateText(parts[1]);
+    if (a && b && !CJK_RE.test(a) && !CJK_RE.test(b)) return a + ' · ' + b;
+    return raw;
+  }
+  const t = translateText(raw);
+  return t && !CJK_RE.test(t) ? t : raw;
+}
+function splitVocab(text) {
+  return String(text || '').split(/\r?\n|[；;]/).map((s) => s.replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 60);
+}
+function buildDynamicEntries(ctx) {
+  const entries = [];
+  const cards = (ctx && ctx.data && ctx.data.cards) || [];
+  const docs = (ctx && ctx.data && ctx.data.docs) || [];
+
+  cards.forEach((c) => {
+    if (!c || !c.id) return;
+    const isRead = c.mode === 'read';
+    const modeZh = isRead ? '阅读' : '数学';
+    const modeEn = isRead ? 'Reading' : 'Math';
+    const docTitle = c.docTitle || c.folderName || (isRead ? '阅读错题本' : '数学错题本');
+    const rawFields = [
+      ['标题', 'Title', c.title], ['考点', 'Topic', c.point], ['错题本', 'Notebook', c.docTitle || c.folderName],
+      ['试卷', 'Paper', c.paper], ['板块', 'Section', c.topic], ['题型', 'Type', c.skill],
+      ['正确答案', 'Answer', c.answer], ['正确选项', 'Correct option', c.right], ['错误选项', 'Wrong option', c.wrongopt],
+      ['解析', 'Solution', c.solutionText || c.solution || c.solution2], ['错因', 'Cause', normalizeReasons(c.reasons)],
+      ['怎么做错的', 'What went wrong', c.wrong], ['如何改进', 'How to improve', c.improve],
+      ['COD', 'COD', c.cod], ['考点翻译', 'Point translation', c.trans], ['来源', 'Source', c.srcLabel]
+    ].filter((f) => String(f[2] == null ? '' : f[2]).trim());
+    const title = clip(c.title || c.point || c.trans || docTitle || modeZh + '错题', 90);
+    const meta = modeZh + (c.docTitle ? ' · ' + c.docTitle : '');
+    const metaEn = modeEn + (c.docTitle ? ' · ' + c.docTitle : '');
+    const hayFields = rawFields.filter((f) => f[0] !== '考点翻译');
+    entries.push({
+      group: 'cards', icon: isRead ? 'read' : 'wrongBook', title, titleEn: title,
+      desc: meta, descEn: metaEn,
+      fields: rawFields.map((f) => ({ label: f[0], labelEn: f[1], text: String(f[2] == null ? '' : f[2]) })),
+      metaText: modeZh, metaTextEn: modeEn,
+      action: { type: 'card', id: c.id },
+      keywords: [modeZh + '错题', isRead ? '阅读错题' : '数学错题', 'mistake', 'question', '题目', isRead ? 'reading' : 'math'],
+      weight: 5,
+      hay: norm([title, modeZh, modeEn, '错题 题目 mistake question', hayFields.map((f) => f[0] + ' ' + f[1] + ' ' + f[2]).join(' ')].join(' '))
+    });
+
+    if (isRead && c.vocab && String(c.vocab).trim()) {
+      const lines = splitVocab(c.vocab);
+      lines.forEach((line) => {
+        const titleV = clip(line, 110);
+        entries.push({
+          group: 'vocab', icon: 'book', title: titleV, titleEn: titleV,
+          desc: (c.docTitle || '阅读错题本') + (c.title ? ' · ' + clip(c.title, 48) : ''),
+          descEn: (c.docTitle || 'Reading Notebook') + (c.title ? ' · ' + clip(c.title, 48) : ''),
+          fields: [
+            { label: '单词', labelEn: 'Word', text: line },
+            { label: '出处', labelEn: 'From', text: [c.title, c.cod, c.point].filter(Boolean).join(' · ') }
+          ],
+          metaText: '单词', metaTextEn: 'Word',
+          action: { type: 'card', id: c.id },
+          keywords: ['单词', '生词', '词汇', 'vocabulary', 'vocab', 'word'],
+          weight: 8,
+          hay: norm([line, c.title, c.cod, c.point, c.docTitle, '单词 生词 词汇 vocabulary vocab word'].join(' '))
+        });
+      });
+    }
+  });
+
+  docs.forEach((d) => {
+    if (!d) return;
+    const isRead = d.mode === 'read';
+    const cnt = Number(d.cardCount || d.count || 0);
+    const baseZh = isRead ? '阅读错题本' : '数学错题本';
+    const baseEn = isRead ? 'Reading Notebook' : 'Math Notebook';
+    const title = d.title || baseZh;
+    const titleEn = title === baseZh ? baseEn : title;
+    entries.push({
+      group: 'docs', icon: isRead ? 'read' : 'wrongBook', title, titleEn,
+      desc: (isRead ? '阅读' : '数学') + '错题本 · ' + cnt + ' 道错题',
+      descEn: baseEn + ' · ' + cnt + (cnt === 1 ? ' mistake' : ' mistakes'),
+      metaText: cnt + ' 道', metaTextEn: cnt + (cnt === 1 ? ' card' : ' cards'),
+      action: { type: 'route', hash: '#/notebook?id=' + encodeURIComponent(d.id || '') + '&mode=' + (isRead ? 'read' : 'math') },
+      keywords: ['错题本', 'notebook', isRead ? '阅读' : '数学', isRead ? 'reading' : 'math', '文档'],
+      weight: 6,
+      hay: norm([title, titleEn, baseZh, baseEn, '错题本 notebook 文档', String(d.id || '')].join(' '))
+    });
+  });
+
+  // 错因库（数学专属；含 XMind 导入后的动态树）
+  let stats = null;
+  try { stats = buildMathCauseStats(cards); } catch (e) { stats = null; }
+  if (stats) {
+    const boardDefs = (ctx && ctx.boardDefs) || { byId: new Map(), specialGroups: [] };
+    const causeBoards = [];
+    ((boardDefs.specialGroups || [])[0] && boardDefs.specialGroups[0].id === 'cause' ? boardDefs.specialGroups[0].boards : []).forEach((b) => causeBoards.push(b));
+    if (!causeBoards.length && boardDefs.byId) boardDefs.byId.forEach((b) => { if (String(b.id).indexOf('cause:') === 0) causeBoards.push(b); });
+    const findCauseBoard = (name) => {
+      const n = norm(name);
+      return causeBoards.find((b) => {
+        const bt = norm(String(b.title || '').replace(/\s+/g, ''));
+        const nn = n.replace(/\s+/g, '');
+        return bt && (bt === nn || bt.indexOf(nn) >= 0 || nn.indexOf(bt) >= 0);
+      });
+    };
+    const seen = new Set();
+    const pushCause = (rawName, label, group, count) => {
+      const name = String(rawName || '').trim();
+      if (!name) return;
+      const key = norm(label || name);
+      if (seen.has(key)) return;
+      seen.add(key);
+      const board = count > 0 ? findCauseBoard(name) : null;
+      const isCustomGroup = group === '自定义';
+      const rawLabel = label || name;
+      const labelEn = causeLabelEn(rawLabel, name);
+      entries.push({
+        group: 'causes', icon: 'tag', title: rawLabel, titleEn: labelEn,
+        desc: '数学错因 · ' + (count > 0 ? count + ' 道错题' : (stats.source === 'xmind' ? 'XMind 错因库' : '数学错因库')),
+        descEn: 'Math cause · ' + (count > 0 ? count + (count === 1 ? ' mistake' : ' mistakes') : (stats.source === 'xmind' ? 'Imported XMind cause library' : 'Math cause library')),
+        metaText: count + ' 道', metaTextEn: count + (count === 1 ? ' card' : ' cards'),
+        action: board ? { type: 'board', id: board.id } : { type: 'route', hash: '#/notebook?mode=math&causes=1' },
+        keywords: ['错因', '错因库', '数学', 'cause', 'math', String(group || ''), name, label || ''],
+        weight: count > 0 ? 7 : 4,
+        hay: norm([label, labelEn, name, group, isCustomGroup ? '自定义 custom' : '', '错因 错因库 数学 cause math'].join(' '))
+      });
+    };
+    (stats.groups || []).forEach((g) => {
+      (g.items || []).forEach((it) => pushCause(it.name, it.label || (g.g + '·' + it.name), g.g, it.count));
+    });
+    (stats.quick || []).forEach((q) => pushCause(q.name, q.name, q.group || '快捷错因', q.count));
+    (stats.custom || []).forEach((c) => pushCause(c.name, c.name, c.group || '自定义', c.count));
+  }
+
+  // 训练板块（全部题目、今日待重做、学科训练、阅读专项等）
+  const bd = (ctx && ctx.boardDefs) || {};
+  const boards = [];
+  const addBoard = (b, subZh) => {
+    if (!b || !b.id) return;
+    if (boards.some((x) => x.id === b.id)) return;
+    boards.push({ b, subZh: subZh || b.sub || '' });
+  };
+  (bd.featured || []).forEach((b) => addBoard(b, b.sub));
+  if (bd.subject && bd.subject.math) (bd.subject.math.boards || []).forEach((b) => addBoard(b, '数学错题训练'));
+  if (bd.subject && bd.subject.read) (bd.subject.read.boards || []).forEach((b) => addBoard(b, '阅读错题训练'));
+  boards.forEach(({ b, subZh }) => {
+    const titleEn = safeTitleEn(b.title);
+    const subEn = safeTitleEn(subZh, isEn() ? 'Practice' : subZh);
+    const descEn = safeDescEn(b.desc, b.id, titleEn);
+    const count = Number(b.count) || 0;
+    entries.push({
+      group: 'training', icon: b.icon || 'special', title: b.title, titleEn,
+      desc: subZh + ' · ' + count + ' 道', descEn: subEn + ' · ' + count + (count === 1 ? ' question' : ' questions'),
+      metaText: count + ' 道', metaTextEn: count + (count === 1 ? ' card' : ' cards'),
+      action: { type: 'board', id: b.id },
+      keywords: ['训练', '专项', '练习', '板块', 'practice', 'board', subZh, subEn],
+      weight: 7,
+      hay: norm([b.title, titleEn, subZh, subEn, b.desc, descEn, '训练 专项 练习 practice board'].join(' '))
+    });
+  });
+
+  return entries;
+}
+function safeDescEn(descZh, id, fallback) {
+  if (!isEn()) return descZh;
+  const t = translateText(descZh);
+  if (t && !CJK_RE.test(t)) return t;
+  return fallback || 'Practice board';
+}
+
+// ---------- SAT 题库懒加载与索引 ----------
+function buildSatIndex(bank) {
+  const units = new Map((bank.units || []).map((u) => [u.id, u]));
+  const qMap = new Map((bank.questions || []).map((q) => [q.id, q]));
+  const topics = (bank.topics || []).map((t) => {
+    const name = String(t.title || '').replace(/^Topic\s*\d+\s*·\s*/i, '').trim() || String(t.title || '');
+    const nameEn = safeTitleEn(name);
+    const unit = units.get(t.unit);
+    const qs = (t.ids || []).map((id) => qMap.get(id)).filter(Boolean);
+    const qText = qs.map((q) => {
+      const stem = stripTags(q.stem);
+      const hint = stripTags(q.hint || '');
+      return stem + (hint ? ' ' + hint : '');
+    }).join('\n');
+    return {
+      id: t.id, unitId: t.unit, unit, name, nameEn, count: Number(t.count) || qs.length, qText,
+      hay: norm([name, nameEn, unit ? unit.cn : '', unit ? unit.en : '', t.title || '', 'sat math topic 专项', qText].join(' '))
+    };
+  });
+  const papers = Object.keys(bank.unitPapers || {}).map((k) => {
+    const p = bank.unitPapers[k];
+    const unit = units.get(p.unit);
+    const fallbackName = 'Unit ' + p.unit + ' 单元卷';
+    const fallbackEn = 'Unit ' + p.unit + ' Paper' + (unit ? ' · ' + unit.en : '');
+    const name = p.title || fallbackName;
+    const nameEn = safeTitleEn(name, fallbackEn);
+    return {
+      id: p.id, unitId: p.unit, unit, name, nameEn, descZh: p.desc || '', count: (p.ids || []).length,
+      descEn: 'Unit ' + p.unit + ' paper' + (unit ? ' · ' + unit.en : '') + ' · ' + ((p.ids || []).length) + ' questions',
+      hay: norm([name, nameEn, p.desc || '', unit ? unit.cn + ' ' + unit.en : '', '单元卷 unit paper 试卷 exam'].join(' '))
+    };
+  });
+  return { topics, papers };
+}
+function loadSatIndex() {
+  if (satState === 'ready' || satState === 'loading') return;
+  satState = 'loading';
+  import('../../../sat/data.js').then((mod) => {
+    const bank = mod && (mod.SAT_BANK || mod.default);
+    if (!bank) throw new Error('empty bank');
+    const idx = buildSatIndex(bank);
+    satTopics = idx.topics;
+    satPapers = idx.papers;
+    satState = 'ready';
+    if (isSearchOpen() && inputEl && inputEl.value.trim()) renderResults();
+  }).catch(() => {
+    satState = 'error';
+    if (isSearchOpen() && inputEl && inputEl.value.trim()) renderResults();
+  });
+}
+
+// ---------- 匹配与高亮 ----------
+function displayTitle(e) {
+  if (isEn()) return e.titleEn || translateText(e.title) || e.title;
+  return e.title;
+}
+function displayDesc(e) {
+  if (isEn()) return e.descEn || translateText(e.desc) || e.desc || '';
+  return e.desc || '';
+}
+function displayMeta(e) {
+  if (!e.metaText) return '';
+  return isEn() ? (e.metaTextEn || e.metaText) : e.metaText;
+}
+function tokenize(q) {
+  return String(q || '').trim().split(/\s+/).filter(Boolean);
+}
+function scoreEntry(e, tokens, fullNorm) {
+  const title = displayTitle(e);
+  const desc = displayDesc(e);
+  const tn = norm(title);
+  const dn = norm(desc);
+  let score = e.weight || 0;
+  if (tn === fullNorm) score += 120;
+  else if (tn.indexOf(fullNorm) === 0) score += 55;
+  else if (tn.indexOf(fullNorm) >= 0) score += 35;
+  tokens.forEach((tk) => {
+    const t = norm(tk);
+    if (!t) return;
+    if (tn === t) score += 45;
+    else if (tn.indexOf(t) === 0) score += 26;
+    else if (tn.indexOf(t) >= 0) score += 20;
+    if (dn.indexOf(t) >= 0) score += 8;
+  });
+  return score;
+}
+function highlight(text, tokens) {
+  const raw = String(text == null ? '' : text);
+  const list = Array.from(new Set((tokens || []).map((t) => String(t).trim()).filter(Boolean))).sort((a, b) => b.length - a.length);
+  if (!list.length) return escapeHtml(raw);
+  const re = new RegExp('(' + list.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'gi');
+  let out = '';
+  let last = 0;
+  let m;
+  let guard = 0;
+  while ((m = re.exec(raw)) && guard++ < 80) {
+    if (!m[0]) { re.lastIndex++; continue; }
+    out += escapeHtml(raw.slice(last, m.index)) + '<mark class="st-search-mark">' + escapeHtml(m[0]) + '</mark>';
+    last = m.index + m[0].length;
+  }
+  return out + escapeHtml(raw.slice(last));
+}
+function excerpt(text, tokens) {
+  const clean = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!clean) return '';
+  const lower = clean.toLowerCase();
+  let pos = -1;
+  tokens.forEach((t) => {
+    const p = lower.indexOf(String(t).toLowerCase());
+    if (p >= 0 && (pos < 0 || p < pos)) pos = p;
+  });
+  if (pos < 0) return clip(clean, 86);
+  const start = Math.max(0, pos - 24);
+  const end = Math.min(clean.length, pos + 66);
+  return (start > 0 ? '…' : '') + clean.slice(start, end).trim() + (end < clean.length ? '…' : '');
+}
+function snippetFor(e, tokens) {
+  const fields = e.fields || [];
+  for (let i = 0; i < fields.length; i++) {
+    const f = fields[i];
+    const text = String(f.text == null ? '' : f.text);
+    if (!text.trim()) continue;
+    if (f.label === '标题') continue;
+    const n = norm(text);
+    if (tokens.some((t) => n.indexOf(norm(t)) >= 0)) {
+      const label = isEn() ? (f.labelEn || f.label) : f.label;
+      const sep = isEn() ? ': ' : '：';
+      const ex = excerpt(text, tokens);
+      return label + sep + ex;
+    }
+  }
+  return displayDesc(e);
+}
+function satEntries(tokens, fullNorm) {
+  const out = [];
+  if (satState === 'ready' && satTopics) {
+    satTopics.forEach((tp) => {
+      if (!tokens.every((t) => tp.hay.indexOf(norm(t)) >= 0)) return;
+      const titleZh = tp.name;
+      let score = 0;
+      const tn = norm(tp.name) + ' ' + norm(tp.nameEn);
+      if (tn.indexOf(fullNorm) >= 0) score += 40;
+      tokens.forEach((t) => { if (tn.indexOf(norm(t)) >= 0) score += 18; });
+      let snip = '';
+      const qLower = tp.qText.toLowerCase();
+      let firstPos = -1;
+      tokens.forEach((t) => {
+        const p = qLower.indexOf(String(t).toLowerCase());
+        if (p >= 0 && (firstPos < 0 || p < firstPos)) firstPos = p;
+      });
+      if (firstPos >= 0) {
+        const start = Math.max(0, firstPos - 26);
+        const end = Math.min(tp.qText.length, firstPos + 80);
+        snip = (start > 0 ? '…' : '') + tp.qText.slice(start, end).replace(/\s+/g, ' ').trim() + (end < tp.qText.length ? '…' : '');
+      }
+      const unitZh = tp.unit ? tp.unit.cn : '';
+      const unitEn = tp.unit ? tp.unit.en : '';
+      const descZh = '专项 · ' + (unitZh ? unitZh + ' · ' : '') + tp.count + ' 题';
+      const descEn = 'Topic · ' + (unitEn ? unitEn + ' · ' : '') + tp.count + (tp.count === 1 ? ' question' : ' questions');
+      out.push({
+        group: 'sat', icon: 'sigma', title: titleZh, titleEn: tp.nameEn, desc: descZh, descEn,
+        fields: snip ? [{ label: L('题目', 'Question'), labelEn: 'Question', text: snip }] : [],
+        metaText: tp.count + ' 题', metaTextEn: tp.count + (tp.count === 1 ? ' question' : ' questions'),
+        action: { type: 'route', hash: '#/sat/practice?topic=' + encodeURIComponent(tp.id) },
+        keywords: ['sat', 'topic', '专项', '数学'], weight: 5, _score: score,
+        hay: tp.hay
+      });
+    });
+    satPapers.forEach((p) => {
+      if (!tokens.every((t) => p.hay.indexOf(norm(t)) >= 0)) return;
+      const descZh = '单元卷 · ' + (p.descZh ? p.descZh + ' · ' : '') + p.count + ' 题';
+      out.push({
+        group: 'sat', icon: 'library', title: p.name, titleEn: p.nameEn, desc: descZh, descEn: p.descEn,
+        fields: p.descZh ? [{ label: '单元卷', labelEn: 'Unit paper', text: p.descZh }] : [],
+        metaText: p.count + ' 题', metaTextEn: p.count + ' questions',
+        action: { type: 'route', hash: '#/sat/practice?paper=' + encodeURIComponent(p.id) },
+        keywords: ['sat', 'unit', 'paper', '单元卷', '试卷'], weight: 6,
+        hay: p.hay
+      });
+    });
+  }
+  return out;
+}
+
+function searchAll(tokens, rawQuery) {
+  const fullNorm = norm(rawQuery);
+  const base = baseEntries || [];
+  const byGroup = new Map();
+  const push = (e, score) => {
+    if (!e || !e.group) return;
+    if (!byGroup.has(e.group)) byGroup.set(e.group, []);
+    byGroup.get(e.group).push({ e, score: score == null ? scoreEntry(e, tokens, fullNorm) : score, idx: byGroup.get(e.group).length });
+  };
+  base.forEach((e) => {
+    const hay = e.hay || norm([displayTitle(e), displayDesc(e), (e.keywords || []).join(' ')].join(' '));
+    if (!tokens.every((t) => hay.indexOf(norm(t)) >= 0)) return;
+    push(e);
+  });
+  satEntries(tokens, fullNorm).forEach((e) => push(e, e._score + (e.weight || 0)));
+  const groups = [];
+  flatRows = [];
+  GROUP_ORDER.forEach((g) => {
+    const arr = byGroup.get(g);
+    if (!arr || !arr.length) return;
+    arr.sort((a, b) => b.score - a.score || a.idx - b.idx);
+    const cap = GROUP_LIMIT[g] || 8;
+    const items = arr.slice(0, cap).map((x) => x.e);
+    items.forEach((it) => { it._rowIndex = flatRows.length; flatRows.push(it); });
+    groups.push({ group: g, items });
+  });
+  return groups;
+}
+
+// ---------- 渲染 ----------
+function updateActive(next, scroll) {
+  if (!flatRows.length) { activeIndex = -1; return; }
+  activeIndex = Math.max(0, Math.min(flatRows.length - 1, next));
+  if (!listEl) return;
+  listEl.querySelectorAll('[data-search-result]').forEach((el) => {
+    const on = Number(el.getAttribute('data-search-result')) === activeIndex;
+    el.classList.toggle('is-active', on);
+    el.setAttribute('aria-selected', on ? 'true' : 'false');
+    if (on && scroll) {
+      try { el.scrollIntoView({ block: 'nearest' }); } catch (e) { /* ignore */ }
+    }
+  });
+  if (inputEl) inputEl.setAttribute('aria-activedescendant', 'stSearchOpt' + activeIndex);
+}
+function renderIdle() {
+  flatRows = [];
+  activeIndex = -1;
+  if (inputEl) inputEl.removeAttribute('aria-activedescendant');
+  const recent = readRecent();
+  const sugZh = ['错题', '阅读', '数学', '单词', '复习规则', '勾股定理', '每日目标', 'SAT'];
+  const sugEn = ['mistake', 'reading', 'math', 'word', 'review rules', 'Pythagorean', 'daily goal', 'SAT'];
+  const suggestions = isEn() ? sugEn : sugZh;
+  let html = '';
+  if (recent.length) {
+    html += '<section class="st-search-sec">' +
+      '<div class="st-search-sec-head"><span>' + L('最近搜索', 'Recent') + '</span><button type="button" class="st-search-clear-recent" data-search-clear-recent>' + L('清除', 'Clear') + '</button></div>' +
+      '<div class="st-search-chips">' + recent.map((q) => '<button type="button" class="st-search-chip" data-search-suggest="' + escapeHtml(q) + '">' + escapeHtml(q) + '</button>').join('') + '</div>' +
+      '</section>';
+  }
+  html += '<section class="st-search-sec">' +
+    '<div class="st-search-sec-head"><span>' + L('试试搜索', 'Try searching') + '</span></div>' +
+    '<div class="st-search-chips">' + suggestions.map((q) => '<button type="button" class="st-search-chip" data-search-suggest="' + escapeHtml(q) + '">' + escapeHtml(q) + '</button>').join('') + '</div>' +
+    '</section>';
+  listEl.innerHTML = html;
+  listEl.setAttribute('role', 'region');
+}
+function renderResults() {
+  const raw = inputEl ? inputEl.value.trim() : '';
+  if (clearBtn) clearBtn.hidden = !raw;
+  if (!raw) { renderIdle(); return; }
+  const tokens = tokenize(raw);
+  const groups = searchAll(tokens, raw);
+  listEl.setAttribute('role', 'listbox');
+  if (!groups.length) {
+    if (satState === 'loading' || satState === 'idle') {
+      listEl.innerHTML = '<div class="st-search-state"><span class="st-search-spinner" aria-hidden="true"></span><span>' + L('正在检索题库…', 'Searching question bank…') + '</span></div>';
+    } else {
+      listEl.innerHTML = '<div class="st-search-state"><span class="st-search-state-ic">' + icon('search') + '</span><b>' + L('没有找到相关内容', 'No results found') + '</b><span>' + L('换个关键词试试，功能、错题、题目、单词都能搜。', 'Try another keyword — search features, mistakes, questions and words.') + '</span></div>';
+    }
+    activeIndex = -1;
+    if (inputEl) inputEl.removeAttribute('aria-activedescendant');
+    return;
+  }
+  let html = '';
+  groups.forEach((g) => {
+    const lab = isEn() ? GROUP_LABEL[g.group][1] : GROUP_LABEL[g.group][0];
+    html += '<section class="st-search-group" aria-label="' + escapeHtml(lab) + '">' +
+      '<div class="st-search-group-head"><span>' + escapeHtml(lab) + '</span><i>' + g.items.length + '</i></div>';
+    g.items.forEach((e) => {
+      const idx = e._rowIndex;
+      const title = highlight(displayTitle(e), tokens);
+      const desc = highlight(snippetFor(e, tokens), tokens);
+      const meta = displayMeta(e);
+      html += '<button type="button" class="st-search-row" role="option" id="stSearchOpt' + idx + '" data-search-result="' + idx + '" aria-selected="false">' +
+        '<span class="st-search-ic">' + icon(e.icon || 'search', 'sm') + '</span>' +
+        '<span class="st-search-main"><b>' + title + '</b>' + (desc ? '<small>' + desc + '</small>' : '') + '</span>' +
+        (meta ? '<span class="st-search-meta">' + escapeHtml(meta) + '</span>' : '') +
+        '</button>';
+    });
+    html += '</section>';
+  });
+  html += '<div class="st-search-foot-hint"><span><kbd>↑</kbd><kbd>↓</kbd>' + L('选择', 'Navigate') + '</span><span><kbd>Enter</kbd>' + L('打开', 'Open') + '</span><span><kbd>Esc</kbd>' + L('关闭', 'Close') + '</span></div>';
+  listEl.innerHTML = html;
+  updateActive(0, false);
+}
+
+// ---------- 滚动锁 / 打开关闭 / 执行 ----------
+function lockPageScroll() {
+  if (scrollLock) return;
+  const gap = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
+  scrollLock = { overflow: document.body.style.overflow, paddingRight: document.body.style.paddingRight };
+  document.body.style.overflow = 'hidden';
+  if (gap > 0) {
+    const cur = parseFloat(window.getComputedStyle(document.body).paddingRight) || 0;
+    document.body.style.paddingRight = (cur + gap) + 'px';
+  }
+}
+function unlockPageScroll() {
+  if (!scrollLock) return;
+  document.body.style.overflow = scrollLock.overflow;
+  document.body.style.paddingRight = scrollLock.paddingRight;
+  scrollLock = null;
+}
+function reducedMotion() { return !!(document.body && document.body.classList.contains('reduce-motion')); }
+
+function runAction(act) {
+  const ctx = ctxRef;
+  if (!act || !ctx) return;
+  if (act.type === 'route') {
+    const hash = act.hash || '#/home';
+    if ((location.hash || '#/home') === hash) {
+      if (typeof ctx.rerender === 'function') ctx.rerender();
+      window.scrollTo(0, 0);
+    } else {
+      window.location.hash = hash;
+    }
+  } else if (act.type === 'settings') {
+    if (typeof ctx.openSettingsOverlay === 'function') ctx.openSettingsOverlay({ cat: act.cat, focusKey: act.focusKey });
+    else window.location.hash = '#/settings';
+  } else if (act.type === 'account') {
+    if (typeof ctx.openAccountPanel === 'function') ctx.openAccountPanel();
+  } else if (act.type === 'board') {
+    if (typeof ctx.startBoard === 'function') ctx.startBoard(act.id);
+  } else if (act.type === 'card') {
+    if (typeof ctx.openCardModal === 'function') ctx.openCardModal(act.id);
+  } else if (act.type === 'readingSpecial') {
+    openReadingSpecialModal(ctx);
+  } else if (act.type === 'formula') {
+    openReferenceModal(act.title || '');
+  } else if (act.type === 'formulaAll') {
+    openReferenceModal();
+  } else if (act.type === 'info') {
+    openModal({
+      title: act.title || L('说明', 'Details'),
+      body: act.html || '',
+      foot: '<button class="btn primary" type="button" data-modal-close>' + L('关闭', 'Close') + '</button>'
+    });
+  }
+}
+function executeEntry(e) {
+  if (!e) return;
+  if (inputEl) rememberQuery(inputEl.value.trim());
+  const act = e.action;
+  teardown(false, true);
+  runAction(act);
+}
+function onLayerClick(ev) {
+  const t = ev.target;
+  if (!t || !t.closest) return;
+  if (t.closest('[data-search-close]')) { ev.preventDefault(); closeSearch({ restoreFocus: true }); return; }
+  if (t.closest('[data-search-clear]')) { ev.preventDefault(); if (inputEl) { inputEl.value = ''; inputEl.focus(); } renderResults(); return; }
+  if (t.closest('[data-search-clear-recent]')) {
+    ev.preventDefault();
+    try { localStorage.removeItem(RECENT_KEY); } catch (e) { /* ignore */ }
+    renderIdle();
+    if (inputEl) inputEl.focus();
+    return;
+  }
+  const sug = t.closest('[data-search-suggest]');
+  if (sug) {
+    ev.preventDefault();
+    const q = sug.getAttribute('data-search-suggest') || '';
+    if (inputEl) { inputEl.value = q; inputEl.focus(); try { inputEl.setSelectionRange(q.length, q.length); } catch (e) { /* ignore */ } }
+    renderResults();
+    return;
+  }
+  const row = t.closest('[data-search-result]');
+  if (row) {
+    ev.preventDefault();
+    const idx = Number(row.getAttribute('data-search-result'));
+    const e = flatRows[idx];
+    if (e) executeEntry(e);
+  }
+}
+function onPointerMove(ev) {
+  const row = ev.target && ev.target.closest && ev.target.closest('[data-search-result]');
+  if (!row) return;
+  const idx = Number(row.getAttribute('data-search-result'));
+  if (idx !== activeIndex) updateActive(idx, false);
+}
+function onKeyDown(ev) {
+  if (!isSearchOpen()) return;
+  const key = ev.key;
+  if (key === 'Escape') {
+    ev.preventDefault();
+    ev.stopPropagation();
+    closeSearch({ restoreFocus: true });
+    return;
+  }
+  if (key === 'Tab') {
+    const focusables = Array.from(layer.querySelectorAll('button:not([disabled]):not([hidden]), input:not([disabled])')).filter((el) => el.offsetParent !== null);
+    if (!focusables.length) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    const active = document.activeElement;
+    if (ev.shiftKey && (active === first || !layer.contains(active))) { ev.preventDefault(); last.focus(); }
+    else if (!ev.shiftKey && active === last) { ev.preventDefault(); first.focus(); }
+    return;
+  }
+  if (composing || ev.isComposing) return;
+  if (key === 'ArrowDown') {
+    ev.preventDefault();
+    if (flatRows.length) updateActive(activeIndex + 1, true);
+  } else if (key === 'ArrowUp') {
+    ev.preventDefault();
+    if (flatRows.length) updateActive(activeIndex - 1, true);
+  } else if (key === 'Enter') {
+    if (ev.target !== inputEl && !(ev.target && ev.target.closest && ev.target.closest('[data-search-result]'))) return;
+    ev.preventDefault();
+    if (flatRows.length && activeIndex >= 0) executeEntry(flatRows[activeIndex]);
+  }
+}
+
+export function isSearchOpen() { return !!layer && !closing; }
+
+export function openSearch(ctx) {
+  if (isSearchOpen()) {
+    if (inputEl) { try { inputEl.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+    return;
+  }
+  const leftovers = document.querySelectorAll('.st-search-layer');
+  leftovers.forEach((x) => x.remove());
+  closing = false;
+  clearTimeout(closeTimer);
+  closeTimer = null;
+  ctxRef = ctx;
+  if (ctx && typeof ctx.prepareForSearch === 'function') {
+    try { ctx.prepareForSearch(); } catch (e) { /* ignore */ }
+  }
+  savedFocus = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
+  // 每次打开都读取最新数据，搜索错题、错因库与板块时不会用到过期索引
+  try {
+    baseEntries = featureEntries().concat(settingsEntries(ctx), guideEntries(), buildDynamicEntries(ctx));
+  } catch (e) {
+    console.error('[studio] search index build failed', e);
+    baseEntries = featureEntries();
+  }
+  loadSatIndex();
+
+  lockPageScroll();
+  const el = document.createElement('div');
+  el.className = 'st-search-layer';
+  el.setAttribute('data-st-search-layer', '1');
+  el.innerHTML =
+    '<div class="st-search-backdrop" data-search-close></div>' +
+    '<div class="st-search-panel" role="dialog" aria-modal="true" aria-label="' + escapeHtml(L('全局搜索', 'Global Search')) + '">' +
+      '<div class="st-search-bar">' +
+        '<span class="st-search-bar-ic" aria-hidden="true">' + icon('search') + '</span>' +
+        '<input class="st-search-input" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" data-search-input ' +
+          'placeholder="' + escapeHtml(L('搜索功能、错题、题目、错题本、单词…', 'Search features, mistakes, questions, notebooks, words…')) + '" ' +
+          'aria-label="' + escapeHtml(L('全局搜索', 'Global Search')) + '" aria-controls="stSearchList" aria-expanded="true" aria-autocomplete="list" enterkeyhint="search">' +
+        '<button class="st-search-clear" type="button" data-search-clear aria-label="' + escapeHtml(L('清除搜索', 'Clear search')) + '" title="' + escapeHtml(L('清除搜索', 'Clear search')) + '" hidden>' + icon('close', 'sm') + '</button>' +
+        '<button class="st-search-close" type="button" data-search-close aria-label="' + escapeHtml(L('关闭搜索', 'Close search')) + '" title="' + escapeHtml(L('关闭搜索', 'Close search')) + '">' + icon('close') + '</button>' +
+      '</div>' +
+      '<div class="st-search-results" id="stSearchList" data-search-results></div>' +
+    '</div>';
+  document.body.appendChild(el);
+  layer = el;
+  listEl = el.querySelector('[data-search-results]');
+  inputEl = el.querySelector('[data-search-input]');
+  clearBtn = el.querySelector('[data-search-clear]');
+  activeIndex = -1;
+  flatRows = [];
+  renderIdle();
+  el.addEventListener('click', onLayerClick);
+  listEl.addEventListener('pointermove', onPointerMove);
+  inputEl.addEventListener('input', () => { if (!composing) { activeIndex = 0; renderResults(); } });
+  inputEl.addEventListener('compositionstart', () => { composing = true; });
+  inputEl.addEventListener('compositionend', () => { composing = false; if (inputEl) renderResults(); });
+  inputEl.addEventListener('keydown', onKeyDown);
+  keyHandler = (ev) => {
+    if (!isSearchOpen()) return;
+    if (ev.key === 'Escape' || ev.key === 'Tab') onKeyDown(ev);
+  };
+  document.addEventListener('keydown', keyHandler, true);
+  requestAnimationFrame(() => { if (layer === el) el.classList.add('is-open'); });
+  try { inputEl.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+}
+
+function teardown(restoreFocus, immediate) {
+  if (!layer) return;
+  const old = layer;
+  layer = null;
+  closing = false;
+  listEl = null;
+  inputEl = null;
+  clearBtn = null;
+  flatRows = [];
+  activeIndex = -1;
+  if (keyHandler) { document.removeEventListener('keydown', keyHandler, true); keyHandler = null; }
+  unlockPageScroll();
+  const prev = savedFocus;
+  savedFocus = null;
+  if (immediate || reducedMotion()) {
+    old.remove();
+  } else {
+    old.classList.remove('is-open');
+    old.classList.add('is-closing');
+    old.style.pointerEvents = 'none';
+    clearTimeout(closeTimer);
+    closeTimer = setTimeout(() => { try { old.remove(); } catch (e) { /* ignore */ } }, 150);
+  }
+  if (restoreFocus && prev && document.contains(prev) && typeof prev.focus === 'function') {
+    try { prev.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+  }
+}
+
+export function closeSearch(opts) {
+  if (!isSearchOpen()) return;
+  closing = true;
+  teardown(!!(opts && opts.restoreFocus), false);
+}
+export function closeSearchImmediate() {
+  if (!layer) return;
+  teardown(false, true);
+}

@@ -4,7 +4,7 @@
    每次发布改 BUILD；activate 时清掉旧缓存。 */
 'use strict';
 
-var BUILD = '2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1';
+var BUILD = '2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1';
 var CACHE = 'cuoti-' + BUILD;
 var SHELL = [
   './',
@@ -55,6 +55,8 @@ var SHELL = [
   './assets/studio/js/views/cardmodal.js',
   './assets/studio/js/views/notebook.js',
   './assets/studio/js/views/sat.js',
+  './assets/studio/js/views/account.js',
+  './assets/studio/js/views/search.js',
   './assets/studio/js/mathcauses.js',
   './assets/studio/js/insights.js',
   './assets/studio/js/reading.js',

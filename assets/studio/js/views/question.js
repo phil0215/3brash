@@ -268,7 +268,7 @@ export function renderQuestion(root, ctx) {
     const which = b.getAttribute('data-tool');
     if (which === 'nav') openQuestionNav(ctx, rerender);
     else if (which === 'scratch') openScratch(ctx, card, q);
-    else if (which === 'reference') openReference();
+    else if (which === 'reference') openReferenceModal();
     else if (which === 'calc') openCalculator();
     else if (which === 'trail') openTrail(ctx, card, q);
   }));
@@ -740,45 +740,59 @@ function openScratch(ctx, card, q) {
 }
 
 // ---------- Reference sheet ----------
-function openReference() {
-  const body =
-    '<div class="ref-sheet">' +
-      '<section><h4>代数 Algebra</h4>' +
-        '<div class="formula-card"><b>二次方程求根公式</b><code>x = (−b ± √(b² − 4ac)) / 2a</code></div>' +
-        '<div class="formula-card"><b>判别式</b><code>Δ = b² − 4ac　Δ&gt;0 两实根 · Δ=0 一实根 · Δ&lt;0 无实根</code></div>' +
-        '<div class="formula-card"><b>韦达定理</b><code>x₁ + x₂ = −b/a　x₁x₂ = c/a</code></div>' +
-        '<div class="formula-card"><b>完全平方</b><code>(a ± b)² = a² ± 2ab + b²　a² − b² = (a+b)(a−b)</code></div>' +
-        '<div class="formula-card"><b>指数与根式</b><code>aᵐ·aⁿ = aᵐ⁺ⁿ　(aᵐ)ⁿ = aᵐⁿ　a^(−n) = 1/aⁿ　a^(1/2) = √a</code></div>' +
-        '<div class="formula-card"><b>百分比变化</b><code>新值 = 原值 × (1 ± r)　连续变化 = 原值 × (1+r₁)(1+r₂)</code></div>' +
-      '</section>' +
-      '<section><h4>几何 Geometry</h4>' +
-        '<div class="formula-card"><b>圆</b><code>面积 A = πr²　周长 C = 2πr　弧长 = (θ/360)·2πr</code></div>' +
-        '<div class="formula-card"><b>三角形与梯形</b><code>三角形面积 = ½bh　梯形面积 = ½(a+b)h</code></div>' +
-        '<div class="formula-card"><b>勾股定理</b><code>a² + b² = c²（c 为斜边）</code></div>' +
-        '<div class="formula-card"><b>特殊直角三角形</b><code>30°-60°-90°：1 : √3 : 2　45°-45°-90°：1 : 1 : √2</code></div>' +
-        '<div class="formula-card"><b>直角三角形三角比</b><code>sin θ = 对边/斜边　cos θ = 邻边/斜边　tan θ = 对边/邻边</code></div>' +
-        '<div class="formula-card"><b>立体体积</b><code>长方体 V = lwh　圆柱 V = πr²h　圆锥 V = ⅓πr²h　球 V = 4/3πr³</code></div>' +
-      '</section>' +
-      '<section><h4>统计与概率 Statistics</h4>' +
-        '<div class="formula-card"><b>平均数 / 中位数 / 众数</b><code>x̄ = Σx / n　中位数 = 排序后中间值　众数 = 出现最多</code></div>' +
-        '<div class="formula-card"><b>概率</b><code>P(A) = 有利结果数 / 总结果数　P(A∪B) = P(A)+P(B)−P(A∩B)</code></div>' +
-        '<div class="formula-card"><b>独立事件</b><code>P(A∩B) = P(A)·P(B)　条件概率 P(A|B) = P(A∩B)/P(B)</code></div>' +
-        '<div class="formula-card"><b>线性模型</b><code>y = mx + b　m = (y₂−y₁)/(x₂−x₁)　点斜式 y−y₁ = m(x−x₁)</code></div>' +
-        '<div class="formula-card"><b>指数增长 / 衰减</b><code>y = a(1 + r)ᵗ　r&gt;0 增长，r&lt;0 衰减</code></div>' +
-        '<div class="formula-card"><b>误差范围</b><code>置信区间约为 样本统计量 ± 误差范围</code></div>' +
-      '</section>' +
-      '<section><h4>阅读与答题策略 Reading</h4>' +
-        '<div class="formula-card"><b>证据题</b><code>先读结论 → 回原文定位 → 用「是否直接支持/削弱」逐一排除选项。</code></div>' +
-        '<div class="formula-card"><b>词汇题</b><code>把选项逐一代回原句，优先看上下文转折、解释和同义复现。</code></div>' +
-        '<div class="formula-card"><b>数学检查</b><code>单位是否一致？问题问的是哪个量？边界情况（0、负数、分数）代回验证。</code></div>' +
-        '<div class="formula-card"><b>时间分配</b><code>30 秒没思路先标记跳过，第二轮再回来；不要在一道题上耗尽整场时间。</code></div>' +
-      '</section>' +
+export const REFERENCE_SECTIONS = [
+  { title: '代数 Algebra', cards: [
+    { title: '二次方程求根公式', formula: 'x = (−b ± √(b² − 4ac)) / 2a' },
+    { title: '判别式', formula: 'Δ = b² − 4ac　Δ&gt;0 两实根 · Δ=0 一实根 · Δ&lt;0 无实根' },
+    { title: '韦达定理', formula: 'x₁ + x₂ = −b/a　x₁x₂ = c/a' },
+    { title: '完全平方', formula: '(a ± b)² = a² ± 2ab + b²　a² − b² = (a+b)(a−b)' },
+    { title: '指数与根式', formula: 'aᵐ·aⁿ = aᵐ⁺ⁿ　(aᵐ)ⁿ = aᵐⁿ　a^(−n) = 1/aⁿ　a^(1/2) = √a' },
+    { title: '百分比变化', formula: '新值 = 原值 × (1 ± r)　连续变化 = 原值 × (1+r₁)(1+r₂)' }
+  ] },
+  { title: '几何 Geometry', cards: [
+    { title: '圆', formula: '面积 A = πr²　周长 C = 2πr　弧长 = (θ/360)·2πr' },
+    { title: '三角形与梯形', formula: '三角形面积 = ½bh　梯形面积 = ½(a+b)h' },
+    { title: '勾股定理', formula: 'a² + b² = c²（c 为斜边）' },
+    { title: '特殊直角三角形', formula: '30°-60°-90°：1 : √3 : 2　45°-45°-90°：1 : 1 : √2' },
+    { title: '直角三角形三角比', formula: 'sin θ = 对边/斜边　cos θ = 邻边/斜边　tan θ = 对边/邻边' },
+    { title: '立体体积', formula: '长方体 V = lwh　圆柱 V = πr²h　圆锥 V = ⅓πr²h　球 V = 4/3πr³' }
+  ] },
+  { title: '统计与概率 Statistics', cards: [
+    { title: '平均数 / 中位数 / 众数', formula: 'x̄ = Σx / n　中位数 = 排序后中间值　众数 = 出现最多' },
+    { title: '概率', formula: 'P(A) = 有利结果数 / 总结果数　P(A∪B) = P(A)+P(B)−P(A∩B)' },
+    { title: '独立事件', formula: 'P(A∩B) = P(A)·P(B)　条件概率 P(A|B) = P(A∩B)/P(B)' },
+    { title: '线性模型', formula: 'y = mx + b　m = (y₂−y₁)/(x₂−x₁)　点斜式 y−y₁ = m(x−x₁)' },
+    { title: '指数增长 / 衰减', formula: 'y = a(1 + r)ᵗ　r&gt;0 增长，r&lt;0 衰减' },
+    { title: '误差范围', formula: '置信区间约为 样本统计量 ± 误差范围' }
+  ] },
+  { title: '阅读与答题策略 Reading', cards: [
+    { title: '证据题', formula: '先读结论 → 回原文定位 → 用「是否直接支持/削弱」逐一排除选项。' },
+    { title: '词汇题', formula: '把选项逐一代回原句，优先看上下文转折、解释和同义复现。' },
+    { title: '数学检查', formula: '单位是否一致？问题问的是哪个量？边界情况（0、负数、分数）代回验证。' },
+    { title: '时间分配', formula: '30 秒没思路先标记跳过，第二轮再回来；不要在一道题上耗尽整场时间。' }
+  ] }
+];
+
+export function openReferenceModal(highlightTitle) {
+  const body = '<div class="ref-sheet">' +
+    REFERENCE_SECTIONS.map((sec) =>
+      '<section><h4>' + sec.title + '</h4>' +
+      sec.cards.map((c) =>
+        '<div class="formula-card" data-ref-card="' + escapeHtml(c.title) + '"' + (highlightTitle && c.title === highlightTitle ? ' data-ref-hit="1"' : '') + '><b>' + c.title + '</b><code>' + c.formula + '</code></div>'
+      ).join('') +
+      '</section>').join('') +
     '</div>';
   openModal({
     title: '公式参考 · Reference',
     wide: true,
     body,
-    foot: '<button class="btn primary" type="button" data-modal-close>关闭</button>'
+    foot: '<button class="btn primary" type="button" data-modal-close>关闭</button>',
+    onMount(modal) {
+      const hit = modal.querySelector('[data-ref-hit]');
+      if (hit && hit.scrollIntoView) {
+        requestAnimationFrame(() => { try { hit.scrollIntoView({ block: 'center' }); } catch (e) { /* ignore */ } });
+      }
+    }
   });
 }
 

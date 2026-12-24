@@ -24,6 +24,7 @@ import { openCardModal } from './views/cardmodal.js';
 import { renderNotebook, notebookMetaText } from './views/notebook.js';
 import { renderSat, renderSatPractice } from './views/sat.js';
 import { accountFootHtml, openAccountSheet, closeAccountSheetImmediate, isAccountOpen, refreshAccountFooter, syncAccountSheet } from './views/account.js';
+import { openSearch, closeSearchImmediate, isSearchOpen } from './views/search.js';
 import { addHrefForBoard } from './boardcard.js';
 import { startI18n, getLang, writeLangPref, localizeNow, updateLangLabels, translateText } from './i18n.js';
 
@@ -232,11 +233,11 @@ function shellHtml() {
     '<button class="st-side-open" type="button" data-side-open aria-controls="stSide" aria-expanded="' + (sideHidden ? 'false' : 'true') + '" aria-label="显示侧栏" title="显示侧栏">' + icon('panelLeftOpen') + '</button>' +
     '<aside class="st-side" id="stSide">' +
       '<div class="st-side-head">' +
-        '<a class="st-brand" href="#/home" aria-label="三把刷 · 回到工作台">' +
-          '<span class="st-brand-mark">刷</span>' +
-          '<span class="st-brand-text"><b>三把刷</b><span>错题 · 刷题 · 测试</span></span>' +
+        '<a class="st-brand" href="#/home" aria-label="三把刷 · 回到工作台" title="三把刷 · 回到工作台">' +
+          '<span class="st-brand-text"><b>三把刷</b></span>' +
         '</a>' +
         '<div class="st-side-actions">' +
+          '<button class="st-side-toggle st-side-search" type="button" data-global-search aria-label="搜索" title="搜索" aria-keyshortcuts="Control+K Meta+K">' + icon('search') + '</button>' +
           '<button class="st-side-toggle st-side-min" type="button" data-side-toggle aria-controls="stSide" aria-expanded="' + (!sideMini && !sideHidden ? 'true' : 'false') + '" aria-label="' + miniLabel + '" title="' + miniLabel + '">' + icon(sideMini ? 'panelLeftOpen' : 'panelLeftClose') + '</button>' +
           '<button class="st-side-toggle st-side-close" type="button" data-side-close aria-controls="stSide" aria-label="关闭侧栏" title="关闭侧栏">' + icon('close') + '</button>' +
         '</div>' +
@@ -444,7 +445,7 @@ function paintNav(route, params) {
 }
 
 function openSettingsOverlay(opts) {
-  if (isSettingsOpen()) return;
+  if (isSearchOpen()) closeSearchImmediate();
   if (isAccountOpen()) closeAccountSheetImmediate(ctx);
   const o = Object.assign({}, opts || {});
   if (parseHash().route === 'settings') o.deepLink = true;
@@ -457,6 +458,7 @@ function renderRoute(opts) {
   if (!rootEl) return;
   const o = opts || {};
   // 切路由前收掉上一页的浮层，避免遮罩/弹窗/灯箱残留盖住新页面
+  if (isSearchOpen()) closeSearchImmediate();
   if (activeLightboxClose) activeLightboxClose();
   dismissToolLayers();
   closeModal();
@@ -727,6 +729,16 @@ ctx.finishSession = function () {
 
 ctx.showSessionModal = function (id) { showSessionModal(ctx, id); };
 ctx.openCardModal = function (id) { openCardModal(ctx, id); };
+ctx.openSettingsOverlay = openSettingsOverlay;
+ctx.openAccountPanel = function () { closeMobileMore(); openAccountSheet(ctx); };
+ctx.prepareForSearch = function () {
+  closeMobileMore();
+  if (isSettingsOpen()) closeSettingsSheetImmediate(ctx);
+  if (isAccountOpen()) closeAccountSheetImmediate(ctx);
+  closeModal();
+  dismissToolLayers();
+  if (activeLightboxClose) activeLightboxClose();
+};
 
 ctx.openLightbox = function (images, start) {
   if (activeLightboxClose) activeLightboxClose();
@@ -876,6 +888,21 @@ ctx.onSettingsClosed = function (info) {
 
 // ---------- global listeners ----------
 function globalHandlers() {
+  // 全局搜索：侧栏顶部搜索键、手机顶栏搜索键、Ctrl/⌘+K
+  document.addEventListener('click', (e) => {
+    const trigger = e.target && e.target.closest && e.target.closest('[data-global-search]');
+    if (!trigger) return;
+    e.preventDefault();
+    e.stopPropagation();
+    openSearch(ctx);
+  }, true);
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === 'k' || e.key === 'K')) {
+      e.preventDefault();
+      if (isSearchOpen()) return;
+      openSearch(ctx);
+    }
+  });
   // 账户入口：侧栏底部头像 / 昵称、手机顶栏头像；打开与设置同款的底部滑入面板
   document.addEventListener('click', (e) => {
     const trigger = e.target && e.target.closest && e.target.closest('[data-account-open]');
