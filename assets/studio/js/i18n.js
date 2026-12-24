@@ -456,6 +456,11 @@ export function startI18n() {
   });
 }
 
+// 只写入偏好、不切换当前页面；供「重开网页后生效」的待生效设置使用
+export function writeLangPref(next) {
+  savePref(next === 'en' ? 'en' : 'zh');
+}
+
 export function setLang(next) {
   lang = next === 'en' ? 'en' : 'zh';
   savePref(lang);

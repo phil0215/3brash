@@ -4,10 +4,10 @@ import {
 } from '../store.js';
 import { icon } from '../icons.js';
 import { confirmDialog, downloadText, toast } from '../ui.js';
-import { getLang, setLang, localizeNow, updateLangLabels } from '../i18n.js';
+import { getLang, localizeNow } from '../i18n.js';
 
-function toggleRow(key, title, desc, on) {
-  return '<div class="set-row"><div class="set-main"><b id="set-lbl-' + key + '">' + title + '</b><small>' + desc + '</small></div>' +
+function toggleRow(key, title, desc, on, tag) {
+  return '<div class="set-row"><div class="set-main"><b id="set-lbl-' + key + '">' + title + (tag ? '<span class="set-restart-tag">' + tag + '</span>' : '') + '</b><small>' + desc + '</small></div>' +
     '<button class="switch' + (on ? ' on' : '') + '" type="button" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" aria-labelledby="set-lbl-' + key + '" data-toggle="' + key + '"><i></i></button></div>';
 }
 
@@ -18,27 +18,38 @@ export function renderSettings(root, ctx) {
   const bytesOf = (key) => { try { return (localStorage.getItem(key) || '').length; } catch (e) { return 0; } };
   const lsUsage = ['cuoti:studio:progress:v1', 'cuoti:studio:history:v1', 'cuoti:studio:settings:v1', 'cuoti:studio:session:v1', 'cuoti:studio:result:v1'].reduce((a, k) => a + bytesOf(k), 0);
   const version = ctx.version || '—';
+  const pending = ctx.getPendingUI ? ctx.getPendingUI() : {};
+  const shownTheme = pending.theme || settings.theme;
+  const shownLang = pending.lang || getLang();
+  const shownReduce = typeof pending.reduceMotion === 'boolean' ? pending.reduceMotion : settings.reduceMotion;
+  const hasPending = !!(pending.theme || pending.lang || typeof pending.reduceMotion === 'boolean');
+  const reopenBanner = hasPending
+    ? '<div class="banner info set-reopen-banner" data-restart-banner>' + icon('info') +
+        '<div class="set-reopen-copy"><b>外观设置已保存：将在重新打开网页后生效。</b><span>当前页面不会立即切换，避免界面卡顿。</span></div>' +
+        '<button class="btn primary sm" type="button" data-restart-page>' + icon('refresh', 'sm') + '<span>立即重新打开</span></button></div>'
+    : '';
 
   root.innerHTML =
     '<section class="page settings-view narrow">' +
       '<div class="page-head">' +
         '<div><div class="eyebrow">PREFERENCES</div><h1>学习设置</h1>' +
-          '<p class="lede">调整训练节奏和界面外观，所有改动即时生效，数据只保存在本机。</p></div>' +
+          '<p class="lede">调整训练节奏和界面外观；外观类改动在重新打开网页后生效，避免卡顿，数据只保存在本机。</p></div>' +
       '</div>' +
+      reopenBanner +
 
       '<div class="settings-grid">' +
         '<section class="panel set-section">' +
-          '<div class="panel-head"><div><h2>外观与主题</h2><span class="hint">主题会同步到内嵌的错题本</span></div></div>' +
+          '<div class="panel-head"><div><h2>外观与主题</h2><span class="hint">外观改动保存后需重新打开网页生效</span></div></div>' +
           '<div class="panel-body">' +
-            '<div class="set-row"><div class="set-main"><b>界面主题</b><small>浅色纸张 / 深色夜间 / 跟随系统</small></div>' +
+            '<div class="set-row"><div class="set-main"><b>界面主题<span class="set-restart-tag">重开网页生效</span></b><small>浅色纸张 / 深色夜间 / 跟随系统，保存后重新打开网页生效，避免切换时卡顿</small></div>' +
               '<div class="seg" role="group" aria-label="主题">' +
-                [['light', '浅色'], ['dark', '深色'], ['system', '跟随系统']].map(([v, l]) => '<button type="button" class="' + (settings.theme === v ? 'on' : '') + '" aria-pressed="' + (settings.theme === v ? 'true' : 'false') + '" data-theme-set="' + v + '">' + l + '</button>').join('') +
+                [['light', '浅色'], ['dark', '深色'], ['system', '跟随系统']].map(([v, l]) => '<button type="button" class="' + (shownTheme === v ? 'on' : '') + '" aria-pressed="' + (shownTheme === v ? 'true' : 'false') + '" data-theme-set="' + v + '">' + l + '</button>').join('') +
               '</div></div>' +
-            '<div class="set-row"><div class="set-main"><b>界面语言</b><small>即时切换中文 / English，无需刷新页面</small></div>' +
+            '<div class="set-row"><div class="set-main"><b>界面语言<span class="set-restart-tag">重开网页生效</span></b><small>保存后重新打开网页生效，避免切换时卡顿</small></div>' +
               '<div class="seg" role="group" aria-label="界面语言">' +
-                [['zh', '简体中文'], ['en', 'English']].map(([v, l]) => '<button type="button" class="' + (getLang() === v ? 'on' : '') + '" aria-pressed="' + (getLang() === v ? 'true' : 'false') + '" data-lang-set="' + v + '">' + l + '</button>').join('') +
+                [['zh', '简体中文'], ['en', 'English']].map(([v, l]) => '<button type="button" class="' + (shownLang === v ? 'on' : '') + '" aria-pressed="' + (shownLang === v ? 'true' : 'false') + '" data-lang-set="' + v + '">' + l + '</button>').join('') +
               '</div></div>' +
-            toggleRow('reduceMotion', '减少动态效果', '关闭界面过渡与动画，适合低性能设备或晕动敏感。', settings.reduceMotion) +
+            toggleRow('reduceMotion', '减少动态效果', '关闭界面过渡与动画，适合低性能设备或晕动敏感；保存后重新打开网页生效。', shownReduce, '重开网页生效') +
             '<div class="set-row"><div class="set-main"><b>题目字号</b><small>答题页题干的显示大小</small></div>' +
               '<div class="seg" role="group" aria-label="题目字号">' +
                 [[0.9, '小'], [1, '标准'], [1.15, '大'], [1.3, '特大']].map(([v, l]) => '<button type="button" class="' + (Number(settings.fontScale) === v ? 'on' : '') + '" aria-pressed="' + (Number(settings.fontScale) === v ? 'true' : 'false') + '" data-font-scale="' + v + '">' + l + '</button>').join('') +
@@ -118,13 +129,16 @@ export function renderSettings(root, ctx) {
     '</section>';
 
   const rerender = () => renderSettings(root, ctx);
+  const restartBtn = root.querySelector('[data-restart-page]');
+  if (restartBtn) restartBtn.addEventListener('click', () => ctx.restartPage());
   root.querySelectorAll('[data-theme-set]').forEach((b) => b.addEventListener('click', () => {
-    ctx.applySettings({ theme: b.getAttribute('data-theme-set') }); // 内部已同步 applyTheme + 侧栏按钮 + 断点，无须再调一次
+    // 整体界面设置：只排队保存，重开网页后才应用，当前页面不整页重绘
+    ctx.queueUI({ theme: b.getAttribute('data-theme-set') });
     rerender();
+    localizeNow();
   }));
   root.querySelectorAll('[data-lang-set]').forEach((b) => b.addEventListener('click', () => {
-    setLang(b.getAttribute('data-lang-set'));
-    updateLangLabels();
+    ctx.queueUI({ lang: b.getAttribute('data-lang-set') });
     rerender();
     localizeNow();
   }));
@@ -134,9 +148,15 @@ export function renderSettings(root, ctx) {
   }));
   root.querySelectorAll('[data-toggle]').forEach((b) => b.addEventListener('click', () => {
     const key = b.getAttribute('data-toggle');
+    if (key === 'reduceMotion') {
+      ctx.queueUI({ reduceMotion: !shownReduce });
+      rerender();
+      localizeNow();
+      return;
+    }
     const patch = {};
     patch[key] = !ctx.settings[key];
-    ctx.applySettings(patch); // applySettings 内部已对 reduceMotion 生效并同步断点
+    ctx.applySettings(patch);
     rerender();
   }));
   root.querySelectorAll('[data-setting-select]').forEach((sel) => sel.addEventListener('change', () => {

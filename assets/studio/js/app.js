@@ -24,7 +24,7 @@ import { openCardModal } from './views/cardmodal.js';
 import { renderNotebook, notebookMetaText } from './views/notebook.js';
 import { renderSat, renderSatPractice } from './views/sat.js';
 import { addHrefForBoard } from './boardcard.js';
-import { startI18n, toggleLang, localizeNow, updateLangLabels } from './i18n.js';
+import { startI18n, getLang, writeLangPref, localizeNow, updateLangLabels } from './i18n.js';
 
 const BUILD = window.__STUDIO_BUILD || 'studio';
 const ROUTE_TITLES = {
@@ -64,6 +64,73 @@ const ctx = {
   params: {},
   resetCleanup() { if (cleanupFn) { try { cleanupFn(); } catch (e) { /* ignore */ } cleanupFn = null; } },
   setCleanup(fn) { cleanupFn = fn; }
+};
+
+// ---- 整体界面设置（主题 / 语言 / 减少动态效果）：保存为待生效，重开网页后一次性应用，避免当场重绘整页卡顿 ----
+const PENDING_UI_KEY = 'cuoti:studio:pending-ui:v1';
+function normalizePendingUI(raw) {
+  const out = {};
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  if (raw.theme === 'light' || raw.theme === 'dark' || raw.theme === 'system') out.theme = raw.theme;
+  if (raw.lang === 'zh' || raw.lang === 'en') out.lang = raw.lang;
+  if (typeof raw.reduceMotion === 'boolean') out.reduceMotion = raw.reduceMotion;
+  return out;
+}
+function readPendingUI() {
+  try { return normalizePendingUI(JSON.parse(localStorage.getItem(PENDING_UI_KEY) || '{}')); }
+  catch (e) { return {}; }
+}
+function writePendingUI(next) {
+  const active = ctx.settings || loadSettings();
+  const out = normalizePendingUI(next);
+  // 选回当前正在使用的值就不需要重开网页
+  if (out.theme === active.theme) delete out.theme;
+  if (typeof out.reduceMotion === 'boolean' && out.reduceMotion === !!active.reduceMotion) delete out.reduceMotion;
+  if (out.lang === getLang()) delete out.lang;
+  try {
+    if (Object.keys(out).length) localStorage.setItem(PENDING_UI_KEY, JSON.stringify(out));
+    else localStorage.removeItem(PENDING_UI_KEY);
+  } catch (e) { /* 隐私模式忽略 */ }
+  ctx.pendingUI = out;
+  return out;
+}
+function applyPendingUIBeforeBoot() {
+  const p = readPendingUI();
+  if (!Object.keys(p).length) return;
+  const cur = loadSettings();
+  const patch = {};
+  if (p.theme) patch.theme = p.theme;
+  if (typeof p.reduceMotion === 'boolean') patch.reduceMotion = p.reduceMotion;
+  if (Object.keys(patch).length) saveSettings(Object.assign({}, cur, patch));
+  if (p.lang) writeLangPref(p.lang);
+  try { localStorage.removeItem(PENDING_UI_KEY); } catch (e) { /* ignore */ }
+}
+
+ctx.getPendingUI = function () { return readPendingUI(); };
+ctx.queueUI = function (patch) {
+  ctx.pendingUI = writePendingUI(Object.assign(readPendingUI(), patch || {}));
+  return ctx.pendingUI;
+};
+ctx.restartPage = function () {
+  // 重开前先把内嵌旧错题本里没保存的编辑落盘，避免刷新丢内容
+  document.querySelectorAll('iframe').forEach((frame) => {
+    try {
+      const w = frame.contentWindow;
+      if (w && typeof w.CUOTI_SAVE === 'function') w.CUOTI_SAVE();
+    } catch (e) { /* 跨域或未就绪 */ }
+  });
+  setTimeout(() => {
+    try { window.location.reload(); } catch (e) { window.location.href = window.location.href; }
+  }, 160);
+};
+ctx.promptReopen = async function () {
+  const ok = await confirmDialog({
+    title: '需要重新打开网页',
+    message: '外观设置已保存，重新打开网页后生效。当前页面不会立即切换，避免界面卡顿。',
+    confirmText: '立即重新打开',
+    cancelText: '稍后'
+  });
+  if (ok) ctx.restartPage();
 };
 
 function parseHash() {
@@ -191,17 +258,33 @@ function mountShell() {
   if (sideToggle) sideToggle.addEventListener('click', () => setSideHidden(true, { focus: true, notice: true }));
   if (sideOpen) sideOpen.addEventListener('click', () => setSideHidden(false, { focus: true }));
   const langBtn = app.querySelector('[data-lang-toggle]');
-  if (langBtn) langBtn.addEventListener('click', () => {
-    toggleLang();
-    updateLangLabels();
+  if (langBtn) langBtn.addEventListener('click', async () => {
+    const pending = ctx.getPendingUI();
+    const active = getLang();
+    const next = (pending.lang || active) === 'zh' ? 'en' : 'zh';
+    ctx.queueUI({ lang: next });
+    if (next === active) {
+      toast('已恢复当前设置，无需重新打开网页');
+      if (state.route === 'settings') renderRoute({ keepScroll: true });
+      return;
+    }
+    await ctx.promptReopen();
     if (state.route === 'settings') renderRoute({ keepScroll: true });
-    else localizeNow();
   });
-  app.querySelector('[data-theme-toggle]').addEventListener('click', () => {
-    const cur = ctx.settings.theme === 'system' ? (document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light') : ctx.settings.theme;
-    const next = cur === 'dark' ? 'light' : 'dark';
-    ctx.applySettings({ theme: next });
-    if (state.route === 'settings') renderRoute();
+  app.querySelector('[data-theme-toggle]').addEventListener('click', async () => {
+    const pending = ctx.getPendingUI();
+    const active = ctx.settings.theme;
+    const cur = pending.theme || active;
+    const resolved = document.documentElement.getAttribute('data-theme');
+    const base = cur === 'system' ? (resolved === 'dark' ? 'dark' : 'light') : cur;
+    const next = base === 'dark' ? 'light' : 'dark';
+    ctx.queueUI({ theme: next });
+    if (next === active) {
+      toast('已恢复当前设置，无需重新打开网页');
+    } else {
+      await ctx.promptReopen();
+    }
+    if (state.route === 'settings') renderRoute({ keepScroll: true });
   });
   const sheet = app.querySelector('#mobileMoreSheet');
   if (sheet) {
@@ -793,10 +876,19 @@ function globalHandlers() {
       return;
     }
     if (key === 'cuoti:studio:settings:v1') {
-      // 另一个标签页改了设置（主题/字号/计时器/键盘/每日目标…）：本页立刻生效，设置页开着就就地重绘
+      // 另一个标签页改了设置：训练类开关即时同步；整体界面设置只记为待生效，重开本页后才切换
       const next = loadSettings();
-      if (JSON.stringify(next) === JSON.stringify(ctx.settings)) return;
-      ctx.applySettings(next);
+      const cur = ctx.settings || loadSettings();
+      const merged = Object.assign({}, cur);
+      let functionalChanged = false;
+      ['dailyGoal', 'sessionSize', 'shuffle', 'showTimer', 'autoNext', 'fontScale', 'keyboard'].forEach((k) => {
+        if (next[k] !== cur[k]) { merged[k] = next[k]; functionalChanged = true; }
+      });
+      const pendingPatch = {};
+      if (next.theme !== cur.theme) pendingPatch.theme = next.theme;
+      if (next.reduceMotion !== cur.reduceMotion) pendingPatch.reduceMotion = next.reduceMotion;
+      if (Object.keys(pendingPatch).length) ctx.queueUI(pendingPatch);
+      if (functionalChanged) ctx.applySettings(merged);
       if (currentRouteKey === 'settings') renderRoute({ keepScroll: true });
       return;
     }
@@ -814,7 +906,8 @@ function globalHandlers() {
       else location.hash = hash;
     } else if (d.type === 'cuoti:theme' && currentRouteKey === 'notebook' &&
       (d.theme === 'light' || d.theme === 'dark' || d.theme === 'system')) {
-      ctx.applySettings({ theme: d.theme });
+      ctx.queueUI({ theme: d.theme });
+      toast('外观设置已保存，重新打开网页后生效');
     } else if (d.type === 'cuoti:changed' && currentRouteKey === 'notebook') {
       const token = ++changedToken;
       loadCuotiData().then((data) => {
@@ -859,6 +952,8 @@ async function init() {
   try {
     // 旧版遗留的 cuoti:studio:ui:v1（侧栏折叠/旧主题镜像）已无任何读取方，启动时顺手清掉，别占本机存储
     try { localStorage.removeItem('cuoti:studio:ui:v1'); } catch (e) { /* 隐私模式下忽略 */ }
+    // 先应用上次保存的「整体界面」设置，再读取设置与启动语言，保证重开网页后一次到位
+    applyPendingUIBeforeBoot();
     ctx.data = await loadCuotiData();
     ctx.progress = loadProgress();
     ctx.settings = loadSettings();

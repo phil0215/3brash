@@ -746,3 +746,15 @@ html[data-lang="en"] .st-brand-text span { font-size: 8.8px; letter-spacing: 0; 
   html[data-lang="en"] .hub-hero .hero-actions { grid-template-columns: minmax(0, 1fr); max-width: 360px; }
   html[data-lang="en"] .hub-hero .hero-actions .btn span { overflow: visible; text-overflow: clip; }
 }
+
+/* 整体界面设置：重开网页生效提示 */
+.set-restart-tag { display: inline-flex; align-items: center; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--blue-soft); color: var(--blue); font-size: 10px; font-weight: 650; line-height: 1.6; vertical-align: 1px; white-space: nowrap; }
+.set-reopen-banner { margin-bottom: 16px; }
+.set-reopen-copy { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 2px; line-height: 1.5; }
+.set-reopen-banner .btn { flex: none; }
+@media (max-width: 620px) {
+  .set-reopen-banner { flex-wrap: wrap; align-items: flex-start; }
+  .set-reopen-copy { flex-basis: calc(100% - 36px); }
+  .set-reopen-banner .btn { margin-left: 30px; }
+}
+.about-meta > span { min-width: 0; max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
