@@ -2,7 +2,7 @@
 import { cardStatus, isDue, getCardProgress } from './store.js';
 import { cardPointKey } from './points.js';
 
-const MATH_DOMAINS = [
+export const MATH_DOMAINS = [
   { id: 'geo', title: '几何与三角', re: /几何|三角|圆|面积|体积|角度|三角形|相似|全等|坐标|斜率|平行|垂直|勾股|多边形|扇形|弧长|立体|棱|锥|球|圆柱|象限|距离|中点|对称轴/ },
   { id: 'stat', title: '统计与概率', re: /统计|概率|平均|中位|众数|方差|标准差|抽样|样本|散点|回归|分布|百分|比例|比率|图表|数据|频率|误差|置信|随机/ },
   { id: 'func', title: '函数与方程', re: /函数|方程|二次|一次|根|判别式|因式|不等式|绝对值|指数|对数|数列|幂|解析式|最值|区间|顶点|交点|零点|对称|线性|方程组/ },
@@ -10,7 +10,7 @@ const MATH_DOMAINS = [
   { id: 'app', title: '应用题与建模', re: /应用|建模|行程|工程|利润|浓度|混合|年龄|速度|时间|路程|买卖|折扣|利息|税率|成本|单价/ }
 ];
 
-const READ_DOMAINS = [
+export const READ_DOMAINS = [
   { id: 'vocab', title: '阅读 · 词汇', re: /词汇|单词|生词|词组|词义|语境/ },
   { id: 'grammar', title: '阅读 · 语法', re: /语法|从句|时态|虚拟|标点|句子|主谓|修饰|倒装|非谓语|连词|代词/ },
   { id: 'strategy', title: '阅读 · 结构与主旨', re: /主旨|结构|段落|逻辑|目的|态度|推理|过渡|标题|总结/ },
@@ -22,7 +22,7 @@ function encodeId(s) {
   return String(s || '').replace(/[^\w\u4e00-\u9fa5]+/g, '_').slice(0, 40);
 }
 
-function matchDomain(card, domains) {
+export function matchDomain(card, domains) {
   const hay = [card.point, card.topic, card.skill, card.title, card.docTitle, card.cod, card.trans].filter(Boolean).join(' ');
   for (const d of domains) if (d.re.test(hay)) return d;
   return domains[domains.length - 1];
@@ -147,6 +147,88 @@ export function buildBoards(data, progress, now) {
     cards: readCards.filter((c) => matchDomain(c, READ_DOMAINS).id === d.id)
   })).filter((b) => b.count > 0);
 
+  // 学科训练：首页与「错题训练」都按 数学 / 阅读 两部分直接开局
+  const dueOf = (list) => list.filter((c) => isDue(getCardProgress(progress, c.id), t)).sort((a, b) => {
+    const ra = dueRank[cardStatus(getCardProgress(progress, a.id), t)];
+    const rb = dueRank[cardStatus(getCardProgress(progress, b.id), t)];
+    if (ra !== rb) return (ra == null ? 3 : ra) - (rb == null ? 3 : rb);
+    return (a.updatedAt || 0) - (b.updatedAt || 0);
+  });
+  const statusOf = (list, st) => list.filter((c) => cardStatus(getCardProgress(progress, c.id), t) === st);
+  const mathAllBoard = board({
+    id: 'math:all', title: '全部数学错题', sub: '数学错题训练',
+    desc: '把数学错题本里的题混合练一遍。', icon: 'function', tone: 'ink', kind: 'subject', cards: mathCards
+  });
+  const mathDueBoard = board({
+    id: 'math:due', title: '数学今日待重做', sub: '新题 + 又错了 + 到期复习',
+    desc: '按数学错题的复习计划今天应该完成的题目。', icon: 'clock', tone: 'amber', kind: 'subject', cards: dueOf(mathCards)
+  });
+  const mathWrongBoard = board({
+    id: 'math:wrong', title: '数学又错了', sub: '最近一次重做仍出错',
+    desc: '专攻反复出错的数学错题。', icon: 'alert', tone: 'red', kind: 'subject', cards: statusOf(mathCards, 'wrong')
+  });
+  const mathNewBoard = board({
+    id: 'math:new', title: '数学从未练习', sub: '还没开始重做',
+    desc: '先把没练过的数学错题过一遍。', icon: 'spark', tone: 'blue', kind: 'subject', cards: statusOf(mathCards, 'new')
+  });
+  const mathMasteredBoard = board({
+    id: 'math:mastered', title: '数学已掌握', sub: '抽查保持手感',
+    desc: '复习间隔内的数学错题。', icon: 'check', tone: 'green', kind: 'subject', cards: statusOf(mathCards, 'mastered')
+  });
+
+  const readAllBoard = board({
+    id: 'read:all', title: '阅读训练', sub: '阅读错题混合训练',
+    desc: '把阅读错题本里的题混合练一遍，阅读与数学分开统计。', icon: 'read', tone: 'blue', kind: 'subject', cards: readCards
+  });
+  const readDueBoard = board({
+    id: 'read:due', title: '阅读今日待重做', sub: '新题 + 又错了 + 到期复习',
+    desc: '按阅读错题的复习计划今天应该完成的题目。', icon: 'clock', tone: 'amber', kind: 'subject', cards: dueOf(readCards)
+  });
+  const readWrongBoard = board({
+    id: 'read:wrong', title: '阅读又错了', sub: '最近一次重做仍出错',
+    desc: '专攻反复出错的阅读错题。', icon: 'alert', tone: 'red', kind: 'subject', cards: statusOf(readCards, 'wrong')
+  });
+  const readNewBoard = board({
+    id: 'read:new', title: '阅读从未练习', sub: '还没开始重做',
+    desc: '先把没练过的阅读错题过一遍。', icon: 'spark', tone: 'blue', kind: 'subject', cards: statusOf(readCards, 'new')
+  });
+  const readMasteredBoard = board({
+    id: 'read:mastered', title: '阅读已掌握', sub: '抽查保持手感',
+    desc: '复习间隔内的阅读错题。', icon: 'check', tone: 'green', kind: 'subject', cards: statusOf(readCards, 'mastered')
+  });
+  const readDomainCards = (id) => readCards.filter((c) => matchDomain(c, READ_DOMAINS).id === id);
+  const readSkimBoard = board({
+    id: 'read:skim', title: '略读训练', sub: '结构与主旨 · 抓重点',
+    desc: '略读抓段落功能、主旨与作者态度，专门练结构与主旨类阅读错题。', icon: 'read', tone: 'blue', kind: 'subject',
+    cards: readDomainCards('strategy')
+  });
+  const readGrammarBoard = board({
+    id: 'read:grammar', title: '语法训练', sub: '从句 · 时态 · 句子结构',
+    desc: '按语法类阅读错题练从句、时态、修饰与句子逻辑。', icon: 'function', tone: 'violet', kind: 'subject',
+    cards: readDomainCards('grammar')
+  });
+  const readVocabBoard = board({
+    id: 'read:vocab', title: '词汇专项', sub: '语境词义与指代',
+    desc: '语境中的词义、指代与搭配类阅读错题。', icon: 'book', tone: 'blue', kind: 'subject',
+    cards: readDomainCards('vocab')
+  });
+  const readEvidenceBoard = board({
+    id: 'read:evidence', title: '细节与证据', sub: '定位原文 · 排除选项',
+    desc: '定位原文证据、排除干扰选项的阅读错题。', icon: 'target', tone: 'amber', kind: 'subject',
+    cards: readDomainCards('evidence')
+  });
+  const readOtherBoard = board({
+    id: 'read:other', title: '综合训练', sub: '其他阅读错题',
+    desc: '暂未归入以上题型的阅读错题。', icon: 'layers', tone: 'gray', kind: 'subject',
+    cards: readDomainCards('other')
+  });
+
+  const subject = {
+    math: { all: mathAllBoard, due: mathDueBoard, wrong: mathWrongBoard, new: mathNewBoard, mastered: mathMasteredBoard, boards: [mathAllBoard, mathDueBoard, mathWrongBoard, mathNewBoard, mathMasteredBoard] },
+    read: { all: readAllBoard, due: readDueBoard, wrong: readWrongBoard, new: readNewBoard, mastered: readMasteredBoard, skim: readSkimBoard, grammar: readGrammarBoard, vocab: readVocabBoard, evidence: readEvidenceBoard, other: readOtherBoard, boards: [readAllBoard, readSkimBoard, readGrammarBoard, readVocabBoard, readEvidenceBoard, readOtherBoard, readDueBoard, readWrongBoard, readNewBoard, readMasteredBoard] }
+  };
+  const subjectBoards = subject.math.boards.concat(subject.read.boards);
+
   // 高频考点专项：数学取 point，阅读取「考点翻译」trans（见 points.js 的 cardPointKey）
   const pointGroups = new Map();
   cards.forEach((c) => {
@@ -191,8 +273,8 @@ export function buildBoards(data, progress, now) {
     { id: 'mastery', title: '掌握度专项', desc: '按当前掌握状态安排练习。', boards: masteryBoards }
   ].filter((g) => g.boards.length);
 
-  const all = [...featured, ...units, ...specialGroups.flatMap((g) => g.boards)];
-  return { featured, units, specialGroups, all, byId: new Map(all.map((b) => [b.id, b])) };
+  const all = [...featured, ...units, ...specialGroups.flatMap((g) => g.boards), ...subjectBoards];
+  return { featured, units, specialGroups, subject, all, byId: new Map(all.map((b) => [b.id, b])) };
 }
 
 const CAUSE_ALL = [

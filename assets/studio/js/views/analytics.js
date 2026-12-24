@@ -1,4 +1,4 @@
-// Cuoti Studio · 学习报告
+// 三把刷 · 错题分析（学习报告）
 import {
   escapeHtml, dayKey, DAY, fmtDateTime, fmtDuration, summarizeCards,
   getCardProgress, cardStatus, computeStreak, recordAccuracy, recordAnswered
@@ -6,6 +6,8 @@ import {
 import { cardPointKey } from '../points.js';
 import { icon } from '../icons.js';
 import { emptyBlock, simpleDonut, downloadText, toast } from '../ui.js';
+import { buildMathCauseStats, flatCauseStats } from '../mathcauses.js';
+import { readingDailySeries, readingCurveSvg, questionTypeStats, subjectSplit, statusSplit } from '../insights.js';
 
 function rangeHistory(history, range, now) {
   // 与下方按自然日分桶的活动图对齐：今天 + 前 range-1 天，而不是滚动的 range×24 小时
@@ -70,16 +72,16 @@ export function renderAnalytics(root, ctx) {
   ];
   const donut = simpleDonut(segs, { size: 160, radius: 58, width: 18, centerTop: summary.total, centerBottom: '总错题' });
 
-  // Cause distribution + accuracy
+  // Cause distribution + accuracy（错因库属于数学错题本，只统计数学错题）
   const causeMap = new Map();
-  cards.forEach((c) => (c.reasons || []).forEach((r) => {
+  cards.filter((c) => c.mode !== 'read').forEach((c) => (c.reasons || []).forEach((r) => {
     if (!causeMap.has(r)) causeMap.set(r, { name: r, count: 0, correct: 0, wrong: 0, pending: 0 });
     causeMap.get(r).count++;
   }));
   rh.forEach((r) => (r.results || []).forEach((res) => {
     if (res.grade !== 'correct' && res.grade !== 'wrong' && res.grade !== 'pending') return;
     const c = cardMap.get(res.cardId);
-    if (!c) return;
+    if (!c || c.mode === 'read') return;
     (c.reasons || []).forEach((name) => {
       if (!causeMap.has(name)) causeMap.set(name, { name, count: 0, correct: 0, wrong: 0, pending: 0 });
       const m = causeMap.get(name);
@@ -126,6 +128,17 @@ export function renderAnalytics(root, ctx) {
   const mathS = subj('math');
   const readS = subj('read');
 
+  // 错题分布：两科比例、阅读每日错题曲线、题型分布、数学错因分布
+  const subjectSp = subjectSplit(cards);
+  const statusSp = statusSplit(cards, progress, now);
+  const curveDays = Math.min(30, range);
+  const readCurve = readingDailySeries(history, curveDays, now);
+  const curveWidth = Math.max(280, Math.min(920, Math.round((root.clientWidth || 960) - 68)));
+  const distTypes = questionTypeStats(cards);
+  const mathCauseStats = buildMathCauseStats(cards);
+  const mathCauseFlat = flatCauseStats(mathCauseStats).slice(0, 10);
+  const mathCauseMax = Math.max(1, ...mathCauseFlat.map((c) => c.count));
+
   // Insights
   const insights = [];
   const dueCount = boardDefs.byId.get('due') ? boardDefs.byId.get('due').count : 0;
@@ -148,8 +161,8 @@ export function renderAnalytics(root, ctx) {
   root.innerHTML =
     '<section class="page analytics-view">' +
       '<div class="page-head">' +
-        '<div><div class="eyebrow">INSIGHTS</div><h1>学习报告</h1>' +
-          '<p class="lede">从正确率、题量趋势、错因分布到考点掌握度，看清每一道错题背后的丢分原因。</p></div>' +
+        '<div><div class="eyebrow">INSIGHTS · 错题分析</div><h1>错题分析</h1>' +
+          '<p class="lede">从错题比例、阅读每天平均错题曲线、题型与错因分布，到正确率、考点掌握度，看清每一道错题背后的丢分原因。</p></div>' +
         '<div class="page-actions">' +
           '<div class="seg" role="group" aria-label="统计范围">' +
             [7, 30, 90].map((n) => '<button type="button" class="' + (range === n ? 'on' : '') + '" aria-pressed="' + (range === n ? 'true' : 'false') + '" data-analytics-range="' + n + '">近 ' + n + ' 天</button>').join('') +
@@ -216,7 +229,7 @@ export function renderAnalytics(root, ctx) {
         '</section>' +
 
         '<section class="panel an-causes">' +
-          '<div class="panel-head"><h2>错因分析</h2><span class="hint">题数 + 重做正确率</span></div>' +
+          '<div class="panel-head"><h2>错因分析</h2><span class="hint">数学错题本错因库 · 题数 + 重做正确率</span></div>' +
           '<div class="panel-body">' +
             (causes.length
               ? '<div class="cause-analytics">' + causes.map((c) => {
@@ -269,6 +282,76 @@ export function renderAnalytics(root, ctx) {
           '</div>' +
         '</section>' +
       '</div>' +
+
+      '<section class="section-block analytics-dist" data-analytics-dist>' +
+        '<div class="section-title"><h2>错题分布</h2><span class="hint">题量比例、阅读每日错题曲线、题型分布与数学错因分布</span>' +
+          '<button class="btn ghost sm" type="button" data-go="home">回到首页编排 ' + icon('arrowRight', 'sm') + '</button></div>' +
+        '<div class="hub-dist-grid">' +
+          '<section class="panel hub-dist-ratio">' +
+            '<div class="panel-head"><div><h2>错题比例</h2><span class="hint">共 ' + subjectSp.total + ' 道 · 数学与阅读</span></div></div>' +
+            '<div class="panel-body">' +
+              (subjectSp.total
+                ? '<div class="hub-ratio-nums">' +
+                    '<div class="is-read"><span>阅读</span><b>' + subjectSp.readPct + '<small>%</small></b><em>' + subjectSp.read + ' 道</em></div>' +
+                    '<div class="is-math"><span>数学</span><b>' + subjectSp.mathPct + '<small>%</small></b><em>' + subjectSp.math + ' 道</em></div>' +
+                  '</div>' +
+                  '<div class="stack-bar" role="img" aria-label="阅读 ' + subjectSp.read + ' 道占 ' + subjectSp.readPct + '%，数学 ' + subjectSp.math + ' 道占 ' + subjectSp.mathPct + '%">' +
+                    (subjectSp.readPct ? '<span class="stack-read" style="width:' + subjectSp.readPct + '%"></span>' : '') +
+                    (subjectSp.mathPct ? '<span class="stack-math" style="width:' + subjectSp.mathPct + '%"></span>' : '') +
+                  '</div>' +
+                  '<div class="hub-status-list">' +
+                    [['未练习', statusSp.new, statusSp.newPct, 'gray'], ['又错了', statusSp.wrong, statusSp.wrongPct, 'red'], ['待复习', statusSp.due, statusSp.duePct, 'amber'], ['已掌握', statusSp.mastered, statusSp.masteredPct, 'green']].map(([label, val, pct, tone]) =>
+                      '<div class="hub-status-row"><span class="hs-dot ' + tone + '"></span><span class="hs-name">' + label + '</span>' +
+                        '<div class="bar ' + (tone === 'green' ? 'green' : tone === 'red' ? 'red' : tone === 'amber' ? 'amber' : '') + '"><i style="width:' + pct + '%"></i></div>' +
+                        '<b>' + val + '</b><small>' + pct + '%</small></div>'
+                    ).join('') +
+                  '</div>'
+                : '<div class="mini-empty">还没有错题。</div>') +
+            '</div>' +
+          '</section>' +
+
+          '<section class="panel hub-dist-curve">' +
+            '<div class="panel-head"><div><h2>阅读每天平均错题</h2><span class="hint">近 ' + curveDays + ' 天 · 蓝线为每日阅读错题数，虚线为日均</span></div></div>' +
+            '<div class="panel-body">' +
+              '<div class="curve-stats">' +
+                '<div><span>累计阅读错题</span><b>' + readCurve.total + '<small>道</small></b></div>' +
+                '<div><span>日均错题</span><b>' + readCurve.avg.toFixed(1) + '<small>道/天</small></b></div>' +
+                '<div><span>有作答天数</span><b>' + readCurve.activeDays + '<small>天</small></b></div>' +
+                '<div><span>单日最高</span><b>' + readCurve.max + '<small>道</small></b></div>' +
+              '</div>' +
+              '<div class="curve-chart">' + readingCurveSvg(readCurve, { width: curveWidth, title: '近 ' + curveDays + ' 天阅读每日错题曲线' }) + '</div>' +
+              (readCurve.total ? '' : '<div class="curve-empty-note">' + icon('chart', 'sm') + '<span>近 ' + curveDays + ' 天还没有阅读作答记录；完成阅读训练后会自动画出曲线。</span></div>') +
+              '<div class="curve-foot">统计口径：阅读练习结果中判错的题数；没有练习的日期按 0 计入日均。</div>' +
+            '</div>' +
+          '</section>' +
+
+          '<section class="panel hub-dist-type">' +
+            '<div class="panel-head"><div><h2>题型分布</h2><span class="hint">阅读按题型 · 数学按知识模块</span></div>' +
+              '<button class="btn ghost sm" type="button" data-go="special?group=domain">题型专项 ' + icon('arrowRight', 'sm') + '</button></div>' +
+            '<div class="panel-body">' +
+              (subjectSp.total
+                ? '<div class="hub-type-cols">' +
+                    '<div class="hub-type-col"><div class="hub-type-head"><b>阅读题型</b><span>' + distTypes.read.total + ' 道</span></div>' +
+                      (distTypes.read.total ? '<div class="hub-type-rows">' + distTypes.read.rows.map((r) => '<div class="hub-type-row"><div class="hub-type-top"><span>' + escapeHtml(r.short) + '</span><b>' + r.count + '</b><small>' + r.pct + '%</small></div><div class="bar"><i style="width:' + r.pct + '%"></i></div></div>').join('') + '</div>' : '<div class="mini-empty">还没有阅读错题。</div>') + '</div>' +
+                    '<div class="hub-type-col"><div class="hub-type-head"><b>数学题型</b><span>' + distTypes.math.total + ' 道</span></div>' +
+                      (distTypes.math.total ? '<div class="hub-type-rows">' + distTypes.math.rows.map((r) => '<div class="hub-type-row"><div class="hub-type-top"><span>' + escapeHtml(r.short) + '</span><b>' + r.count + '</b><small>' + r.pct + '%</small></div><div class="bar accent"><i style="width:' + r.pct + '%"></i></div></div>').join('') + '</div>' : '<div class="mini-empty">还没有数学错题。</div>') + '</div>' +
+                  '</div>'
+                : '<div class="mini-empty">收录错题后，这里会按阅读题型和数学题型分别统计占比。</div>') +
+            '</div>' +
+          '</section>' +
+
+          '<section class="panel hub-dist-cause">' +
+            '<div class="panel-head"><div><h2>错因分布</h2><span class="hint">来自数学错因库 · 仅统计数学错题</span></div>' +
+              '<a class="btn ghost sm" href="#/notebook?mode=math&amp;causes=1">错因库 ' + icon('arrowRight', 'sm') + '</a></div>' +
+            '<div class="panel-body">' +
+              (mathCauseFlat.length
+                ? '<div class="hub-cause-rows">' + mathCauseFlat.map((c) => '<div class="hub-cause-row"><div class="hub-cause-top"><span>' + escapeHtml(c.name) + '</span><b>' + c.count + ' 题</b><small>' + (subjectSp.math ? Math.round(c.count / subjectSp.math * 100) : 0) + '%</small></div><div class="bar accent"><i style="width:' + Math.round(c.count / mathCauseMax * 100) + '%"></i></div></div>').join('') + '</div>'
+                : '<div class="mini-empty">数学错题还没有标记错因。在数学错题本里勾选错因后，这里会按错因库统计分布。</div>') +
+              '<div class="hub-dist-foot"><span>已标注错因 <b>' + mathCauseStats.labeledCards + '</b> / ' + subjectSp.math + ' 道数学错题</span></div>' +
+            '</div>' +
+          '</section>' +
+        '</div>' +
+      '</section>' +
     '</section>';
 
   root.querySelectorAll('[data-analytics-range]').forEach((b) => b.addEventListener('click', () => {
@@ -289,6 +372,10 @@ export function renderAnalytics(root, ctx) {
       activity: buckets.map((b) => ({ date: b.key, total: b.total, correct: b.correct, minutes: b.minutes })),
       causes: causes.map((c) => ({ name: c.name, count: c.count, correct: c.correct, wrong: c.wrong, pending: c.pending })),
       points: points.map((p) => ({ point: p.point, cards: p.cards.length, mastery: p.mastery, accuracy: p.acc })),
+      readingDailyWrong: readCurve.points.map((p) => ({ date: p.key, wrong: p.wrong, answered: p.answered, sessions: p.sessions })),
+      readingDailyAvg: Number(readCurve.avg.toFixed(2)),
+      questionTypes: { read: distTypes.read.rows.map((r) => ({ type: r.short, count: r.count, pct: r.pct })), math: distTypes.math.rows.map((r) => ({ type: r.short, count: r.count, pct: r.pct })) },
+      mathCauses: mathCauseFlat.map((c) => ({ name: c.name, count: c.count })),
       sessions: rh
     };
     downloadText('cuoti-study-report-' + dayKey(now) + '.json', JSON.stringify(report, null, 2), 'application/json');

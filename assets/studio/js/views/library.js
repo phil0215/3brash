@@ -27,6 +27,20 @@ export function renderLibrary(root, ctx) {
   const now = Date.now();
   const cards = data.cards || [];
   const q = (state.libQuery || '').trim().toLowerCase();
+  // 首页「全部阅读错题 / 全部数学错题」通过 ?mode=read|math 直达筛选；只在地址栏模式变化时应用一次
+  let hashMode = '';
+  try {
+    const qi = (window.location.hash || '').indexOf('?');
+    if (qi >= 0) {
+      const mm = new URLSearchParams(window.location.hash.slice(qi + 1)).get('mode');
+      if (mm === 'read' || mm === 'math' || mm === 'all') hashMode = mm;
+    }
+  } catch (e) { /* ignore */ }
+  if (hashMode && state.libModeParam !== hashMode) {
+    state.libMode = hashMode;
+    state.libModeParam = hashMode;
+    state.libLimit = 30;
+  }
   const mode = state.libMode || 'all';
   const status = state.libStatus || 'all';
   const docId = state.libDoc || 'all';
@@ -184,7 +198,10 @@ export function renderLibrary(root, ctx) {
     });
   }
   root.querySelectorAll('[data-lib-mode]').forEach((b) => b.addEventListener('click', () => {
-    state.libMode = b.getAttribute('data-lib-mode'); state.libLimit = 30; rerender();
+    const nextMode = b.getAttribute('data-lib-mode');
+    state.libMode = nextMode; state.libModeParam = ''; state.libLimit = 30;
+    try { history.replaceState(null, '', nextMode === 'all' ? '#/library' : '#/library?mode=' + nextMode); } catch (e) { /* ignore */ }
+    rerender();
   }));
   root.querySelectorAll('[data-lib-doc]').forEach((b) => b.addEventListener('click', () => {
     state.libDoc = b.getAttribute('data-lib-doc'); state.libLimit = 30; rerender();
@@ -195,7 +212,8 @@ export function renderLibrary(root, ctx) {
   if (so) so.addEventListener('change', () => { state.libSort = so.value; rerender(); });
   root.querySelectorAll('[data-lib-reset]').forEach((b) => b.addEventListener('click', () => {
     clearSearchTimer();
-    state.libQuery = ''; state.libMode = 'all'; state.libStatus = 'all'; state.libDoc = 'all'; state.libSort = 'recent'; state.libLimit = 30;
+    state.libQuery = ''; state.libMode = 'all'; state.libModeParam = ''; state.libStatus = 'all'; state.libDoc = 'all'; state.libSort = 'recent'; state.libLimit = 30;
+    try { history.replaceState(null, '', '#/library'); } catch (e) { /* ignore */ }
     rerender();
   }));
   const more = root.querySelector('[data-lib-more]');

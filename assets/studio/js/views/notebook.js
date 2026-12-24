@@ -31,6 +31,7 @@ export function renderNotebook(root, ctx) {
   const p = ctx.params || {};
   const wantsNew = p.new === '1' || p.new === 'true';
   const wantsRecord = p.tab === 'record' || p.record === '1';
+  const wantsCauses = p.causes === '1';
   let curMode = p.mode === 'read' || p.mode === 'reading' ? 'read' : (p.mode === 'math' ? 'math' : '');
   let frameDocId = p.id || '';
   if (!curMode) {
@@ -69,6 +70,7 @@ export function renderNotebook(root, ctx) {
         '</div>' +
         '<div class="notebook-actions">' +
           '<span class="notebook-meta" data-nb-meta>' + notebookMetaText(ctx.data) + '</span>' +
+          '<button class="btn sm" type="button" data-nb-causes title="打开数学错题本的错因库">' + icon('alert', 'sm') + '<span>数学错因库</span></button>' +
           '<button class="btn sm primary" type="button" data-nb-new>' + icon('note', 'sm') + '<span>新建错题</span></button>' +
         '</div>' +
       '</header>' +
@@ -81,7 +83,9 @@ export function renderNotebook(root, ctx) {
 
   const frame = root.querySelector('#notebookFrame');
   const newBtn = root.querySelector('[data-nb-new]');
+  const causesBtn = root.querySelector('[data-nb-causes]');
   let pendingNew = wantsNew;
+  let pendingCauses = wantsCauses;
   let recActive = false;
   let recApi = null;
 
@@ -97,10 +101,26 @@ export function renderNotebook(root, ctx) {
     if (clickNewInFrame()) return;
     setTimeout(() => { if (!clickNewInFrame()) toast('新建面板还在加载，请稍后再点一次'); }, 350);
   }
+  function clickCauseInFrame() {
+    try {
+      const doc = frame.contentDocument;
+      const jump = doc && doc.querySelector('[data-jump="cz"]');
+      if (jump) { jump.click(); return true; }
+      const panel = doc && doc.getElementById('causePanel');
+      if (panel) { panel.hidden = false; return true; }
+    } catch (e) { /* 跨域或未就绪 */ }
+    return false;
+  }
+  function openCauses() {
+    if (curMode !== 'math') { toast('错因库属于数学错题本，请先切到数学错题本'); return; }
+    if (clickCauseInFrame()) return;
+    setTimeout(() => { if (!clickCauseInFrame()) toast('数学错因库还在加载，请稍后再点一次'); }, 350);
+  }
   function setModeUI(mode) {
     root.querySelectorAll('[data-nb-mode]').forEach((b) => b.classList.toggle('active', b.getAttribute('data-nb-mode') === mode));
     const recTab = root.querySelector('[data-nb-record]');
     if (recTab) recTab.classList.remove('active');
+    if (causesBtn) causesBtn.hidden = mode !== 'math' || recActive;
   }
   function setRecActive(active) {
     const next = !!active;
@@ -123,6 +143,7 @@ export function renderNotebook(root, ctx) {
       recActive = true;
       if (frameWrap) frameWrap.hidden = true;
       if (newBtn) newBtn.hidden = true;
+      if (causesBtn) causesBtn.hidden = true;
       if (view) view.classList.add('rec-active');
       document.body.classList.add('notebook-rec-open');
       if (recTab) recTab.classList.add('active');
@@ -133,6 +154,7 @@ export function renderNotebook(root, ctx) {
       if (wrap) wrap.hidden = true;
       if (frameWrap) frameWrap.hidden = false;
       if (newBtn) newBtn.hidden = false;
+      if (causesBtn) causesBtn.hidden = curMode !== 'math';
       if (view) view.classList.remove('rec-active');
       document.body.classList.remove('notebook-rec-open');
       try {
@@ -169,6 +191,10 @@ export function renderNotebook(root, ctx) {
       pendingNew = false;
       openNew();
     }
+    if (pendingCauses) {
+      pendingCauses = false;
+      if (curMode === 'math') setTimeout(() => { clickCauseInFrame(); }, 80);
+    }
     // 旧编辑器里的「首页 / 错题本首页」按钮在嵌入模式下不应把 iframe 带去已删除的 /home/
     try {
       const doc = frame.contentDocument;
@@ -200,6 +226,7 @@ export function renderNotebook(root, ctx) {
     setRecActive(true);
   });
   if (newBtn) newBtn.addEventListener('click', openNew);
+  if (causesBtn) causesBtn.addEventListener('click', openCauses);
 
   if (wantsRecord) {
     setRecActive(true);
@@ -208,6 +235,7 @@ export function renderNotebook(root, ctx) {
   }
   ctx.setCleanup(() => {
     pendingNew = false;
+    pendingCauses = false;
     document.body.classList.remove('notebook-rec-open');
     if (recApi) {
       try { recApi.destroy(); } catch (e) { /* ignore */ }

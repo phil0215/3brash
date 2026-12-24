@@ -26,7 +26,7 @@ import { renderSat, renderSatPractice } from './views/sat.js';
 
 const BUILD = window.__STUDIO_BUILD || 'studio';
 const ROUTE_TITLES = {
-  home: '工作台', sat: 'SAT 数学', notebook: '错题本', drill: '训练中心', special: '专项训练', analytics: '学习报告',
+  home: '工作台', sat: 'SAT 数学', notebook: '错题本', drill: '错题训练', special: '专项训练', analytics: '错题分析',
   plan: '复习计划', library: '错题资料库', settings: '学习设置',
   'sat/practice': 'SAT 数学练习', 'drill/session': '做题', 'drill/check': '检查作答', 'drill/result': '本场结果'
 };
@@ -82,9 +82,9 @@ function shellHtml() {
     ['home', '工作台', 'home'],
     ['sat', 'SAT 数学', 'target'],
     ['notebook', '错题本', 'note'],
-    ['drill', '训练中心', 'drill'],
+    ['drill', '错题训练', 'drill'],
     ['special', '专项训练', 'special'],
-    ['analytics', '学习报告', 'chart'],
+    ['analytics', '错题分析', 'chart'],
     ['plan', '复习计划', 'calendar'],
     ['library', '错题资料库', 'library']
   ];
