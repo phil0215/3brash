@@ -4,6 +4,7 @@
 // 新建错题通过编辑器自带的「新建错题」面板创建（支持数学 / 阅读两种模板）。
 import { icon } from '../icons.js';
 import { toast } from '../ui.js';
+import { mountRecorder } from './recorder.js';
 
 // 顶栏计数：篇数与旧版页面一致，道数与工作台「已收录错题」一致。
 export function notebookMetaText(data) {
@@ -29,6 +30,7 @@ function editorSrc(mode, docId) {
 export function renderNotebook(root, ctx) {
   const p = ctx.params || {};
   const wantsNew = p.new === '1' || p.new === 'true';
+  const wantsRecord = p.tab === 'record' || p.record === '1';
   let curMode = p.mode === 'read' || p.mode === 'reading' ? 'read' : (p.mode === 'math' ? 'math' : '');
   let frameDocId = p.id || '';
   if (!curMode) {
@@ -60,8 +62,9 @@ export function renderNotebook(root, ctx) {
     '<section class="notebook-view" data-nb-view="editor">' +
       '<header class="notebook-bar">' +
         '<div class="notebook-tabs" role="group" aria-label="错题本工具">' +
-          '<button class="nb-tab' + (curMode === 'math' ? ' active' : '') + '" type="button" data-nb-mode="math">' + icon('function', 'sm') + '<span>数学错题本</span></button>' +
-          '<button class="nb-tab' + (curMode === 'read' ? ' active' : '') + '" type="button" data-nb-mode="read">' + icon('read', 'sm') + '<span>阅读错题本</span></button>' +
+          '<button class="nb-tab' + (!wantsRecord && curMode === 'math' ? ' active' : '') + '" type="button" data-nb-mode="math">' + icon('function', 'sm') + '<span>数学错题本</span></button>' +
+          '<button class="nb-tab' + (!wantsRecord && curMode === 'read' ? ' active' : '') + '" type="button" data-nb-mode="read">' + icon('read', 'sm') + '<span>阅读错题本</span></button>' +
+          '<button class="nb-tab' + (wantsRecord ? ' active' : '') + '" type="button" data-nb-record>' + icon('video', 'sm') + '<span>录错题</span></button>' +
           '<a class="nb-tab" href="#/library" title="查看全部错题、搜索与筛选">' + icon('library', 'sm') + '<span>错题资料库</span></a>' +
         '</div>' +
         '<div class="notebook-actions">' +
@@ -69,14 +72,18 @@ export function renderNotebook(root, ctx) {
           '<button class="btn sm primary" type="button" data-nb-new>' + icon('note', 'sm') + '<span>新建错题</span></button>' +
         '</div>' +
       '</header>' +
-      '<div class="notebook-note">在这里直接录入、编辑数学与阅读错题；错题列表、搜索与筛选在「错题资料库」，学习与重做在「工作台 / 训练中心」。</div>' +
+      '<div class="notebook-note">在这里直接录入、编辑数学与阅读错题，也可以切到「录错题」边写边讲；错题列表与筛选在「错题资料库」，学习与重做在「工作台 / 训练中心」。</div>' +
       '<div class="notebook-frame-wrap">' +
         '<iframe id="notebookFrame" name="sanbashua-notebook" class="notebook-frame" src="' + src + '" title="三把刷错题本 · 录入与编辑" allow="clipboard-read; clipboard-write"></iframe>' +
       '</div>' +
+      '<div class="notebook-rec-wrap" data-nb-rec hidden></div>' +
     '</section>';
 
   const frame = root.querySelector('#notebookFrame');
+  const newBtn = root.querySelector('[data-nb-new]');
   let pendingNew = wantsNew;
+  let recActive = false;
+  let recApi = null;
 
   function clickNewInFrame() {
     try {
@@ -92,6 +99,47 @@ export function renderNotebook(root, ctx) {
   }
   function setModeUI(mode) {
     root.querySelectorAll('[data-nb-mode]').forEach((b) => b.classList.toggle('active', b.getAttribute('data-nb-mode') === mode));
+    const recTab = root.querySelector('[data-nb-record]');
+    if (recTab) recTab.classList.remove('active');
+  }
+  function setRecActive(active) {
+    const next = !!active;
+    if (next === recActive) return;
+    const view = root.querySelector('.notebook-view');
+    const wrap = root.querySelector('[data-nb-rec]');
+    const frameWrap = root.querySelector('.notebook-frame-wrap');
+    const recTab = root.querySelector('[data-nb-record]');
+    if (next) {
+      if (wrap) wrap.hidden = false;
+      if (wrap && !recApi) {
+        try {
+          recApi = mountRecorder(wrap, ctx);
+        } catch (e) {
+          wrap.hidden = true;
+          toast('录错题视图加载失败，请刷新页面后再试');
+          return;
+        }
+      }
+      recActive = true;
+      if (frameWrap) frameWrap.hidden = true;
+      if (newBtn) newBtn.hidden = true;
+      if (view) view.classList.add('rec-active');
+      document.body.classList.add('notebook-rec-open');
+      if (recTab) recTab.classList.add('active');
+      root.querySelectorAll('[data-nb-mode]').forEach((b) => b.classList.remove('active'));
+      try { history.replaceState(null, '', '#/notebook?tab=record'); } catch (e) { /* ignore */ }
+    } else {
+      recActive = false;
+      if (wrap) wrap.hidden = true;
+      if (frameWrap) frameWrap.hidden = false;
+      if (newBtn) newBtn.hidden = false;
+      if (view) view.classList.remove('rec-active');
+      document.body.classList.remove('notebook-rec-open');
+      try {
+        if (location.hash.indexOf('tab=record') !== -1) history.replaceState(null, '', '#/notebook');
+      } catch (e) { /* ignore */ }
+      setModeUI(curMode);
+    }
   }
   function loadMode(mode, opts) {
     const o = opts || {};
@@ -135,15 +183,35 @@ export function renderNotebook(root, ctx) {
   });
 
   root.querySelectorAll('[data-nb-mode]').forEach((btn) => btn.addEventListener('click', () => {
+    if (recApi && recApi.isRecording()) { toast('正在录制，请先结束并保存'); return; }
     const mode = btn.getAttribute('data-nb-mode');
-    if (mode === curMode && !pendingNew) return;
+    const wasRec = recActive;
+    if (wasRec) setRecActive(false);
+    if (mode === curMode && !pendingNew) {
+      if (wasRec) setModeUI(curMode);
+      return;
+    }
     loadMode(mode);
   }));
-  const newBtn = root.querySelector('[data-nb-new]');
+  const recTab = root.querySelector('[data-nb-record]');
+  if (recTab) recTab.addEventListener('click', () => {
+    if (recApi && recApi.isRecording()) { toast('正在录制，请先结束并保存'); return; }
+    if (recActive) return;
+    setRecActive(true);
+  });
   if (newBtn) newBtn.addEventListener('click', openNew);
 
-  if (wantsNew) {
+  if (wantsRecord) {
+    setRecActive(true);
+  } else if (wantsNew) {
     try { history.replaceState(null, '', '#/notebook'); } catch (e) { /* ignore */ }
   }
-  ctx.setCleanup(() => { pendingNew = false; });
+  ctx.setCleanup(() => {
+    pendingNew = false;
+    document.body.classList.remove('notebook-rec-open');
+    if (recApi) {
+      try { recApi.destroy(); } catch (e) { /* ignore */ }
+      recApi = null;
+    }
+  });
 }
