@@ -797,7 +797,7 @@ export function openReferenceModal(highlightTitle) {
 }
 
 // ---------- Calculator ----------
-function calcTransform(raw) {
+export function calcTransform(raw) {
   let s = String(raw || '').trim();
   if (!s) throw new Error('empty');
   s = s.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-')
@@ -820,7 +820,7 @@ function calcTransform(raw) {
   return val;
 }
 
-function fmtCalc(n) {
+export function fmtCalc(n) {
   if (Object.is(n, -0)) n = 0;
   if (Number.isInteger(n)) return String(n);
   const abs = Math.abs(n);
@@ -828,16 +828,19 @@ function fmtCalc(n) {
   return String(Number(n.toPrecision(12)));
 }
 
+export const CALC_KEYS = [
+  ['sin', 'fn'], ['cos', 'fn'], ['tan', 'fn'], ['ln', 'fn'], ['log', 'fn'],
+  ['√', 'fn'], ['x²', 'fn'], ['^', 'fn'], ['(', 'fn'], [')', 'fn'],
+  ['7', 'num'], ['8', 'num'], ['9', 'num'], ['÷', 'op'], ['C', 'clear'],
+  ['4', 'num'], ['5', 'num'], ['6', 'num'], ['×', 'op'], ['⌫', 'back'],
+  ['1', 'num'], ['2', 'num'], ['3', 'num'], ['−', 'op'], ['%', 'pct'],
+  ['0', 'num'], ['.', 'num'], ['π', 'const'], ['+', 'op'], ['=', 'eq']
+];
+export const CALC_ARIA = { 'C': '清空', '⌫': '退格', '=': '等于', '√': '平方根', 'x²': '平方', 'π': '圆周率', '÷': '除以', '×': '乘以', '−': '减', '+': '加', '%': '百分号' };
+
 function openCalculator() {
-  const keys = [
-    ['sin', 'fn'], ['cos', 'fn'], ['tan', 'fn'], ['ln', 'fn'], ['log', 'fn'],
-    ['√', 'fn'], ['x²', 'fn'], ['^', 'fn'], ['(', 'fn'], [')', 'fn'],
-    ['7', 'num'], ['8', 'num'], ['9', 'num'], ['÷', 'op'], ['C', 'clear'],
-    ['4', 'num'], ['5', 'num'], ['6', 'num'], ['×', 'op'], ['⌫', 'back'],
-    ['1', 'num'], ['2', 'num'], ['3', 'num'], ['−', 'op'], ['%', 'pct'],
-    ['0', 'num'], ['.', 'num'], ['π', 'const'], ['+', 'op'], ['=', 'eq']
-  ];
-  const calcAria = { 'C': '清空', '⌫': '退格', '=': '等于', '√': '平方根', 'x²': '平方', 'π': '圆周率', '÷': '除以', '×': '乘以', '−': '减', '+': '加', '%': '百分号' };
+  const keys = CALC_KEYS;
+  const calcAria = CALC_ARIA;
   const body =
     '<div class="calc-box" tabindex="-1" aria-label="计算器" style="outline:none">' +
       '<div class="calc-display"><div class="calc-expr" data-calc-expr>0</div><div class="calc-preview" data-calc-preview></div></div>' +

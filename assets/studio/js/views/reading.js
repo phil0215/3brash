@@ -6,6 +6,7 @@ import {
 } from '../store.js';
 import { toast, confirmDialog, openModal, closeModal } from '../ui.js';
 import { readingTypeLabel } from '../insights.js';
+import { REFERENCE_SECTIONS, calcTransform, fmtCalc, CALC_KEYS, CALC_ARIA } from './question.js';
 import {
   READING_CATEGORIES, READING_SPECIAL_IDS, READING_CATEGORY_MAP,
   categoryInfo, categoryCounts, loadReadingBank, resetReadingBankCache,
@@ -93,6 +94,7 @@ function buildFilterSession(bank, filter) {
     v: 1, id: uid('rd'), kind: 'filter', filter, setId: '', mode: 'drill',
     title: meta.title, sub: meta.sub, source: '',
     qids: qs.map((q) => q.id), answers: {}, graded: {}, idx: 0,
+    passageHtml: {}, notes: {}, elim: {},
     limitMs: 0, startedAt: Date.now(), elapsedMs: 0, runningSince: null, finished: false
   };
 }
@@ -103,6 +105,7 @@ function buildSetSession(bank, set) {
     v: 1, id: uid('rd'), kind: 'set', filter: '', setId: set.id, mode: paper ? 'paper' : 'drill',
     title: set.title, sub: set.subtitle || (set.questions.length + ' 题'), source: set.source,
     qids: set.questions.map((q) => q.id), answers: {}, graded: {}, idx: 0,
+    passageHtml: {}, notes: {}, elim: {},
     limitMs: paper && set.minutes ? set.minutes * 60000 : 0,
     startedAt: Date.now(), elapsedMs: 0, runningSince: null, finished: false
   };
@@ -496,6 +499,7 @@ function optionClass(q, opt, sess) {
   const graded = sess.mode === 'drill' && Object.prototype.hasOwnProperty.call(sess.graded, q.id);
   let cls = 'rd-opt';
   if (ans === opt.key) cls += ' is-selected';
+  if (sess.elim && sess.elim[q.id] && sess.elim[q.id][opt.key]) cls += ' is-elim';
   if (graded) {
     if (opt.key === q.answer) cls += ' is-correct';
     else if (ans === opt.key) cls += ' is-wrong';
@@ -505,13 +509,20 @@ function optionClass(q, opt, sess) {
 }
 function optsHtml(q, sess) {
   const graded = sess.mode === 'drill' && Object.prototype.hasOwnProperty.call(sess.graded, q.id);
+  const elim = (sess.elim && sess.elim[q.id]) || {};
   return q.options.map((o) => {
     const mark = graded && o.key === q.answer ? icon('check', 'sm') : (graded && sess.answers[q.id] === o.key ? icon('close', 'sm') : '');
-    return '<button class="' + optionClass(q, o, sess) + '" type="button" role="radio" aria-checked="' + (sess.answers[q.id] === o.key ? 'true' : 'false') + '" data-rd-opt="' + escapeHtml(o.key) + '"' + (graded ? ' disabled' : '') + '>' +
-      '<span class="rd-opt-key">' + escapeHtml(o.key) + '</span>' +
-      '<span class="rd-opt-text">' + escapeHtml(o.text).replace(/\n/g, '<br>') + '</span>' +
-      (mark ? '<span class="rd-opt-mark">' + mark + '</span>' : '') +
-    '</button>';
+    const off = !!elim[o.key];
+    return '<div class="rd-opt-row' + (off ? ' is-elim' : '') + '">' +
+      '<button class="' + optionClass(q, o, sess) + '" type="button" role="radio" aria-checked="' + (sess.answers[q.id] === o.key ? 'true' : 'false') + '" data-rd-opt="' + escapeHtml(o.key) + '"' + (graded ? ' disabled' : '') + '>' +
+        '<span class="rd-opt-key">' + escapeHtml(o.key) + '</span>' +
+        '<span class="rd-opt-text">' + escapeHtml(o.text).replace(/\n/g, '<br>') + '</span>' +
+        (mark ? '<span class="rd-opt-mark">' + mark + '</span>' : '') +
+      '</button>' +
+      '<button class="rd-opt-x" type="button" data-rd-elim="' + escapeHtml(o.key) + '" aria-pressed="' + (off ? 'true' : 'false') + '" aria-label="划掉选项 ' + escapeHtml(o.key) + '" title="划掉选项">' +
+        '<svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="m6.5 17.5 11-11"/></svg>' +
+      '</button>' +
+    '</div>';
   }).join('');
 }
 function vocabHtml(vocab) {
@@ -531,16 +542,83 @@ function explanationHtml(q) {
   html += vocabHtml(q.vocab);
   return html;
 }
-function passageHtml(passages) {
+function passageHtml(passages, sess) {
   if (!passages.length) return '<div class="mini-empty">这篇阅读没有原文</div>';
-  return passages.map((p) =>
-    '<section class="rd-passage">' +
+  return passages.map((p) => {
+    const saved = sess && sess.passageHtml && typeof sess.passageHtml[p.id] === 'string' ? sess.passageHtml[p.id] : p.html;
+    const notes = (sess && sess.notes && Array.isArray(sess.notes[p.id])) ? sess.notes[p.id] : [];
+    const notesHtml = notes.length
+      ? '<div class="rd-notes"><div class="rd-notes-h">' + icon('note', 'sm') + '<span>批注</span><i>' + notes.length + '</i></div>' +
+          notes.map((n) =>
+            '<div class="rd-note">' +
+              '<div class="rd-note-main">' +
+                (n.quote ? '<div class="rd-note-q">“' + escapeHtml(n.quote) + '”</div>' : '') +
+                (n.text ? '<p>' + escapeHtml(n.text).replace(/\n/g, '<br>') + '</p>' : '') +
+              '</div>' +
+              '<button class="rd-note-del" type="button" data-rd-note-del="' + escapeHtml(p.id + '|' + n.id) + '" aria-label="删除批注" title="删除批注">' + icon('close', 'sm') + '</button>' +
+            '</div>'
+          ).join('') + '</div>'
+      : '';
+    return '<section class="rd-passage">' +
       '<div class="rd-passage-label">' + escapeHtml(p.label || 'Passage') + '</div>' +
       (p.title ? '<h3 class="rd-passage-title">' + escapeHtml(p.title) + '</h3>' : '') +
-      (p.html ? '<div class="rd-passage-body">' + p.html + '</div>' : '') +
+      (saved ? '<div class="rd-passage-body" data-rd-passage-body="' + escapeHtml(p.id) + '">' + saved + '</div>' : '') +
       (p.image ? '<figure class="rd-fig"><img src="' + escapeHtml(p.image) + '" alt="' + escapeHtml(p.imageAlt || p.label || 'Passage figure') + '" loading="lazy"></figure>' : '') +
-    '</section>'
-  ).join('');
+      notesHtml +
+    '</section>';
+  }).join('');
+}
+function drawerHeadHtml(title) {
+  return '<div class="rd-drawer-head"><b>' + escapeHtml(title) + '</b>' +
+    '<button class="rd-drawer-close" type="button" data-rd-tool-close aria-label="关闭工具" title="关闭">' + icon('close', 'sm') + '</button></div>';
+}
+function calcDrawerHtml() {
+  return drawerHeadHtml('计算器') +
+    '<div class="rd-drawer-body"><div class="calc-box rd-calc-box">' +
+      '<div class="calc-display"><div class="calc-expr" data-rd-calc-expr>0</div><div class="calc-preview" data-rd-calc-preview></div></div>' +
+      '<div class="calc-grid">' + CALC_KEYS.map(([k, t]) => '<button type="button" class="calc-key ' + t + '" data-rd-calc-key="' + escapeHtml(k) + '"' + (CALC_ARIA[k] ? ' aria-label="' + CALC_ARIA[k] + '"' : '') + '>' + k + '</button>').join('') + '</div>' +
+      '<div class="small muted calc-hint">Enter 或 = 结算，C 清空</div>' +
+    '</div></div>';
+}
+function refDrawerHtml() {
+  const body = REFERENCE_SECTIONS.map((sec) =>
+    '<section><h4>' + sec.title + '</h4>' +
+    sec.cards.map((c) => '<div class="formula-card"><b>' + c.title + '</b><code>' + c.formula + '</code></div>').join('') +
+    '</section>').join('');
+  return drawerHeadHtml('Reference') + '<div class="rd-drawer-body"><div class="ref-sheet rd-ref-sheet">' + body + '</div></div>';
+}
+function annDrawerHtml(sess, passages) {
+  const noted = [];
+  const notesMap = (sess && sess.notes) || {};
+  Object.keys(notesMap).forEach((pid) => {
+    (Array.isArray(notesMap[pid]) ? notesMap[pid] : []).forEach((n) => noted.push({ pid, n }));
+  });
+  const hlCount = Object.keys((sess && sess.passageHtml) || {}).reduce((sum, pid) => {
+    const html = sess.passageHtml[pid];
+    return sum + (typeof html === 'string' ? (html.match(/class="rd-ann-hl"/g) || []).length : 0);
+  }, 0);
+  const pids = (passages || []).map((p) => p.id);
+  const pageHasMark = pids.some((pid) => {
+    const html = sess && sess.passageHtml && sess.passageHtml[pid];
+    const ns = sess && sess.notes && sess.notes[pid];
+    return (typeof html === 'string' && html.indexOf('rd-ann-hl') >= 0) || (Array.isArray(ns) && ns.length > 0);
+  });
+  const list = noted.length
+    ? '<div class="rd-ann-list">' + noted.map(({ pid, n }) =>
+        '<div class="rd-ann-item">' +
+          '<div class="rd-ann-item-main">' +
+            (n.quote ? '<div class="rd-ann-quote">“' + escapeHtml(n.quote) + '”</div>' : '') +
+            (n.text ? '<p>' + escapeHtml(n.text).replace(/\n/g, '<br>') + '</p>' : '') +
+          '</div>' +
+          '<button class="rd-note-del" type="button" data-rd-note-del="' + escapeHtml(pid + '|' + n.id) + '" aria-label="删除批注" title="删除批注">' + icon('close', 'sm') + '</button>' +
+        '</div>').join('') + '</div>'
+    : '<div class="rd-ann-empty">' + icon('pen', 'sm') + '<span>在原文中划选文字，即可高亮或添加批注；点击选项右侧的划掉按钮可排除选项。</span></div>';
+  return drawerHeadHtml('标注') +
+    '<div class="rd-drawer-body rd-ann-drawer">' +
+      '<div class="rd-ann-summary"><span>' + icon('pen', 'sm') + '高亮 <b>' + hlCount + '</b></span><span>' + icon('note', 'sm') + '批注 <b>' + noted.length + '</b></span></div>' +
+      list +
+      (pageHasMark ? '<button class="btn sm ghost rd-ann-clear" type="button" data-rd-ann-clear>' + icon('eraser', 'sm') + '<span>清除本页标注</span></button>' : '') +
+    '</div>';
 }
 function practiceHtml(bank, sess, q) {
   const set = bank.setsById.get(q.setId);
@@ -554,6 +632,7 @@ function practiceHtml(bank, sess, q) {
   const dur = sess.limitMs || 0;
   const remain = dur ? Math.max(0, dur - elapsedOf(sess)) : elapsedOf(sess);
   const isLast = idx >= total - 1;
+  const answeredCount = sess.qids.filter((id) => !!sess.answers[id]).length;
   let primary = '';
   if (sess.mode === 'paper') {
     primary = isLast
@@ -574,12 +653,18 @@ function practiceHtml(bank, sess, q) {
         '</div>' + explanationHtml(q) +
       '</div>'
     : '';
-  const sheetBtn = '<button class="btn sm rd-sheet-btn" type="button" data-rd-sheet>' + icon('grid', 'sm') + '<span>答题卡</span></button>';
-  return '<div class="rd-practice-page">' +
+  const sheetBtn = '<button class="btn sm rd-sheet-btn" type="button" data-rd-sheet>' + icon('grid', 'sm') + '<span class="rd-btn-label">答题卡</span></button>';
+  const toolBtn = (tool, iconName, label) =>
+    '<button class="btn ghost sm rd-tool-btn" type="button" data-rd-tool="' + tool + '" aria-expanded="false" aria-controls="rdToolDrawer" title="' + escapeHtml(label) + '" aria-label="' + escapeHtml(label) + '">' +
+      icon(iconName, 'sm') + '<span class="rd-btn-label">' + escapeHtml(label) + '</span></button>';
+  return '<div class="rd-practice-page" data-rd-practice>' +
     '<div class="rd-pbar">' +
-      '<button class="btn ghost sm rd-exit" type="button" data-rd-exit>' + icon('arrowLeft', 'sm') + '<span>退出</span></button>' +
-      '<div class="rd-pbar-title"><b>' + escapeHtml(sess.title || '阅读训练') + '</b><span>' + (sess.idx + 1) + ' / ' + total + '</span></div>' +
+      '<button class="btn ghost sm rd-exit" type="button" data-rd-exit aria-label="退出" title="退出">' + icon('arrowLeft', 'sm') + '<span class="rd-btn-label">退出</span></button>' +
+      '<div class="rd-pbar-title"><b>' + escapeHtml(sess.title || '阅读训练') + '</b><span>' + (idx + 1) + ' / ' + total + '</span></div>' +
       '<div class="rd-pbar-tools">' +
+        toolBtn('calc', 'calculator', '计算器') +
+        toolBtn('ref', 'sigma', 'Reference') +
+        toolBtn('ann', 'pen', '标注') +
         '<span class="rd-timer' + (dur && remain <= 60000 ? ' is-low' : '') + '" title="' + (dur ? '剩余时间' : '用时') + '">' + icon('clock', 'sm') + '<span data-rd-timer>' + fmtClock(remain) + '</span></span>' +
         sheetBtn +
         (sess.mode === 'paper' ? '<button class="btn primary sm rd-submit-top" type="button" data-rd-submit-paper>' + icon('check', 'sm') + '<span>交卷</span></button>' : '') +
@@ -587,11 +672,12 @@ function practiceHtml(bank, sess, q) {
     '</div>' +
     '<div class="rd-progress-line"><span class="bar ' + (sess.mode === 'paper' ? 'blue' : '') + '"><i style="width:' + Math.round((idx + 1) / total * 100) + '%"></i></span>' +
       '<small>第 ' + (idx + 1) + ' / ' + total + ' 题</small></div>' +
+    '<div class="rd-tool-drawer" id="rdToolDrawer" data-rd-drawer hidden></div>' +
     '<div class="rd-split">' +
       '<article class="panel rd-passage-panel" aria-label="阅读原文">' +
         '<div class="rd-panel-top"><span class="rd-panel-tag">' + icon('read', 'sm') + '<span>原文</span></span>' +
           (q.setSource ? '<span class="rd-source">' + escapeHtml(q.setSource) + '</span>' : '') + '</div>' +
-        passageHtml(passages) +
+        passageHtml(passages, sess) +
       '</article>' +
       '<section class="panel rd-qpanel" aria-label="题目">' +
         '<div class="rd-qhead"><span class="chip ' + cat.tone + '">' + escapeHtml(cat.full) + '</span>' +
@@ -601,11 +687,23 @@ function practiceHtml(bank, sess, q) {
         (q.image ? '<figure class="rd-fig rd-qfig"><img src="' + escapeHtml(q.image) + '" alt="' + escapeHtml(q.imageAlt || 'Question figure') + '" loading="lazy"></figure>' : '') +
         '<div class="rd-options" role="radiogroup" aria-label="选项">' + optsHtml(q, sess) + '</div>' +
         feedback +
-        '<div class="rd-qfoot">' +
-          '<button class="btn rd-prev-btn" type="button" data-rd-prev' + (idx <= 0 ? ' disabled' : '') + '>' + icon('arrowLeft', 'sm') + '<span>上一题</span></button>' +
-          primary +
-        '</div>' +
       '</section>' +
+    '</div>' +
+    '<div class="rd-qfoot rd-tfoot">' +
+      '<div class="rd-tfoot-info"><b>第 ' + (idx + 1) + ' / ' + total + ' 题</b><span>已答 ' + answeredCount + ' / ' + total + ' 题</span></div>' +
+      '<div class="rd-tfoot-btns">' +
+        '<button class="btn rd-prev-btn" type="button" data-rd-prev' + (idx <= 0 ? ' disabled' : '') + '>' + icon('arrowLeft', 'sm') + '<span>上一题</span></button>' +
+        primary +
+      '</div>' +
+    '</div>' +
+    '<div class="rd-ann-bar" data-rd-ann-bar hidden>' +
+      '<button type="button" class="rd-ann-act" data-rd-ann-highlight>' + icon('pen', 'sm') + '<span>高亮</span></button>' +
+      '<button type="button" class="rd-ann-act" data-rd-ann-note>' + icon('note', 'sm') + '<span>批注</span></button>' +
+    '</div>' +
+    '<div class="rd-note-pop" data-rd-note-pop hidden>' +
+      '<div class="rd-note-quote" data-rd-note-quote></div>' +
+      '<textarea data-rd-note-input rows="3" placeholder="输入批注内容…"></textarea>' +
+      '<div class="rd-note-actions"><button class="btn sm ghost" type="button" data-rd-note-cancel>取消</button><button class="btn sm primary" type="button" data-rd-note-save>保存批注</button></div>' +
     '</div>' +
   '</div>';
 }
@@ -663,10 +761,26 @@ export function renderReadingPractice(root, ctx) {
   let pageShowHandler = null;
   let finishing = false;
   let confirmOpen = false;
+  let activeTool = '';
+  let calcExpr = '';
+  let calcJustEval = false;
+  let pendingSel = null;
+  let noteEditing = null;
+  let selTimer = null;
+  let selHandler = null;
+  let onBarDown = null;
+
+  document.body.classList.add('st-testing');
+  document.documentElement.classList.add('st-testing');
 
   function cleanup() {
     alive = false;
+    document.body.classList.remove('st-testing');
+    document.documentElement.classList.remove('st-testing');
     if (tickTimer) { clearInterval(tickTimer); tickTimer = null; }
+    if (selTimer) { clearTimeout(selTimer); selTimer = null; }
+    if (selHandler) { document.removeEventListener('selectionchange', selHandler); selHandler = null; }
+    if (onBarDown) { root.removeEventListener('mousedown', onBarDown); onBarDown = null; }
     if (keyHandler) { document.removeEventListener('keydown', keyHandler, true); keyHandler = null; }
     if (pageHideHandler) { window.removeEventListener('pagehide', pageHideHandler); pageHideHandler = null; }
     if (pageShowHandler) { window.removeEventListener('pageshow', pageShowHandler); pageShowHandler = null; }
@@ -678,11 +792,11 @@ export function renderReadingPractice(root, ctx) {
   }
   ctx.setCleanup(cleanup);
 
-  root.innerHTML = '<section class="rd-practice-page"><div class="rd-loading rd-loading-lg"><span class="rd-spinner" aria-hidden="true"></span><span>正在准备阅读训练…</span></div></section>';
+  root.innerHTML = '<section class="rd-practice-page is-loading"><div class="rd-loading rd-loading-lg"><span class="rd-spinner" aria-hidden="true"></span><span>正在准备阅读训练…</span></div></section>';
 
   function showMissing(msg) {
     if (!alive) return;
-    root.innerHTML = '<section class="rd-practice-page"><div class="rd-empty">' +
+    root.innerHTML = '<section class="rd-practice-page is-missing"><div class="rd-empty">' +
       '<span class="rd-empty-ic">' + icon('read') + '</span><b>' + escapeHtml(msg) + '</b>' +
       '<a class="btn primary" href="#/reading">返回阅读</a></div></section>';
   }
@@ -690,6 +804,12 @@ export function renderReadingPractice(root, ctx) {
   function currentQ() {
     if (!sess || !bank) return null;
     return bank.questionsById.get(sess.qids[sess.idx]) || null;
+  }
+  function currentPassages() {
+    const q = currentQ();
+    if (!q) return [];
+    const set = bank && bank.setsById.get(q.setId);
+    return (q.passageIds || []).map((id) => set && set.passageMap.get(id)).filter(Boolean);
   }
 
   function updateTimer() {
@@ -709,27 +829,238 @@ export function renderReadingPractice(root, ctx) {
     }
   }
 
+  // ---------- 计算器工具 ----------
+  function calcPreview(expr) {
+    try { return '= ' + fmtCalc(calcTransform(expr)); } catch (e) { return ''; }
+  }
+  function syncCalc() {
+    const exprEl = root.querySelector('[data-rd-calc-expr]');
+    if (!exprEl) return;
+    exprEl.textContent = calcExpr || '0';
+    exprEl.scrollLeft = exprEl.scrollWidth;
+    const prevEl = root.querySelector('[data-rd-calc-preview]');
+    if (prevEl) prevEl.textContent = calcExpr ? calcPreview(calcExpr) : '';
+  }
+  function pressCalc(k) {
+    if (k === 'C') { calcExpr = ''; calcJustEval = false; syncCalc(); return; }
+    if (k === '⌫') { calcExpr = calcExpr.slice(0, -1); calcJustEval = false; syncCalc(); return; }
+    if (k === '=') {
+      if (!calcExpr) return;
+      try {
+        calcExpr = fmtCalc(calcTransform(calcExpr));
+        calcJustEval = true;
+        syncCalc();
+      } catch (e) {
+        const prevEl = root.querySelector('[data-rd-calc-preview]');
+        if (prevEl) prevEl.textContent = '表达式无法计算';
+      }
+      return;
+    }
+    if (calcJustEval) {
+      if (['+', '−', '×', '÷', '^', '%'].indexOf(k) >= 0) calcJustEval = false;
+      else { calcExpr = ''; calcJustEval = false; }
+    }
+    if (k === 'x²') calcExpr += '^2';
+    else if (k === '√') calcExpr += '√(';
+    else if (['sin', 'cos', 'tan', 'ln', 'log'].indexOf(k) >= 0) calcExpr += k + '(';
+    else calcExpr += k;
+    syncCalc();
+  }
+  function calcKeyboard(ev) {
+    const key = ev.key;
+    if (/^[0-9]$/.test(key)) { pressCalc(key); return true; }
+    const map = { '*': '×', '/': '÷', '-': '−', '+': '+', '.': '.', '(': '(', ')': ')', '^': '^', '%': '%' };
+    if (map[key]) { pressCalc(map[key]); return true; }
+    if (key === 'Enter' || key === '=') { pressCalc('='); return true; }
+    if (key === 'Backspace') { pressCalc('⌫'); return true; }
+    return false;
+  }
+
+  // ---------- 工具抽屉 ----------
+  function renderToolDrawer() {
+    const page = root.querySelector('.rd-practice-page');
+    if (!page) return;
+    const dr = page.querySelector('[data-rd-drawer]');
+    page.classList.toggle('has-tool', !!activeTool);
+    page.querySelectorAll('[data-rd-tool]').forEach((b) => {
+      const on = b.getAttribute('data-rd-tool') === activeTool;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-expanded', on ? 'true' : 'false');
+    });
+    if (!dr) return;
+    if (!activeTool) { dr.hidden = true; dr.innerHTML = ''; return; }
+    dr.hidden = false;
+    if (activeTool === 'calc') { dr.innerHTML = calcDrawerHtml(); syncCalc(); }
+    else if (activeTool === 'ref') { dr.innerHTML = refDrawerHtml(); }
+    else { dr.innerHTML = annDrawerHtml(sess, currentPassages()); }
+  }
+
+  // ---------- 原文标注（高亮 / 批注） ----------
+  function hideAnnUi() {
+    const bar = root.querySelector('[data-rd-ann-bar]');
+    const pop = root.querySelector('[data-rd-note-pop]');
+    if (bar) bar.hidden = true;
+    if (pop) pop.hidden = true;
+  }
+  function closeNotePop() {
+    noteEditing = null;
+    pendingSel = null;
+    const pop = root.querySelector('[data-rd-note-pop]');
+    if (pop) pop.hidden = true;
+  }
+  function selectionInPassage() {
+    const selObj = window.getSelection ? window.getSelection() : null;
+    if (!selObj || !selObj.rangeCount || selObj.isCollapsed) return null;
+    const range = selObj.getRangeAt(0);
+    const quote = String(selObj.toString() || '').replace(/\s+/g, ' ').trim();
+    if (!quote) return null;
+    const startNode = range.startContainer;
+    const endNode = range.endContainer;
+    const startEl = startNode.nodeType === 1 ? startNode : startNode.parentElement;
+    const endEl = endNode.nodeType === 1 ? endNode : endNode.parentElement;
+    const sb = startEl && startEl.closest ? startEl.closest('.rd-passage-body') : null;
+    const eb = endEl && endEl.closest ? endEl.closest('.rd-passage-body') : null;
+    if (!sb || !eb || sb !== eb || !root.contains(sb)) return null;
+    return { range: range.cloneRange(), passageId: sb.getAttribute('data-rd-passage-body') || '', quote: quote.slice(0, 300), rect: range.getBoundingClientRect(), bodyEl: sb };
+  }
+  function positionAnnBar(bar, rect) {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    let left = Math.min(Math.max(70, rect.left + rect.width / 2), vw - 70);
+    let top = rect.top - 48;
+    if (top < 64) top = Math.min(vh - 70, rect.bottom + 10);
+    bar.style.left = left + 'px';
+    bar.style.top = top + 'px';
+  }
+  function updateAnnBar() {
+    if (!alive || !sess) return;
+    const page = root.querySelector('.rd-practice-page');
+    if (!page) return;
+    if (noteEditing) return;
+    const active = document.activeElement;
+    if (active && active.matches && active.matches('[data-rd-note-input], textarea, input')) return;
+    const cur = selectionInPassage();
+    const bar = page.querySelector('[data-rd-ann-bar]');
+    if (!cur) { if (bar) bar.hidden = true; return; }
+    pendingSel = cur;
+    if (bar) {
+      bar.hidden = false;
+      positionAnnBar(bar, cur.rect);
+    }
+  }
+  function scheduleAnnBar() {
+    if (selTimer) clearTimeout(selTimer);
+    selTimer = setTimeout(() => { selTimer = null; if (alive) updateAnnBar(); }, 110);
+  }
+  function highlightPendingSelection() {
+    if (!pendingSel || !sess) { hideAnnUi(); return; }
+    const bodyEl = pendingSel.bodyEl;
+    if (!bodyEl || !bodyEl.isConnected) { pendingSel = null; hideAnnUi(); return; }
+    const mark = document.createElement('mark');
+    mark.className = 'rd-ann-hl';
+    try {
+      pendingSel.range.surroundContents(mark);
+    } catch (e) {
+      try {
+        const frag = pendingSel.range.extractContents();
+        mark.appendChild(frag);
+        pendingSel.range.insertNode(mark);
+      } catch (e2) {
+        toast('无法高亮这段文字');
+        return;
+      }
+    }
+    if (!sess.passageHtml || typeof sess.passageHtml !== 'object') sess.passageHtml = {};
+    sess.passageHtml[pendingSel.passageId] = bodyEl.innerHTML;
+    try { window.getSelection().removeAllRanges(); } catch (e) { /* ignore */ }
+    pendingSel = null;
+    persistDraft(sess);
+    paint({ keepScroll: true });
+  }
+  function openNotePopover() {
+    if (!pendingSel) { hideAnnUi(); return; }
+    const pop = root.querySelector('[data-rd-note-pop]');
+    if (!pop) return;
+    noteEditing = { passageId: pendingSel.passageId, quote: pendingSel.quote };
+    const bar = root.querySelector('[data-rd-ann-bar]');
+    if (bar) bar.hidden = true;
+    const quoteEl = pop.querySelector('[data-rd-note-quote]');
+    if (quoteEl) quoteEl.textContent = '“' + pendingSel.quote + '”';
+    const ta = pop.querySelector('[data-rd-note-input]');
+    if (ta) ta.value = '';
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const r = pendingSel.rect;
+    const w = Math.min(320, vw - 24);
+    let left = Math.min(Math.max(12, r.left), Math.max(12, vw - w - 12));
+    let top = r.bottom + 10;
+    if (top > vh - 185) top = Math.max(70, r.top - 175);
+    pop.style.left = left + 'px';
+    pop.style.top = top + 'px';
+    pop.hidden = false;
+    setTimeout(() => { if (alive && ta) ta.focus(); }, 0);
+  }
+  function saveNote() {
+    if (!noteEditing || !sess) return;
+    const ta = root.querySelector('[data-rd-note-input]');
+    const text = String(ta && ta.value || '').trim();
+    if (!text) { toast('请输入批注内容'); if (ta) ta.focus(); return; }
+    if (!sess.notes || typeof sess.notes !== 'object') sess.notes = {};
+    const pid = noteEditing.passageId;
+    if (!Array.isArray(sess.notes[pid])) sess.notes[pid] = [];
+    sess.notes[pid].push({ id: uid('rn'), quote: noteEditing.quote || '', text: text.slice(0, 1000), at: Date.now() });
+    noteEditing = null;
+    pendingSel = null;
+    persistDraft(sess);
+    paint({ keepScroll: true });
+  }
+  async function clearPageAnnotations() {
+    if (!sess) return;
+    const passages = currentPassages();
+    const pids = passages.map((p) => p.id).filter(Boolean);
+    if (!pids.length) return;
+    const ok = await confirmDialog({
+      title: '清除本页标注？',
+      message: '本页原文的高亮和批注会被清除，其他页面的标注不受影响。',
+      confirmText: '清除', cancelText: '保留'
+    });
+    if (!ok || !alive || !sess) return;
+    pids.forEach((pid) => {
+      if (sess.passageHtml) delete sess.passageHtml[pid];
+      if (sess.notes) delete sess.notes[pid];
+    });
+    persistDraft(sess);
+    paint({ keepScroll: true });
+    toast('已清除本页标注');
+  }
+
   function paint(opts) {
     if (!alive || !sess || !bank) return;
     const q = currentQ();
     if (!q) { showMissing('这道题已不在题库中'); return; }
     const oldPassage = root.querySelector('.rd-passage-panel');
     const oldQpanel = root.querySelector('.rd-qpanel');
+    const oldSplit = root.querySelector('.rd-split');
     const pScroll = oldPassage ? oldPassage.scrollTop : 0;
     const qScroll = oldQpanel ? oldQpanel.scrollTop : 0;
+    const splitScroll = oldSplit ? oldSplit.scrollTop : 0;
+    pendingSel = null;
+    noteEditing = null;
     root.innerHTML = practiceHtml(bank, sess, q);
     const wrap = root.querySelector('.rd-practice-page');
     if (wrap) wrap.style.setProperty('--rd-scale', String((ctx.settings && ctx.settings.fontScale) || 1));
     if (opts && opts.keepScroll) {
       const np = root.querySelector('.rd-passage-panel');
       const nq = root.querySelector('.rd-qpanel');
+      const ns = root.querySelector('.rd-split');
       if (np) np.scrollTop = pScroll;
       if (nq) nq.scrollTop = qScroll;
+      if (ns) ns.scrollTop = splitScroll;
     } else {
       window.scrollTo(0, 0);
       const np = root.querySelector('.rd-passage-panel');
       if (np) np.scrollTop = 0;
     }
+    renderToolDrawer();
     resumeClock(sess);
     updateTimer();
     if (!tickTimer) tickTimer = setInterval(updateTimer, 500);
@@ -855,6 +1186,51 @@ export function renderReadingPractice(root, ctx) {
   async function onClick(ev) {
     const t = ev.target;
     if (!t || !t.closest) return;
+    const toolBtn = t.closest('[data-rd-tool]');
+    if (toolBtn) {
+      if (noteEditing) closeNotePop();
+      const bar = root.querySelector('[data-rd-ann-bar]');
+      if (bar) bar.hidden = true;
+      const tool = toolBtn.getAttribute('data-rd-tool');
+      activeTool = activeTool === tool ? '' : tool;
+      renderToolDrawer();
+      return;
+    }
+    if (t.closest('[data-rd-tool-close]')) { activeTool = ''; renderToolDrawer(); return; }
+    const calcKey = t.closest('[data-rd-calc-key]');
+    if (calcKey) { pressCalc(calcKey.getAttribute('data-rd-calc-key')); return; }
+    if (t.closest('[data-rd-ann-highlight]')) { highlightPendingSelection(); return; }
+    if (t.closest('[data-rd-ann-note]')) { openNotePopover(); return; }
+    if (t.closest('[data-rd-note-cancel]')) { closeNotePop(); return; }
+    if (t.closest('[data-rd-note-save]')) { saveNote(); return; }
+    const elim = t.closest('[data-rd-elim]');
+    if (elim) {
+      const q = currentQ();
+      if (!q || !sess) return;
+      const key = elim.getAttribute('data-rd-elim');
+      if (!sess.elim || typeof sess.elim !== 'object') sess.elim = {};
+      if (!sess.elim[q.id] || typeof sess.elim[q.id] !== 'object') sess.elim[q.id] = {};
+      if (sess.elim[q.id][key]) delete sess.elim[q.id][key];
+      else sess.elim[q.id][key] = true;
+      persistDraft(sess);
+      paint({ keepScroll: true });
+      return;
+    }
+    const noteDel = t.closest('[data-rd-note-del]');
+    if (noteDel) {
+      const raw = noteDel.getAttribute('data-rd-note-del') || '';
+      const cut = raw.indexOf('|');
+      const pid = raw.slice(0, cut);
+      const nid = raw.slice(cut + 1);
+      if (sess && sess.notes && Array.isArray(sess.notes[pid])) {
+        sess.notes[pid] = sess.notes[pid].filter((n) => n.id !== nid);
+        if (!sess.notes[pid].length) delete sess.notes[pid];
+        persistDraft(sess);
+        paint({ keepScroll: true });
+      }
+      return;
+    }
+    if (t.closest('[data-rd-ann-clear]')) { await clearPageAnnotations(); return; }
     const opt = t.closest('[data-rd-opt]');
     if (opt) { selectOption(opt.getAttribute('data-rd-opt')); return; }
     if (t.closest('[data-rd-prev]')) { goTo(sess.idx - 1); return; }
@@ -879,7 +1255,25 @@ export function renderReadingPractice(root, ctx) {
       if (document.querySelector('.st-modal-layer, .st-search-layer, .st-set-layer, .st-account-layer')) return;
       if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
       const tag = ev.target && ev.target.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (ev.target && ev.target.isContentEditable)) return;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (ev.target && ev.target.isContentEditable)) {
+        if (ev.key === 'Escape') {
+          if (noteEditing) closeNotePop();
+          else if (ev.target && ev.target.blur) ev.target.blur();
+        }
+        return;
+      }
+      if (activeTool === 'calc') {
+        if (ev.key === 'Escape') { activeTool = ''; renderToolDrawer(); ev.preventDefault(); return; }
+        if (ev.key === 'Tab') return;
+        if (calcKeyboard(ev)) ev.preventDefault();
+        return;
+      }
+      if (ev.key === 'Escape') {
+        if (noteEditing) { closeNotePop(); ev.preventDefault(); return; }
+        if (activeTool) { activeTool = ''; renderToolDrawer(); ev.preventDefault(); return; }
+        const abar = root.querySelector('[data-rd-ann-bar]');
+        if (abar && !abar.hidden) { abar.hidden = true; ev.preventDefault(); return; }
+      }
       const q = currentQ();
       if (!q) return;
       if (ev.key === 'ArrowLeft') { ev.preventDefault(); goTo(sess.idx - 1); return; }
@@ -903,6 +1297,12 @@ export function renderReadingPractice(root, ctx) {
       }
     };
     document.addEventListener('keydown', keyHandler, true);
+    selHandler = scheduleAnnBar;
+    document.addEventListener('selectionchange', selHandler);
+    onBarDown = (ev) => {
+      if (ev.target && ev.target.closest && ev.target.closest('[data-rd-ann-bar]')) ev.preventDefault();
+    };
+    root.addEventListener('mousedown', onBarDown);
     pageHideHandler = () => {
       if (sess && !sess.finished) { pauseClock(sess); saveDraftSnapshot(sess); }
     };
@@ -949,6 +1349,9 @@ export function renderReadingPractice(root, ctx) {
     }
     sess.answers = sess.answers && typeof sess.answers === 'object' ? sess.answers : {};
     sess.graded = sess.graded && typeof sess.graded === 'object' ? sess.graded : {};
+    sess.passageHtml = sess.passageHtml && typeof sess.passageHtml === 'object' ? sess.passageHtml : {};
+    sess.notes = sess.notes && typeof sess.notes === 'object' ? sess.notes : {};
+    sess.elim = sess.elim && typeof sess.elim === 'object' ? sess.elim : {};
     sess.idx = Math.max(0, Math.min(sess.qids.length - 1, Number(sess.idx) || 0));
     sess.runningSince = null;
     saveDraftSnapshot(sess);

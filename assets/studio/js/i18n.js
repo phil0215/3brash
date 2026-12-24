@@ -44,6 +44,8 @@ function rawFallback(s) { return s; }
 const PATTERNS = [
   // 阅读题库 / 阅读训练
   [/^你的答案：(.+?) · 正确答案：(.+)$/, (m) => 'Your answer: ' + translateCore(m[1]) + ' · Correct answer: ' + translateCore(m[2])],
+  [/^划掉选项 ([A-H])$/, (m) => 'Cross out option ' + m[1]],
+  [/^已答 (\d+) \/ (\d+) 题$/, (m) => m[1] + ' / ' + m[2] + ' answered'],
   [/^已练 (\d+) \/ (\d+)$/, (m) => 'Practiced ' + m[1] + ' / ' + m[2]],
   [/^共 (\d+) 题 · (\d+) 套$/, (m) => plural(m[1], 'question') + ' · ' + plural(m[2], 'set')],
   [/^(\d+) 道 · 按照错题本原模板$/, (m) => plural(m[1], 'mistake') + ' · same template as notebook'],
@@ -338,6 +340,8 @@ export function translateTree(root) {
     return;
   }
   if (el) localizeElementAttrs(el);
+  // 动态插入的输入控件在遍历时会被跳过，这里单独翻译它们的 placeholder / aria-label
+  if (root.querySelectorAll) root.querySelectorAll('input, textarea').forEach((x) => localizeElementAttrs(x));
   const doc = root.ownerDocument || document;
   const htmlHosts = [];
   if (el && el.hasAttribute && el.hasAttribute('data-en-html')) htmlHosts.push(el);
