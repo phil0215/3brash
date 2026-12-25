@@ -334,6 +334,7 @@ async function liveRefreshFromDisk() {
     ctx.lastResult = lastResult;
     pendingTabRender = false;
     if (changed) rebuild();
+    if (isAccountOpen()) syncAccountSheet();
     if (currentRouteKey === 'notebook') {
       pendingSettingsRefresh = false;
       // 错题本 iframe 自己通过 BroadcastChannel 刷新，这里只同步外面的计数
@@ -729,15 +730,29 @@ ctx.openLightbox = function (images, start) {
   layer.innerHTML = '<button type="button" class="btn ghost lb-close" aria-label="关闭">' + icon('close') + '</button>' +
     (list.length > 1 ? '<button type="button" class="lb-nav prev" aria-label="上一张">' + icon('chevronLeft') + '</button><button type="button" class="lb-nav next" aria-label="下一张">' + icon('chevronRight') + '</button><div class="lb-count" aria-live="polite"></div>' : '') +
     '<img alt="图片预览">';
+  // 灯箱也是模态预览：锁住背景页面滚动，平板/触屏左右滑图时不会把下面的页面带着滚走
+  const prevOverflow = document.body.style.overflow;
+  const prevPadRight = document.body.style.paddingRight;
+  const scrollGap = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
+  document.body.style.overflow = 'hidden';
+  if (scrollGap > 0) {
+    const curPad = parseFloat(window.getComputedStyle(document.body).paddingRight) || 0;
+    document.body.style.paddingRight = (curPad + scrollGap) + 'px';
+  }
   document.body.appendChild(layer);
   const img = layer.querySelector('img');
   const count = layer.querySelector('.lb-count');
   const render = () => { img.src = list[idx]; if (count) count.textContent = (idx + 1) + ' / ' + list.length; };
   let keyHandler = null;
+  let closed = false;
   const close = () => {
+    if (closed) return;
+    closed = true;
     layer.remove();
     if (keyHandler) document.removeEventListener('keydown', keyHandler);
     if (activeLightboxClose === close) activeLightboxClose = null;
+    document.body.style.overflow = prevOverflow;
+    document.body.style.paddingRight = prevPadRight;
     if (prevFocus && document.contains(prevFocus) && typeof prevFocus.focus === 'function') {
       try { prevFocus.focus({ preventScroll: true }); } catch (e) { /* 旧环境忽略焦点还原参数 */ }
     }

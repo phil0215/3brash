@@ -2,7 +2,7 @@
 import { escapeHtml, loadProfile, saveProfile, sanitizeProfile, summarizeCards, computeStreak } from '../store.js';
 import { icon } from '../icons.js';
 import { toast } from '../ui.js';
-import { translateText, translateTree } from '../i18n.js';
+import { getLang, translateText, translateTree } from '../i18n.js';
 
 let layer = null;
 let ctxRef = null;
@@ -91,6 +91,12 @@ export function syncAccountSheet() {
   paintSheetAvatar(profile);
   const input = layer.querySelector('[data-acct-name]');
   if (input && document.activeElement !== input) input.value = profile.name;
+  // 跨标签页修改错题、作答进度或历史后，学习概览跟着最新数据即时刷新
+  const stats = layer.querySelector('[data-acct-stats]');
+  if (stats && ctxRef) {
+    stats.innerHTML = statsHtml(ctxRef);
+    if (getLang() === 'en') translateTree(stats);
+  }
 }
 
 function paintSheetAvatar(profile) {
@@ -252,7 +258,7 @@ function accountSheetHtml(ctx) {
           '<button class="btn sm" type="button" data-acct-pick>' + icon('upload', 'sm') + '<span>更换头像</span></button>' +
           '<button class="btn sm ghost" type="button" data-acct-avatar-reset' + (profile.avatar ? '' : ' hidden') + '>' + icon('trash', 'sm') + '<span>恢复默认头像</span></button>' +
         '</div>' +
-        statsHtml(ctx) +
+        '<div data-acct-stats>' + statsHtml(ctx) + '</div>' +
         '<input class="acct-file" type="file" accept="image/*" hidden data-acct-file>' +
       '</div>' +
     '</div>' +

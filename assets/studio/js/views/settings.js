@@ -246,14 +246,16 @@ function renderSheet(opts) {
   const focusKey = o.focusKey !== undefined ? o.focusKey : prevFocus;
   if (focusKey) {
     const target = Array.from(layer.querySelectorAll('[data-focus-key]')).find((el) => el.getAttribute('data-focus-key') === focusKey);
-    if (target && !target.disabled) {
-      try { target.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+    // 搜索或跳转目标可能被禁用/已移出当前面板：焦点回退到当前分类标签，避免掉到 body 丢失键盘位置
+    const focusTarget = target && !target.disabled ? target : layer.querySelector('.st-set-tab[aria-selected="true"]');
+    if (focusTarget) {
+      try { focusTarget.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
       const nav = layer.querySelector('[data-set-nav]');
-      const tab = target.getAttribute('data-set-cat');
+      const tab = focusTarget.getAttribute('data-set-cat');
       if (tab && nav && nav.scrollWidth > nav.clientWidth + 2) {
-        try { target.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) { /* ignore */ }
-      } else if (o.scrollToFocus) {
-        try { target.scrollIntoView({ block: 'center', inline: 'nearest' }); } catch (e) { /* ignore */ }
+        try { focusTarget.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) { /* ignore */ }
+      } else if (o.scrollToFocus && focusTarget === target) {
+        try { focusTarget.scrollIntoView({ block: 'center', inline: 'nearest' }); } catch (e) { /* ignore */ }
       }
     }
   }
