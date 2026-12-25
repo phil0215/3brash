@@ -633,6 +633,9 @@ function currentModule(session) {
 
 function runSession(root, ctx, bank, session, token, tm) {
   let sheetOpen = false;
+  let elimMode = false;
+  let examTimerHidden = false;
+  let firstPaint = true;
   let resultUi = { showAll: false };
   let activeTool = '';
   let calcExpr = '';
@@ -685,10 +688,10 @@ function runSession(root, ctx, bank, session, token, tm) {
     root.querySelectorAll('[data-sat-mark]').forEach((b) => {
       b.classList.toggle('is-on', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      b.setAttribute('title', on ? '取消标记' : '标记本题');
-      b.setAttribute('aria-label', on ? '取消标记' : '标记本题');
+      b.setAttribute('title', on ? '取消标记' : '标记待复查');
+      b.setAttribute('aria-label', on ? '取消标记' : '标记待复查');
       const lb = b.querySelector('[data-sat-mark-label]');
-      if (lb) lb.textContent = on ? '已标记' : '标记';
+      if (lb) lb.textContent = on ? '已标记' : '标记待复查';
     });
     const cell = root.querySelector('[data-sat-jump="' + session.idx + '"]');
     if (cell) cell.classList.toggle('marked', on);
@@ -811,6 +814,7 @@ function runSession(root, ctx, bank, session, token, tm) {
     session.idx = i;
     save();
     sheetOpen = false;
+    elimMode = false;
     paint({ resetScroll: true });
   }
 
@@ -823,7 +827,30 @@ function runSession(root, ctx, bank, session, token, tm) {
     }
     session.answers[qid] = letter;
     save();
-    paint();
+    // 只更新当前题目的选中态，避免整页重绘造成闪烁或滚动跳动
+    const page = root.querySelector('.sat-exam');
+    if (!page) return;
+    page.querySelectorAll('.sat-choice[data-sat-choice]').forEach((b) => {
+      const on = b.getAttribute('data-sat-choice') === letter;
+      b.classList.toggle('is-sel', on);
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+  }
+  function toggleElim(letter) {
+    const qid = session.qids[session.idx];
+    const q = qAt(session.idx);
+    if (!qid || !letter) return;
+    if (isPracticeKind(session) && session.graded && session.graded[qid] != null) return;
+    if (!session.elim || typeof session.elim !== 'object') session.elim = {};
+    const list = Array.isArray(session.elim[qid]) ? session.elim[qid].slice() : [];
+    const at = list.indexOf(letter);
+    if (at >= 0) list.splice(at, 1); else list.push(letter);
+    session.elim[qid] = list;
+    save();
+    const off = list.indexOf(letter) >= 0;
+    const row = root.querySelector('.sat-choice-row[data-sat-opt-row="' + letter + '"]');
+    if (row) row.classList.toggle('is-elim', off);
+    root.querySelectorAll('[data-sat-elim="' + letter + '"]').forEach((b) => b.setAttribute('aria-pressed', off ? 'true' : 'false'));
   }
 
   // ---------- 工具：计算器 / Reference / 草稿 ----------
@@ -1259,6 +1286,8 @@ function runSession(root, ctx, bank, session, token, tm) {
   function onSatAnnClick(ev) {
     const t = ev.target;
     if (!t || !t.closest) return;
+    const openDirs = root.querySelector('.sat-bdirs-wrap[open]');
+    if (openDirs && !t.closest('.sat-bdirs-wrap')) openDirs.removeAttribute('open');
     if (t.closest('[data-sat-ann-hl]')) { addSatHighlight(); return; }
     if (t.closest('[data-sat-ann-note]')) { openSatNotePop(); return; }
     if (t.closest('[data-sat-note-cancel]')) { hideSatNotePop(); hideSatAnnBar(); clearSatSelection(); return; }
@@ -1345,6 +1374,8 @@ function runSession(root, ctx, bank, session, token, tm) {
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (tgt && tgt.isContentEditable)) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'Escape') {
+      const openDirs = root.querySelector('.sat-bdirs-wrap[open]');
+      if (openDirs) { openDirs.removeAttribute('open'); e.preventDefault(); return; }
       if (satNoteEditing) { hideSatNotePop(); hideSatAnnBar(); clearSatSelection(); e.preventDefault(); return; }
       if (activeTool) { activeTool = ''; renderToolDrawer(); e.preventDefault(); return; }
       if (sheetOpen) { sheetOpen = false; paint(); e.preventDefault(); return; }
@@ -1375,10 +1406,10 @@ function runSession(root, ctx, bank, session, token, tm) {
     if (!isOptionKey && key && key === sc.mark) { e.preventDefault(); toggleMark(); return; }
     if (!isOptionKey && key && key === sc.calc) { e.preventDefault(); toggleTool('calc'); return; }
     if (!isOptionKey && key && key === sc.scratch) { e.preventDefault(); toggleTool('scratch'); return; }
-    if (isOptionKey && !graded) { e.preventDefault(); selectChoice(pressed); return; }
+    if (isOptionKey && !graded) { e.preventDefault(); if (elimMode) toggleElim(pressed); else selectChoice(pressed); return; }
     if (/^[1-8]$/.test(e.key) && !graded) {
       const opt = options[parseInt(e.key, 10) - 1];
-      if (opt) { e.preventDefault(); selectChoice(opt); }
+      if (opt) { e.preventDefault(); if (elimMode) toggleElim(opt); else selectChoice(opt); }
     }
   }
   document.addEventListener('keydown', onKeyDown);
@@ -1427,13 +1458,19 @@ function runSession(root, ctx, bank, session, token, tm) {
     const qid = q.id;
     const ans = (session.answers && session.answers[qid]) != null ? String(session.answers[qid]) : '';
     const graded = isTopic && session.graded && session.graded[qid] != null ? session.graded[qid] : null;
-    const answeredCount = session.qids.filter((id) => String((session.answers || {})[id] || '').trim()).length;
-    const lastMod = session.kind === 'paper' && session.moduleIdx >= session.modules.length - 1;
-    const elim = (!isTopic || graded == null) && session.elim && Array.isArray(session.elim[qid]) ? session.elim[qid] : [];
+    const isPaper = session.kind === 'paper';
+    const isEn = getLang() === 'en';
+    const eyebrow = isPaper ? 'SAT 数学 · 试卷' : session.kind === 'wrong' ? 'SAT 数学 · 错题回顾' : session.kind === 'question' ? 'SAT 数学 · 单题练习' : 'SAT 数学 · 专项训练';
+    const qTopic = questionTopicLabel(q);
+    const qSource = metaText(q.source);
+    const qNo = isPaper ? idxInMod + 1 : session.idx + 1;
+    const qTotal = isPaper ? modCount : total;
+    const canElim = !(isTopic && graded != null);
+    const lastMod = isPaper && session.moduleIdx >= session.modules.length - 1;
+    const elim = canElim && session.elim && Array.isArray(session.elim[qid]) ? session.elim[qid] : [];
 
     let choicesHtml = '';
     if (q.choices && q.choices.length) {
-      const slash = '<svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="m6.5 17.5 11-11"/></svg>';
       choicesHtml = '<div class="sat-choices' + (q.choices.some((x) => x.vis) ? ' has-visual' : '') + '" role="radiogroup" aria-label="选项">' + q.choices.map((c) => {
         const sel = ans.toUpperCase() === c.l;
         const off = elim.indexOf(c.l) >= 0;
@@ -1444,10 +1481,12 @@ function runSession(root, ctx, bank, session, token, tm) {
           else if (sel) cls += ' is-wrong';
           else cls += ' is-dim';
         }
+        const undo = graded != null ? '' :
+          '<button class="sat-undel" type="button" data-sat-elim="' + c.l + '" aria-pressed="' + (off ? 'true' : 'false') + '" aria-label="撤销排除选项 ' + c.l + '" title="撤销排除">撤销</button>';
         return '<div class="sat-choice-row' + (off ? ' is-elim' : '') + '" data-sat-opt-row="' + c.l + '">' +
           '<button class="' + cls + '" type="button" data-sat-choice="' + c.l + '" role="radio" aria-checked="' + (sel ? 'true' : 'false') + '"' + (graded != null ? ' disabled' : '') + '>' +
           '<span class="sat-choice-l">' + c.l + '</span><span class="sat-choice-body">' + (c.html || escapeHtml(c.txt || '')) + '</span></button>' +
-          (graded != null ? '' : '<button class="rd-opt-x" type="button" data-sat-elim="' + c.l + '" aria-pressed="' + (off ? 'true' : 'false') + '" aria-label="划掉选项 ' + c.l + '" title="划掉选项">' + slash + '</button>') +
+          undo +
         '</div>';
       }).join('') + '</div>';
     } else {
@@ -1474,71 +1513,114 @@ function runSession(root, ctx, bank, session, token, tm) {
     if (isTopic) {
       const isLast = session.idx >= total - 1;
       if (graded == null) {
-        primary = '<button class="btn primary sat-mainbtn" type="button" data-sat-topic-submit>提交答案</button>';
+        primary = '<button class="btn primary sat-mainbtn" type="button" data-sat-topic-submit>' + (isEn ? 'Submit' : '提交答案') + '</button>';
       } else if (isLast) {
-        primary = '<button class="btn primary sat-mainbtn" type="button" data-sat-topic-finish>查看本组结果</button>';
+        primary = '<button class="btn primary sat-mainbtn" type="button" data-sat-topic-finish>' + (isEn ? 'See Results' : '查看本组结果') + '</button>';
       } else {
-        primary = '<button class="btn primary sat-mainbtn" type="button" data-sat-next>下一题' + icon('arrowRight', 'sm') + '</button>';
+        primary = '<button class="btn primary sat-mainbtn" type="button" data-sat-next>' + (isEn ? 'Next' : '下一题') + '</button>';
       }
     } else if (idxInMod >= modCount - 1) {
-      primary = '<button class="btn primary sat-mainbtn" type="button" data-sat-paper-submit>' + (lastMod ? '交卷' : '完成本模块') + '</button>';
+      primary = '<button class="btn primary sat-mainbtn" type="button" data-sat-paper-submit>' + (lastMod ? (isEn ? 'Submit' : '交卷') : (isEn ? 'Finish Module' : '完成本模块')) + '</button>';
     } else {
-      primary = '<button class="btn primary sat-mainbtn" type="button" data-sat-next>下一题' + icon('arrowRight', 'sm') + '</button>';
+      primary = '<button class="btn primary sat-mainbtn" type="button" data-sat-next>' + (isEn ? 'Next' : '下一题') + '</button>';
     }
     const markedNow = isMarked(qid);
-    const markBtn = '<button class="btn ghost sat-mark-btn' + (markedNow ? ' is-on' : '') + '" type="button" data-sat-mark aria-pressed="' + (markedNow ? 'true' : 'false') + '" title="' + (markedNow ? '取消标记' : '标记本题') + '" aria-label="' + (markedNow ? '取消标记' : '标记本题') + '">' + icon('flag', 'sm') + '<span class="rd-btn-label" data-sat-mark-label>' + (markedNow ? '已标记' : '标记') + '</span></button>';
+    const markBtn = '<button class="sat-mark-btn' + (markedNow ? ' is-on' : '') + '" type="button" data-sat-mark aria-pressed="' + (markedNow ? 'true' : 'false') + '" title="' + (markedNow ? '取消标记' : '标记待复查') + '" aria-label="' + (markedNow ? '取消标记' : '标记待复查') + '">' + icon('bookmark', 'sm') + '<span data-sat-mark-label>' + (markedNow ? '已标记' : '标记待复查') + '</span></button>';
+    const questionLabel = isPaper ? 'Question ' + qNo + ' of ' + qTotal : '第 ' + qNo + ' / ' + qTotal + ' 题';
+    const questionShort = qNo + ' / ' + qTotal;
     const footHtml = '<footer class="sat-foot">' +
-      '<div class="sat-foot-info"><b class="sat-foot-mid">已作答 ' + answeredCount + ' / ' + total + ' 题</b>' +
-        '<span>' + (mod ? escapeHtml(mod.label) + ' · ' : '') + '第 ' + (session.idx + 1) + ' / ' + total + ' 题' + (graded != null ? (graded ? ' · 回答正确' : ' · 回答错误') : '') + '</span></div>' +
+      '<span class="sat-foot-side" aria-hidden="true"></span>' +
+      '<button class="sat-qmenu-btn" type="button" data-sat-sheet-btn aria-haspopup="dialog" aria-expanded="' + (sheetOpen ? 'true' : 'false') + '" title="打开题目导航">' +
+        '<span class="sat-qmenu-full">' + questionLabel + '</span><span class="sat-qmenu-short">' + questionShort + '</span>' + icon('chevronDown', 'sm') +
+      '</button>' +
       '<div class="sat-foot-btns">' +
-        markBtn +
-        '<button class="btn" type="button" data-sat-prev' + (prevDisabled ? ' disabled' : '') + '>' + icon('arrowLeft', 'sm') + '<span class="rd-btn-label">上一题</span></button>' +
+        '<button class="btn sat-prev-btn" type="button" data-sat-prev' + (prevDisabled ? ' disabled' : '') + '>' + (isEn ? 'Back' : '上一题') + '</button>' +
         primary +
       '</div>' +
     '</footer>';
 
-    const eyebrow = session.kind === 'paper' ? 'SAT 数学 · 试卷' : session.kind === 'wrong' ? 'SAT 数学 · 错题回顾' : session.kind === 'question' ? 'SAT 数学 · 单题练习' : 'SAT 数学 · 专项训练';
-    const timerText = session.kind === 'paper'
+    const secLabel = isPaper ? 'Section 2, Module ' + (session.moduleIdx + 1) + ': Math' : eyebrow;
+    const secShort = isPaper ? 'Math · M' + (session.moduleIdx + 1) : session.kind === 'wrong' ? 'SAT · 错题' : session.kind === 'question' ? 'SAT · 单题' : 'SAT · 专项';
+    const timerText = isPaper
       ? fmtClock(Math.max(0, (session.moduleEndsAt || 0) - Date.now()))
       : fmtClock(Math.max(0, Date.now() - (session.startedAt || Date.now())));
-    const timerLabel = session.kind === 'paper' ? '本模块剩余时间' : '本场用时';
+    const timerLabel = isPaper ? '本模块剩余时间' : '本场用时';
+    const urgent = isPaper && (session.moduleEndsAt || 0) - Date.now() <= 5 * 60000;
     const toolBtn = (tool, ic, label) =>
-      '<button class="btn ghost sm rd-tool-btn" type="button" data-sat-tool="' + tool + '" aria-expanded="' + (activeTool === tool ? 'true' : 'false') + '" aria-controls="satToolDrawer" title="' + escapeHtml(label) + '" aria-label="' + escapeHtml(label) + '">' +
-        icon(ic, 'sm') + '<span class="rd-btn-label">' + escapeHtml(label) + '</span></button>';
-    const pct = total ? Math.round(answeredCount / total * 100) : 0;
-    const qTopic = questionTopicLabel(q);
-    const qSource = metaText(q.source);
+      '<button class="sat-tool-btn" type="button" data-sat-tool="' + tool + '" aria-expanded="' + (activeTool === tool ? 'true' : 'false') + '" aria-controls="satToolDrawer" title="' + escapeHtml(label) + '" aria-label="' + escapeHtml(label) + '">' +
+        icon(ic, 'sm') + '<span class="sat-tool-label">' + escapeHtml(label) + '</span></button>';
+    const clockHtml = timerVisible()
+      ? '<div class="sat-bclock' + (examTimerHidden ? ' is-hidden' : '') + '" data-sat-clock>' +
+          '<span class="sat-timer' + (urgent ? ' urgent' : '') + '" role="timer" data-sat-timer title="' + timerLabel + '">' + timerText + '</span>' +
+          '<button class="sat-clock-toggle" type="button" data-sat-timer-toggle aria-label="' + (isEn ? (examTimerHidden ? 'Show timer' : 'Hide timer') : (examTimerHidden ? '显示计时器' : '隐藏计时器')) + '">' + (isEn ? (examTimerHidden ? 'Show' : 'Hide') : (examTimerHidden ? '显示' : '隐藏')) + '</button>' +
+        '</div>'
+      : '<div class="sat-bclock sat-bclock-empty" aria-hidden="true"></div>';
+    const dirsItems = isPaper
+      ? (isEn
+          ? '<li>This module has ' + modCount + ' questions and a ' + Math.round(((mod && mod.sec) || 0) / 60) + '-minute limit. It advances automatically when time runs out.</li>' +
+            '<li>You may use the calculator, Reference and scratch tools. Answers are saved automatically.</li>' +
+            '<li>Select the bookmark to mark a question for review, then use the question menu at the bottom to return to it.</li>' +
+            '<li>Select ABC beside the question number to cross out options; use Undo to restore one.</li>' +
+            '<li>Once you enter the next module, you cannot return to change answers in this module.</li>'
+          : '<li>本模块共 ' + modCount + ' 题，限时 ' + Math.round(((mod && mod.sec) || 0) / 60) + ' 分钟；时间结束会自动进入下一模块。</li>' +
+            '<li>可使用计算器、Reference 和草稿；答案会自动保存。</li>' +
+            '<li>点击书签可标记待复查，通过底部题号导航返回本题。</li>' +
+            '<li>点击题号旁的 ABC 进入排除模式，再点选项即可划掉，可用「撤销」恢复。</li>' +
+            '<li>进入下一模块后不能返回上一模块修改答案。</li>')
+      : (isEn
+          ? '<li>This set has ' + total + ' questions and no time limit. Each question is graded after submission.</li>' +
+            '<li>You may use the calculator, Reference and scratch tools. Answers are saved automatically.</li>' +
+            '<li>Select the bookmark to mark a question for review, then use the question menu at the bottom to return to it.</li>' +
+            '<li>Select ABC beside the question number to cross out options; use Undo to restore one.</li>'
+          : '<li>本组共 ' + total + ' 题，不限时；提交后逐题判定并显示解析。</li>' +
+            '<li>可使用计算器、Reference 和草稿；答案会自动保存。</li>' +
+            '<li>点击书签可标记待复查，通过底部题号导航返回本题。</li>' +
+            '<li>点击题号旁的 ABC 进入排除模式，再点选项即可划掉，可用「撤销」恢复。</li>');
+    const dirsHtml = '<details class="sat-bdirs-wrap">' +
+      '<summary class="sat-bdirs">Directions' + icon('chevronDown', 'sm') + '</summary>' +
+      '<div class="sat-dirs-pop" role="dialog" aria-label="Directions">' +
+        '<div class="sat-dirs-head"><b>Directions</b><span>' + escapeHtml(secLabel) + '</span></div>' +
+        '<ul>' + dirsItems + '</ul>' +
+      '</div>' +
+    '</details>';
+    const qctx = !isPaper ? qTopic : '';
+    const elimToggle = canElim
+      ? '<button class="sat-elim-toggle' + (elimMode ? ' is-on' : '') + '" type="button" data-sat-elim-toggle aria-pressed="' + (elimMode ? 'true' : 'false') + '" title="排除选项：开启后点击选项即可划掉" aria-label="排除选项"><span class="sat-elim-mark" aria-hidden="true">ABC</span></button>'
+      : '';
+    const pageClass = 'sat-run sat-exam' + (activeTool ? ' has-tool' : '') + (elimMode ? ' is-elim-mode' : '') + (firstPaint ? ' sat-enter' : '');
+
     root.innerHTML =
-      '<section class="sat-run sat-exam' + (activeTool ? ' has-tool' : '') + '" style="--sat-scale:' + satScaleOf(ctx) + ';">' +
+      '<section class="' + pageClass + '" style="--sat-scale:' + satScaleOf(ctx) + ';">' +
         '<header class="sat-bbar">' +
           '<div class="sat-bbar-left">' +
-            '<button class="btn ghost sm sat-exit" type="button" data-sat-exit aria-label="退出" title="退出">' + icon('arrowLeft', 'sm') + '<span class="rd-btn-label">退出</span></button>' +
-            '<div class="sat-run-title"><span class="eyebrow">' + eyebrow + '</span>' +
-              '<div class="sat-run-sub"><b>' + escapeHtml(sessionTitleOf(session.title, session.kind, session.id)) + '</b><span>·</span><span>' + (mod ? escapeHtml(mod.label) + ' · ' : '') + '第 ' + (session.idx + 1) + ' / ' + total + ' 题</span></div></div>' +
+            '<button class="sat-exit" type="button" data-sat-exit aria-label="退出并保存" title="退出并保存">' + icon('arrowLeft', 'sm') + '</button>' +
+            '<div class="sat-bsec">' +
+              '<span class="sat-bsec-title"><span class="sat-bsec-full">' + escapeHtml(secLabel) + '</span><span class="sat-bsec-short">' + escapeHtml(secShort) + '</span></span>' +
+              dirsHtml +
+            '</div>' +
           '</div>' +
+          clockHtml +
           '<div class="sat-run-tools">' +
             toolBtn('calc', 'calculator', '计算器') +
             toolBtn('ref', 'sigma', 'Reference') +
             toolBtn('scratch', 'pen', '草稿') +
             toolBtn('ann', 'note', '标注') +
-            (timerVisible() ? '<span class="sat-timer" role="timer" data-sat-timer title="' + timerLabel + '">' + timerText + '</span>' : '') +
-            '<button class="btn sm rd-sheet-btn" type="button" data-sat-sheet-btn aria-label="答题卡" title="答题卡">' + icon('grid', 'sm') + '<span class="rd-btn-label">答题卡</span></button>' +
-            (session.kind === 'paper' ? '<button class="btn primary sm sat-submit-top" type="button" data-sat-paper-submit>' + (lastMod ? '交卷' : '完成本模块') + '</button>' : '') +
           '</div>' +
         '</header>' +
-        '<div class="sat-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' +
         '<div class="sat-bmain">' +
-          '<section class="panel sat-qcard">' +
-            '<div class="sat-qmeta">' +
-              '<span class="chip accent">第 ' + (session.idx + 1) + ' 题</span>' +
-              (mod ? '<span class="chip gray">' + escapeHtml(mod.label) + '</span>' : '') +
-              '<span class="chip gray">' + (q.type === 'mcq' ? '选择题' : '填空题') + '</span>' +
-              (qTopic ? '<span class="chip gray">' + escapeHtml(qTopic) + '</span>' : '') +
-              (qSource ? '<span class="chip gray">' + escapeHtml(qSource) + '</span>' : '') +
+          '<section class="sat-qcard">' +
+            '<div class="sat-qhead">' +
+              '<span class="sat-qno">' + qNo + '</span>' +
+              markBtn +
+              (qctx ? '<span class="sat-qctx">' + escapeHtml(qctx) + '</span>' : '') +
+              '<span class="sat-qhead-spacer"></span>' +
+              elimToggle +
             '</div>' +
-            '<div class="sat-stem">' + q.stem + (q.fig ? '<div class="sat-fig">' + q.fig + '</div>' : '') + '</div>' +
-            choicesHtml +
-            feedbackHtml +
+            '<div class="sat-qbody">' +
+              '<div class="sat-stem">' + q.stem + (q.fig ? '<div class="sat-fig">' + q.fig + '</div>' : '') + '</div>' +
+              choicesHtml +
+              feedbackHtml +
+            '</div>' +
           '</section>' +
         '</div>' +
         footHtml +
@@ -1553,40 +1635,48 @@ function runSession(root, ctx, bank, session, token, tm) {
         '</div>' +
         '<div class="rd-tool-drawer sat-tool-drawer" id="satToolDrawer" data-sat-drawer hidden></div>' +
         '<div class="sat-sheet-backdrop" data-sat-sheet-close' + (sheetOpen ? '' : ' hidden') + '></div>' +
-        '<aside class="sat-sheet' + (sheetOpen ? ' open' : '') + '" aria-label="答题卡"' + (sheetOpen ? '' : ' hidden') + '>' +
-          '<div class="sat-sheet-head"><b>答题卡</b><button class="btn icon sm ghost" type="button" data-sat-sheet-close aria-label="关闭答题卡">' + icon('close') + '</button></div>' +
+        '<aside class="sat-sheet' + (sheetOpen ? ' open' : '') + '" role="dialog" aria-modal="true" aria-label="答题卡"' + (sheetOpen ? '' : ' hidden') + '>' +
+          '<div class="sat-sheet-head"><b>答题卡</b><span class="sat-sheet-count">' + qNo + ' / ' + qTotal + '</span><button class="btn icon sm ghost" type="button" data-sat-sheet-close aria-label="关闭答题卡">' + icon('close') + '</button></div>' +
           '<div class="sat-sheet-legend"><span><i class="lg answered"></i>已答</span><span><i class="lg blank"></i>未答</span><span><i class="lg current"></i>当前</span><span><i class="lg marked"></i>已标记</span>' + (isTopic ? '<span><i class="lg wrong"></i>答错</span>' : '') + '</div>' +
           sheetHtml(isTopic) +
         '</aside>' +
       '</section>';
+    firstPaint = false;
 
     // ---- 绑定 ----
     root.querySelector('[data-sat-exit]').addEventListener('click', () => { save(); exitToHub(); });
-    root.querySelectorAll('[data-sat-choice]').forEach((b) => b.addEventListener('click', () => selectChoice(b.getAttribute('data-sat-choice'))));
-    root.querySelectorAll('[data-sat-elim]').forEach((b) => b.addEventListener('click', () => {
-      const key = b.getAttribute('data-sat-elim');
-      if (!key) return;
-      if (!session.elim || typeof session.elim !== 'object') session.elim = {};
-      const list = Array.isArray(session.elim[qid]) ? session.elim[qid].slice() : [];
-      const at = list.indexOf(key);
-      if (at >= 0) list.splice(at, 1); else list.push(key);
-      session.elim[qid] = list;
-      save();
-      const off = list.indexOf(key) >= 0;
-      const row = b.closest('.sat-choice-row');
-      if (row) row.classList.toggle('is-elim', off);
-      b.setAttribute('aria-pressed', off ? 'true' : 'false');
+    root.querySelectorAll('.sat-choice[data-sat-choice]').forEach((b) => b.addEventListener('click', () => {
+      if (b.disabled) return;
+      if (elimMode) { toggleElim(b.getAttribute('data-sat-choice')); return; }
+      if (b.closest('.sat-choice-row.is-elim')) return;
+      selectChoice(b.getAttribute('data-sat-choice'));
     }));
+    root.querySelectorAll('[data-sat-elim]').forEach((b) => b.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      toggleElim(b.getAttribute('data-sat-elim'));
+    }));
+    const elimToggleEl = root.querySelector('[data-sat-elim-toggle]');
+    if (elimToggleEl) elimToggleEl.addEventListener('click', () => {
+      elimMode = !elimMode;
+      elimToggleEl.classList.toggle('is-on', elimMode);
+      elimToggleEl.setAttribute('aria-pressed', elimMode ? 'true' : 'false');
+      const page = root.querySelector('.sat-exam');
+      if (page) page.classList.toggle('is-elim-mode', elimMode);
+    });
+    const clockToggle = root.querySelector('[data-sat-timer-toggle]');
+    if (clockToggle) clockToggle.addEventListener('click', () => {
+      examTimerHidden = !examTimerHidden;
+      const clock = root.querySelector('[data-sat-clock]');
+      if (clock) clock.classList.toggle('is-hidden', examTimerHidden);
+      const enNow = getLang() === 'en';
+      clockToggle.textContent = enNow ? (examTimerHidden ? 'Show' : 'Hide') : (examTimerHidden ? '显示' : '隐藏');
+      clockToggle.setAttribute('aria-label', enNow ? (examTimerHidden ? 'Show timer' : 'Hide timer') : (examTimerHidden ? '显示计时器' : '隐藏计时器'));
+    });
     const gridEl = root.querySelector('[data-sat-grid]');
     if (gridEl) {
       gridEl.addEventListener('input', () => {
         session.answers[qid] = gridEl.value;
         save();
-        const done = session.qids.filter((id) => String((session.answers || {})[id] || '').trim()).length;
-        const mid = root.querySelector('.sat-foot-mid');
-        if (mid) mid.textContent = '已作答 ' + done + ' / ' + total + ' 题';
-        const bar = root.querySelector('.sat-bar i');
-        if (bar) bar.style.width = (total ? Math.round(done / total * 100) : 0) + '%';
       });
       gridEl.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') { e.preventDefault(); if (isTopic && graded == null) submitTopicCurrent(); else if (session.kind === 'paper') { const next = root.querySelector('.sat-foot [data-sat-next]'); if (next) next.click(); else { const sb = root.querySelector('.sat-foot [data-sat-paper-submit]'); if (sb) sb.click(); } } }
@@ -1598,7 +1688,7 @@ function runSession(root, ctx, bank, session, token, tm) {
     root.querySelectorAll('[data-sat-topic-submit]').forEach((b) => b.addEventListener('click', submitTopicCurrent));
     root.querySelectorAll('[data-sat-topic-finish]').forEach((b) => b.addEventListener('click', finishTopic));
     root.querySelectorAll('[data-sat-paper-submit]').forEach((b) => b.addEventListener('click', requestSubmitPaper));
-    root.querySelectorAll('[data-sat-sheet-btn]').forEach((b) => b.addEventListener('click', () => { sheetOpen = true; activeTool = ''; paint(); }));
+    root.querySelectorAll('[data-sat-sheet-btn]').forEach((b) => b.addEventListener('click', () => { sheetOpen = true; activeTool = ''; elimMode = false; paint(); }));
     root.querySelectorAll('[data-sat-sheet-close]').forEach((b) => b.addEventListener('click', () => { sheetOpen = false; paint(); }));
     root.querySelectorAll('[data-sat-jump]').forEach((b) => b.addEventListener('click', () => goIdx(Number(b.getAttribute('data-sat-jump')))));
     root.querySelectorAll('[data-sat-tool]').forEach((b) => b.addEventListener('click', () => toggleTool(b.getAttribute('data-sat-tool'))));
@@ -1623,13 +1713,13 @@ function runSession(root, ctx, bank, session, token, tm) {
 
   function sheetHtml(isTopic) {
     const total = session.qids.length;
-    let start = 0, end = total, label = '';
+    let start = 0, end = total, label = '', isPaper = false;
     if (session.kind === 'paper') {
       const mod = currentModule(session);
-      start = mod.start; end = mod.end; label = mod.label;
+      start = mod.start; end = mod.end; label = mod.label; isPaper = true;
     }
     let cells = '';
-    for (let i = 0; i < total; i++) {
+    for (let i = start; i < end; i++) {
       const qid = session.qids[i];
       const ans = String((session.answers || {})[qid] || '').trim();
       let cls = 'sat-sheet-cell';
@@ -1637,11 +1727,10 @@ function runSession(root, ctx, bank, session, token, tm) {
       if (i === session.idx) cls += ' current';
       if (isMarked(qid)) cls += ' marked';
       if (isTopic && session.graded && session.graded[qid] != null && session.graded[qid] === false) cls += ' wrong';
-      const dis = session.kind === 'paper' && (i < start || i >= end);
-      cells += '<button class="' + cls + '" type="button" data-sat-jump="' + i + '"' + (dis ? ' disabled' : '') + '>' + (i + 1) + '</button>';
+      cells += '<button class="' + cls + '" type="button" data-sat-jump="' + i + '">' + (isPaper ? (i - start + 1) : (i + 1)) + '</button>';
     }
-    return (label ? '<div class="sat-sheet-label">' + escapeHtml(label) + '（' + (start + 1) + '–' + end + '）</div>' : '') + '<div class="sat-sheet-grid">' + cells + '</div>' +
-      (session.kind === 'paper' ? '<p class="sat-sheet-note">仅可在本模块内跳题；进入下一模块后上一模块锁定。</p>' : '');
+    return (label ? '<div class="sat-sheet-label">' + escapeHtml(label) + ' · 共 ' + (end - start) + ' 题</div>' : '') + '<div class="sat-sheet-grid">' + cells + '</div>' +
+      (isPaper ? '<p class="sat-sheet-note">当前仅显示本模块题目；进入下一模块后上一模块锁定。</p>' : '');
   }
 
   // 宽表格在手机上改为横向滚动，避免列被挤到逐字断行

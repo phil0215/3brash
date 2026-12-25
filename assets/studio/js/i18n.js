@@ -275,6 +275,8 @@ const PATTERNS = [
   [/^XMind 文件使用了不支持的压缩方式（(.+)）$/, (m) => 'The XMind file uses unsupported compression (' + m[1] + ')'],
   [/^导入没有保存：(.+)$/, (m) => 'Import was not saved: ' + translateCore(m[1])],
   [/^共 (\d+) 道$/, (m) => plural(m[1], 'question')],
+  [/^撤销排除选项 ([A-H])$/, (m) => 'Undo elimination for option ' + m[1]],
+  [/^模块([一二三四五六]) · 共 (\d+) 题$/, (m) => 'Module ' + ({ '一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6 }[m[1]] || m[1]) + ' · ' + plural(m[2], 'question')],
   [/^(.+) (\d+)$/, (m) => { const base = translateCore(m[1]); return base === m[1] ? m[0] : base + ' ' + m[2]; }]
 ];
 

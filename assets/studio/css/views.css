@@ -1782,6 +1782,7 @@ body.st-testing .st-sheet { display: none !important; }
 body.st-testing .st-main { width: 100%; height: 100dvh; min-height: 0 !important; overflow: hidden; }
 body.st-testing .st-view { padding: 0 !important; height: 100dvh; max-width: none !important; overflow: hidden; display: flex; flex-direction: column; }
 body.st-testing .st-view > * { flex: 1 1 auto; min-height: 0; }
+body.st-testing .st-toast-wrap { bottom: calc(82px + env(safe-area-inset-bottom)); }
 
 .rd-practice-page { max-width: none; margin: 0; height: 100dvh; min-height: 0; display: flex; flex-direction: column; background: var(--bg); position: relative; overflow: hidden; }
 .rd-practice-page.is-loading, .rd-practice-page.is-missing { align-items: center; justify-content: center; }
@@ -1947,122 +1948,294 @@ body.st-testing .st-view > * { flex: 1 1 auto; min-height: 0; }
 }
 
 /* ---------- SAT 全屏 Bluebook 考场 ---------- */
-.sat-exam.sat-run { max-width: none; margin: 0; height: 100dvh; min-height: 0; display: flex; flex-direction: column; background: var(--bg); position: relative; overflow: hidden; }
-.sat-exam .sat-bbar { flex: none; height: 58px; padding: 0 20px; gap: 12px; display: flex; align-items: center; background: var(--surface); border-bottom: 1px solid var(--line); position: relative; z-index: 40; }
-.sat-bbar-left { display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1 1 auto; }
-.sat-exit { height: 34px; padding: 0 10px; border-color: transparent; background: transparent; color: var(--ink-2); flex: none; }
-.sat-exit:hover { background: var(--surface-2); color: var(--ink); }
-.sat-bbar .sat-run-title { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.sat-bbar .sat-run-title .eyebrow { font-size: 11px; line-height: 1.2; letter-spacing: .08em; color: var(--accent); font-weight: 750; white-space: nowrap; }
-.sat-bbar .sat-run-sub { display: flex; align-items: center; gap: 6px; min-width: 0; margin: 0; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; }
-.sat-bbar .sat-run-sub b { font-size: 14px; color: var(--ink); font-weight: 680; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }
-.sat-bbar .sat-run-sub span { flex: none; }
-.sat-exam .sat-run-tools { display: flex; align-items: center; gap: 4px; flex: none; flex-wrap: nowrap; width: auto; }
-.sat-exam .sat-run-tools .btn,
-.sat-exam .sat-run-tools .sat-timer { flex: 0 0 auto; }
-.sat-exam .sat-run-tools .rd-tool-btn,
-.sat-exam .sat-run-tools .rd-sheet-btn { height: 34px; }
-.sat-exam .sat-run-tools .rd-sheet-btn { border-color: var(--line-strong); background: var(--surface); }
-.sat-exam .sat-timer { height: 34px; padding: 0 12px; border-radius: 10px; font-size: 13px; background: var(--surface-2); border-color: transparent; display: inline-flex; align-items: center; }
-.sat-exam .sat-submit-top { height: 34px; padding: 0 13px; font-size: 12.5px; flex: none; }
-.sat-exam .sat-bar { flex: none; height: 3px; margin: 0; border-radius: 0; }
-.sat-bmain { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 16px 20px 26px; scrollbar-width: thin; }
-.sat-bmain .sat-qcard { max-width: 920px; width: 100%; margin: 0 auto; }
-.sat-foot-info { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.sat-foot-info b { font-size: 13px; font-weight: 700; white-space: nowrap; }
-.sat-foot-info span { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sat-foot-btns { display: flex; align-items: center; gap: 8px; flex: none; }
-.sat-foot-btns .btn { height: 38px; min-width: 94px; justify-content: center; flex: 0 0 auto; }
-.sat-foot-btns .sat-mainbtn { min-width: 132px; }
-.sat-exam .sat-foot { flex: none; height: 64px; margin: 0; padding: 0 20px; gap: 12px; flex-wrap: nowrap; background: var(--surface); border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; }
-.sat-exam .sat-foot-mid { flex: none; min-width: 0; text-align: left; font-size: 13px; }
-.sat-exam .sat-bar i { border-radius: 0; transition: width .2s; }
-.sat-choice-row { display: flex; align-items: stretch; gap: 6px; }
-.sat-choice-row .sat-choice { flex: 1 1 auto; width: auto; min-width: 0; }
-.sat-choice-row.is-elim .sat-choice-body { text-decoration: line-through; text-decoration-thickness: 1.5px; opacity: .55; }
-.sat-choice-row.is-elim .sat-choice-l { opacity: .55; }
-.sat-exam .sat-tool-drawer { top: 61px; bottom: 64px; }
+.sat-exam.sat-run {
+  --ex-bar: #f0f2f7;
+  --ex-line: #d7dce6;
+  --ex-soft: #f4f6fa;
+  --ex-ink: #1f2329;
+  --ex-muted: #5c6472;
+  --ex-blue: #1763e8;
+  --ex-blue-deep: #0d52c9;
+  --ex-blue-weak: #eaf2ff;
+  max-width: none; margin: 0; height: 100dvh; min-height: 0; display: flex; flex-direction: column;
+  background: #fff; color: var(--ex-ink); position: relative; overflow: hidden;
+}
+.sat-exam .sat-bbar {
+  flex: none; height: 68px; padding: 0 22px; display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px;
+  background: var(--ex-bar); border-bottom: 1px solid var(--ex-line); position: relative; z-index: 40;
+}
+.sat-bbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.sat-exit {
+  flex: none; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent;
+  color: var(--ex-ink); display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  transition: background-color .16s ease;
+}
+.sat-exit:hover { background: rgba(31, 35, 41, .07); }
+.sat-bsec { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.sat-bsec-title { font-size: 14.5px; line-height: 1.3; font-weight: 650; color: var(--ex-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sat-bsec-short { display: none; }
+.sat-bdirs-wrap { width: max-content; max-width: 100%; }
+.sat-bdirs {
+  display: inline-flex; align-items: center; gap: 3px; padding: 0; border: 0; background: transparent;
+  color: var(--ex-muted); font: inherit; font-size: 11.5px; line-height: 1.4; cursor: pointer;
+  list-style: none; user-select: none;
+}
+.sat-bdirs::-webkit-details-marker { display: none; }
+.sat-bdirs:hover { color: var(--ex-ink); }
+.sat-bdirs .ic { width: 13px; height: 13px; transition: transform .2s ease; }
+.sat-bdirs-wrap[open] .sat-bdirs .ic { transform: rotate(180deg); }
+.sat-dirs-pop {
+  position: absolute; top: calc(100% + 6px); left: 56px; width: min(430px, calc(100vw - 28px));
+  padding: 16px 18px 14px; background: #fff; border: 1px solid var(--ex-line); border-radius: 8px;
+  box-shadow: 0 14px 36px rgba(20, 32, 56, .18); z-index: 65;
+}
+.sat-dirs-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--ex-line); margin-bottom: 8px; }
+.sat-dirs-head b { font-size: 15px; color: var(--ex-ink); }
+.sat-dirs-head span { font-size: 11.5px; color: var(--ex-muted); text-align: right; }
+.sat-dirs-pop ul { margin: 0; padding: 0 0 0 17px; display: grid; gap: 6px; font-size: 12.5px; line-height: 1.65; color: #3d4552; }
+.sat-bclock { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 84px; }
+.sat-exam .sat-bclock .sat-timer {
+  height: auto; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--ex-ink);
+  font-family: var(--font); font-size: 23px; line-height: 1.15; font-weight: 650; letter-spacing: -.01em;
+  font-variant-numeric: tabular-nums; display: inline-flex; align-items: center;
+}
+.sat-exam .sat-bclock .sat-timer.urgent { color: var(--red); background: transparent; }
+.sat-clock-toggle { padding: 0 4px; border: 0; background: transparent; color: var(--ex-muted); font: inherit; font-size: 10.5px; line-height: 1.4; cursor: pointer; }
+.sat-clock-toggle:hover { color: var(--ex-ink); text-decoration: underline; }
+.sat-bclock.is-hidden .sat-timer { visibility: hidden; }
+.sat-bclock-empty { min-width: 84px; height: 1px; }
+.sat-exam .sat-run-tools { display: flex; align-items: center; justify-content: flex-end; gap: 4px; min-width: 0; flex-wrap: nowrap; width: auto; }
+.sat-tool-btn {
+  flex: none; min-width: 54px; height: 54px; padding: 5px 7px 4px; border: 0; border-radius: 8px; background: transparent;
+  color: #39404b; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  cursor: pointer; font: inherit; transition: background-color .16s ease, color .16s ease;
+}
+.sat-tool-btn .ic { width: 19px; height: 19px; }
+.sat-tool-label { font-size: 10.5px; line-height: 1.2; font-weight: 500; white-space: nowrap; }
+.sat-tool-btn:hover { background: rgba(31, 35, 41, .06); color: var(--ex-ink); }
+.sat-tool-btn.is-active { color: var(--ex-blue); background: var(--ex-blue-weak); }
+.sat-bmain { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 26px 32px 36px; background: #fff; scrollbar-width: thin; }
+.sat-bmain .sat-qcard {
+  max-width: 960px; width: 100%; margin: 0 auto; padding: 0; background: transparent;
+  border: 0; border-radius: 0; box-shadow: none;
+}
+.sat-qhead {
+  display: flex; align-items: center; min-height: 44px; padding: 0 10px 0 0;
+  background: #f1f3f7; border: 1px solid var(--ex-line); border-radius: 4px 4px 0 0;
+}
+.sat-qno {
+  flex: none; align-self: stretch; min-width: 44px; padding: 0 10px; background: #1f2329; color: #fff;
+  font-size: 15px; font-weight: 650; display: inline-flex; align-items: center; justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+.sat-exam .sat-mark-btn {
+  flex: none; height: 34px; padding: 0 10px; margin-left: 4px; border: 0; border-radius: 6px; background: transparent;
+  color: #3f4652; font: inherit; font-size: 12.5px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px;
+  cursor: pointer; transition: background-color .16s ease, color .16s ease;
+}
+.sat-exam .sat-mark-btn .ic { width: 16px; height: 16px; }
+.sat-exam .sat-mark-btn:hover { background: rgba(31, 35, 41, .06); color: var(--ex-ink); }
+.sat-exam .sat-mark-btn.is-on { background: var(--ex-blue-weak); color: var(--ex-blue); font-weight: 600; }
+.sat-exam .sat-mark-btn.is-on .ic { color: var(--ex-blue); fill: currentColor; }
+.sat-qctx { min-width: 0; margin-left: 8px; font-size: 11.5px; color: var(--ex-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sat-qhead-spacer { flex: 1 1 auto; min-width: 6px; }
+.sat-elim-toggle {
+  flex: none; width: 34px; height: 30px; padding: 0; border: 1px solid transparent; border-radius: 5px; background: transparent;
+  color: #4a5260; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease;
+}
+.sat-elim-mark { position: relative; display: inline-block; font-size: 11.5px; line-height: 1; font-weight: 750; letter-spacing: -.03em; padding: 2px 3px; border: 1px solid currentColor; border-radius: 3px; }
+.sat-elim-mark::after { content: ""; position: absolute; left: -2px; right: -2px; top: 50%; height: 1.5px; background: currentColor; transform: rotate(-32deg); border-radius: 2px; }
+.sat-elim-toggle:hover { background: rgba(31, 35, 41, .06); color: var(--ex-ink); }
+.sat-elim-toggle.is-on { background: var(--ex-blue-weak); border-color: var(--ex-blue); color: var(--ex-blue); }
+.sat-qbody { padding: 20px 22px 24px; background: #fff; border: 1px solid #e3e7ee; border-top: 0; border-radius: 0 0 4px 4px; }
+.sat-exam .sat-stem { font-size: calc(16px * var(--sat-scale, 1)); line-height: 1.68; color: var(--ex-ink); }
+.sat-exam .sat-choices { gap: 10px; margin-top: 18px; }
+.sat-exam .sat-choices.has-visual { grid-template-columns: 1fr; }
+.sat-exam .sat-choice {
+  padding: 12px 16px; background: #fff; border: 1.5px solid #aeb6c4; border-radius: 12px; color: var(--ex-ink);
+  font-size: calc(15.5px * var(--sat-scale, 1)); line-height: 1.5; gap: 13px; box-shadow: none;
+}
+.sat-exam .sat-choices .sat-choice:hover:not(:disabled) { border-color: #5f6b7e; background: #fff; transform: none; }
+.sat-exam .sat-choice.is-sel { border-color: var(--ex-blue); background: var(--ex-blue-weak); box-shadow: inset 0 0 0 1px var(--ex-blue); transform: none; }
+.sat-exam .sat-choice.is-correct { border-color: var(--green); background: var(--green-soft); box-shadow: inset 0 0 0 1px var(--green); }
+.sat-exam .sat-choice.is-wrong { border-color: var(--red); background: var(--red-soft); box-shadow: inset 0 0 0 1px var(--red); }
+.sat-exam .sat-choice.is-visual { flex-direction: row; align-items: flex-start; }
+.sat-exam .sat-choice.is-visual .sat-choice-l { align-self: flex-start; }
+.sat-exam .sat-choice-l { width: 28px; height: 28px; border: 1.5px solid #5c6472; background: #fff; color: var(--ex-ink); font-size: 13px; font-weight: 650; }
+.sat-exam .sat-choice.is-sel .sat-choice-l { background: var(--ex-blue); border-color: var(--ex-blue); color: #fff; }
+.sat-exam .sat-choice.is-correct .sat-choice-l { background: var(--green); border-color: var(--green); color: #fff; }
+.sat-exam .sat-choice.is-wrong .sat-choice-l { background: var(--red); border-color: var(--red); color: #fff; }
+.sat-exam .sat-choice.is-dim { opacity: .58; }
+.sat-exam .sat-choice-row { display: flex; align-items: center; gap: 8px; }
+.sat-exam .sat-choice-row .sat-choice { flex: 1 1 auto; width: auto; min-width: 0; }
+.sat-undel {
+  display: none; flex: none; width: 44px; height: 34px; padding: 0; border: 0; border-radius: 6px; background: transparent;
+  color: var(--ex-blue); font: inherit; font-size: 12px; font-weight: 550; cursor: pointer; align-items: center; justify-content: center;
+}
+.sat-undel:hover { background: var(--ex-blue-weak); text-decoration: underline; }
+.sat-exam .sat-choice-row.is-elim .sat-undel { display: inline-flex; }
+.sat-exam .sat-choice-row.is-elim .sat-choice { background: #fafbfc; }
+.sat-exam .sat-choice-row.is-elim .sat-choice-body { text-decoration: line-through; text-decoration-thickness: 1.5px; opacity: .55; }
+.sat-exam .sat-choice-row.is-elim .sat-choice-l { opacity: .5; }
+.sat-exam.is-elim-mode .sat-choice { cursor: cell; }
+.sat-exam .sat-grid { width: 190px; height: 48px; border: 1.5px solid #7d8797; border-radius: 10px; background: #fff; font-size: 17px; }
+.sat-exam .sat-grid:focus { outline: 2px solid var(--ex-blue); border-color: var(--ex-blue); }
+.sat-exam .sat-grid-hint { color: var(--ex-muted); }
+.sat-exam .sat-foot {
+  flex: none; height: 64px; margin: 0; padding: 0 20px; position: relative; display: flex;
+  align-items: center; justify-content: flex-end; gap: 12px;
+  background: var(--ex-bar); border-top: 1px solid var(--ex-line); flex-wrap: nowrap;
+}
+.sat-foot-side { display: none; }
+.sat-exam .sat-qmenu-btn {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 15px;
+  border: 0; border-radius: 999px; background: #1f2329; color: #fff; font: inherit; font-size: 12.5px; font-weight: 600;
+  letter-spacing: -.01em; cursor: pointer; white-space: nowrap; transition: background-color .16s ease;
+}
+.sat-exam .sat-qmenu-btn:hover { background: #30363f; }
+.sat-exam .sat-qmenu-btn .ic { width: 13px; height: 13px; transform: rotate(180deg); opacity: .9; }
+.sat-qmenu-short { display: none; }
+.sat-exam .sat-foot-btns { display: flex; align-items: center; gap: 8px; }
+.sat-exam .sat-foot-btns .btn {
+  height: 38px; min-width: 82px; padding: 0 19px; border-radius: 999px; justify-content: center;
+  font-size: 13.5px; font-weight: 600; flex: none; box-shadow: none;
+}
+.sat-exam .sat-foot-btns .sat-prev-btn { background: var(--ex-blue); border-color: var(--ex-blue); color: #fff; }
+.sat-exam .sat-foot-btns .sat-prev-btn:hover:not(:disabled) { background: var(--ex-blue-deep); border-color: var(--ex-blue-deep); }
+.sat-exam .sat-foot-btns .sat-prev-btn:disabled { opacity: .38; }
+.sat-exam .sat-foot-btns .btn.primary { background: var(--ex-blue); border-color: var(--ex-blue); color: #fff; }
+.sat-exam .sat-foot-btns .btn.primary:hover:not(:disabled) { background: var(--ex-blue-deep); border-color: var(--ex-blue-deep); }
+.sat-exam .sat-foot-btns .sat-mainbtn { min-width: 86px; }
+.sat-exam .sat-tool-drawer { top: 69px; bottom: 64px; z-index: 55; background: #fff; border-left: 1px solid var(--ex-line); box-shadow: -10px 0 30px rgba(16, 24, 40, .10); }
 .sat-scratch-wrap { display: flex; flex-direction: column; gap: 10px; }
 .sat-ann-wrap { display: flex; flex-direction: column; gap: 12px; }
 .sat-ann-wrap .rd-ann-summary, .sat-ann-wrap .rd-ann-list { margin-bottom: 0; }
-.sat-scratch-note { font-size: 12px; color: var(--muted); line-height: 1.5; }
-.sat-scratch-canvas { flex: 1 1 auto; min-height: 300px; width: 100%; border-radius: 12px; border: 1px solid var(--line-strong); background-color: var(--surface); background-image: radial-gradient(var(--line-strong) 1px, transparent 1px); background-size: 18px 18px; touch-action: none; cursor: crosshair; }
+.sat-scratch-note { font-size: 12px; color: #5c6472; line-height: 1.5; }
+.sat-scratch-canvas { flex: 1 1 auto; min-height: 300px; width: 100%; border-radius: 12px; border: 1px solid var(--ex-line); background-color: #fff; background-image: radial-gradient(var(--ex-line) 1px, transparent 1px); background-size: 18px 18px; touch-action: none; cursor: crosshair; }
 .sat-scratch-actions { justify-content: flex-end; }
+.sat-exam .sat-sheet-backdrop { z-index: 70; background: rgba(16, 24, 40, .5); }
+.sat-exam .sat-sheet {
+  position: fixed; top: 50%; left: 50%; right: auto; bottom: auto; width: min(620px, calc(100vw - 28px)); max-height: min(76dvh, 640px);
+  padding: 20px 22px 22px; background: #fff; border: 1px solid var(--ex-line); border-radius: 8px;
+  box-shadow: 0 24px 64px rgba(15, 23, 42, .28); z-index: 71; transform: translate(-50%, -50%); overflow-y: auto;
+}
+.sat-exam .sat-sheet.open { animation: satSheetModalIn .24s var(--mo-ease) both; }
+@keyframes satSheetModalIn {
+  from { opacity: 0; transform: translate(-50%, -47%) scale(.985); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+.sat-exam .sat-sheet-head { margin-bottom: 12px; gap: 10px; }
+.sat-exam .sat-sheet-head b { font-size: 16px; }
+.sat-sheet-count { margin-left: auto; font-size: 12px; color: var(--ex-muted); font-variant-numeric: tabular-nums; }
+.sat-exam .sat-sheet-legend { gap: 12px; color: var(--ex-muted); margin-bottom: 14px; }
+.sat-exam .sat-sheet-label { color: var(--ex-muted); }
+.sat-exam .sat-sheet-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.sat-exam .sat-sheet-cell { height: 42px; border-radius: 4px; border: 1.5px solid #7fa2e8; background: #fff; color: var(--ex-ink); font-size: 13px; }
+.sat-exam .sat-sheet-cell:hover:not(:disabled) { border-color: var(--ex-blue); background: var(--ex-blue-weak); }
+.sat-exam .sat-sheet-cell.answered { background: var(--ex-blue); border-color: var(--ex-blue); color: #fff; }
+.sat-exam .sat-sheet-cell.current { outline: 2px solid var(--ex-ink); outline-offset: 1px; }
+.sat-exam .sat-sheet-cell.marked::after { background: #e5484d; }
+.sat-exam .sat-sheet-legend .lg { border-radius: 2px; }
+.sat-exam .sat-sheet-legend .lg.answered { background: var(--ex-blue); border-color: var(--ex-blue); }
+.sat-exam .sat-sheet-legend .lg.blank { background: #fff; border-color: #7fa2e8; }
+.sat-exam .sat-sheet-legend .lg.current { outline: 2px solid var(--ex-ink); outline-offset: 1px; }
+.sat-exam .sat-sheet-legend .lg.marked { background: #fdecec; border-color: #e5484d; }
+.sat-exam .sat-sheet-note { color: var(--ex-muted); }
+.sat-run.sat-exam:not(.sat-enter) .sat-bbar,
+.sat-run.sat-exam:not(.sat-enter) .sat-qcard,
+.sat-run.sat-exam:not(.sat-enter) .sat-foot { animation: none; }
 @media (min-width: 1200px) {
-  .sat-exam.has-tool .sat-bmain { margin-right: 360px; }
+  .sat-exam.has-tool .sat-bmain { margin-right: 360px; transition: margin-right .26s var(--mo-ease, cubic-bezier(.22, .8, .24, 1)); }
 }
 @media (max-width: 1040px) {
-  .sat-exam .rd-btn-label { display: none; }
-  .sat-exam .sat-exit,
-  .sat-exam .rd-tool-btn,
-  .sat-exam .rd-sheet-btn { width: 34px; padding: 0; justify-content: center; }
-  .sat-exam .sat-run-tools { gap: 2px; }
-  .sat-exam .sat-tool-drawer { position: fixed; top: 61px; bottom: 64px; width: min(360px, 100vw); z-index: 90; }
+  .sat-exam .sat-bbar { padding: 0 14px; }
+  .sat-exam .sat-tool-drawer { position: fixed; top: 69px; bottom: 64px; width: min(360px, 100vw); z-index: 55; }
 }
 @media (max-width: 760px) {
-  .sat-bbar .sat-run-title .eyebrow { display: none; }
-  .sat-bbar .sat-run-sub b { max-width: 150px; }
+  .sat-exam .sat-bbar { padding: 0 12px; gap: 8px; }
+  .sat-tool-btn { min-width: 48px; padding-left: 4px; padding-right: 4px; }
+  .sat-qctx { display: none; }
 }
 @media (max-width: 620px) {
-  .sat-exam .sat-bbar { height: 54px; padding: 0 10px; gap: 6px; }
-  .sat-bbar .sat-run-title { display: none; }
-  .sat-bbar-left { gap: 0; }
-  .sat-exam .sat-exit,
-  .sat-exam .rd-tool-btn,
-  .sat-exam .rd-sheet-btn { width: 32px; height: 32px; }
-  .sat-exam .rd-tool-btn .ic,
-  .sat-exam .rd-sheet-btn .ic { width: 17px; height: 17px; }
-  .sat-exam .sat-timer { height: 32px; padding: 0 8px; font-size: 12px; }
-  .sat-exam .sat-submit-top { height: 32px; padding: 0 9px; font-size: 12px; }
-  .sat-bmain { padding: 10px 10px 16px; }
-  .sat-exam .sat-qcard { padding: 15px 14px 16px; }
-  .sat-exam .sat-foot { height: calc(64px + env(safe-area-inset-bottom)); padding: 0 12px; padding-bottom: env(safe-area-inset-bottom); gap: 8px; }
-  .sat-foot-info span { display: none; }
-  .sat-foot-info b { font-size: 12px; }
-  .sat-foot-btns { gap: 6px; }
-  .sat-foot-btns .btn { height: 40px; min-width: 0; padding: 0 12px; }
-  .sat-foot-btns .sat-mainbtn { min-width: 108px; }
-  .sat-exam .sat-tool-drawer { top: auto; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom)); width: 100%; max-width: none; height: min(66dvh, 540px); border-left: 0; border-top: 1px solid var(--line); border-radius: 16px 16px 0 0; box-shadow: 0 -12px 40px rgba(16, 24, 40, .22); z-index: 90; }
+  .sat-exam .sat-bbar { height: 60px; padding: 0 10px; gap: 6px; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+  .sat-bbar-left { gap: 6px; }
+  .sat-exit { width: 30px; height: 30px; }
+  .sat-bsec-title { font-size: 12px; }
+  .sat-bsec-full { display: none; }
+  .sat-bsec-short { display: inline; }
+  .sat-bdirs { font-size: 10.5px; }
+  .sat-dirs-pop { top: calc(100% + 4px); left: 10px; width: calc(100vw - 20px); padding: 14px; }
+  .sat-bclock, .sat-bclock-empty { min-width: 60px; }
+  .sat-exam .sat-bclock .sat-timer { font-size: 20px; }
+  .sat-clock-toggle { font-size: 10px; }
+  .sat-exam .sat-run-tools { gap: 1px; }
+  .sat-tool-btn { min-width: 0; width: 38px; height: 44px; padding: 0; gap: 0; }
+  .sat-tool-btn .ic { width: 20px; height: 20px; }
+  .sat-tool-label { display: none; }
+  .sat-bmain { padding: 14px 10px 20px; }
+  .sat-qhead { min-height: 42px; padding-right: 6px; }
+  .sat-qno { min-width: 40px; padding: 0 8px; font-size: 14px; }
+  .sat-exam .sat-mark-btn { font-size: 12px; padding: 0 7px; margin-left: 2px; gap: 5px; }
+  .sat-exam .sat-mark-btn .ic { width: 15px; height: 15px; }
+  .sat-undel { width: 36px; font-size: 11.5px; }
+  .sat-qbody { padding: 15px 13px 18px; }
+  .sat-exam .sat-stem { font-size: calc(15px * var(--sat-scale, 1)); }
+  .sat-exam .sat-choices { gap: 8px; margin-top: 14px; }
+  .sat-exam .sat-choice { padding: 11px 12px; font-size: calc(14.5px * var(--sat-scale, 1)); gap: 10px; }
+  .sat-exam .sat-choice-l { width: 26px; height: 26px; }
+  .sat-exam .sat-foot { height: calc(60px + env(safe-area-inset-bottom)); padding: 0 10px; padding-bottom: env(safe-area-inset-bottom); }
+  .sat-exam .sat-qmenu-btn { height: 32px; padding: 0 11px; font-size: 11.5px; gap: 5px; }
+  .sat-qmenu-full { display: none; }
+  .sat-qmenu-short { display: inline; }
+  .sat-exam .sat-foot-btns { gap: 5px; }
+  .sat-exam .sat-foot-btns .btn { height: 36px; min-width: 0; padding: 0 13px; font-size: 12.5px; }
+  .sat-exam .sat-foot-btns .sat-mainbtn { min-width: 68px; }
+  .sat-exam .sat-tool-drawer { top: auto; left: 0; right: 0; bottom: calc(60px + env(safe-area-inset-bottom)); width: 100%; max-width: none; height: min(66dvh, 540px); border-left: 0; border-top: 1px solid var(--ex-line); border-radius: 16px 16px 0 0; box-shadow: 0 -12px 40px rgba(16, 24, 40, .22); z-index: 90; }
   .sat-exam .sat-tool-drawer .rd-drawer-head { border-radius: 16px 16px 0 0; }
   .sat-scratch-canvas { min-height: 240px; }
+  .sat-exam .sat-sheet { width: calc(100vw - 20px); padding: 16px 14px 18px; }
+  .sat-exam .sat-sheet-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .sat-exam .sat-sheet-cell { height: 40px; }
 }
 @media (max-width: 360px) {
-  .sat-foot-btns .btn { padding: 0 9px; font-size: 12.5px; }
-  .sat-foot-btns .sat-mainbtn { min-width: 96px; }
-  .sat-exam .sat-bbar { padding: 0 8px; }
-  .sat-exam .sat-run-tools { gap: 0; }
-  .sat-exam .sat-exit { width: 28px; }
-  .sat-exam .sat-submit-top { padding: 0 6px; font-size: 11px; }
-  .sat-exam .sat-timer { padding: 0 4px; font-size: 11px; }
+  .sat-exam .sat-bbar { padding: 0 7px; gap: 4px; }
+  .sat-bbar-left { gap: 4px; }
+  .sat-exit { width: 26px; }
+  .sat-bsec-title { font-size: 11px; }
+  .sat-bclock, .sat-bclock-empty { min-width: 52px; }
+  .sat-exam .sat-bclock .sat-timer { font-size: 18px; }
+  .sat-tool-btn { width: 32px; height: 40px; }
+  .sat-tool-btn .ic { width: 18px; height: 18px; }
+  .sat-qno { min-width: 36px; padding: 0 6px; }
+  .sat-exam .sat-mark-btn { font-size: 11px; padding: 0 5px; gap: 4px; }
+  .sat-undel { width: 30px; font-size: 11px; }
+  .sat-exam .sat-foot { padding: 0 7px; gap: 4px; }
+  .sat-exam .sat-qmenu-btn { padding: 0 8px; font-size: 10.5px; gap: 4px; height: 30px; }
+  .sat-exam .sat-foot-btns .btn { padding: 0 9px; font-size: 11.5px; height: 34px; }
+  .sat-exam .sat-foot-btns .sat-mainbtn { min-width: 58px; }
 }
 
 /* ---------- 标记待复查（阅读 / SAT 考场共用） ---------- */
-.rd-tfoot-btns .rd-mark-btn,
-.sat-foot-btns .sat-mark-btn { min-width: 0; padding: 0 12px; }
-.rd-mark-btn.is-on,
-.sat-mark-btn.is-on { background: var(--amber-soft); border-color: var(--amber); color: var(--ink); }
-.rd-mark-btn.is-on .ic,
-.sat-mark-btn.is-on .ic { color: var(--amber); }
-.sat-sheet-cell,
+.rd-tfoot-btns .rd-mark-btn { min-width: 0; padding: 0 12px; }
+.rd-mark-btn.is-on { background: var(--amber-soft); border-color: var(--amber); color: var(--ink); }
+.rd-mark-btn.is-on .ic { color: var(--amber); }
 .rd-sheet-cell { position: relative; }
-.sat-sheet-cell.marked::after,
 .rd-sheet-cell.is-marked::after {
   content: ""; position: absolute; top: 4px; right: 4px; width: 6px; height: 6px;
   border-radius: 50%; background: var(--amber); pointer-events: none;
 }
-.sat-sheet-legend .lg.marked,
 .rd-sheet-legend .lg.is-mark { border-color: var(--amber); background: var(--amber-soft); }
 @media (max-width: 1040px) {
   .rd-practice-page .rd-mark-btn { width: 34px; padding: 0; justify-content: center; }
-  .sat-exam .sat-foot-btns .sat-mark-btn { width: 34px; padding: 0; justify-content: center; }
 }
 @media (max-width: 620px) {
   .rd-tfoot-btns .rd-mark-btn { width: 40px; padding: 0; justify-content: center; }
-  .sat-exam .sat-foot-btns .sat-mark-btn { width: 40px; padding: 0; justify-content: center; }
 }
 @media (max-width: 360px) {
-  .rd-tfoot-btns .rd-mark-btn,
-  .sat-exam .sat-foot-btns .sat-mark-btn { width: 36px; }
+  .rd-tfoot-btns .rd-mark-btn { width: 36px; }
 }
 
 /* ---------- 第 058 轮：功能地基与移动端布局精修 ---------- */

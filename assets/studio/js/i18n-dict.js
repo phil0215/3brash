@@ -1452,5 +1452,13 @@ export const EN = {
   "清除本题草稿": "Clear scratch for this question",
   "在草稿上随手演算，切换题目时会保留": "Work out problems here; kept when you switch questions.",
   "手写草稿": "Scratch canvas",
-  "草稿板，可随手演算": "Scratchpad for working out problems"
+  "草稿板，可随手演算": "Scratchpad for working out problems",
+  "标记待复查": "Mark for Review",
+  "取消标记": "Remove mark",
+  "退出并保存": "Save and exit",
+  "打开题目导航": "Open question menu",
+  "排除选项": "Option eliminator",
+  "排除选项：开启后点击选项即可划掉": "Option eliminator: turn on, then select choices to cross them out",
+  "撤销排除": "Undo elimination",
+  "当前仅显示本模块题目；进入下一模块后上一模块锁定。": "Showing questions for this module only. Once you enter the next module, this module locks."
 };
