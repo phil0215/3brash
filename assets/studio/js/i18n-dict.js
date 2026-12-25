@@ -1,4 +1,13 @@
 export const EN = {
+  "全选": "Select all",
+  "全选当前筛选出的错题": "Select all filtered mistakes",
+  "练所选": "Practice selected",
+  "导出所选": "Export selected",
+  "取消选择": "Clear selection",
+  "还没有选中的错题": "No mistakes selected yet",
+  "把当前筛选出的错题导成可打印的错题卷（HTML）": "Export the filtered mistakes as a printable worksheet (HTML)",
+  "刚刚": "just now",
+  "还没有阅读错题。": "No reading mistakes yet.",
   "导出错题卷": "Export worksheet",
   "错题卷": "Mistake worksheet",
   "错题文件夹": "Mistake folders",

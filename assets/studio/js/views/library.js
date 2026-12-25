@@ -56,6 +56,22 @@ function worksheetHtml(list, heading, day) {
     '</body></html>';
 }
 
+// 多选：只在内存里记 id，不碰任何错题数据；筛选条件一变就自动剔除不在当前结果里的 id，
+// 保证「已选 N 道」和眼前看到的列表永远对得上。
+function selOf(state) {
+  if (!state.libSel || typeof state.libSel !== 'object') state.libSel = {};
+  return state.libSel;
+}
+function pruneSelection(state, list) {
+  const sel = selOf(state);
+  const keep = new Set((list || []).map((c) => c.id));
+  Object.keys(sel).forEach((id) => { if (!keep.has(id)) delete sel[id]; });
+}
+function todayStamp() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
 function matchQuery(card, q) {
   if (!q) return true;
   const hay = [
@@ -93,9 +109,11 @@ function computeLibrary(ctx) {
   });
   const folders = Array.from(fmap, (kv) => ({ path: kv[0], count: kv[1] }))
     .sort((a, b) => a.path.localeCompare(b.path, 'zh-CN'));
+  // 切换文档/学科后，之前选中的文件夹可能已经不在当前范围里：自动回到「全部」，不留下看不见的筛选条件
+  const folderActive = folder !== 'all' && folders.some((f) => f.path === folder) ? folder : 'all';
 
   let list = base.filter((c) => {
-    if (folder !== 'all' && (c.folderPath || c.folderName || '') !== folder) return false;
+    if (folderActive !== 'all' && (c.folderPath || c.folderName || '') !== folderActive) return false;
     if (status !== 'all' && cardStatus(getCardProgress(progress, c.id), now) !== status) return false;
     return matchQuery(c, q);
   });
@@ -113,12 +131,16 @@ function computeLibrary(ctx) {
     math: cards.filter((c) => c.mode !== 'read').length,
     read: cards.filter((c) => c.mode === 'read').length
   };
-  return { cards, progress, state, now, q, mode, status, docId, sort, limit, folder, folders, list, shown, docs, counts };
+  return { cards, progress, state, now, q, mode, status, docId, sort, limit, folder: folderActive, folders, list, shown, docs, counts };
 }
 
 function resultsHtml(m) {
   const { cards, progress, state, now, q, docId, folder, list, shown } = m;
+  const sel = state.libSel || {};
+  const selCount = list.filter((c) => sel[c.id]).length;
+  const allOn = list.length > 0 && selCount === list.length;
   return '<div class="lib-summary"><span>找到 <b>' + list.length + '</b> 道错题</span>' +
+      (list.length ? '<label class="lib-selall" title="全选当前筛选出的错题"><input type="checkbox" class="lc-checkbox" data-lib-check-all aria-label="全选当前筛选出的错题"' + (allOn ? ' checked' : '') + '><span>全选</span></label>' : '') +
       (docId !== 'all' ? '<span class="chip accent">已按文档筛选 <button type="button" data-lib-doc="all" class="chip-x" aria-label="清除文档筛选">×</button></span>' : '') +
       (folder !== 'all' ? '<span class="chip accent">文件夹：' + escapeHtml(folder) + '<button type="button" data-lib-folder="all" class="chip-x" aria-label="清除文件夹筛选">×</button></span>' : '') +
       (q ? '<span class="chip">关键词：' + escapeHtml(state.libQuery || '') + '</span>' : '') +
@@ -131,7 +153,9 @@ function resultsHtml(m) {
             const extraReasons = c.reasons || [];
             const thumb = qImgs[0];
             const hasTags = extraReasons.length || c.solutionText || c.answer || qImgs.length;
-            return '<div class="lib-card panel" data-card-id="' + escapeHtml(c.id) + '">' +
+            const picked = !!sel[c.id];
+            return '<div class="lib-card panel' + (picked ? ' is-sel' : '') + '" data-card-id="' + escapeHtml(c.id) + '">' +
+              '<label class="lc-check" title="选择这道错题"><input type="checkbox" class="lc-checkbox" data-lib-check="' + escapeHtml(c.id) + '" aria-label="选择这道错题：' + escapeHtml(c.title) + '"' + (picked ? ' checked' : '') + '></label>' +
               '<div class="lc-thumb' + (thumb ? '' : ' no-img') + '">' + (thumb ? '<img src="' + escapeHtml(thumb) + '" alt="题目缩略图" loading="lazy">' : icon(c.mode === 'read' ? 'read' : 'book', 'lg')) + '</div>' +
               '<div class="lc-main">' +
                 '<div class="lc-title-row"><b>' + escapeHtml(c.title) + '</b>' +
@@ -240,6 +264,7 @@ export function renderLibrary(root, ctx) {
       '</div>' +
 
       '<div data-lib-results></div>' +
+      '<div class="lib-selbar" data-lib-selbar role="region" aria-label="已选错题操作" hidden></div>' +
     '</section>';
 
   const resultsHost = root.querySelector('[data-lib-results]');
@@ -272,10 +297,13 @@ export function renderLibrary(root, ctx) {
       '</section>';
   };
   // 文件夹面板：消费旧编辑器侧栏建的文件夹（多层路径由 store.js 拼成 folderPath）
+  // 没有自建文件夹、所有题都只是默认的「数学错题本 / 阅读错题本」时不出这一排：只有「全部」和「数学错题本」两个等价选项，纯属重复噪音
+  const DEFAULT_FOLDER_PATHS = ['数学错题本', '阅读错题本'];
   const foldersHtml = (m) => {
     const fs = m.folders || [];
     if (!fs.length) return '';
-    const cur = state.libFolder || 'all';
+    if (fs.every((f) => DEFAULT_FOLDER_PATHS.indexOf(f.path) >= 0)) return '';
+    const cur = m.folder || 'all';
     const total = fs.reduce((n, f) => n + f.count, 0);
     return '<section class="lib-folders">' +
         '<div class="section-title"><h2>错题文件夹</h2><span class="hint">' + fs.length + ' 个 · ' + total + ' 道</span></div>' +
@@ -336,8 +364,9 @@ export function renderLibrary(root, ctx) {
       const wrap = b.closest('.lib-doc-wrap');
       if (wrap) wrap.classList.toggle('active', on);
     });
+    const activeFolder = computeLibrary(ctx).folder || 'all';
     root.querySelectorAll('.lib-folder-row [data-lib-folder]').forEach((b) => {
-      const on = b.getAttribute('data-lib-folder') === (state.libFolder || 'all');
+      const on = b.getAttribute('data-lib-folder') === activeFolder;
       b.classList.toggle('active', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
@@ -370,18 +399,17 @@ export function renderLibrary(root, ctx) {
       paintResults();
     });
     const paperBtn = root.querySelector('[data-lib-paper]');
-  if (paperBtn) paperBtn.addEventListener('click', () => {
-    clearSearchTimer();
-    const m = computeLibrary(ctx);
-    if (!m.list.length) { toast('当前筛选下没有错题，先调一下筛选再导出'); return; }
-    const d = new Date();
-    const day = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-    const scopeName = scopedMode === 'read' ? '阅读' : (scopedMode === 'math' ? '数学' : '');
-    const bits = [scopeName, m.folder !== 'all' ? m.folder : '', m.q ? '搜索「' + m.q + '」' : ''].filter(Boolean).join(' · ');
-    downloadText('错题卷-' + day + '.html', worksheetHtml(m.list, '错题卷' + (bits ? ' · ' + bits : ''), day), 'text/html;charset=utf-8');
-    toast('错题卷已导出：' + m.list.length + ' 道 · 用浏览器打开即可打印或存 PDF');
-  });
-  resultsHost.querySelectorAll('[data-start-card]').forEach((b) => b.addEventListener('click', () => {
+    if (paperBtn) paperBtn.addEventListener('click', () => {
+      clearSearchTimer();
+      const m = computeLibrary(ctx);
+      if (!m.list.length) { toast('当前筛选下没有错题，先调一下筛选再导出'); return; }
+      const day = todayStamp();
+      const scopeName = scopedMode === 'read' ? '阅读' : (scopedMode === 'math' ? '数学' : '');
+      const bits = [scopeName, m.folder !== 'all' ? m.folder : '', m.q ? '搜索「' + m.q + '」' : ''].filter(Boolean).join(' · ');
+      downloadText('错题卷-' + day + '.html', worksheetHtml(m.list, '错题卷' + (bits ? ' · ' + bits : ''), day), 'text/html;charset=utf-8');
+      toast('错题卷已导出：' + m.list.length + ' 道 · 用浏览器打开即可打印或存 PDF');
+    });
+    resultsHost.querySelectorAll('[data-start-card]').forEach((b) => b.addEventListener('click', () => {
       clearSearchTimer();
       ctx.startCard(b.getAttribute('data-start-card'));
     }));
@@ -389,13 +417,86 @@ export function renderLibrary(root, ctx) {
       clearSearchTimer();
       ctx.openCardModal(b.getAttribute('data-open-card'));
     }));
+    // 多选：只更新勾选态和底部操作条，不整块重绘，勾选时不丢滚动位置、不闪
+    resultsHost.querySelectorAll('[data-lib-check]').forEach((cb) => cb.addEventListener('change', () => {
+      clearSearchTimer();
+      const sel = selOf(state);
+      const id = cb.getAttribute('data-lib-check');
+      if (cb.checked) sel[id] = 1; else delete sel[id];
+      const cardEl = cb.closest('.lib-card');
+      if (cardEl) cardEl.classList.toggle('is-sel', cb.checked);
+      syncSelAllBox();
+      paintSelBar();
+    }));
+    const allBox = resultsHost.querySelector('[data-lib-check-all]');
+    if (allBox) allBox.addEventListener('change', () => {
+      clearSearchTimer();
+      const cur = computeLibrary(ctx);
+      state.libSel = {};
+      if (allBox.checked) cur.list.forEach((c) => { state.libSel[c.id] = 1; });
+      paintResults();
+    });
+  };
+
+  // ---- 错题资料库多选操作条（只在有选中时出现）----
+  const selbarHost = root.querySelector('[data-lib-selbar]');
+  // 「全选」框的三态：全没选 / 选了一部分（横线）/ 全选
+  function syncSelAllBox() {
+    const all = resultsHost.querySelector('[data-lib-check-all]');
+    if (!all) return;
+    const cur = computeLibrary(ctx);
+    const sel = selOf(state);
+    const n = cur.list.filter((c) => sel[c.id]).length;
+    all.checked = cur.list.length > 0 && n === cur.list.length;
+    all.indeterminate = n > 0 && n < cur.list.length;
+  }
+  const paintSelBar = () => {
+    if (!selbarHost) return;
+    const sel = selOf(state);
+    const ids = Object.keys(sel);
+    if (!ids.length) {
+      if (!selbarHost.hidden) { selbarHost.hidden = true; selbarHost.innerHTML = ''; }
+      return;
+    }
+    selbarHost.hidden = false;
+    selbarHost.innerHTML =
+      '<span class="lsb-count">已选 ' + ids.length + ' 道</span>' +
+      '<span class="lsb-grow"></span>' +
+      '<button class="btn primary sm" type="button" data-lib-sel-drill>' + icon('play', 'sm') + '<span>练所选</span></button>' +
+      '<button class="btn sm" type="button" data-lib-sel-paper>' + icon('download', 'sm') + '<span>导出所选</span></button>' +
+      '<button class="btn ghost sm" type="button" data-lib-sel-clear><span>取消选择</span></button>';
+    selbarHost.querySelector('[data-lib-sel-drill]').addEventListener('click', () => {
+      clearSearchTimer();
+      const cur = selOf(state);
+      const chosen = computeLibrary(ctx).list.filter((c) => cur[c.id]).map((c) => c.id);
+      if (!chosen.length) { toast('还没有选中的错题'); return; }
+      ctx.startCustom(chosen, '错题资料库 · 已选 ' + chosen.length + ' 道', '来自错题资料库的多选');
+    });
+    selbarHost.querySelector('[data-lib-sel-paper]').addEventListener('click', () => {
+      clearSearchTimer();
+      const cur = selOf(state);
+      const chosen = computeLibrary(ctx).list.filter((c) => cur[c.id]);
+      if (!chosen.length) { toast('还没有选中的错题'); return; }
+      const day = todayStamp();
+      downloadText('错题卷-所选-' + day + '.html', worksheetHtml(chosen, '错题卷 · 所选 ' + chosen.length + ' 道', day), 'text/html;charset=utf-8');
+      toast('已导出所选错题卷：' + chosen.length + ' 道 · 用浏览器打开即可打印或存 PDF');
+    });
+    selbarHost.querySelector('[data-lib-sel-clear]').addEventListener('click', () => {
+      clearSearchTimer();
+      state.libSel = {};
+      paintResults();
+    });
   };
 
   // 局部刷新结果区：输入搜索、切筛选、加载更多都不重建工具条/搜索框，不丢焦点、不闪整页
   const paintResults = () => {
     if (!resultsHost) return;
-    resultsHost.innerHTML = resultsHtml(computeLibrary(ctx));
+    const m = computeLibrary(ctx);
+    pruneSelection(state, m.list);
+    resultsHost.innerHTML = resultsHtml(m);
     bindResults();
+    syncSelAllBox();
+    paintSelBar();
   };
 
   function resetFilters() {
@@ -470,5 +571,6 @@ export function renderLibrary(root, ctx) {
     paintResults();
   });
   root.querySelectorAll('button, a, select').forEach((el) => el.addEventListener('click', clearSearchTimer));
-  if (ctx.setCleanup) ctx.setCleanup(clearSearchTimer);
+  // 离开资料库就把多选清掉：多选只是一次性操作，下次进来不应还挂着一排「已选」
+  if (ctx.setCleanup) ctx.setCleanup(() => { clearSearchTimer(); state.libSel = {}; });
 }

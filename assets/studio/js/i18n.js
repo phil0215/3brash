@@ -42,6 +42,14 @@ function ago(n, unit) {
 function rawFallback(s) { return s; }
 
 const PATTERNS = [
+  // 错题资料库：多选操作条 / 错题卷导出 / 文件夹计数
+  [/^已选 (\d+) 道$/, (m) => m[1] + ' selected'],
+  [/^错题卷已导出：(\d+) 道 · 用浏览器打开即可打印或存 PDF$/, (m) => 'Worksheet exported: ' + plural(m[1], 'mistake') + ' · open in a browser to print or save as PDF'],
+  [/^已导出所选错题卷：(\d+) 道 · 用浏览器打开即可打印或存 PDF$/, (m) => 'Selected worksheet exported: ' + plural(m[1], 'mistake') + ' · open in a browser to print or save as PDF'],
+  [/^错题资料库 · 已选 (\d+) 道$/, (m) => 'Mistake library · ' + m[1] + ' selected'],
+  [/^选择这道错题：(.+)$/, (m) => 'Select mistake: ' + translateCore(m[1])],
+  [/^(\d+) 道 · 刚刚$/, (m) => plural(m[1], 'mistake') + ' · just now'],
+  [/^(\d+) 个 · (\d+) 道$/, (m) => plural(m[1], 'folder') + ' · ' + plural(m[2], 'mistake')],
   // 阅读题库 / 阅读训练
   [/^你的答案：(.+?) · 正确答案：(.+)$/, (m) => 'Your answer: ' + translateCore(m[1]) + ' · Correct answer: ' + translateCore(m[2])],
   [/^划掉选项 ([A-H])$/, (m) => 'Cross out option ' + m[1]],

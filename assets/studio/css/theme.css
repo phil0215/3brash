@@ -1783,3 +1783,22 @@ body.reduce-motion *::after {
 }
 .data-storage-line { margin: 8px 2px 2px; line-height: 1.5; }
 .data-storage-line .hint { font-size: 12px; }
+
+/* 第 67 轮：错题资料库多选 —— 勾选框只借用主题变量，不加新颜色。
+   桌面：底部居中悬浮操作条；手机（≤620px）抬高到 Dock 上方，不挡底部导航。 */
+.lc-check { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 24px; height: 24px; margin: -4px 0; cursor: pointer; }
+.lc-checkbox { width: 17px; height: 17px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+/* 深色主题下让原生勾选框跟随深色渲染，避免未勾选时是一块白方框 */
+html[data-theme="dark"] .lc-checkbox { color-scheme: dark; }
+.lib-card.is-sel { border-color: var(--accent); background: var(--accent-soft); }
+.lib-selall { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); cursor: pointer; padding: 2px 6px; border-radius: 8px; }
+.lib-selall:hover { color: var(--ink); background: var(--surface-2); }
+.lib-selbar { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 90; display: flex; align-items: center; gap: 8px; padding: 9px 12px 9px 16px; max-width: calc(100vw - 24px); background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow-lg); }
+.lib-selbar[hidden] { display: none; }
+.lib-selbar .lsb-count { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.lib-selbar .lsb-grow { flex: 1 1 auto; min-width: 12px; }
+@media (max-width: 620px) {
+  .lib-selbar { left: 12px; right: 12px; bottom: calc(84px + env(safe-area-inset-bottom)); transform: none; max-width: none; padding: 8px 10px; gap: 6px; }
+  .lib-selbar .lsb-grow { min-width: 0; }
+  .lib-selbar .btn { padding-left: 10px; padding-right: 10px; }
+}
