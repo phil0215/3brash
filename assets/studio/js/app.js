@@ -96,11 +96,15 @@ function ensureLaunchHome() {
     sessionStorage.setItem(TAB_SESSION_KEY, '1');
   } catch (e) { /* 隐私模式下忽略 */ }
   const keep = window.location.pathname + window.location.search;
+  const h = window.location.hash || '';
+  // 可以直接落地（不需要内存里的作答状态）的页面：带这些 hash 打开新标签页时尊重深链，
+  // 不再一律拉回首页，否则从别处复制来的 #/library?mode=read 这类链接会失效。
+  const LANDING_OK = ['home', 'reading', 'sat', 'notebook', 'drill', 'special', 'analytics', 'plan', 'library', 'settings'];
+  if (h && LANDING_OK.indexOf(parseHash().route) >= 0) return;
   if (!fresh) {
-    if (!window.location.hash) { try { history.replaceState(null, '', keep + '#/home'); } catch (e) {} }
+    if (!h) { try { history.replaceState(null, '', keep + '#/home'); } catch (e) {} }
     return;
   }
-  const h = window.location.hash || '';
   if (h && h !== '#/home' && h !== '#/') {
     try { history.replaceState(null, '', keep + '#/home'); } catch (e) { window.location.hash = '#/home'; }
   } else if (!h) {
