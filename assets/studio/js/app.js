@@ -183,6 +183,7 @@ function shellHtml() {
         '</div>' +
       '</div>' +
       '<nav class="st-nav" aria-label="主导航">' +
+        '<span class="st-nav-flow" aria-hidden="true"></span>' +
         '<div class="st-nav-label">学习</div>' +
         navDeskLearn.map(([r, label, ic, route, mode]) => '<a class="st-nav-item is-desktop-nav' + (navDeskBreaks.has(r) ? ' st-nav-break' : '') + '" href="#/' + r + '" data-route="' + route + '"' + (mode ? ' data-nav-mode="' + mode + '"' : '') + ' title="' + label + '" aria-label="' + label + '">' + icon(ic) + '<span>' + label + '</span>' +
           (route === 'drill' ? '<span class="st-nav-badge" data-nav-count="due" hidden>0</span>' : '') + '</a>').join('') +
@@ -206,6 +207,44 @@ function shellHtml() {
   '</div>';
 }
 
+let navFlowRaf = 0;
+let navFlowReady = false;
+let navFlowDir = '';
+// 让导航选中背景成为一块真正会「流动」的底板：切换路由、折叠/展开侧栏、横竖布局切换时平滑跟随当前项
+function updateNavFlow() {
+  const nav = document.querySelector('.st-nav');
+  const flow = nav && nav.querySelector('.st-nav-flow');
+  if (!nav || !flow) return;
+  const navRect = nav.getBoundingClientRect();
+  if (navRect.width < 2 || navRect.height < 2) { flow.classList.remove('is-on'); return; }
+  const active = Array.from(nav.querySelectorAll('.st-nav-item.active')).find((a) => a.getClientRects().length && getComputedStyle(a).display !== 'none');
+  if (!active) { flow.classList.remove('is-on'); return; }
+  const r = active.getBoundingClientRect();
+  if (r.width < 2 || r.height < 2) { flow.classList.remove('is-on'); return; }
+  const navStyle = getComputedStyle(nav);
+  const activeStyle = getComputedStyle(active);
+  const dir = navStyle.flexDirection || '';
+  const instant = !navFlowReady || dir !== navFlowDir;
+  if (instant) flow.classList.add('no-anim');
+  flow.style.setProperty('--mo-flow-x', (r.left - navRect.left + nav.scrollLeft) + 'px');
+  flow.style.setProperty('--mo-flow-y', (r.top - navRect.top + nav.scrollTop) + 'px');
+  flow.style.setProperty('--mo-flow-w', r.width + 'px');
+  flow.style.setProperty('--mo-flow-h', r.height + 'px');
+  flow.style.setProperty('--mo-flow-r', activeStyle.borderTopLeftRadius || '11px');
+  flow.classList.add('is-on');
+  navFlowReady = true;
+  navFlowDir = dir;
+  if (instant) {
+    void flow.offsetWidth;
+    flow.classList.remove('no-anim');
+  }
+}
+
+function scheduleNavFlow() {
+  if (navFlowRaf) cancelAnimationFrame(navFlowRaf);
+  navFlowRaf = requestAnimationFrame(() => { navFlowRaf = 0; updateNavFlow(); });
+}
+
 function mountShell() {
   const app = document.getElementById('app');
   app.innerHTML = shellHtml();
@@ -225,6 +264,7 @@ function mountShell() {
       sideToggle.innerHTML = icon(mini ? 'panelLeftOpen' : 'panelLeftClose');
     }
     if (sideOpen) sideOpen.setAttribute('aria-expanded', String(!hidden));
+    scheduleNavFlow();
   };
   const setSideHidden = (hidden, opts) => {
     shellEl.classList.toggle('side-hidden', hidden);
@@ -274,6 +314,12 @@ function mountShell() {
       if (e.key === 'Escape' && !sheet.hidden) closeMobileMore();
     });
   }
+  const navEl = app.querySelector('.st-nav');
+  if (navEl && window.ResizeObserver) {
+    try { new ResizeObserver(scheduleNavFlow).observe(navEl); } catch (e) { /* 旧环境退化为 resize 监听 */ }
+  }
+  window.addEventListener('resize', scheduleNavFlow, { passive: true });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleNavFlow).catch(() => {});
 }
 
 function dataSignature(data) {
@@ -410,6 +456,7 @@ function paintNav(route, params) {
   };
   document.querySelectorAll('.st-nav-item').forEach((a) => a.classList.toggle('active', navActive(a, 'data-route', 'data-nav-mode')));
   document.querySelectorAll('.st-sheet-link').forEach((a) => a.classList.toggle('active', navActive(a, 'data-sheet-route', 'data-sheet-mode')));
+  scheduleNavFlow();
 }
 
 function openSettingsOverlay(opts) {

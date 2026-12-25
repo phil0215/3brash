@@ -28,6 +28,7 @@ let recordingShortcut = null;
 let activeCat = 'appearance';
 let returnFocus = null;
 let closeTimer = null;
+let paneAnimTimer = 0;
 let keyHandler = null;
 let scrollLock = null;
 let closing = false;
@@ -241,7 +242,12 @@ function renderSheet(opts) {
   contentEl.scrollTop = o.resetScroll ? 0 : prevScroll;
   if (o.animate) {
     contentEl.classList.add('pane-in');
-    setTimeout(() => { if (contentEl) contentEl.classList.remove('pane-in'); }, 220);
+    clearTimeout(paneAnimTimer);
+    // 动画 260ms + 各级错峰延迟 64ms；等整段收尾后再移除，避免切页太快把动效拦腰截断
+    paneAnimTimer = setTimeout(() => {
+      if (contentEl) contentEl.classList.remove('pane-in');
+      paneAnimTimer = 0;
+    }, 360);
   }
   const focusKey = o.focusKey !== undefined ? o.focusKey : prevFocus;
   if (focusKey) {

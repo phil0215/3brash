@@ -1,6 +1,5 @@
 /* Cuoti Studio · page views */
-.page { animation: pageIn .18s ease; }
-@keyframes pageIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+/* 页面入场动效统一由 theme.css 的 Motion v2 系统接管，避免两套关键帧互相覆盖。 */
 
 .studio-boot { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--muted); }
 .studio-boot .boot-mark { width: 48px; height: 48px; border-radius: 14px; background: var(--ink); color: var(--bg); display: grid; place-items: center; font-weight: 800; font-size: 22px; margin-bottom: 6px; }
