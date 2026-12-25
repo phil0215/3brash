@@ -580,6 +580,7 @@ kbd { display: inline-grid; place-items: center; min-width: 24px; height: 23px; 
   .settings-grid .span2 { grid-column: 1 / -1; }
   .data-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .data-stats > :nth-child(5):last-child { grid-column: span 2; }
+  .kpi-grid, .kpi-grid.six { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .kpi-grid > :nth-child(5):last-child { grid-column: span 2; }
   .special-preview-grid { grid-template-columns: minmax(0, 1fr); }
   .doc-mini-list { grid-template-columns: minmax(0, 1fr); }

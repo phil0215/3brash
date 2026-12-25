@@ -594,8 +594,13 @@ body.st-sheet-open { overflow: hidden; }
   .hub-hero { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 20px; }
   .hero-goal { max-width: none; }
   .hub-sec-title h2 { font-size: 22px; }
-  .special-layout { grid-template-columns: 200px minmax(0, 1fr); gap: 12px; }
-  .special-side { padding: 10px; border-radius: 14px; }
+  .special-layout { grid-template-columns: 196px minmax(0, 1fr); gap: 12px; }
+}
+
+/* 621–759 窄分屏：专项训练改单列，分类条横排在上，避免双列把内容压成窄条 */
+@media (min-width: 621px) and (max-width: 759px) {
+  .special-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .special-side { padding: 8px; }
 }
 
 @media (max-width: 620px) {
@@ -1053,6 +1058,17 @@ html[data-lang="en"] .st-brand-text span { font-size: 8.3px; letter-spacing: 0; 
   .st-set-sheet .seg button { min-height: 38px; padding: 0 12px; }
   .st-set-sheet .set-select { height: 40px; }
   .st-set-sheet .data-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* 621–720 平板窄窗：六项设置分类排成 3×2，全部可见，不再横向裁切 */
+@media (min-width: 621px) and (max-width: 720px) {
+  .st-set-nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    overflow: visible;
+  }
+  .st-set-tab { width: 100%; min-width: 0; justify-content: center; padding: 7px 6px; }
 }
 
 @media (max-width: 860px) {
