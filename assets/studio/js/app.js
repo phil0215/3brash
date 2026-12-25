@@ -1150,10 +1150,12 @@ function globalHandlers() {
     }
     // 另一个标签页或旧版错题本切了界面语言：本页即时跟随，不要求刷新，也不回写存储
     if (key === 'cuoti:studio:lang:v1' || key === 'cuoti:lang') {
-      if (syncLangFromStorage()) {
-        if (isSettingsOpen()) refreshSettingsSheet();
-        refreshSearchLang();
-      }
+      Promise.resolve(syncLangFromStorage()).then((changed) => {
+        if (changed) {
+          if (isSettingsOpen()) refreshSettingsSheet();
+          refreshSearchLang();
+        }
+      });
       return;
     }
     // 进度 / 历史 / 交卷结果有变：数据联动刷新（进行中的断点由各标签页自己持有，不跟随）
@@ -1281,7 +1283,7 @@ async function init() {
     ctx.lastResult = loadLastResult();
     applyTheme(ctx.settings.theme, ctx.settings.reduceMotion);
     rebuild();
-    startI18n();
+    await startI18n();
     mountShell();
     updateLangLabels();
     localizeNow();

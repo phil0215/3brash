@@ -1,12 +1,38 @@
-// 三把刷 · 中 / 英界面语言切换（即时生效，无需刷新）
-// 设计：源码保持中文；英文模式下对已渲染 DOM 的界面文案做精确词典 / 数字模式翻译，
-// 切回中文时用 WeakMap 里的原文恢复；MutationObserver 负责后续局部重绘（筛选、弹窗、toast、计时）。
+// 三把刷 · 多语言界面切换（即时生效，无需刷新）
+// 设计：源码保持中文；英文用内置词典 / 数字模式，其他语种在英文基础上加载语言包（locales/<code>.js）；
+// 繁中由简繁字映射转换；切回任意语言都用 WeakMap 里的原文恢复；MutationObserver 负责后续局部重绘。
 import { EN } from './i18n-dict.js';
+import ZH_HANT_MAP from './locales/zh-hant-map.js';
 
 const LANG_KEY = 'cuoti:studio:lang:v1';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const WEEKDAYS = { '周一': 'Mon', '周二': 'Tue', '周三': 'Wed', '周四': 'Thu', '周五': 'Fri', '周六': 'Sat', '周日': 'Sun' };
+
+// 语言清单：native 原生名，zh 中文说明，htmlLang 写入 <html lang>，dir 书写方向
+export const LANGUAGES = [
+  { code: 'zh', native: '简体中文', zh: '简体中文', short: 'ZH', htmlLang: 'zh-CN', dir: 'ltr' },
+  { code: 'zh-Hant', native: '繁體中文', zh: '繁体中文', short: '繁', htmlLang: 'zh-Hant', dir: 'ltr' },
+  { code: 'en', native: 'English', zh: '英语', short: 'EN', htmlLang: 'en', dir: 'ltr' },
+  { code: 'es', native: 'Español', zh: '西班牙语', short: 'ES', htmlLang: 'es', dir: 'ltr' },
+  { code: 'fr', native: 'Français', zh: '法语', short: 'FR', htmlLang: 'fr', dir: 'ltr' },
+  { code: 'de', native: 'Deutsch', zh: '德语', short: 'DE', htmlLang: 'de', dir: 'ltr' },
+  { code: 'it', native: 'Italiano', zh: '意大利语', short: 'IT', htmlLang: 'it', dir: 'ltr' },
+  { code: 'ru', native: 'Русский', zh: '俄语', short: 'RU', htmlLang: 'ru', dir: 'ltr' },
+  { code: 'id', native: 'Bahasa Indonesia', zh: '印度尼西亚语', short: 'ID', htmlLang: 'id', dir: 'ltr' }
+];
+const LANG_CODES = new Set(LANGUAGES.map((x) => x.code));
+const LANG_BY_CODE = new Map(LANGUAGES.map((x) => [x.code, x]));
+const LOCALE_LOADERS = {
+  es: () => import('./locales/es.js'),
+  fr: () => import('./locales/fr.js'),
+  de: () => import('./locales/de.js'),
+  it: () => import('./locales/it.js'),
+  ru: () => import('./locales/ru.js'),
+  id: () => import('./locales/id.js')
+};
+const localeCache = new Map();
 let lang = 'zh';
+let langSeq = 0;
 let observer = null;
 const origText = new WeakMap();
 const lastText = new WeakMap();
@@ -15,18 +41,57 @@ const lastAttr = new WeakMap();
 let titleOrig = '';
 let titleLast = '';
 
+export function getLanguages() { return LANGUAGES.slice(); }
+export function getLangMeta(code) { return LANG_BY_CODE.get(code || lang) || LANG_BY_CODE.get('zh'); }
+export function isSupportedLang(code) { return LANG_CODES.has(code); }
+export function isChineseLang(code) { const c = code || lang; return c === 'zh' || c === 'zh-Hant'; }
+export function isLegacyEnLang(code) { const c = code || lang; return c !== 'zh' && c !== 'zh-Hant'; }
+
+function normalizeLang(v) {
+  if (LANG_CODES.has(v)) return v;
+  if (v === 'zh-CN' || v === 'zh_CN' || v === 'zh-Hans') return 'zh';
+  if (v === 'zh-TW' || v === 'zh_HK' || v === 'zh-TW-u') return 'zh-Hant';
+  if (typeof v === 'string' && v.slice(0, 2) === 'en') return 'en';
+  return '';
+}
+
+async function ensureLocale(code) {
+  if (code === 'zh' || code === 'zh-Hant' || code === 'en') return true;
+  if (localeCache.has(code)) return true;
+  const loader = LOCALE_LOADERS[code];
+  if (!loader) return false;
+  try {
+    const mod = await loader();
+    const data = (mod && mod.default) || mod || {};
+    const d = data.d && typeof data.d === 'object' ? data.d : data;
+    const p = data.p && typeof data.p === 'object' ? data.p : {};
+    const pairs = Object.keys(p).filter((k) => k.length >= 2).sort((a, b) => b.length - a.length).map((k) => [k, p[k], new RegExp('(^|[^A-Za-z])' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?=$|[^A-Za-z])', 'g')]);
+    localeCache.set(code, { d: d || {}, p, pairs, dyn: new Map() });
+    return true;
+  } catch (e) {
+    try { console.warn('[i18n] locale load failed: ' + code, e); } catch (err) { /* ignore */ }
+    return false;
+  }
+}
+
 function readPref() {
   try {
-    const studio = localStorage.getItem(LANG_KEY);
-    if (studio === 'en' || studio === 'zh') return studio;
-    // 首次打开且未设置过 Studio 语言时，沿用旧版错题本已选的语言，避免外壳与内嵌编辑器语言不一致
-    return localStorage.getItem('cuoti:lang') === 'en' ? 'en' : 'zh';
+    const studio = normalizeLang(localStorage.getItem(LANG_KEY) || '');
+    if (studio) return studio;
+    // 首次打开且未设置过 Studio 语言时，沿用旧版错题本已选的语言（旧版仅中/英）
+    const legacy = normalizeLang(localStorage.getItem('cuoti:lang') || '');
+    return legacy || 'zh';
   } catch (e) { return 'zh'; }
 }
 function savePref(v) {
-  try { if (v === 'en') localStorage.setItem(LANG_KEY, 'en'); else localStorage.removeItem(LANG_KEY); } catch (e) { /* ignore */ }
-  // 旧版内嵌错题本读取的是 cuoti:lang，保持一致；新开 iframe 会自动以同一种语言加载
-  try { localStorage.setItem('cuoti:lang', v === 'en' ? 'en' : 'zh'); } catch (e) { /* ignore */ }
+  const code = LANG_CODES.has(v) ? v : 'zh';
+  try {
+    if (code === 'zh') localStorage.removeItem(LANG_KEY);
+    else localStorage.setItem(LANG_KEY, code);
+  } catch (e) { /* ignore */ }
+  // 旧版内嵌错题本只认 zh / en；其他语种以内嵌英文化为兜底，外层翻译器再接管为当前语言
+  const legacy = code === 'zh' || code === 'zh-Hant' ? 'zh' : 'en';
+  try { localStorage.setItem('cuoti:lang', legacy); } catch (e) { /* ignore */ }
 }
 export function getLang() { return lang; }
 
@@ -301,33 +366,98 @@ function translateCore(core) {
   return core;
 }
 
-export function translateText(raw) {
-  if (lang !== 'en') return raw;
-  if (raw == null) return raw;
-  const str = String(raw);
+// 繁体中文：常用词优先（避免单字「里→裡」误转固定词），其余按简繁字映射
+const HANT_PHRASES = [
+  ['公里', '公里'], ['里面', '裡面'], ['这里', '這裡'], ['那里', '那裡'], ['哪里', '哪裡'],
+  ['心里', '心裡'], ['手里', '手裡'], ['家里', '家裡'], ['夜里', '夜裡'], ['里头', '裡頭'],
+  ['软件', '軟體'], ['硬件', '硬體'], ['网络', '網路'], ['账户', '帳戶'], ['登录', '登入'],
+  ['设置', '設定'], ['视频', '影片'], ['程序', '程式'], ['内存', '記憶體'], ['质量', '品質'],
+  ['信息', '資訊'], ['数据', '資料'], ['默认', '預設'], ['鼠标', '滑鼠'], ['打印', '列印']
+].sort((a, b) => b[0].length - a[0].length);
+function toTraditional(raw) {
+  let str = String(raw == null ? '' : raw);
   if (!/[\u4e00-\u9fff]/.test(str)) return str;
+  const slots = [];
+  for (let i = 0; i < HANT_PHRASES.length; i++) {
+    const pair = HANT_PHRASES[i];
+    if (str.indexOf(pair[0]) < 0) continue;
+    str = str.split(pair[0]).join('\u0000' + slots.length + '\u0001');
+    slots.push(pair[1]);
+  }
+  let out = '';
+  for (let i = 0; i < str.length; i++) {
+    const ch = str[i];
+    if (ch === '\u0000') {
+      const end = str.indexOf('\u0001', i + 1);
+      if (end > i) {
+        const idx = Number(str.slice(i + 1, end));
+        if (idx >= 0 && idx < slots.length) { out += slots[idx]; i = end; continue; }
+      }
+    }
+    const cp = str.charCodeAt(i);
+    out += (cp >= 0x4e00 && cp <= 0x9fff && ZH_HANT_MAP[ch]) ? ZH_HANT_MAP[ch] : ch;
+  }
+  return out;
+}
+
+function localizeEnglish(text) {
+  const loc = localeCache.get(lang);
+  if (!loc) return text;
+  if (Object.prototype.hasOwnProperty.call(loc.d, text)) return loc.d[text];
+  if (Object.prototype.hasOwnProperty.call(loc.p, text)) return loc.p[text];
+  const cached = loc.dyn.get(text);
+  if (cached !== undefined) return cached;
+  let out = text;
+  for (let i = 0; i < loc.pairs.length; i++) {
+    const pair = loc.pairs[i];
+    if (out.indexOf(pair[0]) < 0) continue;
+    out = out.replace(pair[2], (m, pre) => pre + pair[1]);
+  }
+  loc.dyn.set(text, out);
+  return out;
+}
+
+export function translateText(raw) {
+  if (raw == null || lang === 'zh') return raw;
+  const str = String(raw);
+  if (lang === 'zh-Hant') return toTraditional(str);
+  const hasCjk = /[\u4e00-\u9fff]/.test(str);
+  if (lang === 'en') {
+    if (!hasCjk) return str;
+    const lead = (str.match(/^\s*/) || [''])[0];
+    const trail = (str.match(/\s*$/) || [''])[0];
+    const core = str.replace(/\s+/g, ' ').trim();
+    if (!core) return str;
+    const out = translateCore(core);
+    if (out === core) return str;
+    return lead + out + trail;
+  }
+  if (!hasCjk) return localizeEnglish(str);
   const lead = (str.match(/^\s*/) || [''])[0];
   const trail = (str.match(/\s*$/) || [''])[0];
   const core = str.replace(/\s+/g, ' ').trim();
   if (!core) return str;
-  const out = translateCore(core);
-  if (out === core) return str;
-  return lead + out + trail;
+  const base = translateCore(core);
+  if (base === core) return str;
+  return lead + localizeEnglish(base) + trail;
 }
 
 const SKIP_TAGS = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEXTAREA: 1, OPTION: 0 };
 const ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
-const htmlOrig = new WeakMap();
-const htmlLast = new WeakMap();
+const htmlState = new WeakMap();
 function localizeEnHtml(el) {
   if (!el.hasAttribute || !el.hasAttribute('data-en-html')) return;
   const cur = el.innerHTML;
-  let orig = htmlOrig.get(el);
-  const last = htmlLast.get(el);
-  if (orig === undefined || (last !== undefined && cur !== last)) { orig = cur; htmlOrig.set(el, orig); }
-  const out = lang === 'en' ? el.getAttribute('data-en-html') : orig;
-  if (out !== cur) el.innerHTML = out;
-  htmlLast.set(el, out);
+  let st = htmlState.get(el);
+  if (!st) { st = { orig: cur, mode: 'orig' }; htmlState.set(el, st); }
+  if (lang === 'zh' || lang === 'zh-Hant') {
+    // 中文（含繁体）用中文原文，繁体随后交给 translateTree 做简繁转换
+    if (st.mode !== 'orig') { el.innerHTML = st.orig; st.mode = 'orig'; }
+  } else if (st.mode !== 'en') {
+    // 英文及其他语种用英文基准 HTML，再由 translateTree 精确命中语言包（缺词时兜底英文而不是露出中文）
+    el.innerHTML = el.getAttribute('data-en-html');
+    st.mode = 'en';
+  }
 }
 
 function parentSkipped(node) {
@@ -345,7 +475,7 @@ function localizeTextNode(node) {
   const last = lastText.get(node);
   if (orig === undefined || (last !== undefined && cur !== last)) orig = cur;
   origText.set(node, orig);
-  const out = lang === 'en' ? translateText(orig) : orig;
+  const out = translateText(orig);
   if (out !== cur) node.nodeValue = out;
   lastText.set(node, out);
 }
@@ -358,7 +488,7 @@ function localizeAttr(el, name) {
   let lastMap = lastAttr.get(el);
   if (!lastMap) { lastMap = {}; lastAttr.set(el, lastMap); }
   if (map[name] === undefined || (lastMap[name] !== undefined && cur !== lastMap[name])) map[name] = cur;
-  const out = lang === 'en' ? translateText(map[name]) : map[name];
+  const out = translateText(map[name]);
   if (out !== cur) el.setAttribute(name, out);
   lastMap[name] = out;
 }
@@ -428,7 +558,7 @@ function observeFrame(frame) {
 function localizeFrame(frame) {
   const d = frameDoc(frame);
   if (!d) return;
-  if (lang === 'en') translateTree(d.body);
+  if (lang !== 'zh') translateTree(d.body);
   observeFrame(frame);
 }
 function attachFrame(frame) {
@@ -436,10 +566,10 @@ function attachFrame(frame) {
   if (!boundFrames.has(frame)) {
     boundFrames.add(frame);
     frame.addEventListener('load', () => {
-      if (lang !== 'en') return;
+      if (lang === 'zh') return;
       localizeFrame(frame);
       // 旧版编辑器自带英文词典会在 DOMContentLoaded 后稍晚补译，迟一点再兜底一次未覆盖的少量界面文案
-      setTimeout(() => { if (lang === 'en' && frame.isConnected) localizeFrame(frame); }, 500);
+      setTimeout(() => { if (lang !== 'zh' && frame.isConnected) localizeFrame(frame); }, 500);
     });
   }
   if (frameDoc(frame)) localizeFrame(frame);
@@ -448,12 +578,13 @@ function localizeFrames() {
   document.querySelectorAll('iframe').forEach(attachFrame);
 }
 function refreshLegacyFrames(next) {
+  const legacyNext = next === 'zh' || next === 'zh-Hant' ? 'zh' : 'en';
   document.querySelectorAll('iframe').forEach((frame) => {
     try {
       const w = frame.contentWindow;
       const d = frame.contentDocument;
       if (!w || !d || !frame.src || !/\/(math|reading)\//.test(frame.src)) return;
-      if (typeof w.CUOTI_LANG === 'function' && w.CUOTI_LANG() === next) { localizeFrame(frame); return; }
+      if (typeof w.CUOTI_LANG === 'function' && w.CUOTI_LANG() === legacyNext) { localizeFrame(frame); return; }
       if (typeof w.CUOTI_SAVE === 'function') { try { w.CUOTI_SAVE(); } catch (e) { /* ignore */ } }
       setTimeout(() => {
         try { if (frame.isConnected) w.location.reload(); } catch (e) { /* ignore */ }
@@ -463,7 +594,7 @@ function refreshLegacyFrames(next) {
 }
 
 function onMutations(records) {
-  if (lang !== 'en') return;
+  if (lang === 'zh') return;
   for (const r of records) {
     if (r.type === 'characterData') localizeTextNode(r.target);
     else if (r.type === 'attributes') localizeAttr(r.target, r.attributeName);
@@ -482,32 +613,35 @@ function onMutations(records) {
 
 export function localizeNow() {
   if (!document || !document.body) return;
-  document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
+  const meta = getLangMeta(lang);
+  document.documentElement.lang = meta.htmlLang;
+  document.documentElement.dir = meta.dir;
   document.documentElement.setAttribute('data-lang', lang);
   translateTree(document.body);
   if (document.title) {
     if (!titleOrig || (titleLast && document.title !== titleLast)) titleOrig = document.title;
-    const out = lang === 'en' ? translateText(titleOrig) : titleOrig;
+    const out = translateText(titleOrig);
     if (out !== document.title) document.title = out;
     titleLast = out;
   }
   document.querySelectorAll('[data-lang-toggle]').forEach((b) => {
-    b.setAttribute('aria-label', lang === 'en' ? 'Switch to Chinese' : 'Switch to English');
-    b.setAttribute('title', lang === 'en' ? 'Switch to Chinese' : 'Switch to English');
+    const label = lang === 'zh' ? 'Switch to English' : (lang === 'en' ? 'Switch to Chinese' : 'Language');
+    b.setAttribute('aria-label', label);
+    b.setAttribute('title', label);
   });
   localizeFrames();
 }
 
 export function updateLangLabels() {
-  const toFull = lang === 'zh' ? 'English' : '简体中文';
-  const toShort = lang === 'zh' ? 'EN' : 'ZH';
-  document.querySelectorAll('[data-lang-full]').forEach((el) => { el.textContent = toFull; });
-  document.querySelectorAll('[data-lang-short]').forEach((el) => { el.textContent = toShort; });
+  const meta = getLangMeta(lang);
+  document.querySelectorAll('[data-lang-full]').forEach((el) => { el.textContent = meta.native; });
+  document.querySelectorAll('[data-lang-short]').forEach((el) => { el.textContent = meta.short; });
 }
 
-export function startI18n() {
+export async function startI18n() {
   lang = readPref();
-  try { localStorage.setItem('cuoti:lang', lang === 'en' ? 'en' : 'zh'); } catch (e) { /* ignore */ }
+  await ensureLocale(lang);
+  savePref(lang);
   localizeNow();
   updateLangLabels();
   if (observer) observer.disconnect();
@@ -518,22 +652,43 @@ export function startI18n() {
   });
 }
 
+// 切换界面语言：先把目标语言包加载到位，再一次性刷新 DOM，避免先出现半截英文再跳成目标语言。
 export function setLang(next) {
-  lang = next === 'en' ? 'en' : 'zh';
-  savePref(lang);
-  localizeNow();
-  updateLangLabels();
-  refreshLegacyFrames(lang);
+  const code = LANG_CODES.has(next) ? next : 'zh';
+  const seq = ++langSeq;
+  const apply = () => {
+    if (seq !== langSeq) return false;
+    lang = code;
+    savePref(lang);
+    localizeNow();
+    updateLangLabels();
+    refreshLegacyFrames(lang);
+    return true;
+  };
+  if (code === 'zh' || code === 'zh-Hant' || code === 'en' || localeCache.has(code)) {
+    const ok = apply();
+    return Promise.resolve(ok);
+  }
+  return ensureLocale(code).then(apply);
 }
 
 // 另一个标签页（或旧版错题本）改了语言：只同步当前页的运行时语言，绝不回写存储，
 // 避免两个标签页在 storage 事件里互相覆盖、把刚切换的语言又写回旧值。
-export function syncLangFromStorage() {
+export async function syncLangFromStorage() {
   const next = readPref();
   if (next === lang) return false;
+  const seq = ++langSeq;
+  if (next !== 'zh' && next !== 'zh-Hant' && next !== 'en') await ensureLocale(next);
+  if (seq !== langSeq || readPref() !== next) return false;
   lang = next;
   localizeNow();
   updateLangLabels();
   refreshLegacyFrames(lang);
   return true;
+}
+
+// 供其他模块查询/预加载（不改变当前语言）
+export async function preloadLang(code) {
+  if (!LANG_CODES.has(code)) return false;
+  return ensureLocale(code);
 }

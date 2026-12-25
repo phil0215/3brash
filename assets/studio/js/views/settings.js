@@ -2,7 +2,7 @@
 import { escapeHtml, studioExportFull, backupKind, DEFAULT_SETTINGS, DEFAULT_SHORTCUTS, SHORTCUT_IDS, sanitizeShortcuts, normalizeShortcutKey, shortcutKeyLabel } from '../store.js';
 import { icon } from '../icons.js';
 import { confirmDialog, downloadText, toast } from '../ui.js';
-import { getLang, setLang, translateTree } from '../i18n.js';
+import { getLang, setLang, translateTree, translateText, getLanguages, getLangMeta, isChineseLang } from '../i18n.js';
 import { accountPaneHtml, attachAccountPane, detachAccountPane, flushAccountPane, accountPaneClick, accountPaneInput, accountPaneFocusOut, accountPaneChange } from './account.js';
 
 const CATS = [
@@ -35,6 +35,8 @@ let scrollLock = null;
 let closing = false;
 let dirty = false;
 let deepLinkOpen = false;
+let langOpen = false;
+let langBusy = false;
 
 function reducedMotion() {
   return !!(document.body && document.body.classList.contains('reduce-motion'));
@@ -87,6 +89,30 @@ function selectRow(key, title, ariaLabel, options, current, desc) {
     '</select></div>';
 }
 
+function langOptionLabel(l, current) {
+  const zhMode = isChineseLang(current);
+  if (!zhMode) return escapeHtml(l.native);
+  if (l.code === 'zh' || l.code === 'zh-Hant') return escapeHtml(l.native);
+  const zhName = current === 'zh-Hant' ? translateText(l.zh) : l.zh;
+  return '<span class="lang-opt-native">' + escapeHtml(l.native) + '</span><span class="lang-opt-zh">（' + escapeHtml(zhName) + '）</span>';
+}
+
+function langPickerHtml() {
+  const cur = getLang();
+  const curMeta = getLangMeta(cur);
+  const rows = getLanguages().map((l) => {
+    const on = l.code === cur;
+    return '<button type="button" class="lang-opt' + (on ? ' is-on' : '') + '" role="option" id="lang-opt-' + l.code + '" aria-selected="' + (on ? 'true' : 'false') + '" data-lang-pick="' + l.code + '" data-focus-key="lang:' + l.code + '" data-no-i18n>' +
+      '<span class="lang-opt-text">' + langOptionLabel(l, cur) + '</span>' + (on ? icon('check') : '') + '</button>';
+  }).join('');
+  return '<div class="lang-picker' + (langOpen ? ' is-open' : '') + (langBusy ? ' is-busy' : '') + '" data-lang-picker>' +
+    '<button type="button" class="lang-trigger" role="combobox" aria-haspopup="listbox" aria-expanded="' + (langOpen ? 'true' : 'false') + '" aria-controls="langListbox" aria-label="界面语言" data-lang-trigger data-focus-key="lang-picker">' +
+      icon('globe', 'lang-lead') + '<span class="lang-current" data-no-i18n>' + escapeHtml(curMeta.native) + '</span>' + icon('chevronDown', 'lang-chev') +
+    '</button>' +
+    '<div class="lang-menu" id="langListbox" role="listbox" aria-label="界面语言"' + (langOpen ? '' : ' hidden') + '>' + rows + '</div>' +
+  '</div>';
+}
+
 function appearancePane(ctx) {
   const settings = ctx.settings;
   const sidebarMode = typeof ctx.getSidebarMode === 'function' ? ctx.getSidebarMode() : 'expanded';
@@ -95,7 +121,7 @@ function appearancePane(ctx) {
     rowHtml('主题', '',
       choiceSeg('data-theme-set', '', [['light', '浅色'], ['dark', '深色'], ['system', '跟随系统']], settings.theme, 'theme', '主题')) +
     rowHtml('语言', '',
-      choiceSeg('data-lang-set', '', [['zh', '简体中文'], ['en', 'English']], getLang(), 'lang', '界面语言')) +
+      langPickerHtml(), 'set-row-lang') +
     toggleRow('reduceMotion', '减少动态效果', '', settings.reduceMotion === true) +
     rowHtml('题目字号', '',
       choiceSeg('data-font-scale', '', [[0.9, '小'], [1, '标准'], [1.15, '大'], [1.3, '特大']], Number(settings.fontScale), 'font', '题目字号')) +
@@ -309,6 +335,8 @@ function renderSheet(opts) {
   contentEl.scrollTop = o.resetScroll ? 0 : prevScroll;
   if (activeCat === 'data') hydrateStorageInfo(contentEl);
   const focusKey = o.focusKey !== undefined ? o.focusKey : prevFocus;
+  const keepLangMenu = o.keepLangMenu === true;
+  if (!keepLangMenu) langOpen = false;
   if (focusKey) {
     const target = Array.from(layer.querySelectorAll('[data-focus-key]')).find((el) => el.getAttribute('data-focus-key') === focusKey);
     // 搜索或跳转目标可能被禁用/已移出当前面板：焦点回退到当前分类标签，避免掉到 body 丢失键盘位置
@@ -323,7 +351,7 @@ function renderSheet(opts) {
   }
   // 当前激活分类始终滚进可视区：搜索直达「关于/快捷键」、点分类、重绘后都不会藏在屏幕外
   revealNavTab(navEl, layer.querySelector('.st-set-tab[aria-selected="true"]'));
-  if (getLang() === 'en') translateTree(layer);
+  if (getLang() !== 'zh') translateTree(layer);
 }
 
 // 供跨标签页设置/语言同步后刷新当前已打开的设置窗口（控件高亮与文案跟随最新状态）
@@ -399,6 +427,7 @@ async function onImportFile(input) {
 function activateCat(id, opts) {
   if (!id || !CATS.some((c) => c.id === id)) return;
   const o = opts || {};
+  langOpen = false;
   if (id === activeCat) {
     if (o.focus && sheetLayer) {
       const btn = sheetLayer.querySelector('[data-set-cat="' + id + '"]');
@@ -473,19 +502,43 @@ function onLayerClick(e) {
     recordingShortcut = null;
     renderSheet({ keepScroll: true });
   }
+  if (langOpen && !t.closest('[data-lang-picker]')) {
+    langOpen = false;
+    const interactive = t.closest('button, a, input, select, label, [data-set-cat]');
+    if (!interactive) { renderSheet({ keepScroll: true }); return; }
+  }
+  const langTrigger = t.closest('[data-lang-trigger]');
+  if (langTrigger) {
+    if (langBusy) return;
+    langOpen = !langOpen;
+    renderSheet({ keepScroll: true, focusKey: 'lang-picker', keepLangMenu: true });
+    return;
+  }
+  const langPick = t.closest('[data-lang-pick]');
+  if (langPick) {
+    const v = langPick.getAttribute('data-lang-pick');
+    if (v === getLang()) {
+      langOpen = false;
+      renderSheet({ keepScroll: true, focusKey: 'lang-picker' });
+      return;
+    }
+    if (langBusy) return;
+    langBusy = true;
+    dirty = true;
+    Promise.resolve().then(() => setLang(v)).then(() => {
+      langBusy = false;
+      langOpen = false;
+      if (sheetLayer && !closing) renderSheet({ keepScroll: true, focusKey: 'lang-picker' });
+    }).catch(() => {
+      langBusy = false;
+      if (sheetLayer && !closing) renderSheet({ keepScroll: true, focusKey: 'lang-picker' });
+    });
+    return;
+  }
   const themeBtn = t.closest('[data-theme-set]');
   if (themeBtn) {
     const v = themeBtn.getAttribute('data-theme-set');
     if (v !== ctx.settings.theme) applyPatch({ theme: v }, 'theme:' + v);
-    return;
-  }
-  const langBtn = t.closest('[data-lang-set]');
-  if (langBtn) {
-    const v = langBtn.getAttribute('data-lang-set');
-    if (v === getLang()) return;
-    dirty = true;
-    setLang(v);
-    renderSheet({ keepScroll: true, focusKey: 'lang:' + v });
     return;
   }
   const fontBtn = t.closest('[data-font-scale]');
@@ -604,10 +657,13 @@ function onLayerClick(e) {
         showLastResult: DEFAULT_SETTINGS.showLastResult,
         analyticsRange: DEFAULT_SETTINGS.analyticsRange
       }, null);
-      if (getLang() !== 'zh') setLang('zh');
-      if (typeof c.setSidebarMode === 'function') c.setSidebarMode('expanded');
-      renderSheet({ keepScroll: true, focusKey: 'act:defaults' });
-      toast('已恢复默认设置');
+      const finishDefaults = () => {
+        if (typeof c.setSidebarMode === 'function') c.setSidebarMode('expanded');
+        if (sheetLayer && !closing) renderSheet({ keepScroll: true, focusKey: 'act:defaults' });
+        toast('已恢复默认设置');
+      };
+      if (getLang() !== 'zh') Promise.resolve(setLang('zh')).then(finishDefaults, finishDefaults);
+      else finishDefaults();
     });
   }
 }
@@ -686,7 +742,43 @@ function onKeyDown(e) {
     try { e.target.blur(); } catch (err) { /* ignore */ }
     return;
   }
+  if (langOpen && e.target && e.target.closest && e.target.closest('[data-lang-picker]')) {
+    const opts = Array.from(sheetLayer.querySelectorAll('[data-lang-pick]'));
+    const curIdx = opts.indexOf(document.activeElement);
+    let nextIdx = -1;
+    if (e.key === 'ArrowDown') nextIdx = curIdx < 0 ? 0 : (curIdx + 1) % opts.length;
+    else if (e.key === 'ArrowUp') nextIdx = curIdx < 0 ? opts.length - 1 : (curIdx - 1 + opts.length) % opts.length;
+    else if (e.key === 'Home') nextIdx = 0;
+    else if (e.key === 'End') nextIdx = opts.length - 1;
+    if (nextIdx >= 0) {
+      e.preventDefault(); e.stopPropagation();
+      try { opts[nextIdx].focus({ preventScroll: false }); } catch (err) { /* ignore */ }
+      return;
+    }
+    if (e.key === 'Escape') {
+      e.preventDefault(); e.stopPropagation();
+      langOpen = false;
+      renderSheet({ keepScroll: true, focusKey: 'lang-picker' });
+      return;
+    }
+  } else if (!langOpen && e.key === 'ArrowDown' && e.target && e.target.matches && e.target.matches('[data-lang-trigger]')) {
+    e.preventDefault();
+    e.stopPropagation();
+    langOpen = true;
+    renderSheet({ keepScroll: true, focusKey: 'lang-picker', keepLangMenu: true });
+    requestAnimationFrame(() => {
+      const first = sheetLayer && sheetLayer.querySelector('[data-lang-pick].is-on, [data-lang-pick]');
+      if (first) { try { first.focus({ preventScroll: false }); } catch (err) { /* ignore */ } }
+    });
+    return;
+  }
   if (e.key === 'Escape') {
+    if (langOpen) {
+      e.preventDefault(); e.stopPropagation();
+      langOpen = false;
+      renderSheet({ keepScroll: true, focusKey: 'lang-picker' });
+      return;
+    }
     e.preventDefault();
     e.stopPropagation();
     closeSettingsSheet(sheetCtx);
@@ -733,6 +825,8 @@ export function isSettingsOpen() {
 
 export function openSettingsSheet(ctx, opts) {
   const o = opts || {};
+  langOpen = false;
+  langBusy = false;
   const hasCat = !!(o.cat && CATS.some((c) => c.id === o.cat));
   const hasFocus = typeof o.focusKey === 'string' && o.focusKey.length > 0;
   if (sheetLayer) {
@@ -760,6 +854,8 @@ export function openSettingsSheet(ctx, opts) {
   dirty = false;
   closing = false;
   recordingShortcut = null;
+  langOpen = false;
+  langBusy = false;
   returnFocus = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
   lockPageScroll();
   const layer = document.createElement('div');
@@ -811,6 +907,8 @@ function finishClose(ctx, opts) {
   dirty = false;
   deepLinkOpen = false;
   recordingShortcut = null;
+  langOpen = false;
+  langBusy = false;
   returnFocus = null;
   layer.remove();
   document.body.classList.remove('st-set-open');

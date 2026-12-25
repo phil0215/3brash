@@ -2,7 +2,7 @@
 import { escapeHtml, loadProfile, saveProfile, sanitizeProfile, summarizeCards, computeStreak } from '../store.js';
 import { icon } from '../icons.js';
 import { toast, openModal, confirmDialog } from '../ui.js';
-import { getLang, setLang, translateText, translateTree } from '../i18n.js';
+import { getLang, setLang, translateText, translateTree, getLanguages, getLangMeta } from '../i18n.js';
 
 const ACCOUNTS_KEY = 'cuoti:studio:accounts:v1';
 const ACCOUNT_ACTIVE_KEY = 'cuoti:studio:account-active:v1';
@@ -23,7 +23,7 @@ let menuAnchor = null;
 
 const MENU_OPTIONS = {
   theme: { title: '主题', icon: 'palette', options: [['light', '浅色'], ['dark', '深色'], ['system', '跟随系统']] },
-  lang: { title: '语言', icon: 'globe', options: [['zh', '简体中文'], ['en', 'English']] },
+  lang: { title: '语言', icon: 'globe', options: [] },
   fontScale: { title: '题目字号', icon: 'type', options: [['0.9', '小'], ['1', '标准'], ['1.15', '大'], ['1.3', '特大']] },
   sidebar: { title: '侧栏显示', icon: 'panel', options: [['expanded', '展开'], ['mini', '仅图标'], ['hidden', '隐藏']] }
 };
@@ -243,7 +243,7 @@ export function syncAccountPane() {
   const stats = paneHost.querySelector('[data-acct-stats]');
   if (stats && paneCtx) {
     stats.innerHTML = statsHtml(paneCtx);
-    if (getLang() === 'en') translateTree(stats);
+    if (getLang() !== 'zh') translateTree(stats);
   }
 }
 
@@ -402,7 +402,7 @@ function addAccount(after) {
   let n = st.list.length + 1;
   let nm = '';
   do {
-    nm = (getLang() === 'en' ? 'Learner ' : '学习者 ') + n;
+    nm = translateText('学习者') + ' ' + n;
     n += 1;
   } while (names.has(nm));
   const acc = { id: 'acct-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: nm, avatar: '' };
@@ -558,7 +558,7 @@ function optionLabelFor(key, current) {
 function menuValueRowHtml(view, ic, label, value) {
   return '<button type="button" class="st-acct-item" role="menuitem" data-acct-view="' + view + '">' +
     icon(ic) + '<span class="st-acct-item-label">' + label + '</span>' +
-    '<span class="st-acct-val">' + value + '</span>' +
+    '<span class="st-acct-val"' + (view === 'lang' ? ' data-no-i18n' : '') + '>' + value + '</span>' +
     icon('chevronRight', 'st-acct-chev') +
   '</button>';
 }
@@ -570,7 +570,7 @@ function menuMainHtml() {
     '<button type="button" class="st-acct-item" role="menuitem" data-acct-act="settings">' + icon('settings') + '<span class="st-acct-item-label">设置</span></button>' +
     '<div class="st-acct-sep" role="separator"></div>' +
     menuValueRowHtml('theme', 'palette', '主题', optionLabelFor('theme', cur.theme)) +
-    menuValueRowHtml('lang', 'globe', '语言', cur.lang === 'en' ? 'English' : '简体中文') +
+    menuValueRowHtml('lang', 'globe', '语言', getLangMeta(cur.lang).native) +
     menuValueRowHtml('fontScale', 'type', '题目字号', optionLabelFor('fontScale', cur.fontScale)) +
     menuValueRowHtml('sidebar', 'panel', '侧栏显示', optionLabelFor('sidebar', cur.sidebar)) +
     '<button type="button" class="st-acct-item" role="menuitemcheckbox" aria-checked="' + (reduceOn ? 'true' : 'false') + '" data-acct-set="reduceMotion">' +
@@ -592,9 +592,10 @@ function menuSubHtml(view) {
   const cfg = MENU_OPTIONS[view];
   if (!cfg) return menuMainHtml();
   const cur = currentMenuValue(view);
-  const rows = cfg.options.map(([v, label]) => {
+  const opts = view === 'lang' ? getLanguages().map((l) => [l.code, l.native]) : cfg.options;
+  const rows = opts.map(([v, label]) => {
     const on = view === 'fontScale' ? Math.abs(Number(v) - Number(cur)) < 0.001 : String(v) === String(cur);
-    return '<button type="button" class="st-acct-item st-acct-opt' + (on ? ' is-current' : '') + '" role="menuitemradio" aria-checked="' + (on ? 'true' : 'false') + '" data-acct-set="' + view + '" data-acct-val="' + escapeHtml(v) + '">' +
+    return '<button type="button" class="st-acct-item st-acct-opt' + (on ? ' is-current' : '') + '" role="menuitemradio" aria-checked="' + (on ? 'true' : 'false') + '" data-acct-set="' + view + '" data-acct-val="' + escapeHtml(v) + '"' + (view === 'lang' ? ' data-no-i18n' : '') + '>' +
       icon(cfg.icon) + '<span class="st-acct-item-label">' + label + '</span>' +
       (on ? icon('check', 'st-acct-check') : '') +
     '</button>';
@@ -674,8 +675,7 @@ function applyMenuSetting(key, rawVal) {
   }
   if (key === 'lang') {
     if (getLang() !== rawVal) {
-      setLang(rawVal);
-      refreshAccountFooter();
+      Promise.resolve(setLang(rawVal)).then(() => { try { refreshAccountFooter(); } catch (e) { /* ignore */ } });
     }
     closeAccountMenuImmediate(true);
     return;

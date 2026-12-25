@@ -1023,6 +1023,53 @@ html[data-lang="en"] .kpi-label { white-space: normal; line-height: 1.25; overfl
 .st-set-sheet .set-row-dependent-off .seg { opacity: .45; }
 .st-set-sheet .set-row-dependent-off .seg button { cursor: not-allowed; }
 .st-set-sheet .set-select { height: 36px; min-width: 128px; font-size: 13px; }
+/* 学习设置 · 多语言下拉选择（在触发框下方展开，滚动列表不溢出窄屏） */
+.st-set-sheet .set-row.set-row-lang { align-items: flex-start; }
+.st-set-sheet .set-row.set-row-lang .set-main { padding-top: 7px; }
+.lang-picker { flex: 0 1 256px; width: 256px; max-width: 100%; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+.lang-trigger {
+  display: flex; align-items: center; gap: 8px;
+  width: 100%; height: 36px; padding: 0 10px 0 11px;
+  border: 1px solid var(--line-strong); border-radius: 10px;
+  background: var(--surface); color: var(--ink);
+  font: inherit; font-size: 13px; font-weight: 600; text-align: start;
+  cursor: pointer;
+  transition: border-color .12s ease, background-color .12s ease;
+}
+.lang-trigger:hover { background: var(--surface-2); }
+.lang-trigger:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.lang-trigger .lang-lead { width: 16px; height: 16px; flex: 0 0 16px; color: var(--muted); }
+.lang-trigger .lang-current { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lang-trigger .lang-chev { width: 16px; height: 16px; flex: 0 0 16px; color: var(--muted); transition: transform .12s ease; }
+.lang-picker.is-open .lang-trigger { border-color: var(--accent); }
+.lang-picker.is-open .lang-chev { transform: rotate(180deg); }
+.lang-picker.is-busy .lang-trigger { opacity: .65; cursor: progress; }
+.lang-menu {
+  width: 100%; max-height: 348px; overflow-y: auto; overscroll-behavior: contain;
+  padding: 5px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--surface); box-shadow: var(--shadow);
+  scrollbar-width: thin;
+}
+.lang-menu[hidden] { display: none !important; }
+.lang-opt {
+  display: flex; align-items: center; gap: 8px;
+  width: 100%; min-height: 38px; padding: 7px 9px;
+  border: 0; border-radius: 9px;
+  background: transparent; color: var(--ink);
+  font: inherit; font-size: 13px; font-weight: 560; text-align: start; line-height: 1.35;
+  cursor: pointer;
+}
+.lang-opt:hover { background: var(--surface-2); }
+.lang-opt:focus-visible { outline: none; background: var(--surface-2); box-shadow: 0 0 0 2px var(--accent-soft); }
+.lang-opt.is-on { background: var(--accent-soft); color: var(--accent-strong); font-weight: 680; }
+[data-theme="dark"] .lang-opt.is-on { color: var(--accent); }
+.lang-opt-text { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.lang-opt-native { font-weight: inherit; }
+.lang-opt-zh { color: var(--muted); font-weight: 500; font-size: 12.5px; }
+.lang-opt.is-on .lang-opt-zh { color: inherit; opacity: .82; }
+.lang-opt .ic { width: 15px; height: 15px; flex: 0 0 15px; color: var(--accent-strong); }
+[data-theme="dark"] .lang-opt .ic { color: var(--accent); }
+body.reduce-motion .lang-trigger, body.reduce-motion .lang-trigger .lang-chev { transition: none !important; }
 .st-set-sheet .switch { width: 46px; height: 27px; padding: 3px; }
 .st-set-sheet .switch i { width: 21px; height: 21px; }
 .st-set-sheet .switch.on i { transform: translateX(19px); }
@@ -1072,6 +1119,9 @@ html[data-lang="en"] .kpi-label { white-space: normal; line-height: 1.25; overfl
   .st-set-sheet .set-main { flex: 1 1 160px; }
   .st-set-sheet .seg button { min-height: 38px; padding: 0 12px; }
   .st-set-sheet .set-select { height: 40px; }
+  .lang-picker { flex-basis: 240px; width: 240px; }
+  .lang-trigger { height: 40px; font-size: 13.5px; }
+  .lang-opt { min-height: 42px; font-size: 13.5px; }
   .st-set-sheet .data-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
@@ -1096,6 +1146,9 @@ html[data-lang="en"] .kpi-label { white-space: normal; line-height: 1.25; overfl
   .st-set-content { padding: 12px 16px 22px; }
   .st-set-sheet .set-row { padding: 12px 0; }
   .st-set-sheet .set-select { width: 100%; }
+  .st-set-sheet .set-row.set-row-lang .set-main { flex: 1 1 100%; padding-top: 0; }
+  .lang-picker { flex: 1 1 100%; width: 100%; }
+  .lang-menu { max-height: 300px; }
   .st-set-sheet .set-row .seg { width: 100%; }
   .st-set-sheet .set-row .seg button { flex: 1 1 auto; }
   .st-set-sheet .data-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -161,7 +161,7 @@ function settingsEntries(ctx) {
   });
   return [
     ent('主题', 'Theme', '浅色、深色或跟随系统，选择后立即切换', 'Light, dark or follow system, switches instantly', 'appearance', 'theme:' + theme, ['外观', '深色', '浅色', '即时', 'theme', 'dark', 'light'], 8),
-    ent('语言', 'Language', '简体中文 / English，切换后立即生效', '简体中文 / English, switches instantly', 'appearance', 'lang:' + lang, ['中文', '英文', '翻译', '即时', 'language', 'english'], 8),
+    ent('语言', 'Language', '简体中文、繁體中文、English、Español 等多语言，选择后立即生效', '简体中文, 繁體中文, English, Español and more, switches instantly', 'appearance', 'lang-picker', ['中文', '英文', '繁体', '多语言', '翻译', '即时', 'language', 'english', 'espanol'], 8),
     ent('减少动态效果', 'Reduce Motion', '关闭侧栏、面板与页面动效，开关立即生效', 'Turn off sidebar, sheet and page animations, applies instantly', 'appearance', 'tog:reduceMotion', ['动画', '动效', '即时', 'motion', 'animation'], 7),
     ent('题目字号', 'Question Font Size', '刷题页题目文字大小：小 / 标准 / 大 / 特大', 'Question text size: small, standard, large or extra large', 'appearance', 'font:' + Number(s.fontScale || 1), ['字体', '字号', 'font', 'size'], 7),
     ent('侧栏显示', 'Sidebar Display', '展开、仅图标或隐藏侧栏', 'Expanded, icons only or hidden', 'appearance', 'side:' + mode, ['侧边栏', '折叠', '最小化', 'sidebar', 'expand', 'mini'], 7),

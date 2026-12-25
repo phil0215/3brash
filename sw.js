@@ -4,7 +4,7 @@
    每次发布改 BUILD；activate 时清掉旧缓存。 */
 'use strict';
 
-var BUILD = '1.0.5.5';
+var BUILD = '1.0.5.6';
 var CACHE = 'cuoti-' + BUILD;
 var SHELL = [
   './',
@@ -36,6 +36,13 @@ var SHELL = [
   './assets/studio/js/app.js?v=' + BUILD,
   './assets/studio/js/i18n.js',
   './assets/studio/js/i18n-dict.js',
+  './assets/studio/js/locales/zh-hant-map.js',
+  './assets/studio/js/locales/es.js',
+  './assets/studio/js/locales/fr.js',
+  './assets/studio/js/locales/de.js',
+  './assets/studio/js/locales/it.js',
+  './assets/studio/js/locales/ru.js',
+  './assets/studio/js/locales/id.js',
   './assets/studio/js/store.js',
   './assets/studio/js/points.js',
   './assets/studio/js/boards.js',
