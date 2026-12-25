@@ -1,6 +1,17 @@
 <!doctype html>
 <html lang="zh-CN" data-theme="light">
 <head>
+  <script>
+    /* 旧 GitHub Pages 入口统一引导到托管完整版（含账户与云同步）；?nojump=1 可留在本站调试 */
+    (function () {
+      try {
+        if (window.parent && window.parent !== window) return;
+        if (location.hostname !== 'phil0215.github.io') return;
+        if (/[?&]nojump=1(?:&|$)/.test(location.search)) return;
+        location.replace('https://sanbashua-study.app.workbuddy.host/?sharecode=G3U6I3T4ZG' + (location.hash || '#/home'));
+      } catch (e) {}
+    })();
+  </script>
   <meta charset="utf-8">
   <script>
     /* 工作台外壳绝不嵌套渲染：旧缓存把 /reading/ 的跳转带进 iframe 时，把当前 frame 拉回单层编辑器 */
