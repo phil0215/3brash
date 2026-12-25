@@ -1,0 +1,69 @@
+/* 云账户与同步：完全沿用现有 CSS 变量与浮层骨架，不新增配色 */
+
+.st-cloud-btn {
+  position: relative;
+  width: 36px; height: 36px; flex: 0 0 36px;
+  display: grid; place-items: center;
+  padding: 0; border: 0; border-radius: 10px;
+  background: transparent; color: var(--muted); cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.st-cloud-btn:hover { background: var(--surface-2); color: var(--ink); }
+.st-cloud-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+.st-cloud-btn .ic { width: 19px; height: 19px; }
+.st-cloud-btn .st-cloud-dot {
+  position: absolute; right: 6px; bottom: 6px;
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--faint); border: 1.5px solid var(--surface);
+}
+.st-cloud-btn.is-on { color: var(--accent); }
+.st-cloud-btn.is-on .st-cloud-dot { background: var(--green); }
+.st-cloud-btn.is-busy .st-cloud-dot { background: var(--amber); }
+.st-cloud-btn.is-error .st-cloud-dot { background: var(--red); }
+
+.st-cloud-sheet {
+  width: min(440px, 100%);
+  height: auto;
+  max-height: min(86dvh, 700px);
+}
+.st-cloud-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.st-cloud-pane { padding: 20px 22px 24px; display: flex; flex-direction: column; gap: 14px; }
+.st-cloud-lead { margin: 0; font-size: 13px; line-height: 1.6; color: var(--muted); }
+.st-cloud-form { display: flex; flex-direction: column; gap: 12px; }
+.st-cloud-field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.st-cloud-field input {
+  width: 100%; box-sizing: border-box;
+  height: 40px; padding: 0 12px;
+  border: 1px solid var(--line-strong); border-radius: var(--radius-xs);
+  background: var(--surface-2); color: var(--ink);
+  font: inherit; font-size: 14px; font-weight: 500;
+}
+.st-cloud-field input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.st-cloud-code-row { display: flex; gap: 8px; }
+.st-cloud-code-row input { flex: 1 1 auto; min-width: 0; }
+.st-cloud-code-row .btn { flex: 0 0 auto; white-space: nowrap; }
+.st-cloud-submit { width: 100%; height: 42px; }
+.st-cloud-divider { display: flex; align-items: center; gap: 10px; color: var(--faint); font-size: 12px; }
+.st-cloud-divider::before, .st-cloud-divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.st-cloud-wechat { width: 100%; height: 40px; }
+.st-cloud-note { margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.st-cloud-note.is-error, .st-cloud-err { color: var(--red); }
+.st-cloud-err { margin: 0; font-size: 12px; line-height: 1.5; }
+.st-cloud-user { display: flex; align-items: center; gap: 10px; }
+.st-cloud-user b { font-size: 16px; color: var(--ink); }
+.st-cloud-badge {
+  padding: 3px 9px; border-radius: 999px;
+  background: var(--green-soft); color: var(--green);
+  font-size: 11px; font-weight: 700;
+}
+.st-cloud-status {
+  padding: 10px 12px; border-radius: var(--radius-xs);
+  background: var(--surface-2); border: 1px solid var(--line);
+  font-size: 13px; color: var(--ink-2); line-height: 1.5;
+}
+.st-cloud-status.is-error { background: var(--red-soft); border-color: var(--red); color: var(--red); }
+.st-cloud-meta { font-size: 12px; color: var(--muted); }
+.st-cloud-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.st-cloud-actions .btn { flex: 1 1 auto; min-width: 108px; }
+
+.st-app.side-mini .st-cloud-btn { display: none; }

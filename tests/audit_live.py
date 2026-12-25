@@ -3,7 +3,7 @@
 
 回应 REQUIREMENTS.md E1「每轮全面重查、不拿上轮当已验收」：把每轮都要过一遍的
 静态地基检查固化成一条命令，覆盖 JS 语法、CSS 结构、模块导入导出、资源引用、
-版本号一致性、入口页结构一致性、明文凭据、重复 ID 八项。不依赖浏览器，可在
+版本号一致性、入口页结构一致性、明文凭据、重复 ID、数据迁移红线九项。不依赖浏览器，可在
 任何环境先跑一遍挡住低级回归，再做浏览器端交互验收。
 
 用法：python3 tests/audit_live.py   失败返回 1
@@ -40,13 +40,13 @@ for p in js_files:
     except FileNotFoundError:
         fail("找不到 node，无法校验 JS 语法")
         break
-print("[1/8] JS 语法：%d 份" % len(js_files))
+print("[1/9] JS 语法：%d 份" % len(js_files))
 
 # 2. CSS 结构（调用 csscheck 的同一套解析器）
 r = subprocess.run([sys.executable, "tests/csscheck.py"], capture_output=True, text=True)
 if r.returncode != 0:
     fail("CSS 结构：\n" + (r.stdout + r.stderr).strip())
-print("[2/8] CSS 结构：%s" % (r.stdout.strip().splitlines()[-1] if r.stdout.strip() else "见问题"))
+print("[2/9] CSS 结构：%s" % (r.stdout.strip().splitlines()[-1] if r.stdout.strip() else "见问题"))
 
 # 3. ES 模块导入导出一致性
 mods = sorted(glob.glob("assets/studio/js/**/*.js", recursive=True))
@@ -75,7 +75,7 @@ for p, t, clause in imports:
             name = part.strip().split(" as ")[0].strip()
             if name and name not in exports[t]:
                 fail("模块未导出 %s: %s（从 %s 导入）" % (t, name, p))
-print("[3/8] ES 模块导入导出：%d 份 / %d 条 import" % (len(mods), len(imports)))
+print("[3/9] ES 模块导入导出：%d 份 / %d 条 import" % (len(mods), len(imports)))
 
 # 4. 资源引用存在性（忽略 hash 路由）
 refs = set()
@@ -97,7 +97,7 @@ for r in sorted(refs):
         continue
     if not os.path.exists(r):
         fail("资源引用不存在：%s" % r)
-print("[4/8] 资源引用：%d 条" % len(refs))
+print("[4/9] 资源引用：%d 条" % len(refs))
 
 # 5. 版本号一致性（README 规定的 8 处 + importmap）
 version = read("version.json")
@@ -116,14 +116,14 @@ else:
     for v in old:
         if v != ver:
             fail("入口页仍残留旧 ?v=%s（当前 %s）" % (v, ver))
-print("[5/8] 版本号一致性：%s" % ver)
+print("[5/9] 版本号一致性：%s" % ver)
 
 # 6. 两个入口页结构一致性
 a = sorted(read("index.html").splitlines())
 b = sorted(read("studio/index.html").splitlines())
 if a != b:
     fail("index.html 与 studio/index.html 内容不一致")
-print("[6/8] 入口页结构一致性")
+print("[6/9] 入口页结构一致性")
 
 # 7. 明文凭据扫描
 secret_pats = [
@@ -139,7 +139,7 @@ for p in glob.glob("**/*", recursive=True):
         mm = re.search(pat, s)
         if mm:
             fail("疑似明文凭据 %s 出现在 %s（%s…）" % (label, p, mm.group(0)[:16]))
-print("[7/8] 明文凭据扫描")
+print("[7/9] 明文凭据扫描")
 
 # 8. 重复 id（静态 HTML 模板中）
 ids = collections.defaultdict(set)
@@ -150,11 +150,19 @@ for p in sorted(glob.glob("assets/studio/js/**/*.js", recursive=True)):
 for k, v in ids.items():
     if len(v) > 1:
         fail("同一 id 定义于多个模块：%s -> %s" % (k, ", ".join(sorted(v))))
-print("[8/8] 重复 ID 检查")
+print("[8/9] 重复 ID 检查")
+
+# 9. 数据迁移红线（DATA_SAFETY.md）：入口页不得有跨域名自动跳转；必须保留老站「搬到云同步版」迁移条
+idx_html = read("index.html")
+if re.search(r"location\.(?:replace|assign)\s*\(\s*['\"]https?://", idx_html) or re.search(r"location\.href\s*=\s*['\"]https?://", idx_html):
+    fail("数据安全红线：index.html 出现跨域名自动跳转（会把老用户的 IndexedDB 错题本留在旧域名看不见）")
+if "cuotiMigrateBar" not in idx_html:
+    fail("数据安全红线：index.html 缺少老站「搬到云同步版」迁移条（cuotiMigrateBar）")
+print("[9/9] 数据迁移红线（禁跨域名自动跳转 / 迁移条在）")
 
 if issues:
     print("\n体检发现 %d 处问题：" % len(issues))
     for x in issues:
         print("  ·", x)
     sys.exit(1)
-print("\n线上产物全量静态体检通过：8 项全绿")
+print("\n线上产物全量静态体检通过：9 项全绿")
