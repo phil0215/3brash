@@ -36,7 +36,7 @@
   var ROOT = rootPath().replace(/\/$/, "");
   window.__ROOT = ROOT;
 
-  var BUILD = "1.0.5.8";
+  var BUILD = "1.0.5.12";
   window.__BUILD = BUILD;
   window.BUILD = BUILD;
   /* 第301轮 #277：装个 Service Worker —— 设置里写着「Works offline」，没有它断网就只剩浏览器错误页。
@@ -170,8 +170,8 @@ window.addEventListener("load", function () {
   } catch (e) {}
 });
 </script>
-<link rel="stylesheet" href="/3brash/assets/styles.min.css?v=1.0.5.8" onerror="__cssRetry(this)">
-<link rel="stylesheet" href="/3brash/assets/print.min.css?v=1.0.5.8" onerror="__cssRetry(this)">
+<link rel="stylesheet" href="/3brash/assets/styles.min.css?v=1.0.5.12" onerror="__cssRetry(this)">
+<link rel="stylesheet" href="/3brash/assets/print.min.css?v=1.0.5.12" onerror="__cssRetry(this)">
 <script>
 /* 英文首屏先挂 pending，主脚本翻译完成前不显示静态中文，避免先闪中文再变英文 */
 (function () {
@@ -1005,11 +1005,11 @@ html.cuoti-embed .studio-entry { display: none !important; }
 
 <input type="file" id="fileInput" accept="image/*" hidden>
 
-<script src="/3brash/assets/config.points.min.js?v=1.0.5.8" onerror="window.__cfgFail()"></script>
-<script src="/3brash/assets/config.form.min.js?v=1.0.5.8" onerror="window.__cfgFail()"></script>
-<script src="/3brash/assets/config.read.min.js?v=1.0.5.8" onerror="window.__cfgFail()"></script>
-<script id="appjs" src="/3brash/assets/app.min.js?v=1.0.5.8" onerror="window.__appFail()"></script>
-<script src="/3brash/assets/pagesize.js?v=1.0.5.8"></script>
+<script src="/3brash/assets/config.points.min.js?v=1.0.5.12" onerror="window.__cfgFail()"></script>
+<script src="/3brash/assets/config.form.min.js?v=1.0.5.12" onerror="window.__cfgFail()"></script>
+<script src="/3brash/assets/config.read.min.js?v=1.0.5.12" onerror="window.__cfgFail()"></script>
+<script id="appjs" src="/3brash/assets/app.min.js?v=1.0.5.12" onerror="window.__appFail()"></script>
+<script src="/3brash/assets/pagesize.js?v=1.0.5.12"></script>
 <script>
 /* 三个 config 都到位了，把重载计数清掉，下次真坏了还能再救一次 */
 try {
@@ -1192,6 +1192,6 @@ try {
   });
 })();
 </script>
-<script src="/3brash/assets/xmind-import.js?v=1.0.5.8"></script>
+<script src="/3brash/assets/xmind-import.js?v=1.0.5.12"></script>
 </body>
 </html>
