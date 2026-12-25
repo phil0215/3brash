@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+"""线上产物全量静态体检。
+
+回应 REQUIREMENTS.md E1「每轮全面重查、不拿上轮当已验收」：把每轮都要过一遍的
+静态地基检查固化成一条命令，覆盖 JS 语法、CSS 结构、模块导入导出、资源引用、
+版本号一致性、入口页结构一致性、明文凭据、重复 ID 八项。不依赖浏览器，可在
+任何环境先跑一遍挡住低级回归，再做浏览器端交互验收。
+
+用法：python3 tests/audit_live.py   失败返回 1
+"""
+import sys, os, re, glob, collections, subprocess, shutil
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+os.chdir(ROOT)
+NODE = shutil.which("node")
+issues = []
+
+
+def fail(msg):
+    issues.append(msg)
+
+
+def read(p):
+    try:
+        return open(p, encoding="utf-8").read()
+    except Exception:
+        return ""
+
+
+# 1. JS 语法（逐份 node --check）
+js_files = sorted(glob.glob("assets/**/*.js", recursive=True) + ["sw.js"])
+for p in js_files:
+    if not NODE:
+        fail("找不到 node，无法校验 JS 语法")
+        break
+    try:
+        r = subprocess.run([NODE, "--check", p], capture_output=True, text=True)
+        if r.returncode != 0:
+            fail("JS 语法错误 %s: %s" % (p, (r.stderr or "").strip().splitlines()[0:1]))
+    except FileNotFoundError:
+        fail("找不到 node，无法校验 JS 语法")
+        break
+print("[1/8] JS 语法：%d 份" % len(js_files))
+
+# 2. CSS 结构（调用 csscheck 的同一套解析器）
+r = subprocess.run([sys.executable, "tests/csscheck.py"], capture_output=True, text=True)
+if r.returncode != 0:
+    fail("CSS 结构：\n" + (r.stdout + r.stderr).strip())
+print("[2/8] CSS 结构：%s" % (r.stdout.strip().splitlines()[-1] if r.stdout.strip() else "见问题"))
+
+# 3. ES 模块导入导出一致性
+mods = sorted(glob.glob("assets/studio/js/**/*.js", recursive=True))
+exports, imports = {}, []
+for p in mods:
+    s = read(p)
+    ex = set()
+    for m in re.finditer(r"\bexport\s+(?:async\s+)?(?:function|const|let|var|class)\s+([A-Za-z_$][\w$]*)", s):
+        ex.add(m.group(1))
+    for m in re.finditer(r"\bexport\s*\{([^}]+)\}", s):
+        for part in m.group(1).split(","):
+            part = part.strip()
+            if part:
+                ex.add(part.split(" as ")[-1].strip())
+    exports[os.path.normpath(p)] = ex
+    for m in re.finditer(r"\bimport\s+([^;]+?)\s+from\s+[\"']([^\"']+)[\"']", s):
+        if m.group(2).startswith("."):
+            imports.append((p, os.path.normpath(os.path.join(os.path.dirname(p), m.group(2))), m.group(1)))
+for p, t, clause in imports:
+    if t not in exports:
+        fail("模块导入目标缺失 %s -> %s" % (p, t))
+        continue
+    m = re.search(r"\{([^}]+)\}", clause)
+    if m:
+        for part in m.group(1).split(","):
+            name = part.strip().split(" as ")[0].strip()
+            if name and name not in exports[t]:
+                fail("模块未导出 %s: %s（从 %s 导入）" % (t, name, p))
+print("[3/8] ES 模块导入导出：%d 份 / %d 条 import" % (len(mods), len(imports)))
+
+# 4. 资源引用存在性（忽略 hash 路由）
+refs = set()
+for p in glob.glob("*.html") + glob.glob("*/index.html") + ["sw.js"]:
+    s = read(p)
+    for m in re.findall(r"(?:href|src|url)\s*[=:]\s*[\"']([^\"']+)[\"']", s):
+        if m.startswith("#/"):
+            continue
+        if m.startswith("/3brash/") or m.startswith("assets/"):
+            clean = re.sub(r"\?v=.*$", "", m)
+            if clean.startswith("/3brash/"):
+                clean = clean[len("/3brash/"):]
+            if clean and not clean.startswith("#"):
+                refs.add(clean)
+    for m in re.findall(r"[\"'](/3brash/assets/[^\"']+)[\"']", s):
+        refs.add(re.sub(r"\?v=.*$", "", m).replace("/3brash/", "", 1))
+for r in sorted(refs):
+    if r.startswith("#"):
+        continue
+    if not os.path.exists(r):
+        fail("资源引用不存在：%s" % r)
+print("[4/8] 资源引用：%d 条" % len(refs))
+
+# 5. 版本号一致性（README 规定的 8 处 + importmap）
+version = read("version.json")
+m = re.search(r'"v"\s*:\s*"([^"]+)"', version)
+ver = m.group(1) if m else None
+if not ver:
+    fail("version.json 缺少版本号")
+else:
+    for p in ["index.html", "studio/index.html", "math/index.html", "reading/index.html", "src/html/01-head.html", "sw.js", "README.md"]:
+        s = read(p)
+        if ver not in s:
+            fail("版本号 %s 未同步到 %s" % (ver, p))
+    old = set()
+    for p in ["index.html", "studio/index.html"]:
+        old |= set(re.findall(r"\?v=([0-9]+(?:\.[0-9]+)+)", read(p)))
+    for v in old:
+        if v != ver:
+            fail("入口页仍残留旧 ?v=%s（当前 %s）" % (v, ver))
+print("[5/8] 版本号一致性：%s" % ver)
+
+# 6. 两个入口页结构一致性
+a = sorted(read("index.html").splitlines())
+b = sorted(read("studio/index.html").splitlines())
+if a != b:
+    fail("index.html 与 studio/index.html 内容不一致")
+print("[6/8] 入口页结构一致性")
+
+# 7. 明文凭据扫描
+secret_pats = [
+    (r"ghp_[A-Za-z0-9]{20,}", "GitHub classic PAT"),
+    (r"github_pat_[A-Za-z0-9_]{20,}", "GitHub fine-grained PAT"),
+    (r"AIza[A-Za-z0-9_-]{30,}", "Google API key"),
+]
+for p in glob.glob("**/*", recursive=True):
+    if os.path.isdir(p) or p.endswith((".png", ".zip", ".jpg", ".woff", ".woff2")):
+        continue
+    s = read(p)
+    for pat, label in secret_pats:
+        mm = re.search(pat, s)
+        if mm:
+            fail("疑似明文凭据 %s 出现在 %s（%s…）" % (label, p, mm.group(0)[:16]))
+print("[7/8] 明文凭据扫描")
+
+# 8. 重复 id（静态 HTML 模板中）
+ids = collections.defaultdict(set)
+for p in sorted(glob.glob("assets/studio/js/**/*.js", recursive=True)):
+    s = read(p)
+    for mm in re.finditer(r"\bid=\"([A-Za-z][\w:-]*)\"", s):
+        ids[mm.group(1)].add(p)
+for k, v in ids.items():
+    if len(v) > 1:
+        fail("同一 id 定义于多个模块：%s -> %s" % (k, ", ".join(sorted(v))))
+print("[8/8] 重复 ID 检查")
+
+if issues:
+    print("\n体检发现 %d 处问题：" % len(issues))
+    for x in issues:
+        print("  ·", x)
+    sys.exit(1)
+print("\n线上产物全量静态体检通过：8 项全绿")

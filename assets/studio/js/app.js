@@ -419,17 +419,22 @@ function activeNavFor(route) {
 }
 
 // 当前错题本上下文：URL 明确带 mode 时以 URL 为准；旧链接只带 id 时按文档学科判定
-function currentNotebookMode() {
-  const p = parseHash();
-  const m = String(p.params.mode || '');
+// 接受可选 params，供 paintNav 与 currentNotebookMode 共用同一套判定，避免侧栏高亮与正文学科不一致
+function notebookModeOf(p) {
+  const q = p || {};
+  if (q.causes === '1') return 'math';
+  const m = String(q.mode || '');
   if (m === 'read' || m === 'reading') return 'read';
   if (m === 'math') return 'math';
-  const id = p.params.id || '';
+  const id = q.id || '';
   if (id) {
     const doc = ((ctx.data && ctx.data.docs) || []).find((d) => d.id === id);
     if (doc) return doc.mode === 'read' ? 'read' : 'math';
   }
   return 'math';
+}
+function currentNotebookMode() {
+  return notebookModeOf(parseHash().params);
 }
 
 function isSessionRoute(route) {
@@ -450,7 +455,7 @@ function dismissToolLayers() {
 function paintNav(route, params) {
   const p = params || {};
   const navKey = activeNavFor(route);
-  const nbMode = (p.causes === '1' || p.mode === 'math' || !(p.mode === 'read' || p.mode === 'reading')) ? 'math' : 'read';
+  const nbMode = notebookModeOf(p);
   const navActive = (a, routeAttr, modeAttr) => {
     if (a.getAttribute(routeAttr) !== navKey) return false;
     const m = a.getAttribute(modeAttr);
@@ -1035,7 +1040,7 @@ function globalHandlers() {
     if (!(p.route === 'notebook' && String(p.params.tab || '') === 'record')) return;
     try {
       const base = history.state && typeof history.state === 'object' ? history.state : {};
-      const nbMode = (p.params.mode === 'read' || p.params.mode === 'reading') ? 'read' : 'math';
+      const nbMode = notebookModeOf(p.params);
       history.pushState(Object.assign({}, base, { __sbRecGuard: 1 }), '', location.pathname + location.search + '#/notebook?mode=' + nbMode + '&tab=record');
     } catch (e) { /* ignore */ }
     toast('正在录制，请先点「结束并保存」或取消录制');
