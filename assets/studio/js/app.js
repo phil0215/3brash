@@ -1284,6 +1284,19 @@ function globalHandlers() {
   });
 }
 
+// 错题与图片都在本机（IndexedDB / localStorage）。申请持久存储后，浏览器在磁盘紧张时不会自动清掉三把刷的数据。
+// 只是向浏览器「申请」，被拒绝也不影响任何功能，所以启动时静默发一次即可。
+function requestPersistentStorage() {
+  try {
+    const S = navigator.storage;
+    if (!S || typeof S.persist !== 'function') return;
+    Promise.resolve(typeof S.persisted === 'function' ? S.persisted() : false).then((ok) => {
+      if (!ok) return S.persist();
+      return true;
+    }).catch(() => { /* 被拒绝或不支持：不影响使用 */ });
+  } catch (e) { /* ignore */ }
+}
+
 // ---------- boot ----------
 // 旧版把主题 / 语言 / 减少动态效果存成「待生效队列」；升级后首次打开时把队列里的选择直接落成当前设置，
 // 既不让用户之前选好的外观丢失，也不再把任何设置留到下次刷新。
@@ -1332,6 +1345,7 @@ async function init() {
     localizeNow();
     globalHandlers();
     window.__STUDIO_OK = true;
+    requestPersistentStorage();
     renderRoute();
   } catch (err) {
     console.error('[studio] boot failed', err);

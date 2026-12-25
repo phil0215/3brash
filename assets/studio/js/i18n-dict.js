@@ -1,4 +1,6 @@
 export const EN = {
+  "导出错题卷": "Export worksheet",
+  "错题卷": "Mistake worksheet",
   "错题文件夹": "Mistake folders",
   "导出完整备份（错题 + 图片 + 进度）": "Export full backup (mistakes + images + progress)",
   "导入备份": "Import backup",

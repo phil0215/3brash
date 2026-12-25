@@ -1691,3 +1691,16 @@ body.reduce-motion *::after {
   .st-nav-item { padding-top: 5px; padding-bottom: 5px; }
   .st-nav-label:not(.st-nav-label-first) { margin-top: 4px; }
 }
+
+/* 第 66 轮：平板 / 触屏热区 —— 侧栏顶部三个 28px 小按钮的真实点按范围扩到约 40px，
+   外观尺寸一点不变，只在粗指针（手指）设备上生效，鼠标设备无感。 */
+@media (pointer: coarse) {
+  .st-side-toggle { position: relative; }
+  .st-side-toggle::after { content: ""; position: absolute; inset: -6px; border-radius: 12px; }
+  .st-side-open { position: relative; }
+  .st-side-open::after { content: ""; position: absolute; inset: -8px; border-radius: 12px; }
+  .st-brand { position: relative; }
+  .st-brand::after { content: ""; position: absolute; inset: -9px -4px; }
+}
+.data-storage-line { margin: 8px 2px 2px; line-height: 1.5; }
+.data-storage-line .hint { font-size: 12px; }

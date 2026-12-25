@@ -146,6 +146,7 @@ function dataPane(ctx) {
       '<div class="ds-item"><span>练习数据体积</span><b>' + (lsUsage > 1024 ? (lsUsage / 1024).toFixed(1) + ' KB' : lsUsage + ' B') + '</b><small>localStorage</small></div>' +
       '<div class="ds-item"><span>断点练习</span><b>' + (active ? active.questionIds.length : 0) + '</b><small>' + (active ? '道待继续' : '没有断点') + '</small></div>' +
     '</div>' +
+    '<div class="data-storage-line"><span class="hint" data-storage-text>本机存储：检测中…</span></div>' +
     '<div class="data-actions">' +
       '<button class="btn primary" type="button" data-export-studio data-focus-key="act:export">' + icon('download', 'sm') + '<span>导出完整备份（错题 + 图片 + 进度）</span></button>' +
       '<label class="btn" for="importStudioFile">' + icon('upload', 'sm') + '<span>导入备份</span>' +
@@ -158,6 +159,43 @@ function dataPane(ctx) {
     '<div class="banner info set-data-note">' + icon('info') +
       '<div>完整备份含错题本题目与图片、文件夹、错因库、练习进度、历史与设置。导入时按 ID 合并：本机已有的错题不覆盖、不删除，只补进本机没有的；也认旧编辑器导出的错题本备份。</div></div>' +
   '</div>';
+}
+
+// 本机存储保护状态：错题与图片都在 IndexedDB / localStorage 里，浏览器空间紧张时可能清理「未受保护」站点的数据。
+// 启动时已申请 persist()，这里把真实状态告诉用户：已受保护 / 未受保护 + 已用空间与配额。
+function fmtStorageBytes(n) {
+  const v = Number(n) || 0;
+  if (v < 1024) return v + ' B';
+  if (v < 1024 * 1024) return (v / 1024).toFixed(1) + ' KB';
+  if (v < 1024 * 1024 * 1024) return (v / 1024 / 1024).toFixed(1) + ' MB';
+  return (v / 1024 / 1024 / 1024).toFixed(2) + ' GB';
+}
+
+function hydrateStorageInfo(host) {
+  const el = host.querySelector('[data-storage-text]');
+  if (!el) return;
+  const S = (typeof navigator !== 'undefined' && navigator.storage) || null;
+  if (!S || typeof S.estimate !== 'function') { el.textContent = '本机存储：当前浏览器不支持用量查询'; return; }
+  const setText = (txt) => { if (el.isConnected) el.textContent = txt; };
+  let usage = null;
+  let guarded = null;
+  const paint = () => {
+    if (usage === null && guarded === null) return;
+    const bits = ['本机存储'];
+    if (usage !== null) bits.push('已用 ' + usage);
+    if (guarded === true) bits.push('已受保护，浏览器不会自动清理错题');
+    else if (guarded === false) bits.push('未受保护，建议在浏览器站点设置里允许保存数据');
+    setText(bits.join(' · '));
+  };
+  S.estimate().then((est) => {
+    const used = est && typeof est.usage === 'number' ? est.usage : 0;
+    const quota = est && typeof est.quota === 'number' ? est.quota : 0;
+    usage = fmtStorageBytes(used) + (quota ? ' / 上限 ' + fmtStorageBytes(quota) : '');
+    paint();
+  }).catch(() => { /* ignore */ });
+  if (typeof S.persisted === 'function') {
+    S.persisted().then((ok) => { guarded = !!ok; paint(); }).catch(() => { /* ignore */ });
+  }
 }
 
 function shortcutLabelOf(id) {
@@ -262,6 +300,7 @@ function renderSheet(opts) {
   const contentEl = layer.querySelector('[data-set-content]');
   contentEl.innerHTML = paneHtml;
   contentEl.scrollTop = o.resetScroll ? 0 : prevScroll;
+  if (activeCat === 'data') hydrateStorageInfo(contentEl);
   const focusKey = o.focusKey !== undefined ? o.focusKey : prevFocus;
   if (focusKey) {
     const target = Array.from(layer.querySelectorAll('[data-focus-key]')).find((el) => el.getAttribute('data-focus-key') === focusKey);

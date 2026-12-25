@@ -3,11 +3,57 @@ import {
   escapeHtml, fmtRelative, getCardProgress, cardStatus, statusLabel
 } from '../store.js';
 import { icon } from '../icons.js';
-import { emptyBlock } from '../ui.js';
+import { emptyBlock, downloadText, toast } from '../ui.js';
 
 let searchTimer = null;
 function clearSearchTimer() {
   if (searchTimer) { clearTimeout(searchTimer); searchTimer = null; }
+}
+
+// 错题卷：把（当前筛选出的）错题排成一份可打印的 A4 页面。
+// 题目区只放题干图 + 考点/错因，答案与解析统一放最后，方便先自己重做再对答案。
+function worksheetHtml(list, heading, day) {
+  const esc = escapeHtml;
+  const qs = [];
+  const ans = [];
+  list.forEach((c, i) => {
+    const imgs = (c.questionImages || []).map((u) => '<img src="' + esc(u) + '" alt="第 ' + (i + 1) + ' 题题图">').join('');
+    const meta = [c.folderPath || c.folderName, c.point ? '考点：' + c.point : '', (c.reasons || []).length ? '错因：' + c.reasons.join('、') : ''].filter(Boolean).join(' · ');
+    qs.push('<section class="q">' +
+      '<div class="qh"><span class="no">' + (i + 1) + '</span><b>' + esc(c.title) + '</b><span class="tag">' + (c.mode === 'read' ? '阅读' : '数学') + '</span></div>' +
+      (meta ? '<div class="meta">' + esc(meta) + '</div>' : '') +
+      (imgs ? '<div class="imgs">' + imgs + '</div>' : '<div class="noimg">（这道题在错题本里还没有传题目图，可在错题本里补图后重新导出）</div>') +
+      '<div class="blank"></div>' +
+      '</section>');
+    const sol = (c.solutionText || c.solution || '').trim();
+    const hasAns = c.answer || sol || (c.solutionImages || []).length;
+    ans.push('<div class="a"><b>' + (i + 1) + '.</b> ' +
+      (c.answer ? '<span>答案：<b>' + esc(c.answer) + '</b></span> ' : '') +
+      (sol ? '<span class="sol">' + esc(sol).replace(/\n/g, '<br>') + '</span>' : '') +
+      ((c.solutionImages || []).length ? '<div class="imgs">' + c.solutionImages.map((u) => '<img src="' + esc(u) + '" alt="第 ' + (i + 1) + ' 题解析图">').join('') + '</div>' : '') +
+      (!hasAns ? '<span class="sol">（错题本里还没写答案与解析）</span>' : '') +
+      '</div>');
+  });
+  return '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<title>' + esc(heading) + '</title><style>' +
+    '*{box-sizing:border-box}body{margin:0;padding:28px 32px;font:15px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#111;background:#fff}' +
+    'h1{font-size:22px;margin:0 0 2px}.sub{color:#666;font-size:12px;margin-bottom:18px}' +
+    '.q{padding:14px 0 18px;border-bottom:1px solid #e5e5e5;break-inside:avoid}' +
+    '.qh{display:flex;align-items:baseline;gap:8px}.qh .no{font-weight:700;color:#444}.qh b{font-size:16px}.qh .tag{font-size:11px;color:#666;border:1px solid #ccc;border-radius:99px;padding:0 7px}' +
+    '.meta{color:#666;font-size:12px;margin:2px 0 8px}' +
+    '.imgs img{display:block;max-width:100%;max-height:520px;margin:6px 0;border:1px solid #e5e5e5}' +
+    '.noimg{color:#999;font-size:12px;margin:6px 0}' +
+    '.blank{height:70px}' +
+    '.answers{break-before:page;border-top:2px solid #111;margin-top:24px;padding-top:14px}' +
+    '.answers h2{font-size:18px;margin:0 0 10px}.a{padding:6px 0;border-bottom:1px dashed #ddd;break-inside:avoid}' +
+    '.a .sol{color:#333}' +
+    '@media print{body{padding:12mm 14mm}}' +
+    '</style></head><body>' +
+    '<h1>' + esc(heading) + '</h1><div class="sub">三把刷 · 错题卷 · ' + esc(day) + ' · 共 ' + list.length + ' 道</div>' +
+    qs.join('') +
+    '<div class="answers"><h2>参考答案与解析</h2>' + ans.join('') + '</div>' +
+    '</body></html>';
 }
 
 function matchQuery(card, q) {
@@ -170,6 +216,7 @@ export function renderLibrary(root, ctx) {
       '<div class="page-head">' +
         '<div><div class="eyebrow">LIBRARY</div><h1>' + pageTitle + '</h1></div>' +
         '<div class="page-actions">' +
+          '<button class="btn" type="button" data-lib-paper title="把当前筛选出的错题导成可打印的错题卷（HTML）">' + icon('download', 'sm') + '<span>导出错题卷</span></button>' +
           '<a class="btn" href="#/notebook" data-lib-open-nb>' + icon('edit', 'sm') + '<span>打开错题本</span></a>' +
         '</div>' +
       '</div>' +
@@ -322,7 +369,19 @@ export function renderLibrary(root, ctx) {
       state.libLimit = (state.libLimit || 30) + 30;
       paintResults();
     });
-    resultsHost.querySelectorAll('[data-start-card]').forEach((b) => b.addEventListener('click', () => {
+    const paperBtn = root.querySelector('[data-lib-paper]');
+  if (paperBtn) paperBtn.addEventListener('click', () => {
+    clearSearchTimer();
+    const m = computeLibrary(ctx);
+    if (!m.list.length) { toast('当前筛选下没有错题，先调一下筛选再导出'); return; }
+    const d = new Date();
+    const day = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const scopeName = scopedMode === 'read' ? '阅读' : (scopedMode === 'math' ? '数学' : '');
+    const bits = [scopeName, m.folder !== 'all' ? m.folder : '', m.q ? '搜索「' + m.q + '」' : ''].filter(Boolean).join(' · ');
+    downloadText('错题卷-' + day + '.html', worksheetHtml(m.list, '错题卷' + (bits ? ' · ' + bits : ''), day), 'text/html;charset=utf-8');
+    toast('错题卷已导出：' + m.list.length + ' 道 · 用浏览器打开即可打印或存 PDF');
+  });
+  resultsHost.querySelectorAll('[data-start-card]').forEach((b) => b.addEventListener('click', () => {
       clearSearchTimer();
       ctx.startCard(b.getAttribute('data-start-card'));
     }));
