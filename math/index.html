@@ -333,7 +333,7 @@ html.cuoti-embed .studio-entry { display: none !important; }
     <div class="m2-body v-grid" id="m2Body"></div>
   </main>
 
-<button class="fabplus" id="newBtn" type="button" aria-label="新建错题" title="新建错题">
+<button class="fabplus" id="newBtn" type="button" aria-label="新建数学错题" title="新建数学错题">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
   </button>
 
@@ -390,7 +390,7 @@ html.cuoti-embed .studio-entry { display: none !important; }
 </div>
 <div class="lib-mask" id="stdMask" hidden></div>
 
-<div class="panel panel-wide std-panel" id="stdPanel" hidden>
+<div class="panel panel-wide std-panel" id="stdPanel" hidden style="display:none">
   <div class="lib-head">
     <h3>阅读错题本标准 <i class="std-cap">满分 25</i></h3>
     <button class="lib-x" id="stdClose" type="button" aria-label="关闭">×</button>
@@ -444,7 +444,7 @@ html.cuoti-embed .studio-entry { display: none !important; }
 <!-- 新建错题：模板 + 纸色 + 名字 + 日期 + 卷子 -->
 <div class="panel full-panel new-panel" id="newPanel" hidden>
   <div class="fp-head">
-    <h3>新建错题</h3>
+    <h3>新建数学错题</h3>
     <span class="fp-sp"></span>
     <button class="fp-x" id="newClose" type="button" aria-label="关闭"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   </div>
@@ -456,7 +456,7 @@ html.cuoti-embed .studio-entry { display: none !important; }
           <span class="ntpl-paper" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
           <b>数学</b>
         </button>
-        <button class="ntpl" data-tpl="read" type="button">
+        <button class="ntpl" data-tpl="read" type="button" style="display:none">
           <span class="ntpl-paper alt" aria-hidden="true"><i></i><i></i><i></i></span>
           <b>阅读</b>
         </button>
@@ -490,7 +490,7 @@ html.cuoti-embed .studio-entry { display: none !important; }
       <label class="np-lab" for="newPaper">卷子名称</label>
       <input class="np-in" id="newPaper" type="text" autocomplete="off" placeholder="下面选完会自动填进来，也可以自己写">
       <div class="np-doc" id="newDoc"></div>
-      <p class="np-hint" id="newPaperHint">数学：真题模考按「年 / 月 / 卷型」，专训题按 Topic，TD 按单元；阅读：训练按题型 + 难度。</p>
+      <p class="np-hint" id="newPaperHint">数学错题本：真题模考按「年 / 月 / 卷型」，专训题按 Topic，TD 按单元。</p>
     </div>
   </div>
   <div class="fp-foot">
@@ -565,8 +565,8 @@ html.cuoti-embed .studio-entry { display: none !important; }
     <button class="lib-x" id="libClose" type="button" aria-label="关闭">×</button>
   </div>
   <div class="lib-tabs cz-tabs" id="libTabs" role="tablist">
-    <button class="lib-tab on" data-lib="read" type="button" role="tab">阅读</button>
-    <button class="lib-tab" data-lib="math" type="button" role="tab">数学</button>
+    <button class="lib-tab" data-lib="read" type="button" role="tab" style="display:none">阅读</button>
+    <button class="lib-tab on" data-lib="math" type="button" role="tab">数学</button>
   </div>
   <div class="lib-tip" id="libTip" hidden>删掉的错题先放这儿，最多留 30 条，10 天后自动清掉</div>
   <div class="capbar cap-tr" id="trCap" hidden><div class="capbar-m"><i id="trCapFill"></i></div><div class="capbar-t"><span id="trCapL">0 / 30</span><span id="trCapR">最多留 30 条</span></div></div>

@@ -274,6 +274,8 @@ function makeCardSheet(card) {
 // ---------- 录题视图 ----------
 export function mountRecorder(host, ctx, opts) {
   const onPhase = opts && typeof opts.onPhase === 'function' ? opts.onPhase : null;
+  // 从数学/阅读错题本进入录题时只列当前学科的错题；从工作台直接进入仍可看到全部错题
+  const subject = opts && (opts.subject === 'read' || opts.subject === 'math') ? opts.subject : '';
   let destroyed = false;
   let strokes = [];
   let currentStroke = null;
@@ -688,13 +690,15 @@ export function mountRecorder(host, ctx, opts) {
   function pickFromCards() {
     if (phase !== 'idle') { toast('正在录制，暂时不能更换题目'); return; }
     const cards = ((ctx && ctx.data && Array.isArray(ctx.data.cards)) ? ctx.data.cards : [])
-      .filter((c) => c && c.id);
+      .filter((c) => c && c.id && (!subject || (subject === 'read' ? c.mode === 'read' : c.mode !== 'read')));
+    const nbLabel = subject === 'read' ? '阅读错题本' : subject === 'math' ? '数学错题本' : '错题本';
+    const newHref = subject === 'read' ? '#/notebook?mode=read&new=1' : (subject === 'math' ? '#/notebook?mode=math&new=1' : '#/notebook?new=1');
     if (!cards.length) {
       openModal({
-        title: '从错题本选题目',
-        body: '<div class="rec-picker"><p class="rec-picker-tip">错题本还是空的。</p></div>',
+        title: '从' + nbLabel + '选题目',
+        body: '<div class="rec-picker"><p class="rec-picker-tip">' + nbLabel + '还是空的。</p></div>',
         foot: '<button class="btn ghost" type="button" data-modal-close>关闭</button>' +
-          '<a class="btn primary" href="#/notebook?new=1" data-modal-close>' + icon('note', 'sm') + '<span>去新增错题</span></a>'
+          '<a class="btn primary" href="' + newHref + '" data-modal-close>' + icon('note', 'sm') + '<span>去新增错题</span></a>'
       });
       return;
     }
@@ -726,7 +730,7 @@ export function mountRecorder(host, ctx, opts) {
     });
     html += '</div></div>';
     openModal({
-      title: '从错题本选题目',
+      title: '从' + nbLabel + '选题目',
       wide: true,
       body: html,
       onMount(modal) {

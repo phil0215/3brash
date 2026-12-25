@@ -226,6 +226,35 @@ function idbKeys(db) {
   });
 }
 
+function idbPut(db, key, value) {
+  return new Promise((resolve, reject) => {
+    try {
+      const rq = db.transaction('kv', 'readwrite').objectStore('kv').put(value, key);
+      rq.onsuccess = () => resolve(true);
+      rq.onerror = () => reject(rq.error || new Error('idb-put-failed'));
+    } catch (e) { reject(e); }
+  });
+}
+
+// 旧版编辑器（/reading/、/math/）只从 item:<id> 读取每本错题本的正文，并在启动时把 idx:<账户> 改写成不含 data 的轻量清单。
+// 新工作台把正文内联在 idx 的 items[].data 里：不先把正文镜像成 item:<id>，旧编辑器会把内联正文当成空文档并永久抹掉。
+// 这里在读取时一次性补齐 item:<id> 镜像，之后正文以 item:<id> 为准，两边读写同一份数据不再互相破坏。
+async function mirrorLegacyItemData(db, items) {
+  let keys = [];
+  try { keys = await idbKeys(db); } catch (e) { keys = []; }
+  const have = new Set(keys);
+  const jobs = [];
+  (items || []).forEach((it) => {
+    if (!it || !it.id) return;
+    const key = 'item:' + it.id;
+    if (have.has(key)) return;
+    const data = it.data;
+    if (!data || typeof data !== 'object' || !Array.isArray(data.cards)) return;
+    jobs.push(idbPut(db, key, data).catch(() => false));
+  });
+  if (jobs.length) { try { await Promise.all(jobs); } catch (e) { /* 镜像失败不阻塞读取 */ } }
+}
+
 async function decodeKV(raw) {
   if (raw && typeof raw === 'object' && raw.t === '__gzblob' && raw.b) {
     if (typeof DecompressionStream !== 'function') return raw;
@@ -448,12 +477,12 @@ async function loadItemsFromDB(db) {
     seen.add(it.id);
     return true;
   });
+  await mirrorLegacyItemData(db, items);
   const docs = [];
   for (const item of items) {
-    let data = item.data;
-    if (!data) {
-      try { data = await readKV(db, 'item:' + item.id); } catch (e) { data = null; }
-    }
+    let data = null;
+    try { data = await readKV(db, 'item:' + item.id); } catch (e) { data = null; }
+    if (!data) data = item.data;
     if (!data || typeof data !== 'object' || !Array.isArray(data.cards)) continue;
     docs.push({
       id: String(item.id),

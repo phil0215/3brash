@@ -140,11 +140,12 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
 .st-brand-text b { font-size: 16px; letter-spacing: -.02em; }
 .st-brand-text span { font-size: 11px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; margin-top: 2px; }
 
-.st-nav { display: flex; flex-direction: column; gap: 3px; }
+.st-nav { display: flex; flex-direction: column; gap: 2px; }
 .st-nav-label {
-  font-size: 11px; color: var(--faint); letter-spacing: .08em;
-  padding: 12px 10px 5px; font-weight: 700;
+  font-size: 11px; color: var(--muted); letter-spacing: .06em;
+  padding: 8px 10px 2px; font-weight: 700; line-height: 1.4;
 }
+.st-nav-label.st-nav-label-first { padding-top: 2px; }
 .st-nav-item {
   display: flex; align-items: center; gap: 10px;
   padding: 9px 10px;
@@ -551,6 +552,9 @@ body.notebook-open { overflow: hidden; }
 .nb-tab:hover { background: var(--surface-2); color: var(--ink); }
 .nb-tab.active { background: var(--accent-soft); color: var(--accent-strong); border-color: var(--line); font-weight: 650; }
 [data-theme="dark"] .nb-tab.active { color: var(--accent); }
+.nb-tab-current { cursor: default; }
+.nb-tab-current:hover { background: var(--accent-soft); color: var(--accent-strong); }
+[data-theme="dark"] .nb-tab-current:hover { color: var(--accent); }
 .nb-tab .ic { width: 15px; height: 15px; flex: 0 0 15px; }
 .notebook-actions { display: flex; align-items: center; gap: 8px; flex: none; }
 .notebook-meta { font-size: 12px; color: var(--muted); white-space: nowrap; padding-right: 4px; }
@@ -584,7 +588,7 @@ body.notebook-open { overflow: hidden; }
   .st-app.notebook-mode .st-side { height: auto; }
   .st-app.notebook-mode .st-main { height: auto; flex: 1 1 auto; min-height: 0; }
   .notebook-bar { flex-wrap: wrap; row-gap: 6px; padding: 7px 11px; min-height: 0; }
-  .notebook-actions { order: 1; width: 100%; justify-content: flex-end; }
+  .notebook-actions { order: 1; width: 100%; justify-content: flex-end; flex-wrap: wrap; row-gap: 6px; }
   .notebook-meta { display: inline; margin-right: auto; }
   .notebook-tabs { order: 2; width: 100%; flex: 1 1 100%; gap: 3px; flex-wrap: wrap; overflow-x: visible; row-gap: 4px; }
   .nb-tab { height: 34px; padding: 0 9px; font-size: 12.5px; }

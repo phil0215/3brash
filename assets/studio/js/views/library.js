@@ -108,56 +108,65 @@ export function renderLibrary(root, ctx) {
   const { data, state } = ctx;
   const cards = data.cards || [];
   // 首页「全部阅读错题 / 全部数学错题」通过 ?mode=read|math 直达筛选；只在地址栏模式变化时应用一次
+  // 从某一学科错题本顶栏进来时额外带 scope=read|math：整页只展示该学科（文档、统计、结果都隔离）。
   let hashMode = '';
+  let scopeParam = '';
   try {
     const qi = (window.location.hash || '').indexOf('?');
     if (qi >= 0) {
-      const mm = new URLSearchParams(window.location.hash.slice(qi + 1)).get('mode');
+      const qs = new URLSearchParams(window.location.hash.slice(qi + 1));
+      const mm = qs.get('mode');
+      const ss = qs.get('scope');
       if (mm === 'read' || mm === 'math' || mm === 'all') hashMode = mm;
+      if (ss === 'read' || ss === 'math') scopeParam = ss;
     }
   } catch (e) { /* ignore */ }
-  if (hashMode && state.libModeParam !== hashMode) {
-    state.libMode = hashMode;
-    state.libModeParam = hashMode;
+  const scopedMode = scopeParam;
+  if (scopedMode) {
+    const key = 'scope:' + scopedMode;
+    if (state.libMode !== scopedMode || state.libModeParam !== key) {
+      state.libMode = scopedMode;
+      state.libModeParam = key;
+      state.libDoc = 'all';
+      state.libLimit = 30;
+    }
+  } else if (hashMode) {
+    if (state.libModeParam !== hashMode) {
+      state.libMode = hashMode;
+      state.libModeParam = hashMode;
+      state.libDoc = 'all';
+      state.libLimit = 30;
+    }
+  } else if (state.libModeParam) {
+    // 从「仅阅读/仅数学」资料库返回普通资料库时恢复全部，不把学科范围遗留在页面状态里
+    state.libMode = 'all';
+    state.libModeParam = '';
+    state.libDoc = 'all';
     state.libLimit = 30;
   }
 
   const m0 = computeLibrary(ctx);
-  const { mode, status, docId, sort, docs, counts } = m0;
+  const { mode, status, sort, counts } = m0;
+  const pageTitle = scopedMode === 'read' ? '阅读错题资料库' : (scopedMode === 'math' ? '数学错题资料库' : '错题资料库');
 
   root.innerHTML =
     '<section class="page library-view">' +
       '<div class="page-head">' +
-        '<div><div class="eyebrow">LIBRARY</div><h1>错题资料库</h1></div>' +
+        '<div><div class="eyebrow">LIBRARY</div><h1>' + pageTitle + '</h1></div>' +
         '<div class="page-actions">' +
-          '<a class="btn" href="' + (mode === 'read' ? '#/notebook?mode=read' : (mode === 'math' ? '#/notebook?mode=math' : '#/notebook')) + '">' + icon('edit', 'sm') + '<span>打开错题本</span></a>' +
+          '<a class="btn" href="#/notebook" data-lib-open-nb>' + icon('edit', 'sm') + '<span>打开错题本</span></a>' +
         '</div>' +
       '</div>' +
-
-      (cards.length
-        ? '<section class="lib-docs">' +
-            '<div class="section-title"><h2>错题本文档</h2><span class="hint">' + docs.length + ' 个文档</span></div>' +
-            '<div class="lib-doc-row">' +
-              '<button class="lib-doc' + (docId === 'all' ? ' active' : '') + '" type="button" aria-pressed="' + (docId === 'all' ? 'true' : 'false') + '" data-lib-doc="all">' +
-                '<span class="ld-ic">' + icon('grid') + '</span><div><b>全部文档</b><small>' + cards.length + ' 道错题</small></div></button>' +
-              docs.map((d) => '<div class="lib-doc-wrap' + (docId === d.id ? ' active' : '') + '">' +
-                '<button class="lib-doc" type="button" aria-pressed="' + (docId === d.id ? 'true' : 'false') + '" data-lib-doc="' + escapeHtml(d.id) + '">' +
-                  '<span class="ld-ic ' + (d.mode === 'read' ? 'blue' : '') + '">' + icon(d.mode === 'read' ? 'read' : 'book') + '</span>' +
-                  '<div><b>' + escapeHtml(d.title) + '</b><small>' + d.cardCount + ' 道 · ' + fmtRelative(d.updatedAt) + '</small></div>' +
-                '</button>' +
-                '<a class="ld-open" href="#/notebook?id=' + encodeURIComponent(d.id) + '&mode=' + (d.mode === 'read' ? 'read' : 'math') + '" title="在错题本中打开">' + icon('edit', 'sm') + '</a>' +
-              '</div>').join('') +
-            '</div>' +
-          '</section>' : '') +
+      '<div data-lib-docs></div>' +
 
       '<div class="lib-toolbar panel">' +
         '<div class="search-box grow"><span>' + icon('search', 'sm') + '</span>' +
           '<input class="input" type="search" data-lib-search placeholder="搜索标题、考点、错因、解析、复盘…" value="' + escapeHtml(state.libQuery || '') + '"></div>' +
-        '<div class="seg" role="group" aria-label="学科筛选">' +
+        (scopedMode ? '' : '<div class="seg" role="group" aria-label="学科筛选">' +
           '<button type="button" class="' + (mode === 'all' ? 'on' : '') + '" aria-pressed="' + (mode === 'all' ? 'true' : 'false') + '" data-lib-mode="all">全部 ' + counts.all + '</button>' +
           '<button type="button" class="' + (mode === 'math' ? 'on' : '') + '" aria-pressed="' + (mode === 'math' ? 'true' : 'false') + '" data-lib-mode="math">数学 ' + counts.math + '</button>' +
           '<button type="button" class="' + (mode === 'read' ? 'on' : '') + '" aria-pressed="' + (mode === 'read' ? 'true' : 'false') + '" data-lib-mode="read">阅读 ' + counts.read + '</button>' +
-        '</div>' +
+        '</div>') +
         '<select class="input lib-status" data-lib-status aria-label="状态筛选">' +
           [['all', '全部状态'], ['new', '未练习'], ['wrong', '又错了'], ['due', '待复习'], ['mastered', '已掌握']].map(([v, l]) => '<option value="' + v + '"' + (status === v ? ' selected' : '') + '>' + l + '</option>').join('') +
         '</select>' +
@@ -170,9 +179,47 @@ export function renderLibrary(root, ctx) {
     '</section>';
 
   const resultsHost = root.querySelector('[data-lib-results]');
+  const docsHost = root.querySelector('[data-lib-docs]');
   const search = root.querySelector('[data-lib-search]');
   const statusSel = root.querySelector('[data-lib-status]');
   const sortSel = root.querySelector('[data-lib-sort]');
+
+  const docsHtml = (m) => {
+    const dm = m.mode || 'all';
+    const visibleDocs = m.docs.filter((d) => (dm === 'all' ? true : (dm === 'read' ? d.mode === 'read' : d.mode !== 'read')));
+    const totalCards = dm === 'all' ? m.counts.all : (dm === 'read' ? m.counts.read : m.counts.math);
+    if (!totalCards) return '';
+    const docsTitle = scopedMode === 'read' ? '阅读错题本文档' : (scopedMode === 'math' ? '数学错题本文档' : '错题本文档');
+    const docId = state.libDoc || 'all';
+    return '<section class="lib-docs">' +
+        '<div class="section-title"><h2>' + docsTitle + '</h2><span class="hint">' + visibleDocs.length + ' 个文档</span></div>' +
+        '<div class="lib-doc-row">' +
+          '<button class="lib-doc' + (docId === 'all' ? ' active' : '') + '" type="button" aria-pressed="' + (docId === 'all' ? 'true' : 'false') + '" data-lib-doc="all">' +
+            '<span class="ld-ic">' + icon('grid') + '</span><div><b>全部文档</b><small>' + totalCards + ' 道错题</small></div></button>' +
+          visibleDocs.map((d) => '<div class="lib-doc-wrap' + (docId === d.id ? ' active' : '') + '">' +
+            '<button class="lib-doc" type="button" aria-pressed="' + (docId === d.id ? 'true' : 'false') + '" data-lib-doc="' + escapeHtml(d.id) + '">' +
+              '<span class="ld-ic ' + (d.mode === 'read' ? 'blue' : '') + '">' + icon(d.mode === 'read' ? 'read' : 'book') + '</span>' +
+              '<div><b>' + escapeHtml(d.title) + '</b><small>' + d.cardCount + ' 道 · ' + fmtRelative(d.updatedAt) + '</small></div>' +
+            '</button>' +
+            '<a class="ld-open" href="#/notebook?id=' + encodeURIComponent(d.id) + '&mode=' + (d.mode === 'read' ? 'read' : 'math') + '" title="在错题本中打开">' + icon('edit', 'sm') + '</a>' +
+          '</div>').join('') +
+        '</div>' +
+      '</section>';
+  };
+  const bindDocs = () => {
+    if (!docsHost) return;
+    docsHost.querySelectorAll('[data-lib-doc]').forEach((b) => b.addEventListener('click', () => {
+      clearSearchTimer();
+      state.libDoc = b.getAttribute('data-lib-doc'); state.libLimit = 30;
+      syncControls();
+      paintResults();
+    }));
+  };
+  const paintDocs = () => {
+    if (!docsHost) return;
+    docsHost.innerHTML = docsHtml(computeLibrary(ctx));
+    bindDocs();
+  };
 
   const syncControls = () => {
     root.querySelectorAll('[data-lib-mode]').forEach((b) => {
@@ -180,6 +227,11 @@ export function renderLibrary(root, ctx) {
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
+    const openNb = root.querySelector('[data-lib-open-nb]');
+    if (openNb) {
+      const mm = state.libMode === 'read' ? 'read' : (state.libMode === 'math' ? 'math' : '');
+      openNb.setAttribute('href', mm ? '#/notebook?mode=' + mm : '#/notebook');
+    }
     root.querySelectorAll('.lib-docs [data-lib-doc]').forEach((b) => {
       const on = b.getAttribute('data-lib-doc') === (state.libDoc || 'all');
       b.classList.toggle('active', on);
@@ -227,12 +279,20 @@ export function renderLibrary(root, ctx) {
 
   function resetFilters() {
     clearSearchTimer();
-    state.libQuery = ''; state.libMode = 'all'; state.libModeParam = ''; state.libStatus = 'all'; state.libDoc = 'all'; state.libSort = 'recent'; state.libLimit = 30;
-    try { history.replaceState(null, '', '#/library'); } catch (e) { /* ignore */ }
+    state.libQuery = '';
+    state.libMode = scopedMode || 'all';
+    state.libModeParam = scopedMode ? 'scope:' + scopedMode : '';
+    state.libStatus = 'all'; state.libDoc = 'all'; state.libSort = 'recent'; state.libLimit = 30;
+    try {
+      history.replaceState(null, '', scopedMode ? '#/library?mode=' + scopedMode + '&scope=' + scopedMode : '#/library');
+    } catch (e) { /* ignore */ }
     syncControls();
+    paintDocs();
     paintResults();
   }
 
+  syncControls();
+  paintDocs();
   paintResults();
 
   if (search) {
@@ -269,14 +329,10 @@ export function renderLibrary(root, ctx) {
     clearSearchTimer();
     const nextMode = b.getAttribute('data-lib-mode');
     state.libMode = nextMode; state.libModeParam = ''; state.libLimit = 30;
+    state.libDoc = 'all';
     try { history.replaceState(null, '', nextMode === 'all' ? '#/library' : '#/library?mode=' + nextMode); } catch (e) { /* ignore */ }
     syncControls();
-    paintResults();
-  }));
-  root.querySelectorAll('.lib-docs [data-lib-doc]').forEach((b) => b.addEventListener('click', () => {
-    clearSearchTimer();
-    state.libDoc = b.getAttribute('data-lib-doc'); state.libLimit = 30;
-    syncControls();
+    paintDocs();
     paintResults();
   }));
   if (statusSel) statusSel.addEventListener('change', () => {

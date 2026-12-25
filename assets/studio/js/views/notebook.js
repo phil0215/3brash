@@ -16,11 +16,12 @@ export function isNotebookRecording() {
   return !!(liveRecApi && liveRecApi.isRecording());
 }
 
-function pushRecGuard() {
+function pushRecGuard(mode) {
   if (recGuardPushed) return;
   try {
     const base = history.state && typeof history.state === 'object' ? history.state : {};
-    history.pushState(Object.assign({}, base, { __sbRecGuard: 1 }), '', location.pathname + location.search + '#/notebook?tab=record');
+    const m = mode === 'read' ? 'read' : 'math';
+    history.pushState(Object.assign({}, base, { __sbRecGuard: 1 }), '', location.pathname + location.search + '#/notebook?mode=' + m + '&tab=record');
     recGuardPushed = true;
   } catch (e) { /* 压栈失败时仍由 hashchange 守卫兜底 */ }
 }
@@ -31,10 +32,11 @@ function dropRecGuard() {
   try { history.back(); } catch (e) { /* ignore */ }
 }
 
-// 顶栏计数：篇数与旧版页面一致，道数与工作台「已收录错题」一致。
-export function notebookMetaText(data) {
-  const docs = data && data.docs ? data.docs.length : 0;
-  const cards = data && data.cards ? data.cards.length : 0;
+// 顶栏计数按当前错题本学科独立统计，阅读错题本不再把数学篇数/道数混进来。
+export function notebookMetaText(data, mode) {
+  const read = mode === 'read';
+  const docs = ((data && data.docs) || []).filter((d) => (read ? d.mode === 'read' : d.mode !== 'read')).length;
+  const cards = ((data && data.cards) || []).filter((c) => (read ? c.mode === 'read' : c.mode !== 'read')).length;
   return cards ? docs + ' 篇错题 · 共 ' + cards + ' 道' : '0 篇错题';
 }
 
@@ -47,9 +49,8 @@ function recentDoc(ctx, mode) {
   return list[0] || null;
 }
 function editorSrc(mode, docId) {
-  if (docId) return '/3brash/' + (mode === 'read' ? 'reading' : 'math') + '/?embed=1&id=' + encodeURIComponent(docId);
-  // 没有指定文档时统一进数学编辑器；它的「新建错题」面板可以选择数学或阅读模板
-  return '/3brash/math/?embed=1';
+  const base = '/3brash/' + (mode === 'read' ? 'reading' : 'math') + '/?embed=1';
+  return base + (docId ? '&id=' + encodeURIComponent(docId) : '');
 }
 
 export function renderNotebook(root, ctx) {
@@ -61,8 +62,11 @@ export function renderNotebook(root, ctx) {
   let frameDocId = p.id || '';
   // 失效的旧链接（文档已删除）不能把空白编辑器塞给用户：回到最近一篇同科错题
   if (frameDocId && !docsOf(ctx).some((d) => d.id === frameDocId)) frameDocId = '';
-  // 错因库属于数学错题本：即使链接写了 mode=read，只要带 causes=1 就切到数学并打开错因库
-  if (wantsCauses && curMode !== 'math') { curMode = 'math'; frameDocId = ''; }
+  // 错因库只属于数学错题本：旧链接若带 mode=read&causes=1，直接切到数学错题本再打开
+  if (wantsCauses && curMode !== 'math') {
+    window.location.hash = '#/notebook?mode=math&causes=1';
+    return;
+  }
   if (!curMode) {
     if (frameDocId) {
       const d = docsOf(ctx).find((x) => x.id === frameDocId);
@@ -71,41 +75,41 @@ export function renderNotebook(root, ctx) {
       curMode = 'math';
     }
   }
+  const isRead = curMode === 'read';
+  const recSubject = (wantsRecord && !p.mode) ? '' : curMode;
   let src = editorSrc(curMode, frameDocId);
   if (!frameDocId) {
-    if (curMode === 'read') {
-      const rd = recentDoc(ctx, 'read');
-      if (rd) { frameDocId = rd.id; src = editorSrc('read', rd.id); }
-      else {
-        // 还没有阅读错题时先用最近数学错题打开编辑器，新建面板可选「阅读」模板
-        const md = recentDoc(ctx, 'math');
-        frameDocId = md ? md.id : '';
-        src = editorSrc('math', frameDocId);
-      }
-    } else {
-      const md = recentDoc(ctx, 'math');
-      if (md) { frameDocId = md.id; src = editorSrc('math', md.id); }
+    const recent = recentDoc(ctx, curMode);
+    if (recent) {
+      frameDocId = recent.id;
+      src = editorSrc(curMode, frameDocId);
     }
   }
+  const ctxLabel = isRead ? '阅读错题本' : '数学错题本';
+  const recLabel = isRead ? '录阅读错题' : '录数学错题';
+  const libLabel = isRead ? '阅读错题资料库' : '数学错题资料库';
+  const libTitle = isRead ? '查看阅读错题资料库' : '查看数学错题资料库';
+  const newLabel = isRead ? '新建阅读错题' : '新建数学错题';
+  const toolsLabel = isRead ? '阅读错题本工具' : '数学错题本工具';
+  const frameTitle = isRead ? '阅读错题本 · 录入与编辑' : '数学错题本 · 录入与编辑';
 
   root.innerHTML =
-    '<section class="notebook-view" data-nb-view="editor">' +
-      '<h1 class="nb-sr-title">' + (curMode === 'read' ? '阅读错题本' : '数学错题本') + ' · 录入与编辑</h1>' +
+    '<section class="notebook-view" data-nb-view="editor" data-nb-context="' + curMode + '">' +
+      '<h1 class="nb-sr-title">' + frameTitle + '</h1>' +
       '<header class="notebook-bar">' +
-        '<div class="notebook-tabs" role="group" aria-label="错题本工具">' +
-          '<button class="nb-tab' + (!wantsRecord && curMode === 'math' ? ' active' : '') + '" type="button" data-nb-mode="math">' + icon('wrongBook', 'sm') + '<span>数学错题本</span></button>' +
-          '<button class="nb-tab' + (!wantsRecord && curMode === 'read' ? ' active' : '') + '" type="button" data-nb-mode="read">' + icon('read', 'sm') + '<span>阅读错题本</span></button>' +
-          '<button class="nb-tab' + (wantsRecord ? ' active' : '') + '" type="button" data-nb-record>' + icon('video', 'sm') + '<span>录错题</span></button>' +
-          '<a class="nb-tab" href="#/library" title="查看全部错题、搜索与筛选">' + icon('library', 'sm') + '<span>错题资料库</span></a>' +
+        '<div class="notebook-tabs" role="group" aria-label="' + toolsLabel + '">' +
+          '<span class="nb-tab nb-tab-current active" data-nb-context-tab aria-current="page">' + icon(isRead ? 'read' : 'wrongBook', 'sm') + '<span>' + ctxLabel + '</span></span>' +
+          '<button class="nb-tab' + (wantsRecord ? ' active' : '') + '" type="button" data-nb-record>' + icon('video', 'sm') + '<span>' + recLabel + '</span></button>' +
+          '<a class="nb-tab" href="#/library?mode=' + curMode + '&scope=' + curMode + '" data-nb-library title="' + libTitle + '">' + icon('library', 'sm') + '<span>' + libLabel + '</span></a>' +
         '</div>' +
         '<div class="notebook-actions">' +
-          '<span class="notebook-meta" data-nb-meta>' + notebookMetaText(ctx.data) + '</span>' +
-          '<button class="btn sm" type="button" data-nb-causes title="打开数学错题本的错因库">' + icon('alert', 'sm') + '<span>数学错因库</span></button>' +
-          '<button class="btn sm primary" type="button" data-nb-new>' + icon('note', 'sm') + '<span>新建错题</span></button>' +
+          '<span class="notebook-meta" data-nb-meta>' + notebookMetaText(ctx.data, curMode) + '</span>' +
+          (isRead ? '' : '<button class="btn sm" type="button" data-nb-causes title="打开数学错题本的错因库">' + icon('alert', 'sm') + '<span>数学错因库</span></button>') +
+          '<button class="btn sm primary" type="button" data-nb-new>' + icon('note', 'sm') + '<span>' + newLabel + '</span></button>' +
         '</div>' +
       '</header>' +
       '<div class="notebook-frame-wrap">' +
-        '<iframe id="notebookFrame" name="sanbashua-notebook" class="notebook-frame" src="' + src + '" title="三把刷错题本 · 录入与编辑" allow="clipboard-read; clipboard-write"></iframe>' +
+        '<iframe id="notebookFrame" name="sanbashua-notebook" class="notebook-frame" src="' + src + '" title="' + frameTitle + '" allow="clipboard-read; clipboard-write"></iframe>' +
       '</div>' +
       '<div class="notebook-rec-wrap" data-nb-rec hidden></div>' +
     '</section>';
@@ -188,7 +192,7 @@ export function renderNotebook(root, ctx) {
     return false;
   }
   function openCauses() {
-    if (curMode !== 'math') { toast('错因库属于数学错题本，请先切到数学错题本'); return; }
+    if (!causesBtn || curMode !== 'math') return;
     if (causeRetryTimer) clearTimeout(causeRetryTimer);
     let tries = 0;
     const tick = () => {
@@ -200,11 +204,12 @@ export function renderNotebook(root, ctx) {
     };
     tick();
   }
-  function setModeUI(mode) {
-    root.querySelectorAll('[data-nb-mode]').forEach((b) => b.classList.toggle('active', b.getAttribute('data-nb-mode') === mode));
+  function syncTabState(recOn) {
+    const ctxTab = root.querySelector('[data-nb-context-tab]');
     const recTab = root.querySelector('[data-nb-record]');
-    if (recTab) recTab.classList.remove('active');
-    if (causesBtn) causesBtn.hidden = mode !== 'math' || recActive;
+    if (ctxTab) ctxTab.classList.toggle('active', !recOn);
+    if (recTab) recTab.classList.toggle('active', !!recOn);
+    if (causesBtn) causesBtn.hidden = !!recOn || curMode !== 'math';
   }
   function setRecActive(active) {
     const next = !!active;
@@ -212,15 +217,15 @@ export function renderNotebook(root, ctx) {
     const view = root.querySelector('.notebook-view');
     const wrap = root.querySelector('[data-nb-rec]');
     const frameWrap = root.querySelector('.notebook-frame-wrap');
-    const recTab = root.querySelector('[data-nb-record]');
     if (next) {
       if (wrap) wrap.hidden = false;
       if (wrap && !recApi) {
         try {
           recApi = mountRecorder(wrap, ctx, {
+            subject: recSubject,
             onPhase(phase) {
               if (phase === 'idle') dropRecGuard();
-              else pushRecGuard();
+              else pushRecGuard(curMode);
             }
           });
           liveRecApi = recApi;
@@ -234,44 +239,22 @@ export function renderNotebook(root, ctx) {
       recActive = true;
       if (frameWrap) frameWrap.hidden = true;
       if (newBtn) newBtn.hidden = true;
-      if (causesBtn) causesBtn.hidden = true;
       if (view) view.classList.add('rec-active');
       document.body.classList.add('notebook-rec-open');
-      if (recTab) recTab.classList.add('active');
-      root.querySelectorAll('[data-nb-mode]').forEach((b) => b.classList.remove('active'));
-      try { history.replaceState(null, '', '#/notebook?tab=record'); } catch (e) { /* ignore */ }
+      syncTabState(true);
+      try { history.replaceState(null, '', '#/notebook?mode=' + curMode + '&tab=record'); } catch (e) { /* ignore */ }
     } else {
       recActive = false;
       if (wrap) wrap.hidden = true;
       if (frameWrap) frameWrap.hidden = false;
       if (newBtn) newBtn.hidden = false;
-      if (causesBtn) causesBtn.hidden = curMode !== 'math';
       if (view) view.classList.remove('rec-active');
       document.body.classList.remove('notebook-rec-open');
       try {
-        if (location.hash.indexOf('tab=record') !== -1) history.replaceState(null, '', '#/notebook');
+        if (location.hash.indexOf('tab=record') !== -1) history.replaceState(null, '', '#/notebook?mode=' + curMode);
       } catch (e) { /* ignore */ }
-      setModeUI(curMode);
+      syncTabState(false);
     }
-  }
-  function loadMode(mode, opts) {
-    const o = opts || {};
-    curMode = mode;
-    setModeUI(mode);
-    let id = '';
-    let needNew = !!o.wantsNew;
-    if (mode === 'read') {
-      const rd = recentDoc(ctx, 'read');
-      if (rd) id = rd.id;
-      else needNew = true;
-    } else {
-      const md = recentDoc(ctx, 'math');
-      if (md) id = md.id;
-    }
-    frameDocId = id;
-    pendingNew = needNew;
-    frame.src = editorSrc(mode, id);
-    // 没有阅读错题时：数学编辑器的新建面板会被自动切到「阅读」模板，不需要让用户再手动找模板
   }
 
   frame.addEventListener('load', () => {
@@ -284,38 +267,27 @@ export function renderNotebook(root, ctx) {
       if (curMode === 'math') setTimeout(openCauses, 80);
     }
     // 旧编辑器里的「首页」按钮在嵌入模式下不应把 iframe 带去已删除的 /home/：
-    // 把它改为「返回」（窄栏只放得下两个字，长文案会溢出被裁），点击跳到 Studio 的资料库。
+    // 把它改为「返回」（窄栏只放得下两个字，长文案会溢出被裁），点击回到当前学科的资料库。
     try {
       const doc = frame.contentDocument;
       if (doc && !doc.__sbNavGuard) {
         doc.__sbNavGuard = true;
         const back = doc.getElementById('backBtn');
         if (back) {
-          back.title = '返回错题资料库';
-          back.setAttribute('aria-label', '返回错题资料库');
+          back.title = libTitle;
+          back.setAttribute('aria-label', libTitle);
           Array.prototype.forEach.call(back.childNodes, (n) => {
             if (n.nodeType === 3 && n.textContent.trim()) n.textContent = '返回';
           });
         }
         doc.addEventListener('click', (e) => {
           const btn = e.target && e.target.closest && e.target.closest('#backBtn, [data-nav="home"], .backbtn');
-          if (btn) { e.preventDefault(); e.stopPropagation(); window.location.hash = '#/library'; }
+          if (btn) { e.preventDefault(); e.stopPropagation(); window.location.hash = '#/library?mode=' + curMode + '&scope=' + curMode; }
         }, true);
       }
     } catch (e) { /* 同源失败不影响编辑 */ }
   });
 
-  root.querySelectorAll('[data-nb-mode]').forEach((btn) => btn.addEventListener('click', () => {
-    if (recApi && recApi.isRecording()) { toast('正在录制，请先结束并保存'); return; }
-    const mode = btn.getAttribute('data-nb-mode');
-    const wasRec = recActive;
-    if (wasRec) setRecActive(false);
-    if (mode === curMode && !pendingNew) {
-      if (wasRec) setModeUI(curMode);
-      return;
-    }
-    loadMode(mode);
-  }));
   const recTab = root.querySelector('[data-nb-record]');
   if (recTab) recTab.addEventListener('click', () => {
     if (recApi && recApi.isRecording()) { toast('正在录制，请先结束并保存'); return; }
@@ -328,7 +300,7 @@ export function renderNotebook(root, ctx) {
   if (wantsRecord) {
     setRecActive(true);
   } else if (wantsNew) {
-    try { history.replaceState(null, '', '#/notebook'); } catch (e) { /* ignore */ }
+    try { history.replaceState(null, '', '#/notebook?mode=' + curMode); } catch (e) { /* ignore */ }
   }
   ctx.setCleanup(() => {
     pendingNew = false;

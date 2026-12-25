@@ -139,33 +139,50 @@ function closeMobileMore() {
 }
 
 function shellHtml() {
-  const navDeskLearn = [
-    ['home', '工作台', 'home', 'home'],
-    ['reading', '阅读', 'read', 'reading'],
-    ['sat', 'SAT 数学', 'sigma', 'sat'],
-    ['notebook?mode=math', '数学错题本', 'wrongBook', 'notebook', 'math'],
-    ['notebook?mode=read', '阅读错题本', 'read', 'notebook', 'read'],
-    ['drill', '错题训练', 'drill', 'drill'],
-    ['special', '专项训练', 'special', 'special'],
-    ['analytics', '错题分析', 'chart', 'analytics'],
-    ['plan', '复习计划', 'calendar', 'plan'],
-    ['library', '错题资料库', 'library', 'library']
+  const navDeskGroups = [
+    { label: '学习', items: [
+      ['home', '工作台', 'home', 'home']
+    ] },
+    { label: '阅读', items: [
+      ['reading', '阅读训练', 'read', 'reading'],
+      ['notebook?mode=read', '阅读错题本', 'read', 'notebook', 'read']
+    ] },
+    { label: '数学', items: [
+      ['sat', 'SAT 数学', 'sigma', 'sat'],
+      ['notebook?mode=math', '数学错题本', 'wrongBook', 'notebook', 'math']
+    ] },
+    { label: '训练', items: [
+      ['drill', '错题训练', 'drill', 'drill'],
+      ['special', '专项训练', 'special', 'special']
+    ] },
+    { label: '复盘', items: [
+      ['analytics', '错题分析', 'chart', 'analytics'],
+      ['plan', '复习计划', 'calendar', 'plan'],
+      ['library', '错题资料库', 'library', 'library']
+    ] }
   ];
-  const navDeskBreaks = new Set(['sat', 'notebook?mode=math', 'drill', 'analytics']);
   const navMob = [
     ['home', '工作台', 'home', '1'],
     ['drill', '错题训练', 'drill', '2'],
     ['notebook', '错题本', 'wrongBook', '3'],
     ['sat', 'SAT 数学', 'sigma', '4']
   ];
-  const moreLinks = [
-    ['reading', '阅读', 'read', '略读、语法、专项与阅读训练', 'reading', ''],
-    ['notebook?mode=math', '数学错题本', 'wrongBook', '录入、编辑与整理数学错题', 'notebook', 'math'],
-    ['notebook?mode=read', '阅读错题本', 'read', '录入、编辑与整理阅读错题', 'notebook', 'read'],
-    ['special', '专项训练', 'special', '按错因、考点集中练一类题', 'special', ''],
-    ['analytics', '错题分析', 'chart', '掌握度、正确率与错题分布', 'analytics', ''],
-    ['plan', '复习计划', 'calendar', '按间隔复习安排今天该做的题', 'plan', ''],
-    ['library', '错题资料库', 'library', '搜索、筛选与查看全部错题', 'library', '']
+  const moreGroups = [
+    { label: '阅读', links: [
+      ['reading', '阅读训练', 'read', '略读、语法、专项与阅读训练', 'reading', ''],
+      ['notebook?mode=read', '阅读错题本', 'read', '录入、编辑与整理阅读错题', 'notebook', 'read']
+    ] },
+    { label: '数学', links: [
+      ['notebook?mode=math', '数学错题本', 'wrongBook', '录入、编辑与整理数学错题', 'notebook', 'math']
+    ] },
+    { label: '训练', links: [
+      ['special', '专项训练', 'special', '按错因、考点集中练一类题', 'special', '']
+    ] },
+    { label: '复盘', links: [
+      ['analytics', '错题分析', 'chart', '掌握度、正确率与错题分布', 'analytics', ''],
+      ['plan', '复习计划', 'calendar', '按间隔复习安排今天该做的题', 'plan', ''],
+      ['library', '错题资料库', 'library', '搜索、筛选与查看全部错题', 'library', '']
+    ] }
   ];
   const sideHidden = sideHiddenPref();
   const sideMini = sideMiniPref();
@@ -185,9 +202,9 @@ function shellHtml() {
       '</div>' +
       '<nav class="st-nav" aria-label="主导航">' +
         '<span class="st-nav-flow" aria-hidden="true"></span>' +
-        '<div class="st-nav-label">学习</div>' +
-        navDeskLearn.map(([r, label, ic, route, mode]) => '<a class="st-nav-item is-desktop-nav' + (navDeskBreaks.has(r) ? ' st-nav-break' : '') + '" href="#/' + r + '" data-route="' + route + '"' + (mode ? ' data-nav-mode="' + mode + '"' : '') + ' title="' + label + '" aria-label="' + label + '">' + icon(ic) + '<span>' + label + '</span>' +
-          (route === 'drill' ? '<span class="st-nav-badge" data-nav-count="due" hidden>0</span>' : '') + '</a>').join('') +
+        navDeskGroups.map((g, gi) => '<div class="st-nav-label' + (gi === 0 ? ' st-nav-label-first' : '') + '">' + g.label + '</div>' +
+          g.items.map(([r, label, ic, route, mode]) => '<a class="st-nav-item is-desktop-nav" href="#/' + r + '" data-route="' + route + '"' + (mode ? ' data-nav-mode="' + mode + '"' : '') + ' title="' + label + '" aria-label="' + label + '">' + icon(ic) + '<span>' + label + '</span>' +
+            (route === 'drill' ? '<span class="st-nav-badge" data-nav-count="due" hidden>0</span>' : '') + '</a>').join('')).join('') +
         navMob.map(([r, label, ic, order]) => '<a class="st-nav-item is-mobile-only" href="#/' + r + '" data-route="' + r + '" data-mobile-order="' + order + '" title="' + label + '" aria-label="' + label + '">' + icon(ic) + '<span>' + label + '</span></a>').join('') +
         '<button class="st-nav-item st-more-btn" type="button" data-mobile-more aria-expanded="false" aria-controls="mobileMoreSheet" aria-label="更多功能">' + icon('menu') + '<span>更多</span></button>' +
       '</nav>' +
@@ -197,9 +214,9 @@ function shellHtml() {
         '<div class="st-sheet-panel" role="dialog" aria-modal="true" aria-label="更多功能">' +
           '<div class="st-sheet-head"><div><b>更多功能</b><span>学习工具都在这里</span></div>' +
             '<button class="icon-btn" type="button" data-mobile-more-close aria-label="关闭">' + icon('close') + '</button></div>' +
-          '<div class="st-sheet-links">' + moreLinks.map(([r, label, ic, desc, route, mode]) =>
+          '<div class="st-sheet-links">' + moreGroups.map((g) => '<div class="st-sheet-group-label">' + g.label + '</div>' + g.links.map(([r, label, ic, desc, route, mode]) =>
             '<a class="st-sheet-link" href="#/' + r + '" data-sheet-route="' + route + '"' + (mode ? ' data-sheet-mode="' + mode + '"' : '') + '><span class="sl-ic">' + icon(ic) + '</span>' +
-              '<span class="sl-main"><b>' + label + '</b><small>' + desc + '</small></span>' + icon('chevronRight', 'sm') + '</a>').join('') +
+              '<span class="sl-main"><b>' + label + '</b><small>' + desc + '</small></span>' + icon('chevronRight', 'sm') + '</a>').join('')).join('') +
           '</div>' +
         '</div>' +
       '</div>' +
@@ -417,7 +434,7 @@ async function liveRefreshFromDisk() {
       pendingSettingsRefresh = false;
       // 错题本 iframe 自己通过 BroadcastChannel 刷新，这里只同步外面的计数
       const meta = document.querySelector('[data-nb-meta]');
-      if (meta) meta.textContent = notebookMetaText(data);
+      if (meta) meta.textContent = notebookMetaText(data, currentNotebookMode());
       return;
     }
     if ((changed || settingsDirty) && SOFT_RENDER_ROUTES.indexOf(currentRouteKey) >= 0 && canSoftRender() && !isSearchOpen()) {
@@ -459,6 +476,20 @@ function activeNavFor(route) {
   if (route.indexOf('drill') === 0) return 'drill';
   if (route === 'special') return 'special';
   return route;
+}
+
+// 当前错题本上下文：URL 明确带 mode 时以 URL 为准；旧链接只带 id 时按文档学科判定
+function currentNotebookMode() {
+  const p = parseHash();
+  const m = String(p.params.mode || '');
+  if (m === 'read' || m === 'reading') return 'read';
+  if (m === 'math') return 'math';
+  const id = p.params.id || '';
+  if (id) {
+    const doc = ((ctx.data && ctx.data.docs) || []).find((d) => d.id === id);
+    if (doc) return doc.mode === 'read' ? 'read' : 'math';
+  }
+  return 'math';
 }
 
 function isSessionRoute(route) {
@@ -1066,7 +1097,8 @@ function globalHandlers() {
     if (!(p.route === 'notebook' && String(p.params.tab || '') === 'record')) return;
     try {
       const base = history.state && typeof history.state === 'object' ? history.state : {};
-      history.pushState(Object.assign({}, base, { __sbRecGuard: 1 }), '', location.pathname + location.search + '#/notebook?tab=record');
+      const nbMode = (p.params.mode === 'read' || p.params.mode === 'reading') ? 'read' : 'math';
+      history.pushState(Object.assign({}, base, { __sbRecGuard: 1 }), '', location.pathname + location.search + '#/notebook?mode=' + nbMode + '&tab=record');
     } catch (e) { /* ignore */ }
     toast('正在录制，请先点「结束并保存」或取消录制');
   });
@@ -1209,7 +1241,7 @@ function globalHandlers() {
         ctx.history = loadHistory();
         rebuild();
         const meta = document.querySelector('[data-nb-meta]');
-        if (meta) meta.textContent = notebookMetaText(data);
+        if (meta) meta.textContent = notebookMetaText(data, currentNotebookMode());
       }).catch(() => {});
     }
   });
