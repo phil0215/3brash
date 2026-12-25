@@ -4,7 +4,7 @@
    每次发布改 BUILD；activate 时清掉旧缓存。 */
 'use strict';
 
-var BUILD = '1.0.5.2';
+var BUILD = '1.0.5.3';
 var CACHE = 'cuoti-' + BUILD;
 var SHELL = [
   './',
@@ -71,12 +71,21 @@ var SHELL = [
   './apple-touch-icon.png'
 ];
 
+function delay(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+/* 单个资源最多试 3 次；全都失败时让安装失败（不跳过等待），旧版完整缓存继续兜底，
+   绝不把「缺一半文件的新缓存」推成新版本。 */
+function cacheOne(c, u, tries) {
+  return c.add(new Request(u, { cache: 'reload' })).catch(function (err) {
+    if (tries <= 1) throw err;
+    return delay(350 + Math.random() * 250).then(function () { return cacheOne(c, u, tries - 1); });
+  });
+}
+
 self.addEventListener('install', function (e) {
   e.waitUntil(
     caches.open(CACHE).then(function (c) {
-      return Promise.all(SHELL.map(function (u) {
-        return c.add(new Request(u, { cache: 'reload' })).catch(function () {});
-      }));
+      return Promise.all(SHELL.map(function (u) { return cacheOne(c, u, 3); }));
     }).then(function () { return self.skipWaiting(); })
   );
 });
@@ -135,6 +144,15 @@ function navFallback(req) {
   });
 }
 
+/* 网络暂时失败（GitHub Pages 偶发 503 / upstream timeout）先自己重试两次，再谈回退缓存；
+   避免一瞬抖动就把旧缓存页面/旧模块塞进新版本里，拼出双导航、双层外壳。 */
+function fetchFresh(req, tries) {
+  return fetch(req, { cache: 'no-cache' }).then(function (res) {
+    if (!transient(res) || tries <= 1) return res;
+    return delay(300 + Math.random() * 250).then(function () { return fetchFresh(req, tries - 1); });
+  });
+}
+
 self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (!req || req.method !== 'GET') return;
@@ -145,7 +163,7 @@ self.addEventListener('fetch', function (e) {
   if (url.pathname.indexOf(scopePath) !== 0) return;
 
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req, { cache: 'no-cache' }).then(function (res) {
+    e.respondWith(fetchFresh(req, 3).then(function (res) {
       if (!transient(res)) { put(req, res); return res; }
       return navFallback(req).then(function (hit) {
         return hit || res || offlineText();
@@ -158,7 +176,7 @@ self.addEventListener('fetch', function (e) {
 
   // 脚本/CSS 也带 no-cache 再验证：GitHub Pages 默认 max-age=600，只写 network-first 仍可能拿到 10 分钟前的旧模块，
 // 新旧模块混用时 ES Module 会因导出对不上整页白屏；条件请求命中 304 时仍走 HTTP 缓存，不增加流量。
-  e.respondWith(fetch(req, { cache: 'no-cache' }).then(function (res) {
+  e.respondWith(fetchFresh(req, 3).then(function (res) {
     if (!transient(res)) { put(req, res); return res; }
     return caches.match(req, { ignoreSearch: true }).then(function (hit) {
       return hit || res || new Response('', { status: 504 });

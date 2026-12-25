@@ -3,7 +3,7 @@
 <head>
 <script>
 /* 直接打开 /3brash/math 时进入 Studio 对应错题本；作为编辑器内嵌（?embed=1）时保持原页面 */
-(function(){var q=location.search||'';if(/([?&])embed=1(&|$)/.test(q))return;var m=/[?&]id=([^&]*)/.exec(q);try{sessionStorage.setItem('cuoti:studio:tab-session:v1','1')}catch(e){};location.replace('/3brash/#/notebook?mode=math'+(m?'&id='+m[1]:''));})();
+(function(){var q=location.search||'';if(window.parent!==window||window.name==='sanbashua-notebook'||window.name==='cuoti-notebook'||/([?&])embed=1(&|$)/.test(q))return;var m=/[?&]id=([^&]*)/.exec(q);try{sessionStorage.setItem('cuoti:studio:tab-session:v1','1')}catch(e){};location.replace('/3brash/#/notebook?mode=math'+(m?'&id='+m[1]:''));})();
 </script>
 
 <meta charset="UTF-8">
@@ -36,7 +36,7 @@
   var ROOT = rootPath().replace(/\/$/, "");
   window.__ROOT = ROOT;
 
-  var BUILD = "1.0.5.2";
+  var BUILD = "1.0.5.3";
   window.__BUILD = BUILD;
   window.BUILD = BUILD;
   /* 第301轮 #277：装个 Service Worker —— 设置里写着「Works offline」，没有它断网就只剩浏览器错误页。
@@ -170,8 +170,8 @@ window.addEventListener("load", function () {
   } catch (e) {}
 });
 </script>
-<link rel="stylesheet" href="/3brash/assets/styles.min.css?v=1.0.5.2" onerror="__cssRetry(this)">
-<link rel="stylesheet" href="/3brash/assets/print.min.css?v=1.0.5.2" onerror="__cssRetry(this)">
+<link rel="stylesheet" href="/3brash/assets/styles.min.css?v=1.0.5.3" onerror="__cssRetry(this)">
+<link rel="stylesheet" href="/3brash/assets/print.min.css?v=1.0.5.3" onerror="__cssRetry(this)">
 <script>
 /* 英文首屏先挂 pending，主脚本翻译完成前不显示静态中文，避免先闪中文再变英文 */
 (function () {
@@ -216,7 +216,7 @@ window.__PRINT_CSS = (function () {
 (function () {
   var q = false, named = false;
   try { q = /[?&]embed=1(?:&|$)/.test(location.search); } catch (e) {}
-  try { named = window.name === 'cuoti-notebook'; } catch (e) {}
+  try { named = window.name === 'sanbashua-notebook' || window.name === 'cuoti-notebook' || window.parent !== window; } catch (e) {}
   if (q || named) {
     window.__CUOTI_EMBED__ = true;
     document.documentElement.classList.add('cuoti-embed');
@@ -1005,11 +1005,11 @@ html.cuoti-embed .studio-entry { display: none !important; }
 
 <input type="file" id="fileInput" accept="image/*" hidden>
 
-<script src="/3brash/assets/config.points.min.js?v=1.0.5.2" onerror="window.__cfgFail()"></script>
-<script src="/3brash/assets/config.form.min.js?v=1.0.5.2" onerror="window.__cfgFail()"></script>
-<script src="/3brash/assets/config.read.min.js?v=1.0.5.2" onerror="window.__cfgFail()"></script>
-<script id="appjs" src="/3brash/assets/app.min.js?v=1.0.5.2" onerror="window.__appFail()"></script>
-<script src="/3brash/assets/pagesize.js?v=1.0.5.2"></script>
+<script src="/3brash/assets/config.points.min.js?v=1.0.5.3" onerror="window.__cfgFail()"></script>
+<script src="/3brash/assets/config.form.min.js?v=1.0.5.3" onerror="window.__cfgFail()"></script>
+<script src="/3brash/assets/config.read.min.js?v=1.0.5.3" onerror="window.__cfgFail()"></script>
+<script id="appjs" src="/3brash/assets/app.min.js?v=1.0.5.3" onerror="window.__appFail()"></script>
+<script src="/3brash/assets/pagesize.js?v=1.0.5.3"></script>
 <script>
 /* 三个 config 都到位了，把重载计数清掉，下次真坏了还能再救一次 */
 try {
@@ -1192,6 +1192,6 @@ try {
   });
 })();
 </script>
-<script src="/3brash/assets/xmind-import.js?v=1.0.5.2"></script>
+<script src="/3brash/assets/xmind-import.js?v=1.0.5.3"></script>
 </body>
 </html>

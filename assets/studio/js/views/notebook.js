@@ -32,6 +32,34 @@ function dropRecGuard() {
   try { history.back(); } catch (e) { /* ignore */ }
 }
 
+// 极端兜底：旧 Service Worker 把旧版阅读/数学页和旧版工作台混在一起时，可能把编辑器地址重定向成第二层工作台。
+// 这里清掉本项目缓存并带 ?fresh= 重载一次；15 秒内已经修过就不再自动重载，避免死循环。
+function healStudioCacheAndReload() {
+  let now = Date.now(), last = 0;
+  try { last = Number(sessionStorage.getItem('cuoti:studio:heal-at:v1') || 0); } catch (e) { /* ignore */ }
+  if (now - last < 15000) return false;
+  try { sessionStorage.setItem('cuoti:studio:heal-at:v1', String(now)); } catch (e) { /* ignore */ }
+  const jobs = [];
+  try {
+    if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
+      jobs.push(navigator.serviceWorker.getRegistrations().then((rs) => Promise.all(rs.map((r) => r.unregister().catch(() => {})))).catch(() => {}));
+    }
+  } catch (e) { /* ignore */ }
+  try {
+    if (window.caches && caches.keys) {
+      jobs.push(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.indexOf('cuoti-') === 0).map((k) => caches.delete(k).catch(() => {})))).catch(() => {}));
+    }
+  } catch (e) { /* ignore */ }
+  Promise.all(jobs).catch(() => {}).then(() => {
+    try {
+      const u = new URL(location.href);
+      u.searchParams.set('fresh', String(now));
+      location.replace(u.pathname + u.search + u.hash);
+    } catch (e) { location.reload(); }
+  });
+  return true;
+}
+
 // 顶栏计数按当前错题本学科独立统计，阅读错题本不再把数学篇数/道数混进来。
 export function notebookMetaText(data, mode) {
   const read = mode === 'read';
@@ -257,7 +285,29 @@ export function renderNotebook(root, ctx) {
     }
   }
 
+  let nestedGuardTries = 0;
+  function repairNestedStudio() {
+    // 只允许一层工作台外壳：iframe 里出现 .st-app 说明拿到的是被旧缓存带偏的重定向页
+    if (nestedGuardTries === 0) {
+      nestedGuardTries++;
+      try { frame.src = src + (src.indexOf('?') >= 0 ? '&' : '?') + '_r=' + Date.now(); return true; } catch (e) { /* fallthrough */ }
+    }
+    try {
+      frameWrap.innerHTML = '<div class="notebook-frame-tip"><span>正在清理旧缓存并重新打开编辑器…</span><button type="button" class="btn sm" data-nb-heal>立即重试</button></div>';
+      const again = frameWrap.querySelector('[data-nb-heal]');
+      if (again) again.addEventListener('click', () => { location.reload(); });
+    } catch (e) { /* ignore */ }
+    setTimeout(() => { healStudioCacheAndReload(); }, 80);
+    return true;
+  }
+
   frame.addEventListener('load', () => {
+    try {
+      const fdoc = frame.contentDocument;
+      if (fdoc && fdoc.querySelector('.st-app')) {
+        if (repairNestedStudio()) return;
+      }
+    } catch (e) { /* 跨域时交给外层保护 */ }
     if (pendingNew) {
       pendingNew = false;
       openNew();

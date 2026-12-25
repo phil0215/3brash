@@ -30,6 +30,7 @@ import { addHrefForBoard } from './boardcard.js';
 import { startI18n, syncLangFromStorage, localizeNow, updateLangLabels } from './i18n.js';
 
 const BUILD = window.__STUDIO_BUILD || 'studio';
+export const APP_BUILD = BUILD; // 入口页用它识别被旧 Service Worker 混进来的旧模块
 const ROUTE_TITLES = {
   home: '工作台', reading: '阅读', sat: 'SAT 数学', notebook: '错题本', drill: '错题训练', special: '专项训练', analytics: '错题分析',
   plan: '复习计划', library: '错题资料库', settings: '学习设置',
@@ -1331,6 +1332,15 @@ function migrateLegacyUIQueue() {
 
 async function init() {
   const app = document.getElementById('app');
+  // 自愈刷新带的 ?fresh= 只用于绕过旧缓存，启动后立刻从地址栏收干净
+  try {
+    const u = new URL(location.href);
+    if (u.searchParams.has('fresh')) {
+      u.searchParams.delete('fresh');
+      history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+    }
+  } catch (e) { /* ignore */ }
+  try { sessionStorage.removeItem('cuoti:studio:heal-at:v1'); } catch (e) { /* ignore */ }
   app.innerHTML = '<div class="studio-boot"><div class="boot-mark">刷</div><b>正在打开三把刷…</b><span>读取本机错题、SAT 数学题库与学习记录</span></div>';
   try {
     // 旧版遗留的 cuoti:studio:ui:v1（侧栏折叠/旧主题镜像）已无读取方，启动时顺手清掉，别占本机存储
