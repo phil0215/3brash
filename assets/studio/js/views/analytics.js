@@ -139,24 +139,52 @@ export function renderAnalytics(root, ctx) {
   const mathCauseFlat = flatCauseStats(mathCauseStats).slice(0, 10);
   const mathCauseMax = Math.max(1, ...mathCauseFlat.map((c) => c.count));
 
-  // Insights
+  // Insights：诊断句含 <b> 动态数值，拆成多个文本节点后词典无法整句翻译；
+  // 同时生成中文 HTML 与英文 HTML，通过 data-en-html 在切换语言时瞬时替换。
+  const attrEn = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
   const insights = [];
+  const pushInsight = (ic, tone, text, en) => insights.push({ ic, tone, text, en });
   const dueCount = boardDefs.byId.get('due') ? boardDefs.byId.get('due').count : 0;
-  if (dueCount) insights.push({ ic: 'clock', tone: 'amber', text: '今日待重做队列还有 <b>' + dueCount + '</b> 道题，先清队列再开新题。' });
-  if (summary.wrong) insights.push({ ic: 'alert', tone: 'red', text: '有 <b>' + summary.wrong + '</b> 道题最近一次重做仍出错，明天会回到重做队列，先看解析再练一遍。' });
+  if (dueCount) pushInsight('clock', 'amber',
+    '今日待重做队列还有 <b>' + dueCount + '</b> 道题，先清队列再开新题。',
+    'Today’s redo queue has <b>' + dueCount + '</b> questions — clear it before starting new ones.');
+  if (summary.wrong) pushInsight('alert', 'red',
+    '有 <b>' + summary.wrong + '</b> 道题最近一次重做仍出错，明天会回到重做队列，先看解析再练一遍。',
+    '<b>' + summary.wrong + '</b> questions were still wrong on the last retry — they’ll return to tomorrow’s queue. Review the explanations, then try again.');
   const topCause = causes.find((c) => c.count > 0);
   const topCauseAnswered = topCause ? topCause.correct + topCause.wrong + topCause.pending : 0;
-  if (topCause) insights.push({ ic: 'tag', tone: 'violet', text: '出现最多的错因是「<b>' + escapeHtml(topCause.name) + '</b>」（' + topCause.count + ' 道题）' + (topCauseAnswered ? '，重做正确率 ' + Math.round((topCause.correct / topCauseAnswered) * 100) + '%' + (topCause.pending ? '（含 ' + topCause.pending + ' 题待自评）' : '') + '。' : '，建议开一组错因专项。') });
+  if (topCause) {
+    const causeName = escapeHtml(topCause.name);
+    const causePct = topCauseAnswered ? Math.round((topCause.correct / topCauseAnswered) * 100) : 0;
+    const zhTail = topCauseAnswered
+      ? '，重做正确率 ' + causePct + '%' + (topCause.pending ? '（含 ' + topCause.pending + ' 题待自评）' : '') + '。'
+      : '，建议开一组错因专项。';
+    const enTail = topCauseAnswered
+      ? ', retry accuracy ' + causePct + '%' + (topCause.pending ? ' (' + topCause.pending + ' awaiting self-check)' : '') + '.'
+      : ' — try a focused cause drill.';
+    pushInsight('tag', 'violet',
+      '出现最多的错因是「<b>' + causeName + '</b>」（' + topCause.count + ' 道题）' + zhTail,
+      'Most common cause: “<b>' + causeName + '</b>” (' + topCause.count + ' questions)' + enTail);
+  }
   if (points.length) {
     const weak = points.find((p) => p.attempts > 0 && p.mastery < 100) || points.find((p) => p.mastery < 100);
     if (weak) {
-      insights.push({ ic: 'target', tone: 'blue', text: '当前最薄弱的考点是「<b>' + escapeHtml(weak.point) + '</b>」：掌握率 ' + weak.mastery + '%，共 ' + weak.cards.length + ' 道题。' });
+      const weakName = escapeHtml(weak.point);
+      pushInsight('target', 'blue',
+        '当前最薄弱的考点是「<b>' + weakName + '</b>」：掌握率 ' + weak.mastery + '%，共 ' + weak.cards.length + ' 道题。',
+        'Weakest topic: “<b>' + weakName + '</b>” — ' + weak.mastery + '% mastery across ' + weak.cards.length + ' questions.');
     } else if (points.every((p) => p.mastery === 100)) {
-      insights.push({ ic: 'checkCircle', tone: 'green', text: '当前已标注考点都已掌握，隔几天抽查一次保持手感即可。' });
+      pushInsight('checkCircle', 'green',
+        '当前已标注考点都已掌握，隔几天抽查一次保持手感即可。',
+        'All labeled topics are mastered — a quick spot check every few days keeps them fresh.');
     }
   }
-  if (streak) insights.push({ ic: 'fire', tone: 'green', text: '已连续 <b>' + streak + '</b> 天保持练习，今天目标 ' + settings.dailyGoal + ' 题。' });
-  if (!insights.length) insights.push({ ic: 'spark', tone: 'blue', text: '完成第一场练习后，这里会根据正确率、错因和掌握度生成针对性的学习建议。' });
+  if (streak) pushInsight('fire', 'green',
+    '已连续 <b>' + streak + '</b> 天保持练习，今天目标 ' + settings.dailyGoal + ' 题。',
+    'Practiced <b>' + streak + '</b> days in a row; today’s goal is ' + settings.dailyGoal + ' questions.');
+  if (!insights.length) pushInsight('spark', 'blue',
+    '完成第一场练习后，这里会根据正确率、错因和掌握度生成针对性的学习建议。',
+    'Finish your first practice and tailored study suggestions will appear here based on accuracy, causes and mastery.');
 
   root.innerHTML =
     '<section class="page analytics-view">' +
@@ -242,7 +270,7 @@ export function renderAnalytics(root, ctx) {
 
         '<section class="panel an-insights">' +
           '<div class="panel-head"><h2>智能诊断</h2></div>' +
-          '<div class="panel-body"><div class="insight-list">' + insights.map((it) => '<div class="insight-row"><span class="in-ic ' + it.tone + '">' + icon(it.ic) + '</span><p>' + it.text + '</p></div>').join('') + '</div></div>' +
+          '<div class="panel-body"><div class="insight-list">' + insights.map((it) => '<div class="insight-row"><span class="in-ic ' + it.tone + '">' + icon(it.ic) + '</span><p' + (it.en ? ' data-en-html="' + attrEn(it.en) + '"' : '') + '>' + it.text + '</p></div>').join('') + '</div></div>' +
         '</section>' +
 
         '<section class="panel an-subject span2">' +

@@ -218,6 +218,23 @@ function aboutPane(ctx) {
   '</div>';
 }
 
+// 手机端设置分类条是横向滚动：让当前激活的分类标签始终完整露出来。
+// scrollIntoView 在横向滚动容器里实测不会带动外层 nav 滚动，这里按几何位置直接算目标 scrollLeft。
+function revealNavTab(nav, tab) {
+  if (!nav || !tab) return;
+  const max = nav.scrollWidth - nav.clientWidth;
+  if (max <= 2) return;
+  const nr = nav.getBoundingClientRect();
+  const tr = tab.getBoundingClientRect();
+  if (!nr.width || !tr.width) return;
+  const pad = 10;
+  if (tr.left >= nr.left + pad && tr.right <= nr.right - pad) return;
+  const target = Math.max(0, Math.min(max, nav.scrollLeft + (tr.left - nr.left) - (nr.width - tr.width) / 2));
+  if (Math.abs(target - nav.scrollLeft) < 1) return;
+  try { nav.scrollTo({ left: target, behavior: reducedMotion() ? 'auto' : 'smooth' }); }
+  catch (e) { nav.scrollLeft = target; }
+}
+
 function renderSheet(opts) {
   if (!sheetLayer || !sheetCtx) return;
   const o = opts || {};
@@ -226,6 +243,9 @@ function renderSheet(opts) {
   const prevFocus = document.activeElement && layer.contains(document.activeElement) ? document.activeElement.getAttribute('data-focus-key') : null;
   const contentEl0 = layer.querySelector('[data-set-content]');
   const prevScroll = contentEl0 ? contentEl0.scrollTop : 0;
+  const navEl = layer.querySelector('[data-set-nav]');
+  // 重绘分类条会重置 scrollLeft：保留原位，避免在「快捷键/关于」改一个开关就被弹回最左边
+  const prevNavScroll = navEl ? navEl.scrollLeft : 0;
   const navHtml = CATS.map((c) =>
     '<button type="button" class="st-set-tab" role="tab" id="st-set-tab-' + c.id + '" aria-selected="' + (activeCat === c.id ? 'true' : 'false') + '" aria-controls="st-set-panel-' + c.id + '" tabindex="' + (activeCat === c.id ? '0' : '-1') + '" data-set-cat="' + c.id + '" data-focus-key="tab:' + c.id + '">' +
       icon(c.icon) + '<span>' + c.label + '</span></button>').join('');
@@ -236,7 +256,10 @@ function renderSheet(opts) {
     activeCat === 'data' ? dataPane(ctx) :
     activeCat === 'shortcuts' ? shortcutsPane(ctx) :
     aboutPane(ctx);
-  layer.querySelector('[data-set-nav]').innerHTML = navHtml;
+  if (navEl) {
+    navEl.innerHTML = navHtml;
+    navEl.scrollLeft = prevNavScroll;
+  }
   const contentEl = layer.querySelector('[data-set-content]');
   contentEl.innerHTML = paneHtml;
   contentEl.scrollTop = o.resetScroll ? 0 : prevScroll;
@@ -256,15 +279,14 @@ function renderSheet(opts) {
     const focusTarget = target && !target.disabled ? target : layer.querySelector('.st-set-tab[aria-selected="true"]');
     if (focusTarget) {
       try { focusTarget.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
-      const nav = layer.querySelector('[data-set-nav]');
-      const tab = focusTarget.getAttribute('data-set-cat');
-      if (tab && nav && nav.scrollWidth > nav.clientWidth + 2) {
-        try { focusTarget.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) { /* ignore */ }
-      } else if (o.scrollToFocus && focusTarget === target) {
+      const isNavTab = !!focusTarget.getAttribute('data-set-cat');
+      if (o.scrollToFocus && focusTarget === target && !isNavTab) {
         try { focusTarget.scrollIntoView({ block: 'center', inline: 'nearest' }); } catch (e) { /* ignore */ }
       }
     }
   }
+  // 当前激活分类始终滚进可视区：搜索直达「关于/快捷键」、点分类、重绘后都不会藏在屏幕外
+  revealNavTab(navEl, layer.querySelector('.st-set-tab[aria-selected="true"]'));
   if (getLang() === 'en') translateTree(layer);
 }
 

@@ -9,7 +9,7 @@ import { toast, confirmDialog, openModal, closeModal, enterExamFullscreen, exitE
 import { readingTypeLabel } from '../insights.js';
 import { REFERENCE_SECTIONS, calcTransform, fmtCalc, CALC_KEYS, CALC_ARIA } from './question.js';
 import {
-  READING_CATEGORIES, READING_SPECIAL_IDS, READING_CATEGORY_MAP,
+  READING_SPECIAL_IDS, READING_CATEGORY_MAP,
   categoryInfo, categoryCounts, loadReadingBank, resetReadingBankCache,
   questionsForFilter, setsForTab, readingStats, wrongReadingQuestions
 } from '../readingBank.js';

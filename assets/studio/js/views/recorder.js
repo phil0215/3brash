@@ -379,7 +379,7 @@ export function mountRecorder(host, ctx, opts) {
         '<div class="rec-lib-head">' +
           '<div>' +
             '<h2 id="recLibTitle">已保存的录题视频 <span class="chip" data-rec-count>0</span></h2>' +
-            '<p data-rec-store-note>仅保存在本机。</p>' +
+            '<p data-rec-store-note></p>' +
           '</div>' +
         '</div>' +
         '<div class="rec-list" data-rec-list></div>' +
@@ -1078,7 +1078,8 @@ export function mountRecorder(host, ctx, opts) {
       storeNoteEl.textContent = '本机存储不可用（可能是隐私模式或存储空间受限）；本次录制的视频可先下载保存。';
       storeNoteEl.classList.add('warn');
     } else {
-      storeNoteEl.textContent = '仅保存在本机。';
+      // 正常状态不写“仅保存在本机”这类多余提示；只在存储不可用时保留真实警告
+      storeNoteEl.textContent = '';
       storeNoteEl.classList.remove('warn');
     }
   }

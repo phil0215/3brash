@@ -17,7 +17,7 @@ import { renderSpecial } from './views/special.js';
 import { renderAnalytics } from './views/analytics.js';
 import { renderPlan } from './views/plan.js';
 import { renderLibrary } from './views/library.js';
-import { openSettingsSheet, closeSettingsSheet, closeSettingsSheetImmediate, isSettingsOpen, refreshSettingsSheet } from './views/settings.js';
+import { openSettingsSheet, closeSettingsSheetImmediate, isSettingsOpen, refreshSettingsSheet } from './views/settings.js';
 import { renderQuestion } from './views/question.js';
 import { renderCheck, renderResult, showSessionModal } from './views/review.js';
 import { openCardModal } from './views/cardmodal.js';
@@ -59,6 +59,7 @@ let tabRefreshBusy = false;
 let tabRefreshTimer = null;
 let pendingTabRender = false;
 let pendingSettingsRefresh = false;
+let settingsPreviewed = false;
 let ctreeRefreshTimer = null;
 
 const ctx = {
@@ -344,6 +345,18 @@ function canSoftRender() {
   return true;
 }
 
+// 设置浮层打开时，凡是会改变底层静态页内容的设置/数据变更，都立刻在底层重绘出真实结果，
+// 这样用户不用先关设置才看到效果；只在首页/训练/分析/计划/资料库这类可安全重绘的静态页生效。
+const PREVIEW_KEYS = { showHomeStreak: 1, showLastResult: 1, analyticsRange: 1, dailyGoal: 1, sessionSize: 1 };
+function previewSettingsView(patch) {
+  if (!isSettingsOpen() || document.hidden) return false;
+  if (!currentRouteKey || SOFT_RENDER_ROUTES.indexOf(currentRouteKey) < 0) return false;
+  if (patch && !Object.keys(patch).some((k) => PREVIEW_KEYS[k])) return false;
+  settingsPreviewed = true;
+  renderRoute({ keepScroll: true, preview: true });
+  return true;
+}
+
 function scheduleTabRefresh(delay) {
   if (tabRefreshTimer) clearTimeout(tabRefreshTimer);
   tabRefreshTimer = setTimeout(() => { tabRefreshTimer = null; liveRefreshFromDisk(); }, delay == null ? 260 : delay);
@@ -464,8 +477,9 @@ function openSettingsOverlay(opts) {
   if (isAccountOpen()) closeAccountSheetImmediate(ctx);
   const o = Object.assign({}, opts || {});
   if (parseHash().route === 'settings') o.deepLink = true;
+  settingsPreviewed = false;
   openSettingsSheet(ctx, o);
-  paintNav('settings', null);
+  // 设置是浮在当前页面上的窗口：保留当前路由的导航高亮与流式底板位置，不再把高亮清空
   // 标题始终写入中文原文，再由 localizeNow 按当前语言翻译，避免翻译结果被误记为“原文”
   document.title = '三把刷 · 学习设置';
   localizeNow();
@@ -474,57 +488,70 @@ function openSettingsOverlay(opts) {
 function renderRoute(opts) {
   if (!rootEl) return;
   const o = opts || {};
-  // 切路由前收掉上一页的浮层，避免遮罩/弹窗/灯箱残留盖住新页面
-  if (isSearchOpen()) closeSearchImmediate();
-  if (activeLightboxClose) activeLightboxClose();
-  dismissToolLayers();
-  closeModal();
+  const previewOnly = !!o.preview;
+  // preview：设置浮层打开时只重绘底层当前页面的真实数据/外观，不切路由、不关浮层、不改滚动与导航
+  if (!previewOnly) {
+    // 切路由前收掉上一页的浮层，避免遮罩/弹窗/灯箱残留盖住新页面
+    if (isSearchOpen()) closeSearchImmediate();
+    if (activeLightboxClose) activeLightboxClose();
+    dismissToolLayers();
+    closeModal();
+  }
   const prevKey = currentRouteKey;
-  const parsed = parseHash();
-  const known = ['home', 'reading', 'reading/practice', 'reading/result', 'sat', 'sat/practice', 'notebook', 'drill', 'special', 'analytics', 'plan', 'library', 'settings', 'drill/session', 'drill/check', 'drill/result'];
-  let safeRoute = known.indexOf(parsed.route) >= 0 ? parsed.route : 'home';
-  let params = parsed.params;
-  const wantsSettings = safeRoute === 'settings';
-  if (wantsSettings) {
-    // 设置是覆盖在当前页面上的滑入窗口：已有页面时保持原页在下层，不整页跳走
-    if (currentRouteKey && rootEl.childElementCount) {
-      openSettingsOverlay({ deepLink: true });
-      return;
+  let safeRoute;
+  let params;
+  let wantsSettings = false;
+  if (previewOnly) {
+    safeRoute = currentRouteKey;
+    if (!safeRoute) return;
+    params = state.params || {};
+  } else {
+    const parsed = parseHash();
+    const known = ['home', 'reading', 'reading/practice', 'reading/result', 'sat', 'sat/practice', 'notebook', 'drill', 'special', 'analytics', 'plan', 'library', 'settings', 'drill/session', 'drill/check', 'drill/result'];
+    safeRoute = known.indexOf(parsed.route) >= 0 ? parsed.route : 'home';
+    params = parsed.params;
+    wantsSettings = safeRoute === 'settings';
+    if (wantsSettings) {
+      // 设置是覆盖在当前页面上的滑入窗口：已有页面时保持原页在下层，不整页跳走
+      if (currentRouteKey && rootEl.childElementCount) {
+        openSettingsOverlay({ deepLink: true });
+        return;
+      }
+      safeRoute = 'home';
+      params = {};
     }
-    safeRoute = 'home';
-    params = {};
-  }
-  if (isSettingsOpen() && safeRoute !== prevKey) closeSettingsSheetImmediate(ctx, { silent: true });
-  if (isAccountOpen() && safeRoute !== prevKey) closeAccountSheetImmediate(ctx);
-  state.route = safeRoute;
-  state.params = params;
-  ctx.params = params;
-  currentRouteKey = safeRoute;
-  pendingSettingsRefresh = false;
+    if (isSettingsOpen() && safeRoute !== prevKey) closeSettingsSheetImmediate(ctx, { silent: true });
+    if (isAccountOpen() && safeRoute !== prevKey) closeAccountSheetImmediate(ctx);
+    state.route = safeRoute;
+    state.params = params;
+    ctx.params = params;
+    currentRouteKey = safeRoute;
+    pendingSettingsRefresh = false;
 
-  // 离开答题页（包括进入检查作答）就暂停计时，检查页停留时间不计入题目用时
-  if (prevKey === 'drill/session' && safeRoute !== 'drill/session' && ctx.session) {
-    pauseSession(ctx.session);
-  }
-  // 进入练习家族 -> hydrate（暂停的断点保持暂停）
-  if (isSessionRoute(safeRoute)) {
-    if (!ctx.session) ctx.session = loadOrHydrateSession();
-    if (!ctx.session) {
-      toast('没有进行中的练习');
-      window.location.hash = '#/drill';
-      return;
+    // 离开答题页（包括进入检查作答）就暂停计时，检查页停留时间不计入题目用时
+    if (prevKey === 'drill/session' && safeRoute !== 'drill/session' && ctx.session) {
+      pauseSession(ctx.session);
     }
-    // 只有真正进入答题页才恢复计时；检查作答页保持暂停
-    if (safeRoute === 'drill/session' && !ctx.session.runningSince) resumeSession(ctx.session);
-  }
+    // 进入练习家族 -> hydrate（暂停的断点保持暂停）
+    if (isSessionRoute(safeRoute)) {
+      if (!ctx.session) ctx.session = loadOrHydrateSession();
+      if (!ctx.session) {
+        toast('没有进行中的练习');
+        window.location.hash = '#/drill';
+        return;
+      }
+      // 只有真正进入答题页才恢复计时；检查作答页保持暂停
+      if (safeRoute === 'drill/session' && !ctx.session.runningSince) resumeSession(ctx.session);
+    }
 
-  closeMobileMore();
-  paintNav(safeRoute, params);
-  const appShell = document.querySelector('.st-app');
-  if (appShell) appShell.classList.toggle('notebook-mode', safeRoute === 'notebook');
-  document.body.classList.toggle('notebook-open', safeRoute === 'notebook');
-  document.title = '三把刷 · ' + (ROUTE_TITLES[safeRoute] || '工作台');
-  updateNav();
+    closeMobileMore();
+    paintNav(safeRoute, params);
+    const appShell = document.querySelector('.st-app');
+    if (appShell) appShell.classList.toggle('notebook-mode', safeRoute === 'notebook');
+    document.body.classList.toggle('notebook-open', safeRoute === 'notebook');
+    document.title = '三把刷 · ' + (ROUTE_TITLES[safeRoute] || '工作台');
+    updateNav();
+  }
 
   ctx.resetCleanup();
   const renderers = {
@@ -538,17 +565,24 @@ function renderRoute(opts) {
     fn(rootEl, ctx);
   } catch (err) {
     console.error('[studio] render error', err);
+    if (previewOnly) {
+      settingsPreviewed = false;
+      toast('设置预览失败，关闭设置后会刷新页面');
+      return;
+    }
     rootEl.innerHTML = '<section style="padding:40px 0"><div class="panel" style="padding:24px"><h2>页面出了点问题</h2>' +
       '<p class="muted" style="margin:8px 0 16px">' + String(err && err.message || err) + '</p>' +
       '<div class="row"><button class="btn primary" onclick="location.reload()">重新加载</button>' +
       '<a class="btn" href="#/home">回到工作台</a></div></div></section>';
   }
   localizeNow();
-  if (!o.keepScroll) window.scrollTo(0, 0);
-  if (wantsSettings) openSettingsOverlay({ deepLink: true });
-  // 后台有待刷新的跨标签页更新：切到可安全重绘的页面后立刻补上
-  if (pendingTabRender && !isSessionRoute(safeRoute) && safeRoute !== 'notebook' && !tabRefreshTimer) {
-    scheduleTabRefresh(80);
+  if (!previewOnly) {
+    if (!o.keepScroll) window.scrollTo(0, 0);
+    if (wantsSettings) openSettingsOverlay({ deepLink: true });
+    // 后台有待刷新的跨标签页更新：切到可安全重绘的页面后立刻补上
+    if (pendingTabRender && !isSessionRoute(safeRoute) && safeRoute !== 'notebook' && !tabRefreshTimer) {
+      scheduleTabRefresh(80);
+    }
   }
 }
 
@@ -583,6 +617,7 @@ ctx.applySettings = function (patch) {
   if (typeof ctx.liveApply === 'function') {
     try { ctx.liveApply(ctx.settings); } catch (e) { console.error('[studio] live settings apply failed', e); }
   }
+  previewSettingsView(patch);
 };
 
 ctx.reloadProgress = function () {
@@ -726,6 +761,7 @@ ctx.dropActiveSession = function () {
   ctx.session = null;
   clearActiveSession();
   updateNav();
+  previewSettingsView();
 };
 
 ctx.finishSession = function () {
@@ -855,14 +891,16 @@ ctx.reloadData = async function () {
   }
 };
 
-ctx.reloadAll = function () {
+ctx.reloadAll = function (opts) {
   ctx.progress = loadProgress();
   ctx.history = loadHistory();
   ctx.settings = loadSettings();
   ctx.lastResult = loadLastResult();
   applyTheme(ctx.settings.theme, ctx.settings.reduceMotion);
   rebuild();
-  renderRoute();
+  // 从设置浮层里导入备份时只重绘底层页面，不关闭浮层也不整页跳走
+  if (opts && opts.preview && previewSettingsView()) return;
+  renderRoute({ keepScroll: true });
 };
 
 ctx.importStudio = function (obj) {
@@ -870,7 +908,7 @@ ctx.importStudio = function (obj) {
   // 导入成功后再清一次内存断点：即使备份只含设置/历史，也不能留下旧断点继续弹出
   clearActiveSession();
   ctx.session = null;
-  ctx.reloadAll();
+  ctx.reloadAll({ preview: true });
 };
 
 ctx.clearHistory = function () {
@@ -882,6 +920,7 @@ ctx.clearHistory = function () {
   ctx.history = [];
   ctx.lastResult = null;
   rebuild();
+  previewSettingsView();
   return true;
 };
 
@@ -896,6 +935,7 @@ ctx.resetProgress = function () {
   ctx.lastResult = null;
   state.resultFilter = 'all';
   rebuild();
+  previewSettingsView();
   return true;
 };
 
@@ -924,7 +964,9 @@ ctx.onSettingsClosed = function (info) {
   paintNav(cur, state.params || {});
   document.title = '三把刷 · ' + (ROUTE_TITLES[cur] || '工作台');
   localizeNow();
-  if (info && info.dirty && !info.navigate) ctx.refreshAfterSettings();
+  // 设置在打开期间若已经把真实改动预览到底层页面，关闭时不再重绘一遍，避免重复入场动画
+  if (info && info.dirty && !info.navigate && !settingsPreviewed) ctx.refreshAfterSettings();
+  settingsPreviewed = false;
 };
 
 // ---------- global listeners ----------

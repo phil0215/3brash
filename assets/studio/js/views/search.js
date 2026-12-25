@@ -191,27 +191,27 @@ function guideEntries() {
   const out = [];
   out.push({
     group: 'guides', icon: 'calendar', title: '复习规则', titleEn: 'Review Rules',
-    desc: '未练习优先 · 做对拉长间隔 · 又错了回到明日 · 数据保存在本机',
-    descEn: 'New first · correct answers extend intervals · wrong again returns tomorrow · data stays on device',
+    desc: '未练习优先 · 做对拉长间隔 · 又错了回到明日 · 断点自动保存',
+    descEn: 'New first · correct answers extend intervals · wrong again returns tomorrow · drafts auto-saved',
     fields: isEn() ? [
       { label: 'New first', labelEn: 'New first', text: 'New mistakes enter today’s queue immediately.' },
       { label: 'Correct extends intervals', labelEn: 'Correct extends intervals', text: 'After consecutive correct answers, review after 1, 3, 7, 14, 30, 60 and 120 days.' },
       { label: 'Wrong again → tomorrow', labelEn: 'Wrong again → tomorrow', text: 'An incorrect answer or “Don’t know” marks it “Wrong again” and resets the streak.' },
-      { label: 'Data stays on device', labelEn: 'Data stays on device', text: 'Progress is saved in this browser; export a backup from Settings.' }
+      { label: 'Drafts auto-saved', labelEn: 'Drafts auto-saved', text: 'Unfinished sessions stay paused so you can resume later, or clear them in Settings.' }
     ] : [
       { label: '未练习优先', labelEn: 'New first', text: '新错题立即进入今日队列。' },
       { label: '做对拉长间隔', labelEn: 'Correct extends intervals', text: '连续答对：1、3、7、14、30、60、120 天后复习。' },
       { label: '又错了回到明日', labelEn: 'Wrong again → tomorrow', text: '答错或「不会」标记为「又错了」，连续答对次数归零。' },
-      { label: '数据只在本机', labelEn: 'Data stays on device', text: '进度保存在这台设备的浏览器里，可在设置中导出备份。' }
+      { label: '断点自动保存', labelEn: 'Drafts auto-saved', text: '未交卷的练习会留在断点，下次打开可接着做，也可在设置中清除。' }
     ],
     action: {
       type: 'info', title: isEn() ? 'Review Rules' : '复习规则',
       html: isEn()
-        ? '<div class="st-search-guide"><h4>Review Rules</h4><ol><li><b>New first:</b> new mistakes enter today’s queue immediately.</li><li><b>Correct answers extend intervals:</b> after consecutive correct answers, review after 1, 3, 7, 14, 30, 60 and 120 days.</li><li><b>Wrong again → tomorrow:</b> an incorrect answer or “Don’t know” marks it “Wrong again” and resets the streak.</li><li><b>Data stays on device:</b> progress is saved in this browser; export a backup from Settings.</li></ol></div>'
-        : '<div class="st-search-guide"><h4>复习规则</h4><ol><li><b>未练习优先：</b>新错题立即进入今日队列。</li><li><b>做对拉长间隔：</b>连续答对后，按 1、3、7、14、30、60、120 天复习。</li><li><b>又错了回到明日：</b>答错或选「不会」会标记为「又错了」，连续答对次数归零。</li><li><b>数据只在本机：</b>学习进度保存在这台设备的浏览器里，可在设置中导出备份。</li></ol></div>'
+        ? '<div class="st-search-guide"><h4>Review Rules</h4><ol><li><b>New first:</b> new mistakes enter today’s queue immediately.</li><li><b>Correct answers extend intervals:</b> after consecutive correct answers, review after 1, 3, 7, 14, 30, 60 and 120 days.</li><li><b>Wrong again → tomorrow:</b> an incorrect answer or “Don’t know” marks it “Wrong again” and resets the streak.</li><li><b>Drafts auto-saved:</b> unfinished sessions stay paused so you can resume later, or clear them in Settings.</li></ol></div>'
+        : '<div class="st-search-guide"><h4>复习规则</h4><ol><li><b>未练习优先：</b>新错题立即进入今日队列。</li><li><b>做对拉长间隔：</b>连续答对后，按 1、3、7、14、30、60、120 天复习。</li><li><b>又错了回到明日：</b>答错或选「不会」会标记为「又错了」，连续答对次数归零。</li><li><b>断点自动保存：</b>未交卷的练习会留在断点，下次打开可接着做，也可在设置中清除。</li></ol></div>'
     },
     keywords: ['复习', '规则', '间隔', '遗忘', '打卡', 'review', 'rules', 'interval', 'spaced', 'schedule'], weight: 10,
-    hay: norm('复习规则 review rules 未练习优先 做对拉长间隔 又错了回到明日 数据只在本机 间隔 遗忘 复习 规则 review rules interval spaced new first correct extends tomorrow data stays on device')
+    hay: norm('复习规则 review rules 未练习优先 做对拉长间隔 又错了回到明日 断点自动保存 间隔 遗忘 复习 规则 review rules interval spaced new first correct extends tomorrow drafts auto-saved resume paused')
   });
   out.push({
     group: 'guides', icon: 'info', title: '使用帮助与搜索说明', titleEn: 'Help & Search Guide',
@@ -237,18 +237,18 @@ function guideEntries() {
     hay: norm('使用帮助与搜索说明 help search guide 功能总览 功能 帮助 怎么用 搜索范围 解释 解析 答案 单词 单词本 错题 题目 错题本 学习设置 公式 条款 说明 search scope features settings mistakes questions notebooks words explanations terms formulas')
   });
   out.push({
-    group: 'guides', icon: 'info', title: '数据与隐私说明', titleEn: 'Data & Privacy',
-    desc: '数据保存在本机；备份不含错题本题目与图片',
-    descEn: 'Data stays on this device; backups exclude notebook questions and images',
-    fields: [{ label: '说明', labelEn: 'Details', text: isEn() ? 'Mistake data stays in this browser’s IndexedDB and localStorage; backups exclude notebook questions and images.' : '错题数据保存在本机浏览器的 IndexedDB 与 localStorage 中；Studio 备份不含错题本题目与图片。' }],
+    group: 'guides', icon: 'download', title: '备份与恢复', titleEn: 'Backup & Restore',
+    desc: '导出练习进度、记录与设置；导入备份可恢复，不含错题本题目与图片',
+    descEn: 'Export progress, history and settings; import to restore — notebook questions and images are not included',
+    fields: [{ label: '内容', labelEn: 'Contents', text: isEn() ? 'Settings → Data exports progress, history and settings as a JSON file, and imports it back. Notebook questions and images are not included.' : '在「设置 → 数据」中可导出练习进度、记录与设置，导入备份即可恢复；备份不含错题本题目与图片。' }],
     action: {
-      type: 'info', title: isEn() ? 'Data & Privacy' : '数据与隐私说明',
+      type: 'info', title: isEn() ? 'Backup & Restore' : '备份与恢复',
       html: isEn()
-        ? '<div class="st-search-guide"><h4>Data &amp; Privacy</h4><p>Mistake data stays in this browser’s IndexedDB and localStorage. Studio backups include practice progress, history and settings, but do not include notebook questions and images.</p><p>Every setting, including theme, language and reduce motion, applies immediately and stays on this device.</p></div>'
-        : '<div class="st-search-guide"><h4>数据与隐私说明</h4><p>错题数据保存在本机浏览器的 IndexedDB 与 localStorage 中。Studio 备份包含练习进度、记录与设置，但不含错题本题目与图片。</p><p>包括主题、语言与减少动态效果在内的所有设置都会立即生效，并只保存在本机。</p></div>'
+        ? '<div class="st-search-guide"><h4>Backup &amp; Restore</h4><p>Open Settings → Data to export progress, history and settings as a JSON file, or import a backup to restore them.</p><p>Notebook questions and images are not included; importing replaces current progress and clears any paused session.</p></div>'
+        : '<div class="st-search-guide"><h4>备份与恢复</h4><p>在「设置 → 数据」中导出练习进度、记录与设置，或导入备份恢复。备份不含错题本题目与图片；导入会覆盖当前进度并清除未完成的断点练习。</p></div>'
     },
-    keywords: ['隐私', '数据', '备份', '条款', '说明', 'privacy', 'data', 'backup', 'terms', 'device'], weight: 9,
-    hay: norm('数据与隐私说明 data privacy terms 数据 本机 备份 不含 错题本题目 图片 条款 说明 backup indexdb localStorage')
+    keywords: ['备份', '恢复', '导出', '导入', '数据', 'backup', 'restore', 'export', 'import', 'data', 'settings'], weight: 8,
+    hay: norm('备份与恢复 backup restore 导出 导入 进度 记录 设置 不含 错题本题目 图片 export import progress history settings data')
   });
   out.push({
     group: 'guides', icon: 'info', title: 'SAT 题库来源与使用说明', titleEn: 'SAT Question Bank Source & Terms',

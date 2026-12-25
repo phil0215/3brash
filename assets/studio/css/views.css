@@ -2063,3 +2063,34 @@ body.st-testing .st-view > * { flex: 1 1 auto; min-height: 0; }
   .rd-tfoot-btns .rd-mark-btn,
   .sat-exam .sat-foot-btns .sat-mark-btn { width: 36px; }
 }
+
+/* ---------- 第 058 轮：功能地基与移动端布局精修 ---------- */
+/* 宽屏六张 KPI 卡片：收紧内边距与图标，数值用自适应字号且不换行，避免“2 小时 2 分”折成孤字 */
+@media (min-width: 1241px) {
+  .kpi-grid.six { gap: 10px; }
+  .kpi-grid.six .kpi { padding: 13px 11px; gap: 8px; }
+  .kpi-grid.six .kpi-ic { width: 32px; height: 32px; border-radius: 10px; }
+  .kpi-grid.six .kpi-val { font-size: clamp(15.5px, 1.32vw, 19px); letter-spacing: -.025em; white-space: nowrap; }
+}
+@media (max-width: 620px) {
+  /* 手机顶栏是 sticky 的：首页分区与阅读题库锚点跳转留出顶栏高度，标题不再被挡住 */
+  .hub-section, .rd-bank { scroll-margin-top: 74px; }
+  /* 首页分区入口 2×2 网格；奇数个时最后一个通栏，不再出现 3+1 零碎排布 */
+  .hub-sec-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .hub-sec-actions .btn { flex: none; width: 100%; min-width: 0; justify-content: center; }
+  .hub-sec-actions > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  /* 错题资料库工具栏：搜索通栏、学科分段通栏、状态与排序各半行，三行收齐 */
+  .lib-toolbar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: center; }
+  .lib-toolbar .search-box.grow { grid-column: 1 / -1; flex: none; width: 100%; min-width: 0; }
+  .lib-toolbar .seg { grid-column: 1 / -1; width: 100%; }
+  .lib-toolbar .seg button { flex: 1 1 0; min-width: 0; }
+  .lib-toolbar .lib-status, .lib-toolbar .lib-sort { width: 100%; min-width: 0; }
+}
+/* 录制库没有提示文案时不占一行高度；存储异常时才出现警告行 */
+.rec-lib-head p:empty { display: none; }
+/* 320px 窄屏：六卡分析的“2 小时 2 分”等时长数值收紧字号，保持一行完整显示 */
+@media (max-width: 360px) {
+  .kpi-grid.six .kpi { padding: 10px 9px; gap: 6px; }
+  .kpi-grid.six .kpi-ic { width: 26px; height: 26px; border-radius: 8px; }
+  .kpi-grid.six .kpi-val { font-size: 16px; letter-spacing: -.03em; white-space: normal; }
+}

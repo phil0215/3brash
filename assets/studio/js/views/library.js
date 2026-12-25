@@ -73,7 +73,7 @@ export function renderLibrary(root, ctx) {
       '<div class="page-head">' +
         '<div><div class="eyebrow">LIBRARY</div><h1>错题资料库</h1></div>' +
         '<div class="page-actions">' +
-          '<a class="btn" href="#/notebook">' + icon('edit', 'sm') + '<span>打开错题本</span></a>' +
+          '<a class="btn" href="' + (mode === 'read' ? '#/notebook?mode=read' : (mode === 'math' ? '#/notebook?mode=math' : '#/notebook')) + '">' + icon('edit', 'sm') + '<span>打开错题本</span></a>' +
         '</div>' +
       '</div>' +
 
