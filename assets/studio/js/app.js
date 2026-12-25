@@ -24,7 +24,7 @@ import { openCardModal } from './views/cardmodal.js';
 import { renderNotebook, notebookMetaText, isNotebookRecording } from './views/notebook.js';
 import { renderSat, renderSatPractice } from './views/sat.js';
 import { renderReading, renderReadingPractice, renderReadingResult } from './views/reading.js';
-import { accountFootHtml, openAccountMenu, closeAccountMenuImmediate, isAccountMenuOpen, openAccountSheet, closeAccountSheetImmediate, isAccountOpen, refreshAccountFooter, syncAccountSheet } from './views/account.js';
+import { accountFootHtml, openAccountMenu, closeAccountMenuImmediate, isAccountMenuOpen, refreshAccountFooter, syncAccountPane } from './views/account.js';
 import { openSearch, closeSearchImmediate, isSearchOpen, refreshSearchLang } from './views/search.js';
 import { addHrefForBoard } from './boardcard.js';
 import { startI18n, syncLangFromStorage, localizeNow, updateLangLabels } from './i18n.js';
@@ -434,7 +434,7 @@ async function liveRefreshFromDisk() {
     ctx.lastResult = lastResult;
     pendingTabRender = false;
     if (changed) rebuild();
-    if (isAccountOpen()) syncAccountSheet();
+    syncAccountPane();
     if (currentRouteKey === 'notebook') {
       pendingSettingsRefresh = false;
       // 错题本 iframe 自己通过 BroadcastChannel 刷新，这里只同步外面的计数
@@ -530,7 +530,6 @@ function paintNav(route, params) {
 function openSettingsOverlay(opts) {
   if (isAccountMenuOpen()) closeAccountMenuImmediate(false);
   if (isSearchOpen()) closeSearchImmediate();
-  if (isAccountOpen()) closeAccountSheetImmediate(ctx);
   const o = Object.assign({}, opts || {});
   if (parseHash().route === 'settings') o.deepLink = true;
   settingsPreviewed = false;
@@ -577,7 +576,6 @@ function renderRoute(opts) {
       params = {};
     }
     if (isSettingsOpen() && safeRoute !== prevKey) closeSettingsSheetImmediate(ctx, { silent: true });
-    if (isAccountOpen() && safeRoute !== prevKey) closeAccountSheetImmediate(ctx);
     state.route = safeRoute;
     state.params = params;
     ctx.params = params;
@@ -861,12 +859,11 @@ ctx.finishSession = function () {
 ctx.showSessionModal = function (id) { showSessionModal(ctx, id); };
 ctx.openCardModal = function (id) { openCardModal(ctx, id); };
 ctx.openSettingsOverlay = openSettingsOverlay;
-ctx.openAccountPanel = function () { closeMobileMore(); openAccountSheet(ctx); };
+ctx.openAccountPanel = function () { closeMobileMore(); openSettingsOverlay({ cat: 'account' }); };
 ctx.prepareForSearch = function () {
   closeMobileMore();
   if (isAccountMenuOpen()) closeAccountMenuImmediate(false);
   if (isSettingsOpen()) closeSettingsSheetImmediate(ctx);
-  if (isAccountOpen()) closeAccountSheetImmediate(ctx);
   closeModal();
   dismissToolLayers();
   if (activeLightboxClose) activeLightboxClose();
@@ -1188,11 +1185,13 @@ function globalHandlers() {
     }
     if (key === 'cuoti:studio:profile:v1') {
       refreshAccountFooter();
-      syncAccountSheet();
+      if (isSettingsOpen()) refreshSettingsSheet();
+      else syncAccountPane();
       return;
     }
     if (key === 'cuoti:studio:accounts:v1' || key === 'cuoti:studio:account-active:v1') {
       refreshAccountFooter();
+      if (isSettingsOpen()) refreshSettingsSheet();
       return;
     }
     if (key === SIDE_PREF_KEY || key === SIDE_MINI_KEY) {

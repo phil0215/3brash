@@ -3,9 +3,11 @@ import { escapeHtml, studioExportFull, backupKind, DEFAULT_SETTINGS, DEFAULT_SHO
 import { icon } from '../icons.js';
 import { confirmDialog, downloadText, toast } from '../ui.js';
 import { getLang, setLang, translateTree } from '../i18n.js';
+import { accountPaneHtml, attachAccountPane, detachAccountPane, flushAccountPane, accountPaneClick, accountPaneInput, accountPaneFocusOut, accountPaneChange } from './account.js';
 
 const CATS = [
   { id: 'appearance', label: '外观与显示', icon: 'sun' },
+  { id: 'account', label: '账户与资料', icon: 'user' },
   { id: 'practice', label: '训练与答题', icon: 'play' },
   { id: 'overview', label: '首页与统计', icon: 'chart' },
   { id: 'data', label: '数据与备份', icon: 'download' },
@@ -277,6 +279,8 @@ function renderSheet(opts) {
   const o = opts || {};
   const layer = sheetLayer;
   const ctx = sheetCtx;
+  // 切走或重绘前先把昵称输入框里尚未落盘的修改保存掉，避免最后几个字丢失
+  if (!o.skipAcctFlush) flushAccountPane();
   const prevFocus = document.activeElement && layer.contains(document.activeElement) ? document.activeElement.getAttribute('data-focus-key') : null;
   const contentEl0 = layer.querySelector('[data-set-content]');
   const prevScroll = contentEl0 ? contentEl0.scrollTop : 0;
@@ -288,6 +292,7 @@ function renderSheet(opts) {
       icon(c.icon) + '<span>' + c.label + '</span></button>').join('');
   const paneHtml =
     activeCat === 'appearance' ? appearancePane(ctx) :
+    activeCat === 'account' ? accountPaneHtml(ctx) :
     activeCat === 'practice' ? practicePane(ctx) :
     activeCat === 'overview' ? overviewPane(ctx) :
     activeCat === 'data' ? dataPane(ctx) :
@@ -299,6 +304,8 @@ function renderSheet(opts) {
   }
   const contentEl = layer.querySelector('[data-set-content]');
   contentEl.innerHTML = paneHtml;
+  if (activeCat === 'account') attachAccountPane(contentEl, ctx);
+  else detachAccountPane();
   contentEl.scrollTop = o.resetScroll ? 0 : prevScroll;
   if (activeCat === 'data') hydrateStorageInfo(contentEl);
   const focusKey = o.focusKey !== undefined ? o.focusKey : prevFocus;
@@ -410,6 +417,10 @@ function onLayerClick(e) {
   const ctx = sheetCtx;
   if (!ctx || closing) return;
   if (t.closest('[data-set-close]')) { closeSettingsSheet(ctx); return; }
+  if (activeCat === 'account' && accountPaneClick(e, ctx, (focusKey, opts) => {
+    dirty = true;
+    renderSheet(Object.assign({ keepScroll: true, focusKey }, opts || {}));
+  })) return;
   const item = t.closest('a[href^="#/"]');
   if (item) {
     e.preventDefault();
@@ -601,10 +612,19 @@ function onLayerClick(e) {
   }
 }
 
+function onLayerInput(e) {
+  if (activeCat === 'account') accountPaneInput(e);
+}
+
+function onLayerFocusOut(e) {
+  if (activeCat === 'account') accountPaneFocusOut(e);
+}
+
 function onLayerChange(e) {
   const ctx = sheetCtx;
   if (!ctx) return;
   const t = e.target;
+  if (activeCat === 'account' && accountPaneChange(e)) return;
   if (t && t.id === 'importStudioFile') { onImportFile(t); return; }
   const sel = t && t.closest ? t.closest('[data-setting-select]') : null;
   if (sel) {
@@ -658,6 +678,12 @@ function onKeyDown(e) {
     }
     applyPatch({ shortcuts: Object.assign({}, shortcuts, { [id]: key }) }, 'sc:' + id);
     toast('快捷键已更新');
+    return;
+  }
+  if (e.key === 'Enter' && e.target && e.target.matches && e.target.matches('[data-acct-name]')) {
+    e.preventDefault();
+    flushAccountPane();
+    try { e.target.blur(); } catch (err) { /* ignore */ }
     return;
   }
   if (e.key === 'Escape') {
@@ -754,6 +780,8 @@ export function openSettingsSheet(ctx, opts) {
   document.body.classList.add('st-set-open');
   sheetLayer = layer;
   layer.addEventListener('click', onLayerClick);
+  layer.addEventListener('input', onLayerInput);
+  layer.addEventListener('focusout', onLayerFocusOut);
   layer.addEventListener('change', onLayerChange);
   keyHandler = onKeyDown;
   document.addEventListener('keydown', keyHandler, true);
@@ -771,6 +799,8 @@ export function openSettingsSheet(ctx, opts) {
 function finishClose(ctx, opts) {
   if (!sheetLayer) return;
   if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
+  flushAccountPane();
+  detachAccountPane();
   if (keyHandler) { document.removeEventListener('keydown', keyHandler, true); keyHandler = null; }
   const layer = sheetLayer;
   const c = ctx || sheetCtx;

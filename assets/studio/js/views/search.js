@@ -142,8 +142,8 @@ function featureEntries() {
     e('复习计划', 'Review Plan', '按间隔复习安排今天该做的题', 'Spaced review plan for what to do today', 'calendar', { type: 'route', hash: '#/plan' }, ['计划', '复习', '间隔', 'plan', 'schedule', 'review'], 10),
     e('错题资料库', 'Mistake Library', '搜索、筛选与查看全部错题', 'Search, filter and browse all mistakes', 'library', { type: 'route', hash: '#/library' }, ['资料库', '错题库', 'library', 'browse'], 10),
     e('公式参考', 'Formula Sheet', '代数、几何、统计概率与阅读答题策略速查', 'Algebra, geometry, stats, probability and reading strategy reference', 'formula', { type: 'formulaAll' }, ['公式', '速查', 'formula', 'reference'], 9),
-    e('账户与头像', 'Account & Avatar', '修改头像与昵称', 'Change avatar and display name', 'user', { type: 'account' }, ['账户', '头像', '昵称', '个人资料', 'account', 'profile', 'avatar', 'nickname'], 9),
-    e('学习设置', 'Study Settings', '外观、训练、数据、快捷键与关于', 'Appearance, practice, data, shortcuts and about', 'settings', { type: 'settings' }, ['设置', '选项', 'settings', 'preferences'], 10)
+    e('账户与头像', 'Account & Avatar', '修改头像、昵称与本机账号', 'Change avatar, display name and local accounts', 'user', { type: 'account' }, ['账户', '头像', '昵称', '个人资料', '本机账号', '切换账号', '退出登录', 'account', 'profile', 'avatar', 'nickname', 'logout'], 9),
+    e('学习设置', 'Study Settings', '外观、账户、训练、数据、快捷键与关于', 'Appearance, account, practice, data, shortcuts and about', 'settings', { type: 'settings' }, ['设置', '选项', 'settings', 'preferences'], 10)
   ];
 }
 
@@ -166,6 +166,7 @@ function settingsEntries(ctx) {
     ent('题目字号', 'Question Font Size', '刷题页题目文字大小：小 / 标准 / 大 / 特大', 'Question text size: small, standard, large or extra large', 'appearance', 'font:' + Number(s.fontScale || 1), ['字体', '字号', 'font', 'size'], 7),
     ent('侧栏显示', 'Sidebar Display', '展开、仅图标或隐藏侧栏', 'Expanded, icons only or hidden', 'appearance', 'side:' + mode, ['侧边栏', '折叠', '最小化', 'sidebar', 'expand', 'mini'], 7),
     ent('侧栏待复习角标', 'Sidebar Due Badge', '显示或隐藏「错题训练」旁的待复习数量', 'Show or hide the due count beside Mistake Practice', 'appearance', 'tog:showNavBadge', ['角标', '徽标', 'badge', 'due', 'count'], 6),
+    ent('账户与资料', 'Account & Profile', '编辑头像、昵称与本机账号', 'Edit avatar, nickname and local accounts', 'account', null, ['账户', '资料', '头像', '昵称', '本机账号', '个人资料', 'account', 'profile', 'avatar', 'nickname'], 8),
     ent('每日目标', 'Daily Goal', '每天计划完成的刷题数量', 'Number of questions planned each day', 'practice', 'sel:dailyGoal', ['目标', '每天', 'goal', 'daily'], 8),
     ent('单次题量', 'Session Size', '错题训练每场抽多少道题', 'Questions per mistake practice session', 'practice', 'sel:sessionSize', ['题量', '数量', 'session', 'size'], 7),
     ent('打乱题目顺序', 'Shuffle Questions', '阅读与 SAT 专项/回顾随机打乱；试卷保持原序', 'Shuffle reading and SAT focus/review sessions; papers keep their order', 'practice', 'tog:shuffle', ['随机', '顺序', 'shuffle', 'random'], 7),

@@ -1517,5 +1517,7 @@ export const EN = {
   "已添加账号，可设置昵称与头像": "Account added — set a nickname and avatar",
   "已退出登录": "Logged out",
   "最多添加 5 个本机账号": "You can add up to 5 local accounts",
-  "退出登录？": "Log out?"
+  "退出登录？": "Log out?",
+  "账户与资料": "Account & profile",
+  "本机账号": "Local accounts"
 };

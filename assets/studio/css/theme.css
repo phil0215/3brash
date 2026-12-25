@@ -1083,11 +1083,11 @@ html[data-lang="en"] .kpi-label { white-space: normal; line-height: 1.25; overfl
   .st-set-sheet .data-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* 621–720 平板窄窗：六项设置分类排成 3×2，全部可见，不再横向裁切 */
+/* 621–720 平板窄窗：七项设置分类排成 4+3 两行，全部可见，不再横向裁切 */
 @media (min-width: 621px) and (max-width: 720px) {
   .st-set-nav {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
     gap: 6px;
     overflow: visible;
   }
@@ -1239,6 +1239,30 @@ body.reduce-motion .st-set-backdrop {
 .acct-stat span { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .acct-file { display: none; }
 
+/* 设置窗 · 账户与资料 */
+.st-set-pane-account .acct-profile { padding-top: 8px; }
+.acct-local {
+  margin-top: 18px; padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.acct-sec-title { margin: 0 0 8px; font-size: 13.5px; font-weight: 680; color: var(--ink); }
+.acct-list { display: flex; flex-direction: column; gap: 2px; }
+.acct-row {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; min-height: 44px; padding: 7px 10px;
+  border: 0; border-radius: 10px;
+  background: transparent; color: var(--ink);
+  font: inherit; font-size: 13.5px; font-weight: 560; text-align: left;
+  cursor: pointer;
+  transition: background-color .12s ease;
+}
+.acct-row:hover { background: var(--surface-2); }
+.acct-row:focus-visible { outline: none; background: var(--surface-2); box-shadow: 0 0 0 2px var(--accent-soft); }
+.acct-row.is-current { font-weight: 680; }
+.acct-row-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acct-row-check { width: 16px; height: 16px; flex: 0 0 16px; margin-left: auto; color: var(--ink); }
+.acct-local-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
 @media (min-width: 861px) {
   .st-app.side-mini .st-side-foot { align-items: center; padding-top: 10px; }
   .st-app.side-mini .st-account-bar { flex-direction: column; align-items: center; gap: 6px; width: auto; }
@@ -1323,6 +1347,11 @@ body.reduce-motion .st-set-backdrop {
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .st-acct-item .st-acct-chev { width: 15px; height: 15px; flex: 0 0 15px; margin-left: auto; color: var(--faint); }
+.st-acct-val { margin-left: auto; flex: 0 0 auto; font-size: 12px; font-weight: 520; color: var(--muted); white-space: nowrap; }
+.st-acct-item .st-acct-val + .st-acct-chev { margin-left: 2px; }
+.st-acct-item .switch { margin-left: auto; width: 38px; height: 22px; padding: 3px; pointer-events: none; }
+.st-acct-item .switch i { width: 16px; height: 16px; }
+.st-acct-item .switch.on i { transform: translateX(16px); }
 .st-acct-sep { height: 1px; flex: 0 0 1px; margin: 5px 4px; background: var(--line); }
 .st-acct-acc { gap: 9px; }
 .st-acct-avatar {
