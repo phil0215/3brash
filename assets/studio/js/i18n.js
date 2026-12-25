@@ -174,6 +174,7 @@ const PATTERNS = [
   [/^(\d+) (秒|分钟|小时|天)前$/, (m) => ago(m[1], m[2])],
   [/^· 刚刚更新$/, () => '· Updated just now'],
   [/^刚刚更新$/, () => 'Updated just now'],
+  [/^近 (\d+) 天正确率$/, (m) => m[1] + '-day accuracy'],
   [/^已练习 (\d+) 道$/, (m) => 'Practiced ' + m[1]],
   [/^已答 (\d+) 题$/, (m) => 'Answered ' + m[1]],
   [/^重做正确率 (—|\d+%)$/, (m) => 'Retry accuracy ' + m[1]],
