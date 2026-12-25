@@ -20,6 +20,25 @@ const TABLE = 'sync_state';
 const PROFILE_TABLE = 'profiles';
 const NOTICE_TABLE = 'quota_notices';
 const GUEST_MS = 3 * 24 * 3600 * 1000; // 游客体验上限：3 天
+const PASSWORD_MIN = 6;
+const PASSWORD_MAX = 64;
+
+// 注册密码规则：大小写字母与数字必选，符号可选；长度沿用 6–64 位。
+// 仅用于新用户注册，绝不施加到已有账户的登录密码上，避免老用户被锁在门外。
+export function passwordRules(pwd) {
+  const s = String(pwd || '');
+  return [
+    { key: 'len', label: '至少 6 位', required: true, ok: s.length >= PASSWORD_MIN && s.length <= PASSWORD_MAX },
+    { key: 'upper', label: '大写字母 (A–Z)', required: true, ok: /[A-Z]/.test(s) },
+    { key: 'lower', label: '小写字母 (a–z)', required: true, ok: /[a-z]/.test(s) },
+    { key: 'digit', label: '数字 (0–9)', required: true, ok: /\d/.test(s) },
+    { key: 'symbol', label: '符号（可选）', required: false, ok: /[^A-Za-z0-9]/.test(s) },
+  ];
+}
+
+export function passwordValid(pwd) {
+  return passwordRules(pwd).every((r) => !r.required || r.ok);
+}
 
 export function cloudAvailable() {
   return Boolean(window.__CLOUD_CONFIG__ && window.WorkBuddyCloud && window.WorkBuddyCloud.createWorkBuddyCloud);
@@ -153,7 +172,7 @@ export async function verifyPhoneCode(phone, code, password) {
   };
   if (!pending.isExistingUser) {
     const pw = String(password || '');
-    if (pw.length < 6 || pw.length > 64) throw new Error('need-password');
+    if (!passwordValid(pw)) throw new Error('need-password');
     payload.password = pw;
   }
   const done = await c.auth.verifyOtp(payload);

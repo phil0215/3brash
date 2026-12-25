@@ -4,7 +4,7 @@ import {
   cloudAvailable, initCloud, getSession, readMeta,
   readIdentity, guestDaysLeft, guestExpired, chooseLocal, startGuest,
   sendPhoneCode, verifyPhoneCode, signInWithPassword, startWechatLogin,
-  syncNow, loadProfileFromCloud,
+  syncNow, loadProfileFromCloud, passwordRules, passwordValid,
 } from './cloud.js';
 import { hasLocalData } from './store.js';
 import { toast } from './ui.js';
@@ -16,14 +16,17 @@ const COPY = {
     hasLocal: '检测到本机已有错题与学习记录：选择「本地用户」即可原样继续，之后可在设置里升级为云端账户，数据不会丢。',
     tabRegister: '注册账户', tabPwd: '密码登录', tabCode: '验证码登录',
     phone: '手机号', phonePh: '请输入 11 位手机号', code: '验证码', codePh: '请输入验证码',
-    password: '设置密码', passwordPh: '至少 6 位', pwdLogin: '密码', pwdLoginPh: '请输入密码',
+    password: '设置密码', passwordPh: '含大小写字母与数字，至少 6 位', pwdLogin: '密码', pwdLoginPh: '请输入密码',
     confirm: '确认密码', confirmPh: '再输入一次密码',
+    pwdRuleTitle: '密码标准（必选：大小写字母 + 数字；符号可选）',
+    ruleLen: '至少 6 位', ruleUpper: '大写字母 (A–Z)', ruleLower: '小写字母 (a–z)',
+    ruleDigit: '数字 (0–9)', ruleSymbol: '符号（可选）',
     getCode: '获取验证码', resend: '重新发送',
     regSubmit: '注册并同步', pwdSubmit: '登录并同步', codeSubmit: '登录并同步',
     wechat: '微信登录',
     wrongPhone: '请输入正确的 11 位手机号',
     needCode: '请先获取当前手机号的验证码',
-    needPwd: '请设置至少 6 位密码',
+    needPwd: '密码需包含大写字母、小写字母与数字，且不少于 6 位',
     pwdMismatch: '两次输入的密码不一致',
     needLoginPwd: '请输入密码',
     existingPhone: '该手机号已注册，可直接用密码或验证码登录',
@@ -46,14 +49,17 @@ const COPY = {
     hasLocal: 'Existing local data found: choose "Local user" to continue unchanged, and upgrade to a cloud account anytime in Settings.',
     tabRegister: 'Sign up', tabPwd: 'Password', tabCode: 'Code',
     phone: 'Phone', phonePh: '11-digit phone number', code: 'Code', codePh: 'Verification code',
-    password: 'Create password', passwordPh: 'At least 6 characters', pwdLogin: 'Password', pwdLoginPh: 'Enter your password',
+    password: 'Create password', passwordPh: 'Uppercase, lowercase & number, 6+ chars', pwdLogin: 'Password', pwdLoginPh: 'Enter your password',
     confirm: 'Confirm password', confirmPh: 'Enter it again',
+    pwdRuleTitle: 'Required: uppercase, lowercase & number. Symbols optional.',
+    ruleLen: 'At least 6 characters', ruleUpper: 'Uppercase letter (A–Z)', ruleLower: 'Lowercase letter (a–z)',
+    ruleDigit: 'Number (0–9)', ruleSymbol: 'Symbol (optional)',
     getCode: 'Get code', resend: 'Resend',
     regSubmit: 'Sign up & sync', pwdSubmit: 'Sign in & sync', codeSubmit: 'Sign in & sync',
     wechat: 'Sign in with WeChat',
     wrongPhone: 'Enter a valid 11-digit phone number',
     needCode: 'Get a code for this phone first',
-    needPwd: 'Use at least 6 characters',
+    needPwd: 'Use uppercase, lowercase and a number (at least 6 characters)',
     pwdMismatch: 'Passwords do not match',
     needLoginPwd: 'Enter your password',
     existingPhone: 'This number is registered. Sign in with password or code.',
@@ -138,11 +144,23 @@ function formHtml() {
     '<div class="st-gate-code-row"><input type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" data-gate-code placeholder="' + t('codePh') + '">' +
     '<button class="btn" type="button" data-gate-getcode>' + t('getCode') + '</button></div></label>';
   if (currentTab === 'register') {
+    const ruleLabels = {
+      len: t('ruleLen'), upper: t('ruleUpper'), lower: t('ruleLower'),
+      digit: t('ruleDigit'), symbol: t('ruleSymbol'),
+    };
+    const rulesHtml = '<div class="st-gate-rules-wrap">' +
+      '<div class="st-gate-rules-title">' + t('pwdRuleTitle') + '</div>' +
+      '<div class="st-gate-rules" data-gate-rules role="list" aria-label="' + t('pwdRuleTitle') + '">' +
+        passwordRules('').map((r) =>
+          '<span class="st-gate-rule' + (r.required ? '' : ' is-optional') + '" data-rule="' + r.key + '" role="checkbox" aria-readonly="true" aria-checked="false">' +
+            '<i class="st-gate-rule-mark" aria-hidden="true"></i><span>' + escapeHtml(ruleLabels[r.key] || r.label) + '</span></span>').join('') +
+      '</div></div>';
     return '<form class="st-gate-form" data-gate-form novalidate>' + phone + code +
       '<label class="st-gate-field"><span>' + t('password') + '</span><input type="password" autocomplete="new-password" maxlength="64" data-gate-pwd placeholder="' + t('passwordPh') + '"></label>' +
+      rulesHtml +
       '<label class="st-gate-field"><span>' + t('confirm') + '</span><input type="password" autocomplete="new-password" maxlength="64" data-gate-pwd2 placeholder="' + t('confirmPh') + '"></label>' +
       '<p class="st-gate-err" data-gate-err hidden></p>' +
-      '<button class="btn primary st-gate-submit" type="submit">' + t('regSubmit') + '</button></form>' +
+      '<button class="btn primary st-gate-submit" type="submit" data-gate-submit>' + t('regSubmit') + '</button></form>' +
       '<div class="st-gate-divider"></div>' +
       '<button class="btn st-gate-wechat" type="button" data-gate-wechat>' + t('wechat') + '</button>';
   }
@@ -150,11 +168,11 @@ function formHtml() {
     return '<form class="st-gate-form" data-gate-form novalidate>' + phone +
       '<label class="st-gate-field"><span>' + t('pwdLogin') + '</span><input type="password" autocomplete="current-password" maxlength="64" data-gate-pwd placeholder="' + t('pwdLoginPh') + '"></label>' +
       '<p class="st-gate-err" data-gate-err hidden></p>' +
-      '<button class="btn primary st-gate-submit" type="submit">' + t('pwdSubmit') + '</button></form>';
+      '<button class="btn primary st-gate-submit" type="submit" data-gate-submit>' + t('pwdSubmit') + '</button></form>';
   }
   return '<form class="st-gate-form" data-gate-form novalidate>' + phone + code +
     '<p class="st-gate-err" data-gate-err hidden></p>' +
-    '<button class="btn primary st-gate-submit" type="submit">' + t('codeSubmit') + '</button></form>';
+    '<button class="btn primary st-gate-submit" type="submit" data-gate-submit>' + t('codeSubmit') + '</button></form>';
 }
 
 function choicesHtml() {
@@ -187,8 +205,23 @@ function render() {
     '<p class="st-gate-note">' + t('manage') + '</p>' +
   '</div>';
   bind();
+  paintPwdRules();
   const first = el.querySelector('[data-gate-phone]');
   if (first) { try { first.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+}
+
+// 注册密码逐项实时反馈：达标的项点亮勾，未达标的保持未选；符号达成也点亮但不阻塞提交
+function paintPwdRules() {
+  const box = root && root.querySelector('[data-gate-rules]');
+  const pwdEl = root && root.querySelector('[data-gate-pwd]');
+  if (!box || !pwdEl) return;
+  const rules = passwordRules(pwdEl.value);
+  box.querySelectorAll('[data-rule]').forEach((li) => {
+    const r = rules.find((x) => x.key === li.getAttribute('data-rule'));
+    if (!r) return;
+    li.classList.toggle('is-ok', r.ok);
+    li.setAttribute('aria-checked', r.ok ? 'true' : 'false');
+  });
 }
 
 function err(msg) {
@@ -222,6 +255,8 @@ function bind() {
   const codeEl = root.querySelector('[data-gate-code]');
   const getBtn = root.querySelector('[data-gate-getcode]');
   if (phoneEl) phoneEl.addEventListener('input', () => err(''));
+  const pwdEl = root.querySelector('[data-gate-pwd]');
+  if (pwdEl && currentTab === 'register') pwdEl.addEventListener('input', () => { err(''); paintPwdRules(); });
   if (getBtn) {
     getBtn.addEventListener('click', async () => {
       const phone = phoneOf();
@@ -252,7 +287,7 @@ function bind() {
     const pwdEl = root.querySelector('[data-gate-pwd]');
     const pwd = pwdEl ? pwdEl.value : '';
     if (currentTab === 'register') {
-      if (pwd.length < 6 || pwd.length > 64) { err(t('needPwd')); return; }
+      if (!passwordValid(pwd)) { paintPwdRules(); err(t('needPwd')); if (pwdEl) pwdEl.focus(); return; }
       const pwd2 = root.querySelector('[data-gate-pwd2]');
       if (!pwd2 || pwd2.value !== pwd) { err(t('pwdMismatch')); return; }
     }
