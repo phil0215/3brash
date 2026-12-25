@@ -1492,5 +1492,21 @@ export const EN = {
   "排除选项": "Option eliminator",
   "排除选项：开启后点击选项即可划掉": "Option eliminator: turn on, then select choices to cross them out",
   "撤销排除": "Undo elimination",
-  "当前仅显示本模块题目；进入下一模块后上一模块锁定。": "Showing questions for this module only. Once you enter the next module, this module locks."
+  "当前仅显示本模块题目；进入下一模块后上一模块锁定。": "Showing questions for this module only. Once you enter the next module, this module locks.",
+  "账户菜单": "Account menu",
+  "设置": "Settings",
+  "外观设置": "Appearance",
+  "帮助与更多": "Help & more",
+  "使用帮助": "Help",
+  "免费使用三把刷": "Free to use Sanbashua",
+  "当前版本": "App version",
+  "添加账号": "Add account",
+  "编辑资料": "Edit profile",
+  "关闭编辑资料": "Close profile editor",
+  "退出登录": "Log out",
+  "已切换账号": "Switched account",
+  "已添加账号，可设置昵称与头像": "Account added — set a nickname and avatar",
+  "已退出登录": "Logged out",
+  "最多添加 5 个本机账号": "You can add up to 5 local accounts",
+  "退出登录？": "Log out?"
 };

@@ -1280,6 +1280,85 @@ body.reduce-motion .st-set-backdrop {
 }
 
 
+/* ---------- 头像锚定弹出菜单（设置 / 外观 / 帮助 / 本机账号） ---------- */
+.st-acct-pop-layer {
+  position: fixed; inset: 0; z-index: 145;
+  pointer-events: none;
+}
+.st-acct-pop {
+  position: fixed;
+  width: 304px; max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto; overscroll-behavior: contain;
+  padding: 6px;
+  pointer-events: auto;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow-lg);
+  opacity: 0;
+  transform: translateY(6px) scale(.98);
+  transition: opacity .14s ease, transform .18s cubic-bezier(.34, 1.32, .64, 1);
+  scrollbar-width: thin;
+}
+.st-acct-pop:focus { outline: none; }
+.st-acct-pop-layer.is-open .st-acct-pop { opacity: 1; transform: translateY(0) scale(1); }
+.st-acct-view { display: flex; flex-direction: column; gap: 1px; }
+.st-acct-item {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; min-height: 38px; padding: 7px 10px;
+  border: 0; border-radius: 10px;
+  background: transparent; color: var(--ink);
+  font: inherit; font-size: 13.5px; font-weight: 560; text-align: left;
+  cursor: pointer;
+  transition: background-color .12s ease;
+}
+.st-acct-item:hover { background: var(--surface-2); }
+.st-acct-item:focus-visible { outline: none; background: var(--surface-2); box-shadow: 0 0 0 2px var(--accent-soft); }
+.st-acct-item .ic { width: 17px; height: 17px; flex: 0 0 17px; color: var(--muted); }
+.st-acct-item:hover .ic { color: var(--ink); }
+.st-acct-item-label {
+  flex: 1 1 auto; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.st-acct-item .st-acct-chev { width: 15px; height: 15px; flex: 0 0 15px; margin-left: auto; color: var(--faint); }
+.st-acct-sep { height: 1px; flex: 0 0 1px; margin: 5px 4px; background: var(--line); }
+.st-acct-acc { gap: 9px; }
+.st-acct-avatar {
+  width: 26px; height: 26px; flex: 0 0 26px;
+  border-radius: 50%; overflow: hidden;
+  display: grid; place-items: center;
+  background: var(--accent-soft); color: var(--accent-strong);
+  font-size: 11.5px; font-weight: 760; line-height: 1;
+  user-select: none;
+}
+[data-theme="dark"] .st-acct-avatar { color: var(--accent); }
+.st-acct-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.st-acct-acc.is-current .st-acct-item-label { font-weight: 680; }
+.st-acct-item .st-acct-check { width: 16px; height: 16px; flex: 0 0 16px; margin-left: auto; color: var(--ink); }
+.st-acct-accent {
+  margin-left: auto; flex: 0 0 auto;
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 12.5px; font-weight: 620; color: var(--blue);
+  white-space: nowrap;
+}
+.st-acct-item .st-acct-accent .st-acct-accent-ic { width: 12px; height: 12px; flex: 0 0 12px; color: var(--blue); }
+.st-acct-subhead { font-weight: 650; }
+.st-acct-subhead .ic { color: var(--ink); }
+
+.acct-help { font-size: 13.5px; line-height: 1.7; color: var(--ink); }
+.acct-help p { margin: 0 0 10px; color: var(--ink); font-weight: 560; }
+.acct-help-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; }
+.acct-help-list li { color: var(--muted); }
+.acct-help-list b { color: var(--ink); font-weight: 660; }
+
+body.reduce-motion .st-acct-pop { transition: none !important; transform: none !important; opacity: 1 !important; }
+@media (max-width: 620px) {
+  .st-acct-pop { border-radius: 14px; padding: 5px; }
+  .st-acct-item { min-height: 42px; font-size: 14px; padding: 8px 10px; }
+}
+
 /* ---------- 全局搜索：居中的命令面板 ---------- */
 .st-search-layer {
   position: fixed; inset: 0; z-index: 160;

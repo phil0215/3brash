@@ -24,7 +24,7 @@ import { openCardModal } from './views/cardmodal.js';
 import { renderNotebook, notebookMetaText, isNotebookRecording } from './views/notebook.js';
 import { renderSat, renderSatPractice } from './views/sat.js';
 import { renderReading, renderReadingPractice, renderReadingResult } from './views/reading.js';
-import { accountFootHtml, openAccountSheet, closeAccountSheetImmediate, isAccountOpen, refreshAccountFooter, syncAccountSheet } from './views/account.js';
+import { accountFootHtml, openAccountMenu, closeAccountMenuImmediate, isAccountMenuOpen, openAccountSheet, closeAccountSheetImmediate, isAccountOpen, refreshAccountFooter, syncAccountSheet } from './views/account.js';
 import { openSearch, closeSearchImmediate, isSearchOpen, refreshSearchLang } from './views/search.js';
 import { addHrefForBoard } from './boardcard.js';
 import { startI18n, syncLangFromStorage, localizeNow, updateLangLabels } from './i18n.js';
@@ -527,6 +527,7 @@ function paintNav(route, params) {
 }
 
 function openSettingsOverlay(opts) {
+  if (isAccountMenuOpen()) closeAccountMenuImmediate(false);
   if (isSearchOpen()) closeSearchImmediate();
   if (isAccountOpen()) closeAccountSheetImmediate(ctx);
   const o = Object.assign({}, opts || {});
@@ -862,6 +863,7 @@ ctx.openSettingsOverlay = openSettingsOverlay;
 ctx.openAccountPanel = function () { closeMobileMore(); openAccountSheet(ctx); };
 ctx.prepareForSearch = function () {
   closeMobileMore();
+  if (isAccountMenuOpen()) closeAccountMenuImmediate(false);
   if (isSettingsOpen()) closeSettingsSheetImmediate(ctx);
   if (isAccountOpen()) closeAccountSheetImmediate(ctx);
   closeModal();
@@ -1065,14 +1067,15 @@ function globalHandlers() {
       openSearch(ctx);
     }
   });
-  // 账户入口：侧栏底部头像 / 昵称、手机顶栏头像；打开与设置同款的底部滑入面板
+  // 账户入口：侧栏底部头像 / 昵称、手机顶栏头像；打开锚定在头像旁的账户菜单
   document.addEventListener('click', (e) => {
     const trigger = e.target && e.target.closest && e.target.closest('[data-account-open]');
     if (!trigger) return;
     e.preventDefault();
     e.stopPropagation();
     closeMobileMore();
-    openAccountSheet(ctx);
+    if (isAccountMenuOpen()) { closeAccountMenuImmediate(true); return; }
+    openAccountMenu(ctx, trigger);
   }, true);
 
   // 设置入口统一打开滑入窗口，不切整页路由；侧栏底部齿轮、训练页按钮共用
@@ -1185,6 +1188,10 @@ function globalHandlers() {
     if (key === 'cuoti:studio:profile:v1') {
       refreshAccountFooter();
       syncAccountSheet();
+      return;
+    }
+    if (key === 'cuoti:studio:accounts:v1' || key === 'cuoti:studio:account-active:v1') {
+      refreshAccountFooter();
       return;
     }
     if (key === SIDE_PREF_KEY || key === SIDE_MINI_KEY) {

@@ -1,8 +1,12 @@
-// 三把刷 · 侧栏底部账户栏 + 账户面板（昵称 / 头像 / 学习概览）
+// 三把刷 · 侧栏底部账户栏 + 头像弹出菜单（本机账号切换 / 设置 / 外观 / 帮助） + 资料编辑面板
 import { escapeHtml, loadProfile, saveProfile, sanitizeProfile, summarizeCards, computeStreak } from '../store.js';
 import { icon } from '../icons.js';
-import { toast } from '../ui.js';
+import { toast, openModal, confirmDialog } from '../ui.js';
 import { getLang, translateText, translateTree } from '../i18n.js';
+
+const ACCOUNTS_KEY = 'cuoti:studio:accounts:v1';
+const ACCOUNT_ACTIVE_KEY = 'cuoti:studio:account-active:v1';
+const MAX_ACCOUNTS = 5;
 
 let layer = null;
 let ctxRef = null;
@@ -13,6 +17,12 @@ let keyHandler = null;
 let scrollLock = null;
 let nameTimer = null;
 let picking = false;
+
+let menuLayer = null;
+let menuPop = null;
+let menuCtx = null;
+let menuTrigger = null;
+let menuView = 'main';
 
 function reducedMotion() {
   return !!(document.body && document.body.classList.contains('reduce-motion'));
@@ -52,12 +62,77 @@ function avatarInner(profile) {
   return '<span data-no-i18n>' + escapeHtml(initialFor(profile)) + '</span>';
 }
 
+function L(zh, en) { return getLang() === 'en' ? en : zh; }
+
+function accountStore() {
+  let raw = [];
+  try { raw = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '[]'); } catch (e) { raw = []; }
+  let activeId = '';
+  try { activeId = localStorage.getItem(ACCOUNT_ACTIVE_KEY) || ''; } catch (e) { activeId = ''; }
+  const seen = new Set();
+  const clean = [];
+  (Array.isArray(raw) ? raw : []).forEach((it, idx) => {
+    if (!it || typeof it !== 'object') return;
+    let id = typeof it.id === 'string' && /^[a-z0-9_-]{1,32}$/i.test(it.id) ? it.id : ('acct-' + (idx + 1));
+    while (seen.has(id)) id = id + 'x';
+    seen.add(id);
+    const prof = sanitizeProfile({ name: it.name, avatar: it.avatar });
+    clean.push({ id: id, name: prof.name, avatar: prof.avatar });
+  });
+  if (clean.length > MAX_ACCOUNTS) {
+    const cur = clean.find((a) => a.id === activeId);
+    const trimmed = clean.slice(0, MAX_ACCOUNTS);
+    if (cur && !trimmed.some((a) => a.id === cur.id)) trimmed[MAX_ACCOUNTS - 1] = cur;
+    clean.length = 0;
+    clean.push.apply(clean, trimmed);
+  }
+  if (!clean.length) {
+    const prof = loadProfile();
+    clean.push({ id: 'acct-main', name: prof.name, avatar: prof.avatar });
+    activeId = 'acct-main';
+  }
+  if (!clean.some((a) => a.id === activeId)) activeId = clean[0].id;
+  return { list: clean, activeId: activeId };
+}
+
+function saveAccountStore(st) {
+  if (!st || !Array.isArray(st.list) || !st.list.length) return false;
+  try {
+    localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(st.list));
+    localStorage.setItem(ACCOUNT_ACTIVE_KEY, st.activeId);
+    return true;
+  } catch (e) { return false; }
+}
+
+function activeAccountOf(st) {
+  if (!st || !st.list || !st.list.length) return null;
+  return st.list.find((a) => a.id === st.activeId) || st.list[0];
+}
+
+function syncActiveFromProfile() {
+  const st = accountStore();
+  const cur = activeAccountOf(st);
+  const prof = loadProfile();
+  if (cur) { cur.name = prof.name; cur.avatar = prof.avatar; }
+  saveAccountStore(st);
+  return st;
+}
+
+function persistActiveProfile(profile) {
+  const st = accountStore();
+  const cur = activeAccountOf(st);
+  if (!cur) return;
+  const clean = sanitizeProfile(profile || {});
+  cur.name = clean.name; cur.avatar = clean.avatar;
+  saveAccountStore(st);
+}
+
 export function accountFootHtml() {
   const profile = loadProfile();
   const name = profileDisplayName(profile);
   return '<div class="st-side-foot">' +
     '<div class="st-account-bar">' +
-      '<button class="st-account-btn" type="button" data-account-open aria-haspopup="dialog" aria-label="账户" title="账户">' +
+      '<button class="st-account-btn" type="button" data-account-open aria-haspopup="menu" aria-expanded="false" aria-controls="stAcctMenu" aria-label="账户菜单" title="账户菜单">' +
         '<span class="st-avatar" data-account-avatar>' + avatarInner(profile) + '</span>' +
         '<span class="st-account-name"' + (profile.name ? ' data-no-i18n' : '') + ' data-account-name>' + escapeHtml(name) + '</span>' +
         icon('chevronRight', 'sm st-account-chev') +
@@ -83,6 +158,7 @@ function paintFooter(profile) {
 
 export function refreshAccountFooter() {
   paintFooter(loadProfile());
+  if (menuLayer) fillMenu(menuView);
 }
 
 export function syncAccountSheet() {
@@ -133,6 +209,7 @@ function saveNameOnly(raw, normalizeInput) {
     toast('保存失败：本机存储空间不足');
     return null;
   }
+  persistActiveProfile(saved);
   paintFooter(saved);
   if (normalizeInput && layer) {
     const input = layer.querySelector('[data-acct-name]');
@@ -195,6 +272,7 @@ async function handleAvatarFile(file) {
       const input = layer.querySelector('[data-acct-name]');
       if (input && input.value !== saved.name) input.value = saved.name;
     }
+    persistActiveProfile(saved);
     paintFooter(saved);
     paintSheetAvatar(saved);
     toast('头像已更新');
@@ -218,6 +296,7 @@ function resetAvatar() {
     const input = layer.querySelector('[data-acct-name]');
     if (input && input.value !== saved.name) input.value = saved.name;
   }
+  persistActiveProfile(saved);
   paintFooter(saved);
   paintSheetAvatar(saved);
   toast('已恢复默认头像');
@@ -234,14 +313,378 @@ function statsHtml(ctx) {
   '</div>';
 }
 
+function menuAvatar(acc) {
+  return '<span class="st-acct-avatar">' + avatarInner(acc || {}) + '</span>';
+}
+
+function menuAccountLabel(acc) {
+  if (acc && acc.name) return '<span class="st-acct-item-label" data-no-i18n>' + escapeHtml(acc.name) + '</span>';
+  return '<span class="st-acct-item-label">' + escapeHtml(translateText('学习者')) + '</span>';
+}
+
+function menuMainHtml(st, ctx) {
+  const cur = activeAccountOf(st);
+  const version = (ctx && ctx.version) || '';
+  const accounts = st.list.map((a) => {
+    const current = !!cur && a.id === cur.id;
+    return '<button type="button" class="st-acct-item st-acct-acc' + (current ? ' is-current' : '') + '" role="menuitemradio" aria-checked="' + (current ? 'true' : 'false') + '" data-acct-switch="' + escapeHtml(a.id) + '">' +
+      menuAvatar(a) + menuAccountLabel(a) +
+      (current ? icon('check', 'st-acct-check') : '') +
+    '</button>';
+  }).join('');
+  return '<div class="st-acct-view" data-acct-view="main">' +
+    '<button type="button" class="st-acct-item" role="menuitem" data-acct-act="settings">' + icon('settings') + '<span class="st-acct-item-label">设置</span></button>' +
+    '<button type="button" class="st-acct-item" role="menuitem" data-acct-act="appearance">' + icon('palette') + '<span class="st-acct-item-label">外观设置</span>' + icon('chevronRight', 'st-acct-chev') + '</button>' +
+    '<div class="st-acct-sep" role="separator"></div>' +
+    '<button type="button" class="st-acct-item" role="menuitem" data-acct-act="help">' + icon('help') + '<span class="st-acct-item-label">帮助与更多</span>' + icon('chevronRight', 'st-acct-chev') + '</button>' +
+    '<div class="st-acct-sep" role="separator"></div>' +
+    '<button type="button" class="st-acct-item" role="menuitem" data-acct-act="free">' + icon('gift') + '<span class="st-acct-item-label">免费使用三把刷</span></button>' +
+    '<button type="button" class="st-acct-item" role="menuitem" data-acct-act="about">' + icon('spark') + '<span class="st-acct-item-label">当前版本</span>' +
+      '<span class="st-acct-accent">' + escapeHtml(version) + icon('external', 'st-acct-accent-ic') + '</span></button>' +
+    '<div class="st-acct-sep" role="separator"></div>' +
+    accounts +
+    '<button type="button" class="st-acct-item" role="menuitem" data-acct-act="add">' + icon('plusCircle') + '<span class="st-acct-item-label">添加账号</span></button>' +
+    '<button type="button" class="st-acct-item" role="menuitem" data-acct-act="edit">' + icon('edit') + '<span class="st-acct-item-label">编辑资料</span></button>' +
+    '<div class="st-acct-sep" role="separator"></div>' +
+    '<button type="button" class="st-acct-item" role="menuitem" data-acct-act="logout">' + icon('logout') + '<span class="st-acct-item-label">退出登录</span></button>' +
+  '</div>';
+}
+
+function menuHelpHtml() {
+  return '<div class="st-acct-view" data-acct-view="help">' +
+    '<button type="button" class="st-acct-item st-acct-subhead" role="menuitem" data-acct-sub="main">' + icon('arrowLeft') + '<span class="st-acct-item-label">帮助与更多</span></button>' +
+    '<div class="st-acct-sep" role="separator"></div>' +
+    '<button type="button" class="st-acct-item" role="menuitem" data-acct-act="guide">' + icon('help') + '<span class="st-acct-item-label">使用帮助</span></button>' +
+    '<button type="button" class="st-acct-item" role="menuitem" data-acct-act="shortcuts">' + icon('keyboard') + '<span class="st-acct-item-label">快捷键</span></button>' +
+    '<button type="button" class="st-acct-item" role="menuitem" data-acct-act="about">' + icon('info') + '<span class="st-acct-item-label">关于三把刷</span></button>' +
+  '</div>';
+}
+
+function guideModalBody() {
+  if (getLang() === 'en') {
+    return '<div class="acct-help">' +
+      '<p>Sanbashua keeps math and reading mistakes separate. All study records stay on this device.</p>' +
+      '<ul class="acct-help-list">' +
+        '<li><b>Search</b>: press Ctrl / ⌘ + K to find features, mistakes, questions and words.</li>' +
+        '<li><b>Notebooks</b>: math and reading notebooks are independent — open them from the matching sidebar group.</li>' +
+        '<li><b>Shortcuts</b>: view and customize them in Settings → Keyboard shortcuts.</li>' +
+        '<li><b>Backup</b>: Settings → Data &amp; backup exports progress, history and settings; export mistakes inside each notebook.</li>' +
+        '<li><b>Local accounts</b>: accounts only store a nickname and avatar on this device; mistakes and progress are shared on this device.</li>' +
+      '</ul></div>';
+  }
+  return '<div class="acct-help">' +
+    '<p>三把刷把数学与阅读错题分开管理，所有学习记录都保存在这台设备上。</p>' +
+    '<ul class="acct-help-list">' +
+      '<li><b>全局搜索</b>：按 Ctrl / ⌘ + K 搜索功能、错题、题目和单词。</li>' +
+      '<li><b>错题本</b>：数学和阅读各自独立，从侧栏对应分组进入。</li>' +
+      '<li><b>快捷键</b>：在 设置 → 快捷键 中查看与修改。</li>' +
+      '<li><b>数据备份</b>：设置 → 数据与备份 可导出练习进度、历史与设置；错题和图片请在各科错题本内用「导出」保存。</li>' +
+      '<li><b>本机账号</b>：只保存昵称与头像，不联网；错题与学习进度保存在这台设备上，账号之间共用。</li>' +
+    '</ul></div>';
+}
+
+function openGuideModal() {
+  closeAccountMenuImmediate(false);
+  const modal = openModal({ title: L('使用帮助', 'Help'), body: guideModalBody() });
+  if (modal) translateTree(modal);
+}
+
+function openFreeModal() {
+  closeAccountMenuImmediate(false);
+  const body = getLang() === 'en'
+    ? '<div class="acct-help"><p>All study features in Sanbashua are free to use — there is no subscription or paid unlock.</p>' +
+      '<ul class="acct-help-list"><li>Math and reading notebooks, SAT Math, focused practice, mistake analytics and review plans are all available.</li>' +
+      '<li>Everything is stored on this device; no online sign-up is required.</li></ul></div>'
+    : '<div class="acct-help"><p>三把刷的全部学习功能免费使用，没有订阅，也没有付费解锁项目。</p>' +
+      '<ul class="acct-help-list"><li>数学与阅读错题本、SAT 数学、专项训练、错题分析、复习计划都可以直接使用。</li>' +
+      '<li>所有数据保存在这台设备上，不需要联网注册账号。</li></ul></div>';
+  const modal = openModal({ title: L('免费使用三把刷', 'Free to use Sanbashua'), body: body });
+  if (modal) translateTree(modal);
+}
+
+function openSettingsFromMenu(opts) {
+  const ctx = menuCtx || ctxRef;
+  closeAccountMenuImmediate(true);
+  if (ctx && typeof ctx.openSettingsOverlay === 'function') ctx.openSettingsOverlay(opts || {});
+  else window.location.hash = '#/settings';
+}
+
+function openEditFromMenu() {
+  const ctx = menuCtx || ctxRef;
+  closeAccountMenuImmediate(true);
+  if (ctx) openAccountSheet(ctx);
+}
+
+function switchAccountFromMenu(id) {
+  const st = syncActiveFromProfile();
+  const cur = activeAccountOf(st);
+  const acc = st.list.find((a) => a.id === id);
+  if (!acc) return;
+  if (cur && acc.id === cur.id) { openEditFromMenu(); return; }
+  const prevId = st.activeId;
+  const saved = saveProfile({ name: acc.name, avatar: acc.avatar });
+  if (!saved) { toast('保存失败：本机存储空间不足'); return; }
+  st.activeId = acc.id;
+  if (!saveAccountStore(st)) {
+    st.activeId = prevId;
+    saveAccountStore(st);
+    if (cur) saveProfile({ name: cur.name, avatar: cur.avatar });
+    refreshAccountFooter();
+    toast('保存失败：本机存储空间不足');
+    return;
+  }
+  refreshAccountFooter();
+  closeAccountMenuImmediate(true);
+  toast('已切换账号');
+}
+
+function addAccountFromMenu() {
+  const ctx = menuCtx || ctxRef;
+  const st = syncActiveFromProfile();
+  if (st.list.length >= MAX_ACCOUNTS) { toast('最多添加 5 个本机账号'); return; }
+  const names = new Set(st.list.map((a) => a.name));
+  let n = st.list.length + 1;
+  let nm = '';
+  do {
+    nm = (getLang() === 'en' ? 'Learner ' : '学习者 ') + n;
+    n += 1;
+  } while (names.has(nm));
+  const acc = { id: 'acct-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: nm, avatar: '' };
+  const prevProf = loadProfile();
+  const prevId = st.activeId;
+  const saved = saveProfile({ name: acc.name, avatar: '' });
+  if (!saved) { toast('保存失败：本机存储空间不足'); return; }
+  const prevLen = st.list.length;
+  st.list.push(acc); st.activeId = acc.id;
+  if (!saveAccountStore(st)) {
+    st.list.length = prevLen; st.activeId = prevId;
+    saveProfile({ name: prevProf.name, avatar: prevProf.avatar });
+    refreshAccountFooter();
+    toast('保存失败：本机存储空间不足');
+    return;
+  }
+  refreshAccountFooter();
+  closeAccountMenuImmediate(true);
+  if (ctx) openAccountSheet(ctx);
+  toast('已添加账号，可设置昵称与头像');
+}
+
+async function logoutFromMenu() {
+  closeAccountMenuImmediate(true);
+  const ok = await confirmDialog({
+    title: L('退出登录？', 'Log out?'),
+    message: L(
+      '三把刷是本地离线应用：退出登录只会移除当前本机账号的昵称与头像，并切换到其他账号或恢复默认“学习者”；错题、练习进度和历史记录都会保留。',
+      'Sanbashua works offline: logging out only removes this local profile’s nickname and avatar, then switches to another profile or resets to the default “Learner”. Mistakes, progress and history stay on this device.'
+    ),
+    confirmText: L('退出登录', 'Log out'),
+    cancelText: L('取消', 'Cancel')
+  });
+  if (!ok) return;
+  const st = syncActiveFromProfile();
+  const rest = st.list.filter((a) => a.id !== st.activeId);
+  let next = rest[0];
+  if (!next) next = { id: 'acct-' + Date.now().toString(36), name: '', avatar: '' };
+  const prevProf = loadProfile();
+  const saved = saveProfile({ name: next.name, avatar: next.avatar });
+  if (!saved) { toast('保存失败：本机存储空间不足'); return; }
+  const list = rest.length ? rest : [next];
+  if (!saveAccountStore({ list: list, activeId: next.id })) {
+    saveProfile({ name: prevProf.name, avatar: prevProf.avatar });
+    refreshAccountFooter();
+    toast('保存失败：本机存储空间不足');
+    return;
+  }
+  refreshAccountFooter();
+  toast('已退出登录');
+}
+
+function menuFocusable() {
+  if (!menuPop) return [];
+  return Array.from(menuPop.querySelectorAll('button:not([disabled])')).filter((el) => el.getClientRects().length > 0);
+}
+
+function positionMenu() {
+  if (!menuPop) return;
+  const triggerOk = menuTrigger && menuTrigger.isConnected;
+  const r = triggerOk ? menuTrigger.getBoundingClientRect() : { left: 12, right: 12, top: window.innerHeight - 56, bottom: window.innerHeight - 12 };
+  const vw = window.innerWidth || document.documentElement.clientWidth || 1024;
+  const vh = window.innerHeight || document.documentElement.clientHeight || 768;
+  const mobile = vw <= 620;
+  const edge = 8;
+  const gap = 10;
+  const w = Math.min(304, Math.max(220, vw - edge * 2));
+  menuPop.style.width = w + 'px';
+  menuPop.style.maxHeight = 'none';
+  const ph = menuPop.offsetHeight;
+  let left;
+  let top;
+  let maxH;
+  if (mobile) {
+    left = r.right - w;
+    if (left < edge) left = edge;
+    if (left + w > vw - edge) left = vw - edge - w;
+    top = r.bottom + gap;
+    maxH = vh - top - edge;
+    if (maxH < 260) { top = edge; maxH = vh - edge * 2; }
+  } else {
+    left = r.left;
+    if (left + w > vw - edge) left = vw - edge - w;
+    if (left < edge) left = edge;
+    top = r.top - gap - ph;
+    if (top < edge) top = edge;
+    maxH = vh - top - edge;
+    if (maxH < 260) { top = edge; maxH = vh - edge * 2; }
+  }
+  menuPop.style.left = Math.round(Math.max(edge, left)) + 'px';
+  menuPop.style.top = Math.round(Math.max(edge, top)) + 'px';
+  menuPop.style.maxHeight = Math.round(Math.max(160, maxH)) + 'px';
+  menuPop.style.transformOrigin = mobile ? 'top right' : 'bottom left';
+}
+
+function fillMenu(view) {
+  if (!menuPop) return;
+  menuView = view === 'help' ? 'help' : 'main';
+  if (menuView === 'help') menuPop.innerHTML = menuHelpHtml();
+  else menuPop.innerHTML = menuMainHtml(accountStore(), menuCtx);
+  translateTree(menuPop);
+  positionMenu();
+  menuPop.scrollTop = 0;
+  focusFirstMenu();
+}
+
+function focusFirstMenu() {
+  if (!menuPop) return;
+  const first = menuPop.querySelector('button:not([disabled])');
+  if (first) { try { first.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+}
+
+function onMenuClick(e) {
+  const t = e.target;
+  if (!t || !t.closest || !menuPop) return;
+  const sub = t.closest('[data-acct-sub]');
+  if (sub) { fillMenu(sub.getAttribute('data-acct-sub')); return; }
+  const sw = t.closest('[data-acct-switch]');
+  if (sw) { switchAccountFromMenu(sw.getAttribute('data-acct-switch')); return; }
+  const act = t.closest('[data-acct-act]');
+  if (!act) return;
+  const a = act.getAttribute('data-acct-act');
+  if (a === 'settings') openSettingsFromMenu({});
+  else if (a === 'appearance') openSettingsFromMenu({ cat: 'appearance' });
+  else if (a === 'help') fillMenu('help');
+  else if (a === 'guide') openGuideModal();
+  else if (a === 'shortcuts') openSettingsFromMenu({ cat: 'shortcuts' });
+  else if (a === 'about') openSettingsFromMenu({ cat: 'about' });
+  else if (a === 'free') openFreeModal();
+  else if (a === 'add') addAccountFromMenu();
+  else if (a === 'edit') openEditFromMenu();
+  else if (a === 'logout') logoutFromMenu();
+}
+
+function onDocPointerDown(e) {
+  if (!menuLayer) return;
+  const t = e.target;
+  if (!t || !t.closest) return;
+  if (t.closest('.st-acct-pop')) return;
+  if (t.closest('[data-account-open]')) return;
+  closeAccountMenuImmediate(false);
+}
+
+function onMenuKeyDown(e) {
+  if (!menuLayer || !menuPop) return;
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    e.stopPropagation();
+    closeAccountMenuImmediate(true);
+    return;
+  }
+  const items = menuFocusable();
+  if (!items.length) return;
+  const idx = items.indexOf(document.activeElement);
+  if (e.key === 'Tab') {
+    if (e.shiftKey && idx <= 0) { e.preventDefault(); items[items.length - 1].focus(); }
+    else if (!e.shiftKey && idx === items.length - 1) { e.preventDefault(); items[0].focus(); }
+    else if (idx === -1) { e.preventDefault(); items[0].focus(); }
+    return;
+  }
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    items[(idx + 1 + items.length) % items.length].focus();
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    items[(idx - 1 + items.length) % items.length].focus();
+  }
+}
+
+function onMenuResize() { closeAccountMenuImmediate(false); }
+function onMenuHash() { closeAccountMenuImmediate(false); }
+
+export function isAccountMenuOpen() {
+  return !!menuLayer;
+}
+
+export function closeAccountMenuImmediate(restoreFocus) {
+  if (!menuLayer) return;
+  document.removeEventListener('pointerdown', onDocPointerDown, true);
+  window.removeEventListener('keydown', onMenuKeyDown, true);
+  window.removeEventListener('resize', onMenuResize);
+  window.removeEventListener('hashchange', onMenuHash);
+  const el = menuLayer;
+  const trigger = menuTrigger;
+  menuLayer = null;
+  menuPop = null;
+  menuCtx = null;
+  menuTrigger = null;
+  menuView = 'main';
+  el.remove();
+  document.body.classList.remove('st-acct-menu-open');
+  if (trigger) {
+    trigger.setAttribute('aria-expanded', 'false');
+    if (restoreFocus && document.contains(trigger) && typeof trigger.focus === 'function') {
+      try { trigger.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+    }
+  }
+}
+
+export function openAccountMenu(ctx, trigger) {
+  if (menuLayer) closeAccountMenuImmediate(false);
+  if (!trigger) trigger = document.querySelector('[data-account-open]');
+  const wrap = document.createElement('div');
+  wrap.className = 'st-acct-pop-layer';
+  wrap.innerHTML = '<div class="st-acct-pop" id="stAcctMenu" role="menu" aria-label="账户菜单" tabindex="-1"></div>';
+  document.body.appendChild(wrap);
+  menuLayer = wrap;
+  menuPop = wrap.querySelector('.st-acct-pop');
+  menuCtx = ctx || ctxRef;
+  menuTrigger = trigger || null;
+  menuView = 'main';
+  menuPop.style.visibility = 'hidden';
+  if (menuTrigger) menuTrigger.setAttribute('aria-expanded', 'true');
+  syncActiveFromProfile();
+  fillMenu('main');
+  menuPop.style.visibility = '';
+  focusFirstMenu();
+  wrap.addEventListener('click', onMenuClick);
+  document.addEventListener('pointerdown', onDocPointerDown, true);
+  window.addEventListener('keydown', onMenuKeyDown, true);
+  window.addEventListener('resize', onMenuResize);
+  window.addEventListener('hashchange', onMenuHash);
+  document.body.classList.add('st-acct-menu-open');
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      if (menuLayer === wrap) wrap.classList.add('is-open');
+    });
+  });
+}
+
 function accountSheetHtml(ctx) {
   const profile = loadProfile();
   return '<div class="st-set-layer st-account-layer">' +
     '<div class="st-set-backdrop" data-acct-close></div>' +
     '<div class="st-set-sheet st-account-sheet" role="dialog" aria-modal="true" aria-labelledby="stAcctTitle" tabindex="-1">' +
       '<header class="st-set-head">' +
-        '<div class="st-set-title">' + icon('user') + '<h2 id="stAcctTitle">账户</h2></div>' +
-        '<button class="icon-btn st-set-close" type="button" data-acct-close aria-label="关闭账户" title="关闭账户">' + icon('close') + '</button>' +
+        '<div class="st-set-title">' + icon('user') + '<h2 id="stAcctTitle">编辑资料</h2></div>' +
+        '<button class="icon-btn st-set-close" type="button" data-acct-close aria-label="关闭编辑资料" title="关闭编辑资料">' + icon('close') + '</button>' +
       '</header>' +
       '<div class="st-set-content st-account-content">' +
         '<div class="acct-hero">' +
@@ -386,6 +829,7 @@ export function closeAccountSheetImmediate() {
 }
 
 export function openAccountSheet(ctx) {
+  if (menuLayer) closeAccountMenuImmediate(false);
   if (layer) {
     if (!closing) { ctxRef = ctx; syncAccountSheet(); return; }
     if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
