@@ -780,46 +780,152 @@ function openScratch(ctx, card, q) {
 }
 
 // ---------- Reference sheet ----------
+const RF_OPEN = '<svg class="rf-svg" viewBox="0 0 200 120" aria-hidden="true">';
+const RF_CLOSE = '</svg>';
+const RF_FIG = {
+  circle: RF_OPEN +
+    '<circle class="rf-fill" cx="82" cy="60" r="42"/><circle class="rf-line" cx="82" cy="60" r="42"/>' +
+    '<line class="rf-dim" x1="82" y1="60" x2="124" y2="60"/><circle class="rf-dot" cx="82" cy="60" r="3.2"/>' +
+    '<text class="rf-lbl-a" x="100" y="53">r</text>' + RF_CLOSE,
+  rect: RF_OPEN +
+    '<rect class="rf-fill" x="40" y="28" width="112" height="66"/><rect class="rf-line" x="40" y="28" width="112" height="66"/>' +
+    '<text class="rf-lbl" x="96" y="114" text-anchor="middle">l</text>' +
+    '<text class="rf-lbl" x="164" y="66">w</text>' + RF_CLOSE,
+  tri: RF_OPEN +
+    '<polygon class="rf-fill" points="36,98 152,98 94,22"/><polygon class="rf-line" points="36,98 152,98 94,22"/>' +
+    '<line class="rf-dim" x1="94" y1="22" x2="94" y2="98"/><path class="rf-angle" d="M94 86 H106 V98"/>' +
+    '<text class="rf-lbl" x="94" y="115" text-anchor="middle">b</text>' +
+    '<text class="rf-lbl" x="105" y="64">h</text>' + RF_CLOSE,
+  trap: RF_OPEN +
+    '<polygon class="rf-fill" points="62,26 130,26 160,94 32,94"/><polygon class="rf-line" points="62,26 130,26 160,94 32,94"/>' +
+    '<line class="rf-dim" x1="96" y1="26" x2="96" y2="94"/><path class="rf-angle" d="M96 82 H108 V94"/>' +
+    '<text class="rf-lbl" x="96" y="18" text-anchor="middle">a</text>' +
+    '<text class="rf-lbl" x="96" y="115" text-anchor="middle">b</text>' +
+    '<text class="rf-lbl" x="107" y="64">h</text>' + RF_CLOSE,
+  right: RF_OPEN +
+    '<polygon class="rf-fill" points="42,96 42,24 146,96"/><polygon class="rf-line" points="42,96 42,24 146,96"/>' +
+    '<path class="rf-angle" d="M42 84 H54 V96"/>' +
+    '<text class="rf-lbl" x="26" y="66">a</text>' +
+    '<text class="rf-lbl" x="90" y="115" text-anchor="middle">b</text>' +
+    '<text class="rf-lbl" x="102" y="54">c</text>' + RF_CLOSE,
+  special: '<svg class="rf-svg rf-svg-wide" viewBox="0 0 280 120" aria-hidden="true">' +
+    '<polygon class="rf-fill" points="24,96 24,30 118,96"/><polygon class="rf-line" points="24,96 24,30 118,96"/>' +
+    '<path class="rf-angle" d="M24 82 H38 V96"/>' +
+    '<text class="rf-lbl" x="12" y="66">x</text>' +
+    '<text class="rf-lbl" x="70" y="114" text-anchor="middle">x√3</text>' +
+    '<text class="rf-lbl-a" x="78" y="52">2x</text>' +
+    '<text class="rf-word" x="26" y="18">30°</text><text class="rf-word" x="96" y="18">60°</text>' +
+    '<polygon class="rf-fill" points="166,96 166,36 228,96"/><polygon class="rf-line" points="166,96 166,36 228,96"/>' +
+    '<path class="rf-angle" d="M166 82 H180 V96"/>' +
+    '<text class="rf-lbl" x="152" y="68">x</text>' +
+    '<text class="rf-lbl" x="197" y="114" text-anchor="middle">x</text>' +
+    '<text class="rf-lbl-a" x="206" y="58">x√2</text>' +
+    '<text class="rf-word" x="168" y="22">45°</text><text class="rf-word" x="216" y="22">45°</text>' +
+    '</svg>',
+  trig: RF_OPEN +
+    '<polygon class="rf-fill" points="34,98 142,98 142,24"/><polygon class="rf-line" points="34,98 142,98 142,24"/>' +
+    '<path class="rf-angle" d="M142 84 H130 V98"/><path class="rf-arc" d="M55 98 A21 21 0 0 0 52 86"/>' +
+    '<text class="rf-lbl-a" x="60" y="90">θ</text>' +
+    '<text class="rf-word" x="88" y="115" text-anchor="middle">adjacent</text>' +
+    '<text class="rf-word" x="198" y="66" text-anchor="end">opposite</text>' +
+    '<text class="rf-word" x="72" y="50" text-anchor="middle">hypotenuse</text>' + RF_CLOSE,
+  prism: RF_OPEN +
+    '<polygon class="rf-fill" points="36,98 108,98 108,44 36,44"/><polygon class="rf-fill" points="36,44 64,24 136,24 108,44"/>' +
+    '<polygon class="rf-fill" points="108,44 136,24 136,78 108,98"/>' +
+    '<polygon class="rf-line" points="36,98 108,98 108,44 36,44"/><polygon class="rf-line" points="36,44 64,24 136,24 108,44"/>' +
+    '<polyline class="rf-line" points="108,98 136,78 136,24"/>' +
+    '<line class="rf-hidden" x1="64" y1="24" x2="64" y2="78"/><line class="rf-hidden" x1="64" y1="78" x2="136" y2="78"/><line class="rf-hidden" x1="36" y1="98" x2="64" y2="78"/>' +
+    '<text class="rf-lbl" x="72" y="114" text-anchor="middle">l</text>' +
+    '<text class="rf-lbl" x="148" y="72">h</text>' +
+    '<text class="rf-lbl" x="120" y="30">w</text>' + RF_CLOSE,
+  cylinder: RF_OPEN +
+    '<path class="rf-fill" d="M42 30 H130 V94 A44 13 0 0 1 42 94 Z"/>' +
+    '<ellipse class="rf-fill" cx="86" cy="30" rx="44" ry="13"/><ellipse class="rf-line" cx="86" cy="30" rx="44" ry="13"/>' +
+    '<path class="rf-line" d="M42 30 V94 A44 13 0 0 0 130 94 V30"/>' +
+    '<path class="rf-hidden" d="M130 94 A44 13 0 0 1 42 94"/>' +
+    '<line class="rf-dim" x1="86" y1="30" x2="130" y2="30"/><circle class="rf-dot" cx="86" cy="30" r="3"/>' +
+    '<text class="rf-lbl-a" x="104" y="23">r</text>' +
+    '<line class="rf-dim" x1="150" y1="30" x2="150" y2="94"/><path class="rf-angle" d="M142 30 H158 M142 94 H158"/>' +
+    '<text class="rf-lbl" x="158" y="66">h</text>' + RF_CLOSE,
+  cone: RF_OPEN +
+    '<path class="rf-fill" d="M92 14 L44 94 A48 14 0 0 0 140 94 Z"/>' +
+    '<path class="rf-line" d="M92 14 L44 94 M92 14 L140 94"/><path class="rf-line" d="M44 94 A48 14 0 0 0 140 94"/>' +
+    '<path class="rf-hidden" d="M140 94 A48 14 0 0 0 44 94"/>' +
+    '<line class="rf-dim" x1="92" y1="14" x2="92" y2="94"/><line class="rf-dim" x1="92" y1="94" x2="140" y2="94"/><circle class="rf-dot" cx="92" cy="94" r="3"/>' +
+    '<text class="rf-lbl" x="101" y="60">h</text><text class="rf-lbl-a" x="118" y="112">r</text>' + RF_CLOSE,
+  sphere: RF_OPEN +
+    '<circle class="rf-fill" cx="86" cy="60" r="42"/><circle class="rf-line" cx="86" cy="60" r="42"/>' +
+    '<ellipse class="rf-hidden" cx="86" cy="60" rx="42" ry="13"/>' +
+    '<line class="rf-dim" x1="86" y1="60" x2="86" y2="18"/><circle class="rf-dot" cx="86" cy="60" r="3"/>' +
+    '<text class="rf-lbl-a" x="95" y="36">r</text>' + RF_CLOSE,
+  parabola: RF_OPEN +
+    '<line class="rf-ax" x1="20" y1="68" x2="178" y2="68"/><line class="rf-ax" x1="70" y1="12" x2="70" y2="108"/>' +
+    '<path class="rf-curve" d="M38 20 Q102 136 166 20"/>' +
+    '<circle class="rf-dot" cx="74.5" cy="68" r="3.2"/><circle class="rf-dot" cx="129.5" cy="68" r="3.2"/>' +
+    '<text class="rf-lbl" x="67" y="84">x₁</text><text class="rf-lbl" x="132" y="84">x₂</text>' + RF_CLOSE,
+  linear: RF_OPEN +
+    '<line class="rf-ax" x1="22" y1="88" x2="178" y2="88"/><line class="rf-ax" x1="46" y1="14" x2="46" y2="104"/>' +
+    '<line class="rf-curve" x1="56" y1="94" x2="164" y2="22"/>' +
+    '<circle class="rf-dot" cx="86" cy="75" r="3"/><circle class="rf-dot" cx="136" cy="43" r="3"/>' +
+    '<line class="rf-dim" x1="86" y1="75" x2="136" y2="75"/><line class="rf-dim" x1="136" y1="75" x2="136" y2="43"/>' +
+    '<text class="rf-word" x="108" y="88" text-anchor="middle">run</text><text class="rf-word" x="144" y="62">rise</text>' + RF_CLOSE
+};
+
 export const REFERENCE_SECTIONS = [
-  { title: '代数 Algebra', cards: [
-    { title: '二次方程求根公式', formula: 'x = (−b ± √(b² − 4ac)) / 2a' },
-    { title: '判别式', formula: 'Δ = b² − 4ac　Δ&gt;0 两实根 · Δ=0 一实根 · Δ&lt;0 无实根' },
-    { title: '韦达定理', formula: 'x₁ + x₂ = −b/a　x₁x₂ = c/a' },
-    { title: '完全平方', formula: '(a ± b)² = a² ± 2ab + b²　a² − b² = (a+b)(a−b)' },
-    { title: '指数与根式', formula: 'aᵐ·aⁿ = aᵐ⁺ⁿ　(aᵐ)ⁿ = aᵐⁿ　a^(−n) = 1/aⁿ　a^(1/2) = √a' },
+  { id: 'geometry', title: '几何图形 Geometry', cards: [
+    { title: '圆 Circle', fig: RF_FIG.circle, formula: 'A = πr²　　C = 2πr' },
+    { title: '矩形 Rectangle', fig: RF_FIG.rect, formula: 'A = l · w' },
+    { title: '三角形 Triangle', fig: RF_FIG.tri, formula: 'A = ½ b h' },
+    { title: '梯形 Trapezoid', fig: RF_FIG.trap, formula: 'A = ½ (a + b) h' },
+    { title: '勾股定理 Pythagorean Theorem', fig: RF_FIG.right, formula: 'a² + b² = c²　（c 为斜边）' },
+    { title: '特殊直角三角形 Special Right Triangles', fig: RF_FIG.special, wide: true, formula: '30°-60°-90°：1 : √3 : 2　　45°-45°-90°：1 : 1 : √2' },
+    { title: '直角三角形三角比 Trig Ratios', fig: RF_FIG.trig, formula: 'sin θ = opposite / hypotenuse\ncos θ = adjacent / hypotenuse\ntan θ = opposite / adjacent' },
+    { title: '长方体 Rectangular Prism', fig: RF_FIG.prism, formula: 'V = l w h' },
+    { title: '圆柱 Cylinder', fig: RF_FIG.cylinder, formula: 'V = πr²h' },
+    { title: '圆锥 Cone', fig: RF_FIG.cone, formula: 'V = ⅓ πr²h' },
+    { title: '球 Sphere', fig: RF_FIG.sphere, formula: 'V = 4/3 πr³' }
+  ] },
+  { id: 'algebra', title: '代数 Algebra', cards: [
+    { title: '二次方程求根公式 Quadratic Formula', fig: RF_FIG.parabola, formula: 'x = (−b ± √(b² − 4ac)) / 2a\nΔ = b² − 4ac：Δ>0 两实根 · Δ=0 一实根 · Δ<0 无实根' },
+    { title: '线性模型 Linear Model', fig: RF_FIG.linear, formula: 'y = mx + b　　m = (y₂−y₁) / (x₂−x₁)\n点斜式：y − y₁ = m(x − x₁)' },
+    { title: '韦达定理 Vieta’s Formulas', formula: 'x₁ + x₂ = −b/a　　x₁x₂ = c/a' },
+    { title: '完全平方与平方差', formula: '(a ± b)² = a² ± 2ab + b²　　a² − b² = (a+b)(a−b)' },
+    { title: '指数与根式', formula: 'aᵐ·aⁿ = aᵐ⁺ⁿ　(aᵐ)ⁿ = aᵐⁿ　a⁻ⁿ = 1/aⁿ　a^(1/2) = √a' },
     { title: '百分比变化', formula: '新值 = 原值 × (1 ± r)　连续变化 = 原值 × (1+r₁)(1+r₂)' }
   ] },
-  { title: '几何 Geometry', cards: [
-    { title: '圆', formula: '面积 A = πr²　周长 C = 2πr　弧长 = (θ/360)·2πr' },
-    { title: '三角形与梯形', formula: '三角形面积 = ½bh　梯形面积 = ½(a+b)h' },
-    { title: '勾股定理', formula: 'a² + b² = c²（c 为斜边）' },
-    { title: '特殊直角三角形', formula: '30°-60°-90°：1 : √3 : 2　45°-45°-90°：1 : 1 : √2' },
-    { title: '直角三角形三角比', formula: 'sin θ = 对边/斜边　cos θ = 邻边/斜边　tan θ = 对边/邻边' },
-    { title: '立体体积', formula: '长方体 V = lwh　圆柱 V = πr²h　圆锥 V = ⅓πr²h　球 V = 4/3πr³' }
-  ] },
-  { title: '统计与概率 Statistics', cards: [
+  { id: 'stats', title: '统计与概率 Statistics', cards: [
     { title: '平均数 / 中位数 / 众数', formula: 'x̄ = Σx / n　中位数 = 排序后中间值　众数 = 出现最多' },
     { title: '概率', formula: 'P(A) = 有利结果数 / 总结果数　P(A∪B) = P(A)+P(B)−P(A∩B)' },
-    { title: '独立事件', formula: 'P(A∩B) = P(A)·P(B)　条件概率 P(A|B) = P(A∩B)/P(B)' },
-    { title: '线性模型', formula: 'y = mx + b　m = (y₂−y₁)/(x₂−x₁)　点斜式 y−y₁ = m(x−x₁)' },
-    { title: '指数增长 / 衰减', formula: 'y = a(1 + r)ᵗ　r&gt;0 增长，r&lt;0 衰减' },
+    { title: '独立事件与条件概率', formula: 'P(A∩B) = P(A)·P(B)　P(A|B) = P(A∩B)/P(B)' },
+    { title: '指数增长 / 衰减', formula: 'y = a(1 + r)ᵗ　r>0 增长，r<0 衰减' },
     { title: '误差范围', formula: '置信区间约为 样本统计量 ± 误差范围' }
   ] },
-  { title: '阅读与答题策略 Reading', cards: [
+  { id: 'reading', title: '阅读策略 Reading', cards: [
     { title: '证据题', formula: '先读结论 → 回原文定位 → 用「是否直接支持/削弱」逐一排除选项。' },
     { title: '词汇题', formula: '把选项逐一代回原句，优先看上下文转折、解释和同义复现。' },
-    { title: '数学检查', formula: '单位是否一致？问题问的是哪个量？边界情况（0、负数、分数）代回验证。' },
     { title: '时间分配', formula: '30 秒没思路先标记跳过，第二轮再回来；不要在一道题上耗尽整场时间。' }
   ] }
 ];
+
+export function refCardHtml(c, highlightTitle) {
+  const hit = highlightTitle && c.title === highlightTitle ? ' data-ref-hit="1"' : '';
+  const cls = 'formula-card' + (c.fig ? ' has-fig' : '') + (c.wide ? ' ref-wide' : '');
+  const fig = c.fig ? '<div class="rf-card-fig">' + c.fig + '</div>' : '';
+  const body = '<div class="rf-card-text"><b>' + c.title + '</b><code>' + c.formula + '</code></div>';
+  return '<div class="' + cls + '" data-ref-card="' + escapeHtml(c.title) + '"' + hit + '>' + fig + body + '</div>';
+}
+
+export function refSheetHtml(sections) {
+  return '<div class="ref-sheet">' + (sections || REFERENCE_SECTIONS).map((sec) =>
+    '<section' + (sec.id ? ' data-ref-sec="' + sec.id + '"' : '') + '><h4>' + sec.title + '</h4>' +
+    sec.cards.map((c) => refCardHtml(c)).join('') + '</section>').join('') + '</div>';
+}
 
 export function openReferenceModal(highlightTitle) {
   const body = '<div class="ref-sheet">' +
     REFERENCE_SECTIONS.map((sec) =>
       '<section><h4>' + sec.title + '</h4>' +
-      sec.cards.map((c) =>
-        '<div class="formula-card" data-ref-card="' + escapeHtml(c.title) + '"' + (highlightTitle && c.title === highlightTitle ? ' data-ref-hit="1"' : '') + '><b>' + c.title + '</b><code>' + c.formula + '</code></div>'
-      ).join('') +
+      sec.cards.map((c) => refCardHtml(c, highlightTitle)).join('') +
       '</section>').join('') +
     '</div>';
   openModal({

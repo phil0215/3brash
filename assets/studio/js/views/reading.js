@@ -7,7 +7,7 @@ import {
 } from '../store.js';
 import { toast, confirmDialog, openModal, closeModal, enterExamFullscreen, exitExamFullscreen } from '../ui.js';
 import { readingTypeLabel } from '../insights.js';
-import { REFERENCE_SECTIONS, calcTransform, fmtCalc, CALC_KEYS, CALC_ARIA } from './question.js';
+import { REFERENCE_SECTIONS, refCardHtml, calcTransform, fmtCalc, CALC_KEYS, CALC_ARIA } from './question.js';
 import {
   READING_SPECIAL_IDS, READING_CATEGORY_MAP,
   categoryInfo, categoryCounts, loadReadingBank, resetReadingBankCache,
@@ -595,8 +595,8 @@ function calcDrawerHtml() {
 }
 function refDrawerHtml() {
   const body = REFERENCE_SECTIONS.map((sec) =>
-    '<section><h4>' + sec.title + '</h4>' +
-    sec.cards.map((c) => '<div class="formula-card"><b>' + c.title + '</b><code>' + c.formula + '</code></div>').join('') +
+    '<section' + (sec.id ? ' data-ref-sec="' + sec.id + '"' : '') + '><h4>' + sec.title + '</h4>' +
+    sec.cards.map((c) => refCardHtml(c)).join('') +
     '</section>').join('');
   return drawerHeadHtml('Reference') + '<div class="rd-drawer-body"><div class="ref-sheet rd-ref-sheet">' + body + '</div></div>';
 }

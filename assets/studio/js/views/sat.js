@@ -4,7 +4,7 @@ import { icon } from '../icons.js';
 import { escapeHtml, fmtDateTime, fmtDuration, fmtClock, uid, sanitizeShortcuts, normalizeShortcutKey } from '../store.js';
 import { toast, confirmDialog, enterExamFullscreen, exitExamFullscreen } from '../ui.js';
 import { getLang, translateText } from '../i18n.js';
-import { REFERENCE_SECTIONS, calcTransform, fmtCalc, CALC_KEYS, CALC_ARIA } from './question.js';
+import { REFERENCE_SECTIONS, refCardHtml, calcTransform, fmtCalc, CALC_KEYS, CALC_ARIA } from './question.js';
 
 const HISTORY_KEY = 'cuoti:sat:history:v1';
 const DRAFT_KEY = 'cuoti:sat:draft:v1';
@@ -512,9 +512,11 @@ function satCalcDrawerHtml() {
     '</div></div>';
 }
 function satRefDrawerHtml() {
-  const body = REFERENCE_SECTIONS.map((sec) =>
-    '<section><h4>' + sec.title + '</h4>' +
-    sec.cards.map((c) => '<div class="formula-card"><b>' + c.title + '</b><code>' + c.formula + '</code></div>').join('') +
+  // 考场 Reference 只留数学图形/公式，不放阅读长段策略，避免考试时被文字淹没；几何图形排最前
+  const secs = REFERENCE_SECTIONS.filter((sec) => sec.id !== 'reading');
+  const body = secs.map((sec) =>
+    '<section' + (sec.id ? ' data-ref-sec="' + sec.id + '"' : '') + '><h4>' + sec.title + '</h4>' +
+    sec.cards.map((c) => refCardHtml(c)).join('') +
     '</section>').join('');
   return satDrawerHead('Reference') + '<div class="rd-drawer-body"><div class="ref-sheet rd-ref-sheet">' + body + '</div></div>';
 }
