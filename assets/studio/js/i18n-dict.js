@@ -1,7 +1,7 @@
 export const EN = {
   "三把刷": "Sanbashua",
   "错题 · 刷题 · 测试": "Mistakes · Practice · Tests",
-  "错题 · 刷题 · 测试 · NoxCat Studio": "Mistakes · Practice · Tests · NoxCat Studio",
+  "错题 · 刷题 · 测试 · XiaoLi Studio": "Mistakes · Practice · Tests · XiaoLi Studio",
   "工作台": "Dashboard",
   "SAT 数学": "SAT Math",
   "数学错题本": "Math Notebook",

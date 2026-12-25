@@ -31,7 +31,7 @@
   var ROOT = rootPath().replace(/\/$/, "");
   window.__ROOT = ROOT;
 
-  var BUILD = "2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1";
+  var BUILD = "1.0.0";
   window.__BUILD = BUILD;
   window.BUILD = BUILD;
   /* 第301轮 #277：装个 Service Worker —— 设置里写着「Works offline」，没有它断网就只剩浏览器错误页。
@@ -53,13 +53,29 @@
     }
   } catch (e) {}
 
+  function isNewerBuild(remote, local) {
+    /* 版本号用简短的 主.次.修订（如 1.0.0）按数字逐段比较；旧的日期长版本号视为被 1.x 取代。 */
+    var a = String(remote || ""), b = String(local || "");
+    var legacyA = /^\d{10,}/.test(a), legacyB = /^\d{10,}/.test(b);
+    if (legacyA !== legacyB) return legacyB;
+    function parts(v) {
+      return v.replace(/^v/i, "").split(".").map(function (x) { var n = parseInt(x, 10); return isNaN(n) ? 0 : n; });
+    }
+    var pa = parts(a), pb = parts(b), n = Math.max(pa.length, pb.length);
+    for (var i = 0; i < n; i++) {
+      var x = pa[i] || 0, y = pb[i] || 0;
+      if (x !== y) return x > y;
+    }
+    return false;
+  }
+
   function checkBuild() {
     try {
       fetch(ROOT + "/version.json?t=" + Date.now(), { cache: "no-store" })
         .then(function (r) { return r.json(); })
         .then(function (j) {
           if (!j || !j.v || j.v === BUILD) return;
-          if (String(j.v) <= BUILD) return;
+          if (!isNewerBuild(j.v, BUILD)) return;
           /* 不自动刷新：正在写的东西（尤其 Desmos 里的图）会全没 */
           var fire = function () {
             if (window.cuotiOfferUpdate) window.cuotiOfferUpdate(j.v);
@@ -149,8 +165,8 @@ window.addEventListener("load", function () {
   } catch (e) {}
 });
 </script>
-<link rel="stylesheet" href="styles.css?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1" onerror="__cssRetry(this)">
-<link rel="stylesheet" href="print.css?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1" onerror="__cssRetry(this)">
+<link rel="stylesheet" href="styles.css?v=1.0.0" onerror="__cssRetry(this)">
+<link rel="stylesheet" href="print.css?v=1.0.0" onerror="__cssRetry(this)">
 <script>
 /* 英文首屏先挂 pending，主脚本翻译完成前不显示静态中文，避免先闪中文再变英文 */
 (function () {

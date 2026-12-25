@@ -36,7 +36,7 @@
   var ROOT = rootPath().replace(/\/$/, "");
   window.__ROOT = ROOT;
 
-  var BUILD = "2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1";
+  var BUILD = "1.0.0";
   window.__BUILD = BUILD;
   window.BUILD = BUILD;
   /* 第301轮 #277：装个 Service Worker —— 设置里写着「Works offline」，没有它断网就只剩浏览器错误页。
@@ -58,13 +58,29 @@
     }
   } catch (e) {}
 
+  function isNewerBuild(remote, local) {
+    /* 版本号用简短的 主.次.修订（如 1.0.0）按数字逐段比较；旧的日期长版本号视为被 1.x 取代。 */
+    var a = String(remote || ""), b = String(local || "");
+    var legacyA = /^\d{10,}/.test(a), legacyB = /^\d{10,}/.test(b);
+    if (legacyA !== legacyB) return legacyB;
+    function parts(v) {
+      return v.replace(/^v/i, "").split(".").map(function (x) { var n = parseInt(x, 10); return isNaN(n) ? 0 : n; });
+    }
+    var pa = parts(a), pb = parts(b), n = Math.max(pa.length, pb.length);
+    for (var i = 0; i < n; i++) {
+      var x = pa[i] || 0, y = pb[i] || 0;
+      if (x !== y) return x > y;
+    }
+    return false;
+  }
+
   function checkBuild() {
     try {
       fetch(ROOT + "/version.json?t=" + Date.now(), { cache: "no-store" })
         .then(function (r) { return r.json(); })
         .then(function (j) {
           if (!j || !j.v || j.v === BUILD) return;
-          if (String(j.v) <= BUILD) return;
+          if (!isNewerBuild(j.v, BUILD)) return;
           /* 不自动刷新：正在写的东西（尤其 Desmos 里的图）会全没 */
           var fire = function () {
             if (window.cuotiOfferUpdate) window.cuotiOfferUpdate(j.v);
@@ -154,8 +170,8 @@ window.addEventListener("load", function () {
   } catch (e) {}
 });
 </script>
-<link rel="stylesheet" href="/3brash/assets/styles.min.css?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1" onerror="__cssRetry(this)">
-<link rel="stylesheet" href="/3brash/assets/print.min.css?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1" onerror="__cssRetry(this)">
+<link rel="stylesheet" href="/3brash/assets/styles.min.css?v=1.0.0" onerror="__cssRetry(this)">
+<link rel="stylesheet" href="/3brash/assets/print.min.css?v=1.0.0" onerror="__cssRetry(this)">
 <script>
 /* 英文首屏先挂 pending，主脚本翻译完成前不显示静态中文，避免先闪中文再变英文 */
 (function () {
@@ -292,7 +308,7 @@ html.cuoti-embed .studio-entry { display: none !important; }
 
     <div class="side-foot">
       <button class="side-txt" id="fabFeed" type="button">反馈</button>
-      <button class="side-copy" id="aboutBtn" type="button">© 2026 NoxCat Studio</button>
+      <button class="side-copy" id="aboutBtn" type="button">© 2026 XiaoLi Studio</button>
     </div>
   </aside>
 
@@ -404,7 +420,7 @@ html.cuoti-embed .studio-entry { display: none !important; }
     </button>
     <input class="fb-file" id="fbFile" type="file" accept="image/*" multiple hidden>
   </div>
-  <p class="fb-foot"><span id="fbTip">点「复制」，把文字和截图复制下来，再发给 NoxCat Studio。</span><span class="fb-count" id="fbCount">0 / 2000</span></p>
+  <p class="fb-foot"><span id="fbTip">点「复制」，把文字和截图复制下来，再发给 XiaoLi Studio。</span><span class="fb-count" id="fbCount">0 / 2000</span></p>
   <div class="fb-mine" id="fbMineList" hidden></div>
   <div class="fb-acts">
     <button class="btn ghost" id="fbMine" type="button">我提过的</button>
@@ -512,7 +528,7 @@ html.cuoti-embed .studio-entry { display: none !important; }
   </div>
   <div class="ab-body">
     <div class="ab-brand">三把刷</div>
-    <p class="ab-sub">NoxCat Studio 出品 · 2026</p>
+    <p class="ab-sub">XiaoLi Studio 出品 · 2026</p>
 
     <h4>这是什么</h4>
     <p>一道错题一页纸。题目截图、错在哪、怎么改、正确解法，写在同一张卡上，导出 A4 PDF 打印出来，夹进本子手写复盘。</p>
@@ -537,7 +553,7 @@ html.cuoti-embed .studio-entry { display: none !important; }
     </ul>
 
     <h4>联系</h4>
-    <p>NoxCat Studio。问题、建议、想加的功能，走左上角「反馈」，或者首页左下角的「反馈」。</p>
+    <p>XiaoLi Studio。问题、建议、想加的功能，走左上角「反馈」，或者首页左下角的「反馈」。</p>
 
     <p class="ab-foot">数据格式 v1</p>
   </div>
@@ -989,11 +1005,11 @@ html.cuoti-embed .studio-entry { display: none !important; }
 
 <input type="file" id="fileInput" accept="image/*" hidden>
 
-<script src="/3brash/assets/config.points.min.js?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1" onerror="window.__cfgFail()"></script>
-<script src="/3brash/assets/config.form.min.js?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1" onerror="window.__cfgFail()"></script>
-<script src="/3brash/assets/config.read.min.js?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1" onerror="window.__cfgFail()"></script>
-<script id="appjs" src="/3brash/assets/app.min.js?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1" onerror="window.__appFail()"></script>
-<script src="/3brash/assets/pagesize.js?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1"></script>
+<script src="/3brash/assets/config.points.min.js?v=1.0.0" onerror="window.__cfgFail()"></script>
+<script src="/3brash/assets/config.form.min.js?v=1.0.0" onerror="window.__cfgFail()"></script>
+<script src="/3brash/assets/config.read.min.js?v=1.0.0" onerror="window.__cfgFail()"></script>
+<script id="appjs" src="/3brash/assets/app.min.js?v=1.0.0" onerror="window.__appFail()"></script>
+<script src="/3brash/assets/pagesize.js?v=1.0.0"></script>
 <script>
 /* 三个 config 都到位了，把重载计数清掉，下次真坏了还能再救一次 */
 try {
@@ -1176,6 +1192,6 @@ try {
   });
 })();
 </script>
-<script src="/3brash/assets/xmind-import.js?v=2026122309.1.1.0.0.0.2.4.3.9.9.9.9.9.7.9.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1"></script>
+<script src="/3brash/assets/xmind-import.js?v=1.0.0"></script>
 </body>
 </html>
