@@ -863,27 +863,15 @@ html[data-lang="en"] .st-brand-text span { font-size: 8.3px; letter-spacing: 0; 
 }
 
 @media (min-width: 621px) and (max-width: 860px) {
-  .st-side-head { width: 100%; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 0 0 4px; }
+  .st-side-head { width: 100%; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 0; }
   .st-brand { width: auto; flex: none; padding: 0; justify-content: center; }
-  .st-brand-text { display: flex; align-items: center; max-width: 100%; overflow: hidden; }
-  .st-brand-text b { font-size: 12px; line-height: 1.25; letter-spacing: -.01em; white-space: nowrap; }
-  html[data-lang="en"] .st-brand-text b { font-size: 10.5px; letter-spacing: -.02em; }
+  .st-brand-text { display: none; }
   .st-side-actions {
-    display: grid; grid-template-columns: repeat(2, 28px); gap: 2px;
-    justify-content: center; justify-items: center;
+    display: flex; align-items: center; justify-content: center; gap: 0;
   }
   .st-side-actions .st-side-toggle { width: 28px; height: 28px; flex-basis: 28px; border-radius: 8px; }
   .st-side-actions .st-side-toggle .ic { width: 15px; height: 15px; }
-  .st-side-actions .st-side-close { grid-column: 1 / -1; }
-  .st-app.side-mini .st-side-head { gap: 2px; padding: 2px 0 6px; }
-  .st-app.side-mini .st-side { padding: 14px 8px 12px; gap: 8px; }
-  .st-app.side-mini .st-brand { display: none; }
-  .st-app.side-mini .st-side-actions { grid-template-columns: repeat(2, 24px); }
-  .st-app.side-mini .st-side-toggle { width: 24px; height: 24px; flex-basis: 24px; border-radius: 7px; }
-  .st-app.side-mini .st-nav { gap: 3px; }
-  .st-app.side-mini .st-nav-item { height: 44px; min-height: 44px; padding: 0; justify-content: center; gap: 0; }
-  .st-app.side-mini .st-nav-item .ic { width: 17px; height: 17px; flex-basis: 17px; }
-  .st-app.side-mini .st-nav-badge { top: 4px; right: 2px; }
+  .st-side-actions .st-side-min { display: none !important; }
 }
 
 @media (max-width: 620px) {
@@ -1067,7 +1055,7 @@ html[data-lang="en"] .st-brand-text span { font-size: 8.3px; letter-spacing: 0; 
   .st-set-sheet .data-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-@media (max-width: 620px) {
+@media (max-width: 860px) {
   .st-set-sheet .set-row-side-mode { display: none !important; }
 }
 
