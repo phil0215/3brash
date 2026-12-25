@@ -54,7 +54,7 @@ html[data-theme="dark"] .cz-wipe{border-top-color:rgba(255,255,255,.12)}
   transition:transform .16s ease, box-shadow .16s ease, background .16s ease;
 }
 .fab svg{width:16px; height:16px; flex:none; opacity:.82}
-.fab:hover{transform:translateY(-2px); background:rgba(255,253,249,.96); box-shadow:0 10px 24px rgba(96,74,40,.16), inset 0 1px 0 rgba(255,255,255,.8)}
+.fab:hover{transform:none; background:rgba(255,253,249,.96); box-shadow:0 10px 24px rgba(96,74,40,.16), inset 0 1px 0 rgba(255,255,255,.8)}
 .fab:active{transform:translateY(0)}
 .fab:focus-visible{outline:2px solid var(--orange); outline-offset:2px}
 html[data-theme="dark"] .fab{

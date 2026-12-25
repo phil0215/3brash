@@ -176,7 +176,7 @@ html[data-theme="dark"] .import-panel #importParse:hover{background:#fff}
   cursor:pointer; position:relative;
   transition:transform .12s ease, box-shadow .12s ease;
 }
-.cd:hover{transform:scale(1.12)}
+.cd:hover{transform:none}
 .cd.on{box-shadow:0 0 0 2px #fff, 0 0 0 3.5px var(--cd)}
 html[data-theme="dark"] .cd.on{box-shadow:0 0 0 2px #23211d, 0 0 0 3.5px var(--cd)}
 .ink-sep{display:inline-block; width:1px; height:14px; background:rgba(128,110,80,.22); margin:0 2px}

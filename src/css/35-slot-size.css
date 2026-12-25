@@ -115,7 +115,7 @@ html[data-theme="dark"] .set-panel .p-tabs button.on{color:#f0e9dd}
   transition:background .12s ease, color .12s ease, transform .12s ease;
 }
 .top-act svg{width:17px; height:17px}
-.top-act:hover{background:#fff; color:#1f1f1f; transform:translateY(-1px)}
+.top-act:hover{background:#fff; color:#1f1f1f; transform:none}
 .top-act:active{transform:none}
 html[data-theme="dark"] .top-act{background:rgba(38,35,30,.86); border-color:rgba(255,255,255,.12); color:#a09a8e}
 html[data-theme="dark"] .top-act:hover{background:rgba(50,46,40,.95); color:#fff}
@@ -249,7 +249,7 @@ body.at-home .top-acts{display:none}
   font:inherit; font-size:13px; color:#4a4336; cursor:pointer;
   transition:border-color .14s ease, background .14s ease, transform .14s ease;
 }
-.jump:hover{border-color:rgba(120,105,80,.4); background:#ffffff; transform:translateY(-1px)}
+.jump:hover{border-color:rgba(120,105,80,.4); background:#ffffff; transform:none}
 .jump:active{transform:none}
 html[data-theme="dark"] .jump{background:#26231e; border-color:rgba(255,255,255,.12); color:#ddd5c7}
 html[data-theme="dark"] .jump:hover{background:#2e2a24}

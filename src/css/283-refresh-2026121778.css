@@ -411,12 +411,12 @@
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     html body .home2 .snrow:hover,
     html body .home2 .dash-nums .dn:hover,
-    html body .home2 .dash-books .dbk:hover { transform: translateY(-1px); }
+    html body .home2 .dash-books .dbk:hover { transform:none; }
     html body .home2 .dash-nums .dn:hover { box-shadow: 0 18px 30px -24px rgba(58, 37, 17, .5), inset 0 1px 0 rgba(255, 255, 255, .8); }
     html body .home2 .dh-go:hover,
-    html body .home2 .fabplus:hover { transform: translateY(-2px); }
-    html body #stage .slot:hover { transform: translateY(-1px); }
-    html body .panel .opt:hover { transform: translateY(-1px); }
+    html body .home2 .fabplus:hover { transform:none; }
+    html body #stage .slot:hover { transform:none; }
+    html body .panel .opt:hover { transform:none; }
   }
 
   html:not([data-theme="dark"]) body .home2 .m2-empty span { color: #665949; }

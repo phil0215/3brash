@@ -3,7 +3,7 @@
 
 回应 REQUIREMENTS.md E1「每轮全面重查、不拿上轮当已验收」：把每轮都要过一遍的
 静态地基检查固化成一条命令，覆盖 JS 语法、CSS 结构、模块导入导出、资源引用、
-版本号一致性、入口页结构一致性、明文凭据、重复 ID、数据迁移红线九项。不依赖浏览器，可在
+版本号一致性、入口页结构一致性、明文凭据、重复 ID、数据迁移红线、内联脚本语法、悬停不许位移十一项。不依赖浏览器，可在
 任何环境先跑一遍挡住低级回归，再做浏览器端交互验收。
 
 用法：python3 tests/audit_live.py   失败返回 1
@@ -40,13 +40,13 @@ for p in js_files:
     except FileNotFoundError:
         fail("找不到 node，无法校验 JS 语法")
         break
-print("[1/10] JS 语法：%d 份" % len(js_files))
+print("[1/11] JS 语法：%d 份" % len(js_files))
 
 # 2. CSS 结构（调用 csscheck 的同一套解析器）
 r = subprocess.run([sys.executable, "tests/csscheck.py"], capture_output=True, text=True)
 if r.returncode != 0:
     fail("CSS 结构：\n" + (r.stdout + r.stderr).strip())
-print("[2/10] CSS 结构：%s" % (r.stdout.strip().splitlines()[-1] if r.stdout.strip() else "见问题"))
+print("[2/11] CSS 结构：%s" % (r.stdout.strip().splitlines()[-1] if r.stdout.strip() else "见问题"))
 
 # 3. ES 模块导入导出一致性
 mods = sorted(glob.glob("assets/studio/js/**/*.js", recursive=True))
@@ -75,7 +75,7 @@ for p, t, clause in imports:
             name = part.strip().split(" as ")[0].strip()
             if name and name not in exports[t]:
                 fail("模块未导出 %s: %s（从 %s 导入）" % (t, name, p))
-print("[3/10] ES 模块导入导出：%d 份 / %d 条 import" % (len(mods), len(imports)))
+print("[3/11] ES 模块导入导出：%d 份 / %d 条 import" % (len(mods), len(imports)))
 
 # 4. 资源引用存在性（忽略 hash 路由）
 refs = set()
@@ -97,7 +97,7 @@ for r in sorted(refs):
         continue
     if not os.path.exists(r):
         fail("资源引用不存在：%s" % r)
-print("[4/10] 资源引用：%d 条" % len(refs))
+print("[4/11] 资源引用：%d 条" % len(refs))
 
 # 5. 版本号一致性（README 规定的 8 处 + importmap）
 version = read("version.json")
@@ -116,14 +116,14 @@ else:
     for v in old:
         if v != ver:
             fail("入口页仍残留旧 ?v=%s（当前 %s）" % (v, ver))
-print("[5/10] 版本号一致性：%s" % ver)
+print("[5/11] 版本号一致性：%s" % ver)
 
 # 6. 两个入口页结构一致性
 a = sorted(read("index.html").splitlines())
 b = sorted(read("studio/index.html").splitlines())
 if a != b:
     fail("index.html 与 studio/index.html 内容不一致")
-print("[6/10] 入口页结构一致性")
+print("[6/11] 入口页结构一致性")
 
 # 7. 明文凭据扫描
 secret_pats = [
@@ -139,7 +139,7 @@ for p in glob.glob("**/*", recursive=True):
         mm = re.search(pat, s)
         if mm:
             fail("疑似明文凭据 %s 出现在 %s（%s…）" % (label, p, mm.group(0)[:16]))
-print("[7/10] 明文凭据扫描")
+print("[7/11] 明文凭据扫描")
 
 # 8. 重复 id（静态 HTML 模板中）
 ids = collections.defaultdict(set)
@@ -150,7 +150,7 @@ for p in sorted(glob.glob("assets/studio/js/**/*.js", recursive=True)):
 for k, v in ids.items():
     if len(v) > 1:
         fail("同一 id 定义于多个模块：%s -> %s" % (k, ", ".join(sorted(v))))
-print("[8/10] 重复 ID 检查")
+print("[8/11] 重复 ID 检查")
 
 # 9. 数据迁移红线（DATA_SAFETY.md）：入口页不得有跨域名自动跳转；必须保留老站「搬到云同步版」迁移条
 idx_html = read("index.html")
@@ -158,7 +158,7 @@ if re.search(r"location\.(?:replace|assign)\s*\(\s*['\"]https?://", idx_html) or
     fail("数据安全红线：index.html 出现跨域名自动跳转（会把老用户的 IndexedDB 错题本留在旧域名看不见）")
 if "cuotiMigrateBar" not in idx_html:
     fail("数据安全红线：index.html 缺少老站「搬到云同步版」迁移条（cuotiMigrateBar）")
-print("[9/10] 数据迁移红线（禁跨域名自动跳转 / 迁移条在）")
+print("[9/11] 数据迁移红线（禁跨域名自动跳转 / 迁移条在）")
 
 # 10. 入口页/中间页内联脚本语法（node --check，按 type=module 用 .mjs）——防「顶层 return」这类整页脚本静默挂掉
 import tempfile
@@ -178,11 +178,28 @@ for p in ["index.html", "studio/index.html", "migrate.html", "math/index.html", 
         if r is not None and r.returncode != 0:
             first = ((r.stderr or "").strip().splitlines() or [""])[0:3]
             fail("内联脚本语法错误 %s 第%d段: %s" % (p, k + 1, " / ".join(first)[:220]))
-print("[10/10] 内联脚本语法（入口/中间页）")
+print("[10/11] 内联脚本语法（入口/中间页）")
+
+# 11. 悬停不许位移/缩放（用户红线：鼠标放上去模块不许往上/往旁边动）
+def _hover_motion_violations(css):
+    bad = []
+    for mm in re.finditer(r"([^{}]*:hover[^{}]*)\{([^{}]*)\}", css):
+        sel, body = mm.group(1), mm.group(2)
+        for t in re.finditer(r"transform\s*:\s*([^;}]+)", body):
+            v = t.group(1).strip()
+            if v == "none" or v.startswith("translateX(-50%)") or v.startswith("translate(-50%)"):
+                continue
+            if re.search(r"translateY|translate3d|scale|translateX|translate\(|rotate", v):
+                bad.append(sel.strip()[-60:] + " -> " + v[:50])
+    return bad
+for p in ["assets/styles.min.css"] + sorted(glob.glob("assets/studio/css/*.css")) + sorted(glob.glob("src/css/*.css")):
+    for b in _hover_motion_violations(read(p)):
+        fail("悬停位移/缩放未清 %s: %s" % (p, b))
+print("[11/11] 悬停不许位移/缩放")
 
 if issues:
     print("\n体检发现 %d 处问题：" % len(issues))
     for x in issues:
         print("  ·", x)
     sys.exit(1)
-print("\n线上产物全量静态体检通过：10 项全绿")
+print("\n线上产物全量静态体检通过：11 项全绿")

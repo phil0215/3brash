@@ -1,4 +1,4 @@
-  .sheet .slot:not(.has):hover{transform:translateY(-1px)}
+  .sheet .slot:not(.has):hover{transform:none}
 }
 
 /* 尊重系统"减少动态效果" */

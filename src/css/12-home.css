@@ -88,7 +88,7 @@
 .tile::before{display:none}
 
 .tile:hover{
-  transform:translateY(-3px);
+  transform:none;
   border-color:#d6c5a3;
   box-shadow:0 2px 4px rgba(60,45,20,.06), 0 20px 44px rgba(60,45,20,.10);
 }
@@ -134,8 +134,8 @@
     -5px 5px 0 -1px #fffdf6, -5px 5px 0 0 rgba(158,148,128,.2),
     0 12px 26px rgba(80,60,30,.11);
 }
-.tile:hover .tile-art{transform:rotate(-3deg) translateY(-3px)}
-.tile:hover .tile-art.alt{transform:rotate(3deg) translateY(-3px)}
+.tile:hover .tile-art{transform:none}
+.tile:hover .tile-art.alt{transform:none}
 .tile-art .ln{
   display:block;
   height:7px;
@@ -171,7 +171,7 @@
   opacity:.72;
 }
 .tile-go i{font-style:normal; transition:transform .18s ease}
-.tile:hover .tile-go i{transform:translateX(3px)}
+.tile:hover .tile-go i{transform:none}
 
 .home-note{
   margin:24px 0 0;
