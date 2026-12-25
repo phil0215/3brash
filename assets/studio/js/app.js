@@ -1020,6 +1020,13 @@ function globalHandlers() {
     if (isSettingsOpen()) refreshSettingsSheet();
     else syncAccountPane();
   });
+  // 空间配额分级提醒（400 提醒 / 450 预警 / 470 警告）：软件内即时弹出，不阻断任何学习操作
+  document.addEventListener('cuoti:quota-alert', (e) => {
+    const d = e && e.detail;
+    if (!d || !d.message) return;
+    toast((d.title ? d.title + '：' : '') + d.message, 9000);
+    if (isSettingsOpen()) refreshSettingsSheet();
+  });
   // 全局搜索：侧栏顶部搜索键、手机顶栏搜索键、Ctrl/⌘+K
   document.addEventListener('click', (e) => {
     const trigger = e.target && e.target.closest && e.target.closest('[data-global-search]');
@@ -1053,7 +1060,7 @@ function globalHandlers() {
     e.preventDefault();
     e.stopPropagation();
     closeMobileMore();
-    openSettingsOverlay({ deepLink: false, trigger: trigger });
+    openSettingsOverlay({ deepLink: false });
   }, true);
 
   document.addEventListener('click', (e) => {

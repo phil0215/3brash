@@ -1,5 +1,6 @@
 // 三把刷 · 学习设置（底部滑入的居中设置窗口）
 import { escapeHtml, studioExportFull, backupKind, DEFAULT_SETTINGS, DEFAULT_SHORTCUTS, SHORTCUT_IDS, sanitizeShortcuts, normalizeShortcutKey, shortcutKeyLabel } from '../store.js';
+import { QUOTA_MB, utf8Bytes, mbOf, bandOf, evaluateQuota, readNotices, quotaLabel } from '../quota.js';
 import { icon } from '../icons.js';
 import { confirmDialog, downloadText, toast } from '../ui.js';
 import { getLang, setLang, translateTree, translateText, getLanguages, getLangMeta, isChineseLang } from '../i18n.js';
@@ -186,6 +187,15 @@ function dataPane(ctx) {
       '<div class="ds-item"><span>练习数据体积</span><b>' + (lsUsage > 1024 ? (lsUsage / 1024).toFixed(1) + ' KB' : lsUsage + ' B') + '</b><small>localStorage</small></div>' +
       '<div class="ds-item"><span>断点练习</span><b>' + (active ? active.questionIds.length : 0) + '</b><small>' + (active ? '道待继续' : '没有断点') + '</small></div>' +
     '</div>' +
+    '<div class="quota-card" data-quota-card>' +
+      '<div class="quota-head"><span>' + L('云空间用量', 'Cloud storage') + '</span><b data-quota-text data-no-i18n>' + L('检测中…', 'Checking…') + '</b></div>' +
+      '<div class="quota-bar" role="progressbar" aria-label="' + L('云空间用量', 'Cloud storage') + '" aria-valuemin="0" aria-valuemax="' + QUOTA_MB + '" aria-valuenow="0" data-quota-bar>' +
+        '<div class="quota-fill is-safe" data-quota-fill></div>' +
+      '</div>' +
+      '<div class="quota-foot"><span data-quota-state data-no-i18n>' + L('空间充足', 'Plenty of space') + '</span>' +
+        '<span data-no-i18n>' + L('上限 500 MB · 400 / 450 / 470 MB 分级提醒', 'Limit 500 MB · alerts at 400 / 450 / 470 MB') + '</span></div>' +
+    '</div>' +
+    '<div class="quota-notices" data-quota-notices data-no-i18n></div>' +
     '<div class="data-storage-line"><span class="hint" data-storage-text>' + L('本机存储：检测中…', 'Device storage: checking…') + '</span></div>' +
     '<div class="data-actions">' +
       '<button class="btn primary" type="button" data-export-studio data-focus-key="act:export">' + icon('download', 'sm') + '<span>导出完整备份（错题 + 图片 + 进度）</span></button>' +
@@ -237,6 +247,57 @@ function hydrateStorageInfo(host) {
   if (typeof S.persisted === 'function') {
     S.persisted().then((ok) => { guarded = !!ok; paint(); }).catch(() => { /* ignore */ });
   }
+}
+
+// 500 MB 配额进度条与分级通知：按完整备份的真实 UTF-8 体积测算，与云端 sync_state.payload 同口径。
+// 颜色分档（100–250 蓝 / 251–350 黄 / 351–500 红）与 400/450/470 提醒全部即时生效。
+async function hydrateQuotaInfo(host) {
+  const card = host.querySelector('[data-quota-card]');
+  if (!card) return;
+  const labels = {
+    safe: L('空间充足', 'Plenty of space'),
+    blue: L('正常', 'Normal'),
+    yellow: L('空间偏多', 'Getting full'),
+    red: L('已接近上限', 'Near limit'),
+  };
+  const paint = (mb) => {
+    if (!card.isConnected) return;
+    const band = bandOf(mb);
+    const fill = card.querySelector('[data-quota-fill]');
+    const bar = card.querySelector('[data-quota-bar]');
+    const text = card.querySelector('[data-quota-text]');
+    const state = card.querySelector('[data-quota-state]');
+    const pct = Math.min(100, Math.max(0, (Number(mb) || 0) / QUOTA_MB * 100));
+    if (fill) { fill.className = 'quota-fill ' + band.cls; fill.style.width = pct.toFixed(1) + '%'; }
+    if (bar) bar.setAttribute('aria-valuenow', (Number(mb) || 0).toFixed(1));
+    if (text) text.textContent = quotaLabel(mb);
+    if (state) state.textContent = labels[band.key] || labels.safe;
+  };
+  const noticesEl = host.querySelector('[data-quota-notices]');
+  const paintNotices = () => {
+    if (!noticesEl || !noticesEl.isConnected) return;
+    const list = readNotices();
+    noticesEl.innerHTML = list.slice(0, 3).map((n) =>
+      '<div class="quota-notice is-' + escapeHtml(n.level || 'remind') + '">' +
+        '<div class="quota-notice-head"><b data-no-i18n>' + escapeHtml(n.title || '') + '</b><span data-no-i18n>' +
+          (n.mb != null ? escapeHtml(String(n.mb)) + ' MB' : '') + '</span></div>' +
+        '<div class="quota-notice-msg" data-no-i18n>' + escapeHtml(n.message || '') + '</div>' +
+      '</div>').join('');
+  };
+  paintNotices();
+  try {
+    const snap = await studioExportFull();
+    const mb = mbOf(utf8Bytes(snap));
+    let identity = null;
+    try { identity = JSON.parse(localStorage.getItem('cuoti:identity:v1') || 'null'); } catch (e) { /* ignore */ }
+    const onCloud = Boolean(identity && identity.mode === 'cloud');
+    evaluateQuota(mb, {
+      phone: onCloud ? String(identity.cloudPhone || '') : '',
+      queueSms: onCloud ? (info) => import('../cloud.js').then((m) => m.queueQuotaNotice(info)) : null,
+    });
+    paint(mb);
+    paintNotices();
+  } catch (e) { /* 体积估算失败不阻断设置页 */ }
 }
 
 function shortcutLabelOf(id) {
@@ -348,7 +409,7 @@ function renderSheet(opts) {
   if (activeCat === 'account') attachAccountPane(contentEl, ctx);
   else detachAccountPane();
   contentEl.scrollTop = o.resetScroll ? 0 : prevScroll;
-  if (activeCat === 'data') hydrateStorageInfo(contentEl);
+  if (activeCat === 'data') { hydrateStorageInfo(contentEl); hydrateQuotaInfo(contentEl); }
   const focusKey = o.focusKey !== undefined ? o.focusKey : prevFocus;
   const keepLangMenu = o.keepLangMenu === true;
   if (!keepLangMenu) langOpen = false;
@@ -979,23 +1040,8 @@ export function openSettingsSheet(ctx, opts) {
   document.addEventListener('keydown', keyHandler, true);
   renderSheet({ resetScroll: !hasFocus, focusKey: hasFocus ? o.focusKey : null, scrollToFocus: hasFocus });
   const sheet = layer.querySelector('.st-set-sheet');
-  if (sheet) {
-    // 让窗口从打开它的设置按钮附近轻放大出来（华为式从触发点展开），找不到触发点就退回居中
-    let ox = sheet.offsetWidth / 2, oy = sheet.offsetHeight / 2;
-    let trig = o.trigger && typeof o.trigger.getBoundingClientRect === 'function' ? o.trigger : null;
-    if (!trig || !trig.getBoundingClientRect().width) trig = document.querySelector('.st-settings-btn');
-    if (trig && typeof trig.getBoundingClientRect === 'function') {
-      const r = trig.getBoundingClientRect(), sr = sheet.getBoundingClientRect();
-      if (r.width && r.height && sr.width && sr.height) {
-        ox = Math.max(0, Math.min(sr.width, r.left + r.width / 2 - sr.left));
-        oy = Math.max(0, Math.min(sr.height, r.top + r.height / 2 - sr.top));
-      }
-    }
-    sheet.style.setProperty('--set-ox', ox.toFixed(1) + 'px');
-    sheet.style.setProperty('--set-oy', oy.toFixed(1) + 'px');
-  }
   if (sheet && !hasFocus) { try { sheet.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
-  // 先让浏览器画出初始帧，再加 is-open 触发轻放大淡入
+  // 先让浏览器画出初始帧，再加 is-open 触发轻淡入
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
       if (sheetLayer === layer && !closing) layer.classList.add('is-open');
