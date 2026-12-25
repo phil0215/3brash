@@ -75,7 +75,8 @@ export const DEFAULT_SETTINGS = {
   showNavBadge: true,
   showHomeStreak: true,
   showLastResult: true,
-  analyticsRange: 30
+  analyticsRange: 30,
+  openLastNotebook: false
 };
 
 // ---------- localStorage helpers ----------
@@ -575,6 +576,98 @@ export async function loadCuotiData() {
   };
 }
 
+// ---------- 删除（Studio 错题资料库 / 详情弹窗；与旧编辑器共用 IndexedDB） ----------
+async function readDocDataForDelete(db, docId) {
+  let data = null;
+  try { data = await readKV(db, 'item:' + docId); } catch (e) { data = null; }
+  if (data && typeof data === 'object' && Array.isArray(data.cards)) return data;
+  for (const key of ['idx:本机', 'lib:本机']) {
+    let v = null;
+    try { v = await readKV(db, key); } catch (e) { v = null; }
+    const it = v && Array.isArray(v.items) ? v.items.find((x) => x && String(x.id) === String(docId)) : null;
+    if (it && it.data && Array.isArray(it.data.cards)) return it.data;
+  }
+  return null;
+}
+
+async function updateIndicesAfterDelete(db, docId, patch, newData) {
+  const keys = await idbKeys(db);
+  for (const key of keys) {
+    if (typeof key !== 'string') continue;
+    if (key.indexOf('idx:') !== 0 && key.indexOf('lib:') !== 0) continue;
+    let v = null;
+    try { v = await readKV(db, key); } catch (e) { continue; }
+    if (!v || !Array.isArray(v.items)) continue;
+    const at = v.items.findIndex((it) => it && String(it.id) === String(docId));
+    if (at < 0) continue;
+    if (patch === null) {
+      v.items.splice(at, 1);
+      if (Array.isArray(v.trash)) v.trash = v.trash.filter((t) => t && String(t.id) !== String(docId));
+    } else {
+      Object.assign(v.items[at], patch);
+      // 旧格式可能把正文内联在索引里；有内联就同步更新，没有就继续以 item:<id> 为准
+      if (v.items[at].data && newData && Array.isArray(v.items[at].data.cards)) v.items[at].data = newData;
+    }
+    try { await idbPut(db, key, v); } catch (e) { /* 其它索引失败不影响主数据 */ }
+  }
+}
+
+// 删除单道错题：从 item:<docId> 移除对应卡片（按 id 优先，其次按当前加载顺序 order），并同步所有 idx/lib 索引。
+// 删到这本错题本一张不剩时，文档本体与索引项一并移除，避免留下看不见的空壳。
+export async function deleteCuotiCard(docId, cardId, order) {
+  const id = String(docId || '').trim();
+  if (!id) return { ok: false, reason: 'missing-doc' };
+  try {
+    const db = await openCuotiDB();
+    const data = await readDocDataForDelete(db, id);
+    if (!data || !Array.isArray(data.cards)) return { ok: false, reason: 'missing-doc' };
+    let at = -1;
+    if (cardId) at = data.cards.findIndex((raw) => raw && String(raw.id || '') === String(cardId));
+    if (at < 0 && Number.isInteger(order) && order >= 0 && order < data.cards.length) at = order;
+    if (at < 0) return { ok: false, reason: 'missing-card' };
+    data.cards.splice(at, 1);
+    const docRemoved = data.cards.length === 0;
+    if (docRemoved) {
+      try { await idbDelete(db, 'item:' + id); } catch (e) { return { ok: false, reason: 'storage-error' }; }
+      await updateIndicesAfterDelete(db, id, null, null);
+    } else {
+      const now = Date.now();
+      data.updated = now;
+      try { await idbPut(db, 'item:' + id, data); } catch (e) { return { ok: false, reason: 'storage-error' }; }
+      await updateIndicesAfterDelete(db, id, { updated: now, pc: data.cards.length }, data);
+    }
+    if (cardId) {
+      try {
+        const p = loadProgress();
+        if (p && p.cards && Object.prototype.hasOwnProperty.call(p.cards, cardId)) {
+          delete p.cards[cardId];
+          saveProgress(p);
+        }
+      } catch (e) { /* 进度清理失败不影响错题删除 */ }
+    }
+    return { ok: true, docRemoved, remaining: data.cards.length, docId: id };
+  } catch (e) {
+    return { ok: false, reason: 'storage-error' };
+  }
+}
+
+// 删除整本错题本：移除 item:<docId> 与所有 idx/lib 索引项，不触碰其它错题本。
+export async function deleteCuotiDoc(docId) {
+  const id = String(docId || '').trim();
+  if (!id) return { ok: false, reason: 'missing-doc' };
+  try {
+    const db = await openCuotiDB();
+    const data = await readDocDataForDelete(db, id);
+    if (!data) return { ok: false, reason: 'missing-doc' };
+    const count = Array.isArray(data.cards) ? data.cards.length : 0;
+    try { await idbDelete(db, 'item:' + id); } catch (e) { return { ok: false, reason: 'storage-error' }; }
+    await updateIndicesAfterDelete(db, id, null, null);
+    return { ok: true, removedCards: count, docId: id };
+  } catch (e) {
+    return { ok: false, reason: 'storage-error' };
+  }
+}
+
 // ---------- Progress & scheduler ----------
 function toNonNegInt(v, max) {
   const n = Number(v);
@@ -732,6 +825,7 @@ export function sanitizeSettings(raw) {
   out.showHomeStreak = src.showHomeStreak !== false;
   out.showLastResult = src.showLastResult !== false;
   out.analyticsRange = enumNumber(src.analyticsRange, [7, 30, 90], DEFAULT_SETTINGS.analyticsRange);
+  out.openLastNotebook = src.openLastNotebook === true;
   return out;
 }
 

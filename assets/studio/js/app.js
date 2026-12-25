@@ -1,8 +1,9 @@
 // 三把刷 · app bootstrap & router
 import {
-  loadCuotiData, loadProgress, loadSettings, saveSettings,
+  loadCuotiData, loadProgress, saveProgress, loadSettings, saveSettings,
   loadHistory, saveHistory, clearActiveSession, loadActiveSession, saveActiveSession,
-  studioImport, studioImportBackup, backupKind, resetStudioProgress, sanitizeSettings, SHORTCUT_IDS
+  studioImport, studioImportBackup, backupKind, resetStudioProgress, sanitizeSettings, SHORTCUT_IDS,
+  deleteCuotiCard as removeCuotiCard, deleteCuotiDoc as removeCuotiDoc
 } from './store.js';
 import { buildBoards } from './boards.js';
 import {
@@ -882,6 +883,43 @@ ctx.reloadData = async function () {
   } catch (e) {
     toast('读取数据失败：' + (e && e.message || e));
   }
+};
+
+// 删除后刷新：重新读错题本/进度，保持当前页滚动位置原地重绘，不整页跳走
+async function refreshCuotiAfterDelete() {
+  ctx.data = await loadCuotiData();
+  ctx.progress = loadProgress();
+  ctx.history = loadHistory();
+  rebuild();
+  if (currentRouteKey && !isSessionRoute(currentRouteKey)) renderRoute({ keepScroll: true });
+}
+
+ctx.deleteCuotiCard = async function (cardId) {
+  const card = ctx.cardMap && ctx.cardMap.get(cardId);
+  if (!card) return { ok: false, reason: 'missing-card' };
+  const res = await removeCuotiCard(card.docId, card.id, card.order);
+  if (res && res.ok) await refreshCuotiAfterDelete();
+  return res;
+};
+
+ctx.deleteCuotiDoc = async function (docId) {
+  const id = String(docId || '');
+  if (!id) return { ok: false, reason: 'missing-doc' };
+  // 先把本错题本里各题的练习进度清掉，避免删本后残留「幽灵进度」
+  const cardIds = ((ctx.data && ctx.data.cards) || []).filter((c) => c.docId === id).map((c) => c.id);
+  const res = await removeCuotiDoc(id);
+  if (!res || !res.ok) return res;
+  if (cardIds.length) {
+    try {
+      const p = loadProgress();
+      let touched = false;
+      cardIds.forEach((cid) => { if (p && p.cards && Object.prototype.hasOwnProperty.call(p.cards, cid)) { delete p.cards[cid]; touched = true; } });
+      if (touched) saveProgress(p);
+    } catch (e) { /* ignore */ }
+  }
+  if (state.libDoc === id) state.libDoc = 'all';
+  await refreshCuotiAfterDelete();
+  return res;
 };
 
 ctx.reloadAll = function (opts) {

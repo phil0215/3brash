@@ -1,7 +1,7 @@
 // Cuoti Studio · 错题详情弹窗
 import { escapeHtml, getCardProgress, cardStatus, cardDetailFields } from '../store.js';
 import { icon } from '../icons.js';
-import { openModal, statusChip } from '../ui.js';
+import { openModal, statusChip, toast, confirmDialog } from '../ui.js';
 
 export function openCardModal(ctx, cardId) {
   const card = ctx.cardMap.get(cardId);
@@ -43,11 +43,24 @@ export function openCardModal(ctx, cardId) {
     title: '错题详情',
     xwide: true,
     body,
-    foot: '<button class="btn ghost" type="button" data-modal-close>关闭</button>' +
+    foot: '<button class="btn ghost danger" type="button" data-cm-del>' + icon('trash', 'sm') + '<span>删除这道错题</span></button>' +
+      '<button class="btn ghost" type="button" data-modal-close>关闭</button>' +
       '<button class="btn primary" type="button" data-cm-start>' + icon('play', 'sm') + '<span>单题重练</span></button>',
     onMount(modal, close) {
       const start = modal.querySelector('[data-cm-start]');
       if (start) start.addEventListener('click', () => { close(); ctx.startCard(card.id); });
+      const del = modal.querySelector('[data-cm-del]');
+      if (del) del.addEventListener('click', async () => {
+        const ok = await confirmDialog({
+          title: '删除这道错题？',
+          message: '「' + card.title + '」会从错题本中永久删除，无法恢复。',
+          confirmText: '删除', danger: true
+        });
+        if (!ok) return;
+        const res = await ctx.deleteCuotiCard(card.id);
+        if (res && res.ok) toast(res.docRemoved ? '已删除这道错题（错题本已空，已一并移除）' : '已删除这道错题');
+        else toast('删除失败，请再试一次');
+      });
       modal.querySelectorAll('[data-cm-zoom]').forEach((b) => b.addEventListener('click', () => {
         const [kind, idx] = b.getAttribute('data-cm-zoom').split(':');
         close();

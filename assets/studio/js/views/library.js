@@ -3,7 +3,7 @@ import {
   escapeHtml, fmtRelative, getCardProgress, cardStatus, statusLabel
 } from '../store.js';
 import { icon } from '../icons.js';
-import { emptyBlock, downloadText, toast } from '../ui.js';
+import { emptyBlock, downloadText, toast, confirmDialog } from '../ui.js';
 
 let searchTimer = null;
 function clearSearchTimer() {
@@ -176,6 +176,7 @@ function resultsHtml(m) {
               '<div class="lc-actions">' +
                 '<button class="btn sm primary" type="button" data-start-card="' + escapeHtml(c.id) + '">' + icon('play', 'sm') + '<span>练这题</span></button>' +
                 '<button class="btn sm" type="button" data-open-card="' + escapeHtml(c.id) + '">' + icon('eye', 'sm') + '<span>详情</span></button>' +
+                '<button class="btn ghost sm lc-del" type="button" data-del-card="' + escapeHtml(c.id) + '" aria-label="删除这道错题：' + escapeHtml(c.title) + '" title="删除这道错题">' + icon('trash', 'sm') + '<span>删除</span></button>' +
               '</div>' +
             '</div>';
           }).join('')
@@ -292,6 +293,7 @@ export function renderLibrary(root, ctx) {
               '<div><b>' + escapeHtml(d.title) + '</b><small>' + d.cardCount + ' 道 · ' + fmtRelative(d.updatedAt) + '</small></div>' +
             '</button>' +
             '<a class="ld-open" href="#/notebook?id=' + encodeURIComponent(d.id) + '&mode=' + (d.mode === 'read' ? 'read' : 'math') + '" title="在错题本中打开">' + icon('edit', 'sm') + '</a>' +
+            '<button class="ld-del" type="button" data-lib-del-doc="' + escapeHtml(d.id) + '" title="删除这本错题本" aria-label="删除错题本：' + escapeHtml(d.title) + '">' + icon('trash', 'sm') + '</button>' +
           '</div>').join('') +
         '</div>' +
       '</section>';
@@ -338,6 +340,22 @@ export function renderLibrary(root, ctx) {
       syncControls();
       paintFolders();
       paintResults();
+    }));
+    docsHost.querySelectorAll('[data-lib-del-doc]').forEach((b) => b.addEventListener('click', async (e) => {
+      e.preventDefault(); e.stopPropagation();
+      clearSearchTimer();
+      const id = b.getAttribute('data-lib-del-doc');
+      const doc = ((ctx.data && ctx.data.docs) || []).find((d) => d.id === id);
+      if (!doc) return;
+      const ok = await confirmDialog({
+        title: '删除这本错题本？',
+        message: '《' + doc.title + '》里的 ' + doc.cardCount + ' 道错题会一起永久删除，无法恢复。',
+        confirmText: '删除整本', danger: true
+      });
+      if (!ok) return;
+      const res = await ctx.deleteCuotiDoc(id);
+      if (res && res.ok) toast('已删除错题本《' + doc.title + '》');
+      else toast('删除失败，请再试一次');
     }));
   };
   const paintDocs = () => {
@@ -416,6 +434,21 @@ export function renderLibrary(root, ctx) {
     resultsHost.querySelectorAll('[data-open-card]').forEach((b) => b.addEventListener('click', () => {
       clearSearchTimer();
       ctx.openCardModal(b.getAttribute('data-open-card'));
+    }));
+    resultsHost.querySelectorAll('[data-del-card]').forEach((b) => b.addEventListener('click', async () => {
+      clearSearchTimer();
+      const id = b.getAttribute('data-del-card');
+      const card = ((ctx.data && ctx.data.cards) || []).find((c) => c.id === id);
+      if (!card) return;
+      const ok = await confirmDialog({
+        title: '删除这道错题？',
+        message: '「' + card.title + '」会从错题本中永久删除，无法恢复。',
+        confirmText: '删除', danger: true
+      });
+      if (!ok) return;
+      const res = await ctx.deleteCuotiCard(id);
+      if (res && res.ok) toast(res.docRemoved ? '已删除这道错题（错题本已空，已一并移除）' : '已删除这道错题');
+      else toast('删除失败，请再试一次');
     }));
     // 多选：只更新勾选态和底部操作条，不整块重绘，勾选时不丢滚动位置、不闪
     resultsHost.querySelectorAll('[data-lib-check]').forEach((cb) => cb.addEventListener('change', () => {

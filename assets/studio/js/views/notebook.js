@@ -2,8 +2,9 @@
 // 原独立错题首页（/home/）已移除：错题列表与检索统一在 Studio 的「错题资料库」，
 // 这里只保留录入与编辑能力：数学/阅读错题直接嵌入旧版同源编辑器（读写同一份 IndexedDB），
 // 新建错题通过编辑器自带的「新建错题」面板创建（支持数学 / 阅读两种模板）。
+import { escapeHtml, fmtRelative } from '../store.js';
 import { icon } from '../icons.js';
-import { toast } from '../ui.js';
+import { toast, confirmDialog } from '../ui.js';
 import { mountRecorder } from './recorder.js';
 
 // 录制中保护：录题视图是路由页，浏览器后退或程序改 hash 会触发路由重绘并销毁录制器。
@@ -81,6 +82,124 @@ function editorSrc(mode, docId) {
   return base + (docId ? '&id=' + encodeURIComponent(docId) : '');
 }
 
+// 「打开时直接进入上次的错题本」设置开启时用：记住每个学科最后一次打开的错题本文件 id
+const LAST_DOC_KEY = 'cuoti:studio:last-notebook:v1';
+function readLastDocs() {
+  try {
+    const v = JSON.parse(localStorage.getItem(LAST_DOC_KEY) || '{}');
+    return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+  } catch (e) { return {}; }
+}
+function lastDocId(mode) {
+  const v = readLastDocs()[mode === 'read' ? 'read' : 'math'];
+  return typeof v === 'string' ? v : '';
+}
+function rememberLastDoc(mode, id) {
+  if (!id) return;
+  try {
+    const map = readLastDocs();
+    map[mode === 'read' ? 'read' : 'math'] = String(id);
+    localStorage.setItem(LAST_DOC_KEY, JSON.stringify(map));
+  } catch (e) { /* 存不下只影响下次直达，不影响编辑 */ }
+}
+function forgetLastDoc(mode, id) {
+  try {
+    const key = mode === 'read' ? 'read' : 'math';
+    const map = readLastDocs();
+    if (map[key] === String(id)) { delete map[key]; localStorage.setItem(LAST_DOC_KEY, JSON.stringify(map)); }
+  } catch (e) { /* ignore */ }
+}
+
+// 错题本列表（仓库）：从侧栏点「数学错题本 / 阅读错题本」先看到该学科的全部分本，
+// 点某一本再进入它在旧编辑器里的文件；设置里可开启「直接打开上次的错题」跳过这个列表。
+function renderNotebookList(root, ctx, curMode) {
+  const isRead = curMode === 'read';
+  const ctxLabel = isRead ? '阅读错题本' : '数学错题本';
+  const recLabel = isRead ? '录阅读错题' : '录数学错题';
+  const libLabel = isRead ? '阅读错题资料库' : '数学错题资料库';
+  const libTitle = isRead ? '查看阅读错题资料库' : '查看数学错题资料库';
+  const newLabel = isRead ? '新建阅读错题' : '新建数学错题';
+  const toolsLabel = isRead ? '阅读错题本工具' : '数学错题本工具';
+  const list = docsOf(ctx)
+    .filter((d) => (isRead ? d.mode === 'read' : d.mode !== 'read'))
+    .slice()
+    .sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
+  const totalCards = list.reduce((n, d) => n + (d.cardCount || 0), 0);
+
+  const docCard = (d) => {
+    const cards = Array.isArray(d.cards) ? d.cards : [];
+    const first = cards[0] || {};
+    const thumb = (first.questionImages || [])[0] || '';
+    const defaultFolder = isRead ? '阅读错题本' : '数学错题本';
+    const folder = d.folderName && d.folderName !== defaultFolder ? d.folderName : '';
+    const preview = cards.slice(0, 3).map((c) => c.point || c.title || c.wrong || '').filter(Boolean);
+    return '<article class="nb-doc-card" data-nb-doc="' + escapeHtml(d.id) + '">' +
+      '<button class="nb-doc-open" type="button" data-doc-open="' + escapeHtml(d.id) + '" aria-label="打开错题本：' + escapeHtml(d.title) + '">' +
+        '<span class="nb-doc-thumb' + (thumb ? '' : ' no-img') + '">' + (thumb ? '<img src="' + escapeHtml(thumb) + '" alt="" loading="lazy">' : icon(isRead ? 'read' : 'book', 'lg')) + '</span>' +
+        '<span class="nb-doc-info">' +
+          '<b>' + escapeHtml(d.title) + '</b>' +
+          '<small>' + (d.cardCount || 0) + ' 道错题 · ' + fmtRelative(d.updatedAt) + '更新' + (folder ? ' · ' + escapeHtml(folder) : '') + '</small>' +
+          (preview.length ? '<em>' + escapeHtml(preview.join(' / ')) + '</em>' : '') +
+        '</span>' +
+        icon('chevronRight', 'nb-doc-go') +
+      '</button>' +
+      '<button class="nb-doc-del" type="button" data-doc-del="' + escapeHtml(d.id) + '" title="删除这本错题本" aria-label="删除错题本：' + escapeHtml(d.title) + '">' + icon('trash', 'sm') + '</button>' +
+    '</article>';
+  };
+
+  root.innerHTML =
+    '<section class="notebook-view nb-list-view" data-nb-list="' + curMode + '">' +
+      '<h1 class="nb-sr-title">' + ctxLabel + '列表</h1>' +
+      '<header class="notebook-bar">' +
+        '<div class="notebook-tabs" role="group" aria-label="' + toolsLabel + '">' +
+          '<span class="nb-tab active nb-tab-current" aria-current="page">' + icon(isRead ? 'read' : 'wrongBook', 'sm') + '<span>' + ctxLabel + '</span></span>' +
+          '<a class="nb-tab" href="#/notebook?mode=' + curMode + '&tab=record">' + icon('video', 'sm') + '<span>' + recLabel + '</span></a>' +
+          '<a class="nb-tab" href="#/library?mode=' + curMode + '&scope=' + curMode + '" title="' + libTitle + '">' + icon('library', 'sm') + '<span>' + libLabel + '</span></a>' +
+        '</div>' +
+        '<div class="notebook-actions">' +
+          '<span class="notebook-meta" data-nb-meta>' + (list.length ? list.length + ' 本错题本 · 共 ' + totalCards + ' 道' : '0 本错题本') + '</span>' +
+          (isRead ? '' : '<a class="btn sm" href="#/notebook?mode=math&causes=1" title="打开数学错题本的错因库">' + icon('alert', 'sm') + '<span>数学错因库</span></a>') +
+          '<button class="btn sm primary" type="button" data-nb-new>' + icon('note', 'sm') + '<span>' + newLabel + '</span></button>' +
+        '</div>' +
+      '</header>' +
+      '<div class="nb-list-body">' +
+        (list.length
+          ? '<div class="nb-list-head"><div><h2>全部' + ctxLabel + '</h2><p>点开一本错题本继续编辑；删除错题本会同时移除里面的错题。</p></div></div>' +
+            '<div class="nb-doc-grid">' + list.map(docCard).join('') + '</div>'
+          : '<div class="nb-list-empty">' +
+              '<span class="nb-empty-ic">' + icon(isRead ? 'read' : 'wrongBook', 'lg') + '</span>' +
+              '<h2>还没有' + ctxLabel + '</h2>' +
+              '<p>新建第一本错题本，开始整理错题。</p>' +
+              '<button class="btn primary" type="button" data-nb-new>' + icon('note', 'sm') + '<span>' + newLabel + '</span></button>' +
+            '</div>') +
+      '</div>' +
+    '</section>';
+
+  root.querySelectorAll('[data-nb-new]').forEach((b) => b.addEventListener('click', () => {
+    window.location.hash = '#/notebook?mode=' + curMode + '&new=1';
+  }));
+  root.querySelectorAll('[data-doc-open]').forEach((b) => b.addEventListener('click', () => {
+    const id = b.getAttribute('data-doc-open');
+    if (id) window.location.hash = '#/notebook?mode=' + curMode + '&id=' + encodeURIComponent(id);
+  }));
+  root.querySelectorAll('[data-doc-del]').forEach((b) => b.addEventListener('click', async (e) => {
+    e.preventDefault(); e.stopPropagation();
+    const id = b.getAttribute('data-doc-del');
+    const doc = list.find((d) => d.id === id);
+    if (!doc) return;
+    const ok = await confirmDialog({
+      title: '删除这本错题本？',
+      message: '《' + doc.title + '》里的 ' + (doc.cardCount || 0) + ' 道错题会一起永久删除，无法恢复。',
+      confirmText: '删除整本', danger: true
+    });
+    if (!ok) return;
+    forgetLastDoc(curMode, id);
+    const res = await ctx.deleteCuotiDoc(id);
+    if (res && res.ok) toast('已删除错题本《' + doc.title + '》');
+    else toast('删除失败，请再试一次');
+  }));
+}
+
 export function renderNotebook(root, ctx) {
   const p = ctx.params || {};
   const wantsNew = p.new === '1' || p.new === 'true';
@@ -105,7 +224,23 @@ export function renderNotebook(root, ctx) {
   }
   const isRead = curMode === 'read';
   const recSubject = (wantsRecord && !p.mode) ? '' : curMode;
+  const wantsEditor = !!(frameDocId || wantsNew || wantsRecord || wantsCauses);
   let src = editorSrc(curMode, frameDocId);
+  if (!wantsEditor) {
+    // 默认先展示该学科的全部错题本列表；设置里勾选「直接打开上次的错题」且记得上次那本时才直达；
+    // 带 list=1（编辑器里的「返回 / 全部错题本」）时强制回列表，避免开启设置后返回又被弹回文件
+    const forceList = p.list === '1';
+    const last = lastDocId(curMode);
+    const canAuto = !forceList && !!(ctx.settings && ctx.settings.openLastNotebook === true && last &&
+      docsOf(ctx).some((d) => d.id === last && (isRead ? d.mode === 'read' : d.mode !== 'read')));
+    if (canAuto) {
+      frameDocId = last;
+      src = editorSrc(curMode, frameDocId);
+    } else {
+      renderNotebookList(root, ctx, curMode);
+      return;
+    }
+  }
   if (!frameDocId) {
     const recent = recentDoc(ctx, curMode);
     if (recent) {
@@ -113,6 +248,7 @@ export function renderNotebook(root, ctx) {
       src = editorSrc(curMode, frameDocId);
     }
   }
+  if (frameDocId) rememberLastDoc(curMode, frameDocId);
   const ctxLabel = isRead ? '阅读错题本' : '数学错题本';
   const recLabel = isRead ? '录阅读错题' : '录数学错题';
   const libLabel = isRead ? '阅读错题资料库' : '数学错题资料库';
@@ -131,6 +267,7 @@ export function renderNotebook(root, ctx) {
           '<a class="nb-tab" href="#/library?mode=' + curMode + '&scope=' + curMode + '" data-nb-library title="' + libTitle + '">' + icon('library', 'sm') + '<span>' + libLabel + '</span></a>' +
         '</div>' +
         '<div class="notebook-actions">' +
+          '<a class="btn ghost sm nb-all-btn" href="#/notebook?mode=' + curMode + '&list=1" title="返回错题本列表">' + icon('grid', 'sm') + '<span>全部错题本</span></a>' +
           '<span class="notebook-meta" data-nb-meta>' + notebookMetaText(ctx.data, curMode) + '</span>' +
           (isRead ? '' : '<button class="btn sm" type="button" data-nb-causes title="打开数学错题本的错因库">' + icon('alert', 'sm') + '<span>数学错因库</span></button>') +
           '<button class="btn sm primary" type="button" data-nb-new>' + icon('note', 'sm') + '<span>' + newLabel + '</span></button>' +
@@ -324,15 +461,16 @@ export function renderNotebook(root, ctx) {
         doc.__sbNavGuard = true;
         const back = doc.getElementById('backBtn');
         if (back) {
-          back.title = libTitle;
-          back.setAttribute('aria-label', libTitle);
+          const backTitle = isRead ? '返回阅读错题本列表' : '返回数学错题本列表';
+          back.title = backTitle;
+          back.setAttribute('aria-label', backTitle);
           Array.prototype.forEach.call(back.childNodes, (n) => {
             if (n.nodeType === 3 && n.textContent.trim()) n.textContent = '返回';
           });
         }
         doc.addEventListener('click', (e) => {
           const btn = e.target && e.target.closest && e.target.closest('#backBtn, [data-nav="home"], .backbtn');
-          if (btn) { e.preventDefault(); e.stopPropagation(); window.location.hash = '#/library?mode=' + curMode + '&scope=' + curMode; }
+          if (btn) { e.preventDefault(); e.stopPropagation(); window.location.hash = '#/notebook?mode=' + curMode + '&list=1'; }
         }, true);
       }
     } catch (e) { /* 同源失败不影响编辑 */ }
