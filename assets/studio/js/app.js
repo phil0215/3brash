@@ -1053,7 +1053,7 @@ function globalHandlers() {
     e.preventDefault();
     e.stopPropagation();
     closeMobileMore();
-    openSettingsOverlay({ deepLink: false });
+    openSettingsOverlay({ deepLink: false, trigger: trigger });
   }, true);
 
   document.addEventListener('click', (e) => {

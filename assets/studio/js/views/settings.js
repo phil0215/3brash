@@ -979,8 +979,23 @@ export function openSettingsSheet(ctx, opts) {
   document.addEventListener('keydown', keyHandler, true);
   renderSheet({ resetScroll: !hasFocus, focusKey: hasFocus ? o.focusKey : null, scrollToFocus: hasFocus });
   const sheet = layer.querySelector('.st-set-sheet');
+  if (sheet) {
+    // 让窗口从打开它的设置按钮附近轻放大出来（华为式从触发点展开），找不到触发点就退回居中
+    let ox = sheet.offsetWidth / 2, oy = sheet.offsetHeight / 2;
+    let trig = o.trigger && typeof o.trigger.getBoundingClientRect === 'function' ? o.trigger : null;
+    if (!trig || !trig.getBoundingClientRect().width) trig = document.querySelector('.st-settings-btn');
+    if (trig && typeof trig.getBoundingClientRect === 'function') {
+      const r = trig.getBoundingClientRect(), sr = sheet.getBoundingClientRect();
+      if (r.width && r.height && sr.width && sr.height) {
+        ox = Math.max(0, Math.min(sr.width, r.left + r.width / 2 - sr.left));
+        oy = Math.max(0, Math.min(sr.height, r.top + r.height / 2 - sr.top));
+      }
+    }
+    sheet.style.setProperty('--set-ox', ox.toFixed(1) + 'px');
+    sheet.style.setProperty('--set-oy', oy.toFixed(1) + 'px');
+  }
   if (sheet && !hasFocus) { try { sheet.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
-  // 先让浏览器画出初始帧，再加 is-open 触发轻淡入
+  // 先让浏览器画出初始帧，再加 is-open 触发轻放大淡入
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
       if (sheetLayer === layer && !closing) layer.classList.add('is-open');
