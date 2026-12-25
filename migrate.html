@@ -35,10 +35,11 @@
   <script type="module">
     // 跨域名数据搬迁页。
     // 铁律：只读取、只合并导入，绝不清除任何 origin 的 localStorage / IndexedDB。
+    // 任何一步失败都不许把用户丢进空的新版页面：要么拿到新版回执再跳，要么留在本页给出「下载完整备份」的手动出口。
     const HOST = 'https://sanbashua-study.app.workbuddy.host';
     const OLD = 'https://phil0215.github.io';
     const SHARE = 'G3U6I3T4ZG';
-    const VER = '1.0.5.12';
+    const VER = '1.0.5.14';
     const QS = location.search;
     const shareQs = /[?&]sharecode=/.test(QS) ? '&sharecode=' + SHARE : '';
     const STORE = '/3brash/assets/studio/js/store.js?v=' + VER + shareQs;
@@ -54,97 +55,133 @@
       if (label) $('goBtn').textContent = label;
       $('acts').classList.remove('hidden');
     };
-
-    // ---- 接收端（托管站 iframe）：只接受老站 origin，合并导入后回执 ----
-    if (mode === 'receiver') {
-      title('正在接收你的错题数据');
-      say('正在把错题安全地写入新版三把刷…');
-      const onMsg = async (ev) => {
-        if (ev.origin !== OLD) return;
-        const d = ev.data;
-        if (!d || d.type !== 'cuoti:migrate-in' || !d.payload) return;
+    // 自动搬迁失败时的手动出口：留在本页，必可导出完整备份（老数据原样保留）
+    const offerManual = (why) => {
+      $('spin').classList.add('hidden');
+      title('自动搬迁没成功，你的错题还在这台设备的旧网址里');
+      say((why ? why + '。' : '') + '点「下载完整备份」把备份存到本机，再去新版「设置 → 数据与备份 → 导入完整备份」选它；旧网址里的错题不会动。');
+      $('goBtn').textContent = '进入新版（先下载备份）';
+      $('goBtn').href = target;
+      $('acts').classList.remove('hidden');
+      $('retryBtn').textContent = '下载完整备份';
+      $('retryBtn').classList.remove('hidden');
+      $('retryBtn').onclick = async () => {
         try {
           const store = await import(STORE);
-          const r = await store.studioImportBackup(d.payload);
-          ev.source.postMessage({ type: 'cuoti:migrate-result', ok: true,
-            added: r.added || 0, skipped: r.skipped || 0, folders: r.folders || 0 }, OLD);
+          const backup = await store.studioExportFull();
+          const blob = new Blob([JSON.stringify(backup)], { type: 'application/json' });
+          const a = document.createElement('a');
+          const d = new Date(), pad = (n) => String(n).padStart(2, '0');
+          a.href = URL.createObjectURL(blob);
+          a.download = '三把刷-迁移备份-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '.json';
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+          $('retryBtn').textContent = '已下载，再点一次可重新下载';
+          say('已下载备份文件。现在点「进入新版」，在新版「设置 → 数据与备份 → 导入完整备份」选它。');
         } catch (e) {
-          ev.source.postMessage({ type: 'cuoti:migrate-result', ok: false, error: String(e) }, OLD);
+          say('下载失败：' + e + '。请回到旧网址「设置 → 数据与备份 → 导出完整备份」。');
         }
       };
-      window.addEventListener('message', onMsg);
-      // 通知父页（老站）可以发送备份了
-      try { parent.postMessage({ type: 'cuoti:migrate-ready' }, OLD); } catch (e) {}
-    }
+    };
 
-    // ---- 自动迁移端（老站 index.html 引导进来）----
-    else if (mode === 'auto') {
-      title('正在为你搬迁错题数据');
-      say('正在读取本机错题、进度与设置…（老网址数据会完整保留）');
-      const store = await import(STORE);
-      let backup = null, has = false;
-      try { has = await store.hasLocalData(); backup = await store.studioExportFull(); } catch (e) { has = false; }
-      // 老站无任何本地数据：无需迁移，直接进新版
-      if (!has || !backup) { location.replace(target); return; }
-      say('正在把 ' + ((backup.lib && backup.lib.items && backup.lib.items.length) || 0) +
-        ' 道错题及学习进度安全送入新版，请稍候…');
-      let finished = false;
-      const finish = (ok, info) => {
-        if (finished) return;
-        finished = true;
-        // 无论成功与否都不阻塞用户进入新版；老域名数据始终保留可随时再来取
-        location.replace(target);
-      };
-      const frame = document.createElement('iframe');
-      frame.style.cssText = 'position:fixed;width:0;height:0;border:0;opacity:0;pointer-events:none';
-      frame.src = HOST + '/3brash/migrate.html?mode=receiver&sharecode=' + SHARE;
-      const timer = setTimeout(() => finish(false), 20000);
-      const onMsg = (ev) => {
-        if (ev.origin !== HOST) return;
-        if (ev.data && ev.data.type === 'cuoti:migrate-ready') {
-          try { frame.contentWindow.postMessage({ type: 'cuoti:migrate-in', payload: backup }, HOST); }
-          catch (e) { clearTimeout(timer); finish(false); }
-        } else if (ev.data && ev.data.type === 'cuoti:migrate-result') {
-          clearTimeout(timer);
-          finish(!!ev.data.ok, ev.data);
-        }
-      };
-      window.addEventListener('message', onMsg);
-      document.body.appendChild(frame);
-      $('retryBtn').addEventListener('click', () => location.reload());
-    }
-
-    // ---- 手动取回端（托管站门禁「从老网址找回错题」打开）----
-    else if (mode === 'source') {
-      title('正在从老网址取回错题');
-      say('正在读取老网址本机保存的错题与进度…');
-      const store = await import(STORE);
-      let has = false, backup = null;
-      try { has = await store.hasLocalData(); backup = await store.studioExportFull(); } catch (e) { has = false; }
-      if (!has || !backup) {
-        title('老网址本机没有找到错题数据');
-        say('如果老网址的错题在别的设备上，请在老网址那台设备点「从老网址找回错题」，或到设置里导出备份再导入。');
-        showActs('返回');
-        $('goBtn').href = HOST + '/?sharecode=' + SHARE;
-        $('retryBtn').classList.add('hidden');
+    async function main() {
+      // ---- 接收端（托管站 iframe）：只接受老站 origin，合并导入后回执 ----
+      if (mode === 'receiver') {
+        title('正在接收你的错题数据');
+        say('正在把错题安全地写入新版三把刷…');
+        const onMsg = async (ev) => {
+          if (ev.origin !== OLD) return;
+          const d = ev.data;
+          if (!d || d.type !== 'cuoti:migrate-in' || !d.payload) return;
+          try {
+            const store = await import(STORE);
+            const r = await store.studioImportBackup(d.payload);
+            ev.source.postMessage({ type: 'cuoti:migrate-result', ok: true,
+              added: r.added || 0, skipped: r.skipped || 0, folders: r.folders || 0 }, OLD);
+          } catch (e) {
+            ev.source.postMessage({ type: 'cuoti:migrate-result', ok: false, error: String(e) }, OLD);
+          }
+        };
+        window.addEventListener('message', onMsg);
+        // 通知父页（老站）可以发送备份了
+        try { parent.postMessage({ type: 'cuoti:migrate-ready' }, OLD); } catch (e) {}
         return;
       }
-      try {
-        window.opener.postMessage({ type: 'cuoti:migrate-push', payload: backup }, HOST);
-        const n = (backup.lib && backup.lib.items && backup.lib.items.length) || 0;
-        title('已送出 ' + n + ' 道错题');
-        say('请回到刚才的新网址窗口，错题正在自动合并进去；老网址数据保持原样。');
-        showActs('返回新网址');
-        $('goBtn').href = HOST + '/?sharecode=' + SHARE;
-        $('retryBtn').classList.add('hidden');
-      } catch (e) {
-        title('自动送回失败');
-        say('浏览器拦截了窗口通信。请在老网址点设置 → 数据与备份 → 导出完整备份，再到新网址导入。');
-        showActs('返回新网址');
-        $('goBtn').href = HOST + '/?sharecode=' + SHARE;
-        $('retryBtn').classList.add('hidden');
+
+      // ---- 自动迁移端 ----
+      if (mode === 'auto') {
+        title('正在为你搬迁错题数据');
+        say('正在读取本机错题、进度与设置…（老网址数据会完整保留）');
+        const store = await import(STORE);
+        let backup = null, has = false;
+        try { has = await store.hasLocalData(); backup = await store.studioExportFull(); } catch (e) { has = false; }
+        // 老站无任何本地数据：无需迁移，直接进新版
+        if (!has || !backup) { location.replace(target); return; }
+        say('正在把 ' + ((backup.lib && backup.lib.items && backup.lib.items.length) || 0) +
+          ' 道错题及学习进度安全送入新版，请稍候…');
+        let finished = false;
+        const finish = (ok, info) => {
+          if (finished) return;
+          finished = true;
+          clearTimeout(timer);
+          // 只有拿到新版「导入成功」的回执才跳走；失败一律留在本页走手动下载，绝不把用户丢进空的新版
+          if (ok) location.replace(target);
+          else offerManual('新版没有回执（可能网络不通或新版搬迁页没更新）');
+        };
+        const frame = document.createElement('iframe');
+        frame.style.cssText = 'position:fixed;width:0;height:0;border:0;opacity:0;pointer-events:none';
+        frame.src = HOST + '/3brash/migrate.html?mode=receiver&sharecode=' + SHARE;
+        const timer = setTimeout(() => finish(false), 15000);
+        const onMsg = (ev) => {
+          if (ev.origin !== HOST) return;
+          if (ev.data && ev.data.type === 'cuoti:migrate-ready') {
+            try { frame.contentWindow.postMessage({ type: 'cuoti:migrate-in', payload: backup }, HOST); }
+            catch (e) { finish(false); }
+          } else if (ev.data && ev.data.type === 'cuoti:migrate-result') {
+            finish(!!ev.data.ok, ev.data);
+          }
+        };
+        window.addEventListener('message', onMsg);
+        document.body.appendChild(frame);
+        return;
+      }
+
+      // ---- 手动取回端（托管站门禁「从老网址找回错题」打开）----
+      if (mode === 'source') {
+        title('正在从老网址取回错题');
+        say('正在读取老网址本机保存的错题与进度…');
+        const store = await import(STORE);
+        let has = false, backup = null;
+        try { has = await store.hasLocalData(); backup = await store.studioExportFull(); } catch (e) { has = false; }
+        if (!has || !backup) {
+          title('老网址本机没有找到错题数据');
+          say('如果老网址的错题在别的设备上，请在老网址那台设备点「从老网址找回错题」，或到设置里导出备份再导入。');
+          showActs('返回');
+          $('goBtn').href = HOST + '/?sharecode=' + SHARE;
+          $('retryBtn').classList.add('hidden');
+          return;
+        }
+        try {
+          window.opener.postMessage({ type: 'cuoti:migrate-push', payload: backup }, HOST);
+          const n = (backup.lib && backup.lib.items && backup.lib.items.length) || 0;
+          title('已送出 ' + n + ' 道错题');
+          say('请回到刚才的新网址窗口，错题正在自动合并进去；老网址数据保持原样。');
+          showActs('返回新网址');
+          $('goBtn').href = HOST + '/?sharecode=' + SHARE;
+          $('retryBtn').classList.add('hidden');
+        } catch (e) {
+          title('自动送回失败');
+          say('浏览器拦截了窗口通信。请在老网址点设置 → 数据与备份 → 导出完整备份，再到新网址导入。');
+          showActs('返回新网址');
+          $('goBtn').href = HOST + '/?sharecode=' + SHARE;
+          $('retryBtn').classList.add('hidden');
+        }
       }
     }
+    main().catch((e) => {
+      if (mode === 'auto') offerManual('搬迁页出错：' + String(e || ''));
+      else if (mode === 'source') { title('取回页面出错'); say('请刷新重试。' + String(e || '')); showActs('返回'); }
+    });
   </script>
 </body>
 </html>
