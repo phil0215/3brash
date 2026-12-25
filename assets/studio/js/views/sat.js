@@ -527,12 +527,16 @@ function satScratchDrawerHtml() {
     '</div>';
 }
 
+function satHlQuote(h) {
+  return typeof h === 'string' ? h : (h && typeof h.quote === 'string' ? h.quote : '');
+}
+
 function satAnnDrawerHtml(ann) {
   const hls = ann && Array.isArray(ann.hls) ? ann.hls : [];
   const notes = ann && Array.isArray(ann.notes) ? ann.notes : [];
   const items = [];
   hls.forEach((quote, i) => {
-    items.push('<div class="rd-ann-item"><div class="rd-ann-item-main"><div class="rd-ann-quote">' + escapeHtml(quote) + '</div></div>' +
+    items.push('<div class="rd-ann-item"><div class="rd-ann-item-main"><div class="rd-ann-quote">' + escapeHtml(satHlQuote(quote)) + '</div></div>' +
       '<button class="rd-note-del" type="button" data-sat-ann-del-hl="' + i + '" aria-label="删除高亮" title="删除高亮">' + icon('close', 'sm') + '</button></div>');
   });
   notes.forEach((n, i) => {
@@ -979,6 +983,38 @@ function runSession(root, ctx, bank, session, token, tm) {
     if (pop) pop.hidden = true;
     satNoteEditing = null;
   }
+  function annTextNodes(block) {
+    const out = [];
+    const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT, null);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      const parent = node.parentElement;
+      if (!parent || parent.closest('svg, .sat-fig, script, style')) continue;
+      out.push(node);
+    }
+    return out;
+  }
+  function annOffsetAt(container, offset, nodes) {
+    let total = 0;
+    if (container && container.nodeType === 3) {
+      for (const node of nodes) {
+        if (node === container) return total + Math.max(0, Math.min(Number(offset) || 0, (node.nodeValue || '').length));
+        total += (node.nodeValue || '').length;
+      }
+      return total;
+    }
+    let boundary = null;
+    try { boundary = document.createRange(); boundary.setStart(container, offset); boundary.collapse(true); } catch (e) { return 0; }
+    for (const node of nodes) {
+      const len = (node.nodeValue || '').length;
+      let p0 = 1, p1 = 1;
+      try { p0 = boundary.comparePoint(node, 0); p1 = boundary.comparePoint(node, len); } catch (e) { return total; }
+      if (p0 >= 0) return total;
+      if (p1 >= 0) return total + len;
+      total += len;
+    }
+    return total;
+  }
   function selectionInSat() {
     const sel = window.getSelection ? window.getSelection() : null;
     if (!sel || !sel.rangeCount || sel.isCollapsed) return null;
@@ -991,13 +1027,27 @@ function runSession(root, ctx, bank, session, token, tm) {
     if (el.closest('.sat-sheet, .rd-tool-drawer, .rd-note-pop, .rd-ann-bar, .sat-fig, svg, .rd-opt-x, .sat-choice-l')) return null;
     if (!el.closest('.sat-stem, .sat-choice-body, .sat-choice')) return null;
     if (!el.closest('.sat-bmain')) return null;
+    const startEl = range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement;
+    const endEl = range.endContainer.nodeType === 1 ? range.endContainer : range.endContainer.parentElement;
+    if (!startEl || !endEl) return null;
+    if (startEl.closest('.sat-fig, svg, .sat-choice-l') || endEl.closest('.sat-fig, svg, .sat-choice-l')) return null;
+    const startBlock = startEl.closest('.sat-stem, .sat-choice-body');
+    const endBlock = endEl.closest('.sat-stem, .sat-choice-body');
+    if (!startBlock || startBlock !== endBlock) return null;
+    const blocks = Array.from(root.querySelectorAll('.sat-qcard .sat-stem, .sat-qcard .sat-choice-body'));
+    const blockIndex = blocks.indexOf(startBlock);
+    if (blockIndex < 0) return null;
+    const nodes = annTextNodes(startBlock);
+    const start = annOffsetAt(range.startContainer, range.startOffset, nodes);
+    const end = annOffsetAt(range.endContainer, range.endOffset, nodes);
+    if (!(end > start)) return null;
     let rect = null;
     try { rect = range.getBoundingClientRect(); } catch (e) { /* ignore */ }
     if (!rect || (!rect.width && !rect.height)) {
       try { const rs = range.getClientRects(); if (rs && rs.length) rect = rs[0]; } catch (e) { /* ignore */ }
     }
     if (!rect) return null;
-    return { range: range.cloneRange(), quote: raw.slice(0, 160), rect: rect, inChoice: !!el.closest('.sat-choice') };
+    return { range: range.cloneRange(), quote: raw.slice(0, 160), rect: rect, inChoice: !!el.closest('.sat-choice'), block: blockIndex, start: start, end: end };
   }
   function updateSatAnnBar() {
     if (token.dead || !session || session.finished) return;
@@ -1088,38 +1138,82 @@ function runSession(root, ctx, bank, session, token, tm) {
       node.parentNode.replaceChild(frag, node);
     });
   }
+  function wrapTextRangeInBlock(block, start, end) {
+    const nodes = annTextNodes(block);
+    let pos = 0;
+    const targets = [];
+    nodes.forEach((node) => {
+      const len = (node.nodeValue || '').length;
+      const from = Math.max(start, pos) - pos;
+      const to = Math.min(end, pos + len) - pos;
+      if (to > from) targets.push({ node: node, from: from, to: to });
+      pos += len;
+    });
+    targets.forEach((t) => {
+      const node = t.node;
+      const text = node.nodeValue || '';
+      const frag = document.createDocumentFragment();
+      if (t.from > 0) frag.appendChild(document.createTextNode(text.slice(0, t.from)));
+      const mark = document.createElement('mark');
+      mark.className = 'rd-ann-hl sat-ann-hl';
+      mark.textContent = text.slice(t.from, t.to);
+      frag.appendChild(mark);
+      if (t.to < text.length) frag.appendChild(document.createTextNode(text.slice(t.to)));
+      if (node.parentNode) node.parentNode.replaceChild(frag, node);
+    });
+  }
+  function annHlOverlaps(h, entry) {
+    if (!h) return false;
+    if (typeof h === 'string') return h === entry.quote;
+    if (Number.isInteger(h.block) && Number.isFinite(h.start) && Number.isFinite(h.end)) {
+      return h.block === entry.block && entry.start < h.end && entry.end > h.start;
+    }
+    return h.quote === entry.quote;
+  }
   function applyAnnHighlights(qid) {
     const a = session.ann && session.ann[qid];
     if (!a || !Array.isArray(a.hls) || !a.hls.length) return;
-    const blocks = root.querySelectorAll('.sat-qcard .sat-stem, .sat-qcard .sat-choice-body');
-    a.hls.forEach((quote) => {
+    const blocks = Array.from(root.querySelectorAll('.sat-qcard .sat-stem, .sat-qcard .sat-choice-body'));
+    const legacyQuote = (quote) => {
       if (!quote) return;
       const pat = String(quote).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
       if (!pat) return;
       let re;
       try { re = new RegExp(pat, 'g'); } catch (e) { return; }
       blocks.forEach((block) => wrapQuoteInBlock(block, re));
+    };
+    a.hls.forEach((h) => {
+      if (!h) return;
+      if (typeof h === 'object' && Number.isInteger(h.block) && Number.isFinite(h.start) && Number.isFinite(h.end) && h.end > h.start) {
+        const block = blocks[h.block];
+        if (block) { wrapTextRangeInBlock(block, h.start, h.end); return; }
+        legacyQuote(h.quote);
+        return;
+      }
+      legacyQuote(h);
     });
   }
   function addSatHighlight() {
     if (!satPendingSel) return;
-    const quote = satPendingSel.quote;
+    const sel = satPendingSel;
+    const quote = sel.quote;
     const qid = session.qids[session.idx];
     const a = annFor(qid);
-    if (a.hls.indexOf(quote) >= 0) {
+    const entry = { quote: quote, block: sel.block, start: sel.start, end: sel.end };
+    if (a.hls.some((h) => annHlOverlaps(h, entry))) {
       hideSatAnnBar();
       toast('这段文字已经高亮');
       return;
     }
     const before = root.querySelectorAll('.sat-ann-hl').length;
-    a.hls.push(quote);
+    a.hls.push(entry);
     save();
     satPendingSel = null;
     clearSatSelection();
     paint();
     const after = root.querySelectorAll('.sat-ann-hl').length;
     if (after <= before) {
-      const at = a.hls.indexOf(quote);
+      const at = a.hls.indexOf(entry);
       if (at >= 0) a.hls.splice(at, 1);
       save();
       paint();

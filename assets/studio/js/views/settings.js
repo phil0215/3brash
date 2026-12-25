@@ -304,6 +304,21 @@ async function onImportFile(input) {
   reader.readAsText(f);
 }
 
+function activateCat(id, opts) {
+  if (!id || !CATS.some((c) => c.id === id)) return;
+  const o = opts || {};
+  if (id === activeCat) {
+    if (o.focus && sheetLayer) {
+      const btn = sheetLayer.querySelector('[data-set-cat="' + id + '"]');
+      if (btn) { try { btn.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+    }
+    return;
+  }
+  recordingShortcut = null;
+  activeCat = id;
+  renderSheet({ resetScroll: o.resetScroll !== false, focusKey: 'tab:' + id, animate: o.animate !== false });
+}
+
 function onLayerClick(e) {
   const t = e.target;
   if (!t || !t.closest) return;
@@ -320,11 +335,7 @@ function onLayerClick(e) {
   const tab = t.closest('[data-set-cat]');
   if (tab) {
     const id = tab.getAttribute('data-set-cat');
-    if (id && id !== activeCat && CATS.some((c) => c.id === id)) {
-      recordingShortcut = null;
-      activeCat = id;
-      renderSheet({ resetScroll: true, focusKey: 'tab:' + id, animate: true });
-    }
+    activateCat(id, { resetScroll: true, animate: true });
     return;
   }
   const scEdit = t.closest('[data-shortcut-edit]');
@@ -553,6 +564,21 @@ function onKeyDown(e) {
     e.stopPropagation();
     closeSettingsSheet(sheetCtx);
     return;
+  }
+  const activeTab = document.activeElement && document.activeElement.closest ? document.activeElement.closest('[data-set-cat]') : null;
+  if (activeTab && sheetLayer.contains(activeTab)) {
+    const curIdx = CATS.findIndex((c) => c.id === activeTab.getAttribute('data-set-cat'));
+    let nextIdx = -1;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIdx = (curIdx + 1) % CATS.length;
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextIdx = (curIdx - 1 + CATS.length) % CATS.length;
+    else if (e.key === 'Home') nextIdx = 0;
+    else if (e.key === 'End') nextIdx = CATS.length - 1;
+    if (nextIdx >= 0) {
+      e.preventDefault();
+      e.stopPropagation();
+      activateCat(CATS[nextIdx].id, { resetScroll: true, animate: true, focus: true });
+      return;
+    }
   }
   if (e.key !== 'Tab') return;
   const modal = sheetLayer.querySelector('.st-set-sheet');

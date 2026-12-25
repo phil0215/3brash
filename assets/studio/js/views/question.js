@@ -62,6 +62,7 @@ export function renderQuestion(root, ctx) {
   const options = mc ? 'ABCDEFGH'.slice(0, optionCount).split('') : [];
   const st = cardStatus(getCardProgress(ctx.progress, card.id), Date.now());
   const showTimer = live.showTimer !== false;
+  const timerChipHtml = () => '<span class="timer-chip">' + icon('clock', 'sm') + '<b data-session-timer class="mono">' + fmtClock(sessionElapsed(session)) + '</b></span>';
   const oldHref = '#/notebook?id=' + encodeURIComponent(card.docId || '') + '&mode=' + (card.mode === 'read' ? 'read' : 'math');
   const isLast = idx >= total - 1;
   const saveFailed = lastSaveFailed();
@@ -77,7 +78,7 @@ export function renderQuestion(root, ctx) {
         '<div class="sp-title"><b>' + escapeHtml(session.boardTitle || '练习') + '</b>' +
           '<span>' + escapeHtml(session.boardSub || card.folderName) + ' · 第 ' + (idx + 1) + ' / ' + total + ' 题</span></div>' +
         '<div class="sp-meta">' +
-          (showTimer ? '<span class="timer-chip">' + icon('clock', 'sm') + '<b data-session-timer class="mono">' + fmtClock(sessionElapsed(session)) + '</b></span>' : '') +
+          (showTimer ? timerChipHtml() : '') +
           saveChipHtml(saveFailed) +
         '</div>' +
         '<div class="sp-actions">' +
@@ -180,12 +181,19 @@ export function renderQuestion(root, ctx) {
 
   // ---- timers / save ----
   let timerId = null;
-  if (showTimer) {
+  const startTimer = () => {
+    if (timerId) return;
     timerId = setInterval(() => {
       const el = root.querySelector('[data-session-timer]');
       if (el && ctx.session) el.textContent = fmtClock(sessionElapsed(ctx.session));
     }, 500);
-  }
+  };
+  const stopTimer = () => {
+    if (!timerId) return;
+    clearInterval(timerId);
+    timerId = null;
+  };
+  if (showTimer) startTimer();
   let draftSaveTimer = null;
   let autoNextTimer = null;
   // 保存胶囊就地刷新（不重绘整页）：每次 touchSession 落盘之后调用，失败立刻变成红色警示态
@@ -422,8 +430,30 @@ export function renderQuestion(root, ctx) {
   };
   document.addEventListener('keydown', keyHandler);
 
+  if (ctx.setLiveApply) ctx.setLiveApply((settings) => {
+    const wrap = root.querySelector('.session-view');
+    if (!wrap || !ctx.session) return;
+    const fsRaw = Number(settings && settings.fontScale);
+    const fs = FONT_STEPS.indexOf(fsRaw) >= 0 ? fsRaw : 1;
+    if (wrap.style.getPropertyValue('--q-scale') !== String(fs)) wrap.style.setProperty('--q-scale', String(fs));
+    const wantTimer = settings ? settings.showTimer !== false : true;
+    const chip = wrap.querySelector('.sp-meta .timer-chip');
+    if (wantTimer && !chip) {
+      const meta = wrap.querySelector('.sp-meta');
+      if (meta) {
+        const save = meta.querySelector('[data-save-chip]');
+        if (save) save.insertAdjacentHTML('beforebegin', timerChipHtml());
+        else meta.insertAdjacentHTML('afterbegin', timerChipHtml());
+      }
+      startTimer();
+    } else if (!wantTimer && chip) {
+      chip.remove();
+      stopTimer();
+    }
+  });
+
   if (ctx.setCleanup) ctx.setCleanup(() => {
-    if (timerId) clearInterval(timerId);
+    stopTimer();
     clearTimeout(draftSaveTimer);
     // autoNextTimer 不在这里清：提交后的重绘会先触发上一轮回调，清掉就等于取消自动下一题；
     // 定时器自身会校验场次/题号/路由/浮层状态后安全退出。
