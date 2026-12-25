@@ -90,6 +90,7 @@ export function renderNotebook(root, ctx) {
 
   root.innerHTML =
     '<section class="notebook-view" data-nb-view="editor">' +
+      '<h1 class="nb-sr-title">' + (curMode === 'read' ? '阅读错题本' : '数学错题本') + ' · 录入与编辑</h1>' +
       '<header class="notebook-bar">' +
         '<div class="notebook-tabs" role="group" aria-label="错题本工具">' +
           '<button class="nb-tab' + (!wantsRecord && curMode === 'math' ? ' active' : '') + '" type="button" data-nb-mode="math">' + icon('wrongBook', 'sm') + '<span>数学错题本</span></button>' +
@@ -109,7 +110,27 @@ export function renderNotebook(root, ctx) {
       '<div class="notebook-rec-wrap" data-nb-rec hidden></div>' +
     '</section>';
 
+  // 旧编辑器包体大，首次打开要先铺一层占位，避免白屏；久等不来给一次手动重试
+  const frameTip = document.createElement('div');
+  frameTip.className = 'notebook-frame-tip';
+  frameTip.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--bg,#fff);color:var(--muted,#6b7280);font-size:13px;z-index:2';
+  frameTip.textContent = '正在打开错题本编辑器…';
+  const frameWrap = root.querySelector('.notebook-frame-wrap');
+  if (frameWrap) {
+    if (getComputedStyle(frameWrap).position === 'static') frameWrap.style.position = 'relative';
+    frameWrap.appendChild(frameTip);
+  }
   const frame = root.querySelector('#notebookFrame');
+  if (frame) {
+    const clearTip = () => { if (frameTip.isConnected) frameTip.remove(); };
+    frame.addEventListener('load', clearTip);
+    setTimeout(() => {
+      if (!frameTip.isConnected) return;
+      frameTip.innerHTML = '<span>编辑器加载有点慢</span><button type="button" class="btn sm" data-nb-retry>重新加载</button>';
+      const retry = frameTip.querySelector('[data-nb-retry]');
+      if (retry) retry.addEventListener('click', () => { try { frame.src = frame.getAttribute('src'); } catch (e) { /* ignore */ } });
+    }, 12000);
+  }
   const newBtn = root.querySelector('[data-nb-new]');
   const causesBtn = root.querySelector('[data-nb-causes]');
   let pendingNew = wantsNew;

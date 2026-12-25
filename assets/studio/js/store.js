@@ -344,9 +344,9 @@ export function normalizeCard(raw, doc, item, folders) {
   const isRead = mode === 'read';
   // 训练题图优先「空题」（干净可重做）；旧卡缺少空题图时回退到原题图（阅读 board / 数学 draft），
   // 否则整道题会被误报成「没有上传题目图片」。只取一份，避免训练界面重复出现两张图。
-  const questionImages = images.blank.length
-    ? images.blank.slice()
-    : (isRead ? images.board.slice() : images.draft.slice());
+  // 训练题面只放「空题」：原题照片与草稿里的标记/答案会毁掉重做的意义。
+  // 没有空题图时由训练视图提示去错题本补图，而不是拿别的图顶上。
+  const questionImages = images.blank.slice();
   const solutionImages = isRead ? images.solution.slice() : images.solution.concat(images.solution2);
   const point = cleanText(txt.point);
   const wrong = cleanText(txt.wrong);

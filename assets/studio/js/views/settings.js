@@ -156,7 +156,7 @@ function dataPane(ctx) {
       '<button class="btn" type="button" data-restore-defaults data-focus-key="act:defaults">' + icon('refresh', 'sm') + '<span>恢复默认设置</span></button>' +
     '</div>' +
     '<div class="banner info set-data-note">' + icon('info') +
-      '<div>备份不含错题本题目与图片。</div></div>' +
+      '<div>这里只导出练习进度、历史与设置，不含错题本题目与图片；错题与图片请在各科错题本里用「导出」保存完整备份。</div></div>' +
   '</div>';
 }
 

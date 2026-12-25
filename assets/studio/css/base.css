@@ -603,3 +603,6 @@ body.notebook-open { overflow: hidden; }
   .st-nav-label { padding-top: 8px; padding-bottom: 3px; }
   .st-side-foot { gap: 4px; padding-top: 8px; }
 }
+
+/* 路由级标题：只给读屏与结构，不占版面 */
+.nb-sr-title{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
