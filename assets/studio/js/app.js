@@ -211,8 +211,12 @@ function shellHtml() {
 let navFlowRaf = 0;
 let navFlowReady = false;
 let navFlowDir = '';
-// 让导航选中背景成为一块真正会「流动」的底板：切换路由、折叠/展开侧栏、横竖布局切换时平滑跟随当前项
-function updateNavFlow() {
+let navFlowForceInstant = false;
+let navFlowUnlockTimer = 0;
+let viewEnterTimer = 0;
+// 让导航选中背景成为一块真正会「流动」的底板：只有路由点击才播放位移动画；
+// 侧栏折叠/窗口缩放期间逐帧瞬时贴合，不再用弹簧过渡追着移动目标晃动。
+function updateNavFlow(forceInstant) {
   const nav = document.querySelector('.st-nav');
   const flow = nav && nav.querySelector('.st-nav-flow');
   if (!nav || !flow) return;
@@ -225,8 +229,9 @@ function updateNavFlow() {
   const navStyle = getComputedStyle(nav);
   const activeStyle = getComputedStyle(active);
   const dir = navStyle.flexDirection || '';
-  const instant = !navFlowReady || dir !== navFlowDir;
+  const instant = forceInstant || !navFlowReady || dir !== navFlowDir;
   if (instant) flow.classList.add('no-anim');
+  else flow.classList.remove('no-anim');
   flow.style.setProperty('--mo-flow-x', (r.left - navRect.left + nav.scrollLeft) + 'px');
   flow.style.setProperty('--mo-flow-y', (r.top - navRect.top + nav.scrollTop) + 'px');
   flow.style.setProperty('--mo-flow-w', r.width + 'px');
@@ -236,14 +241,28 @@ function updateNavFlow() {
   navFlowReady = true;
   navFlowDir = dir;
   if (instant) {
-    void flow.offsetWidth;
-    flow.classList.remove('no-anim');
+    // 侧栏/窗口尺寸动画期间保持瞬时贴合，动画结束后再恢复弹簧位移，避免每帧强制重排与滞后晃动
+    if (navFlowUnlockTimer) clearTimeout(navFlowUnlockTimer);
+    navFlowUnlockTimer = setTimeout(() => {
+      navFlowUnlockTimer = 0;
+      const f = document.querySelector('.st-nav .st-nav-flow');
+      if (f) f.classList.remove('no-anim');
+    }, 520);
+  } else if (navFlowUnlockTimer) {
+    clearTimeout(navFlowUnlockTimer);
+    navFlowUnlockTimer = 0;
   }
 }
 
-function scheduleNavFlow() {
+function scheduleNavFlow(forceInstant) {
+  if (forceInstant) navFlowForceInstant = true;
   if (navFlowRaf) cancelAnimationFrame(navFlowRaf);
-  navFlowRaf = requestAnimationFrame(() => { navFlowRaf = 0; updateNavFlow(); });
+  navFlowRaf = requestAnimationFrame(() => {
+    navFlowRaf = 0;
+    const instant = navFlowForceInstant;
+    navFlowForceInstant = false;
+    updateNavFlow(instant);
+  });
 }
 
 function mountShell() {
@@ -265,7 +284,7 @@ function mountShell() {
       sideToggle.innerHTML = icon(mini ? 'panelLeftOpen' : 'panelLeftClose');
     }
     if (sideOpen) sideOpen.setAttribute('aria-expanded', String(!hidden));
-    scheduleNavFlow();
+    scheduleNavFlow(true);
   };
   const setSideHidden = (hidden, opts) => {
     shellEl.classList.toggle('side-hidden', hidden);
@@ -317,10 +336,10 @@ function mountShell() {
   }
   const navEl = app.querySelector('.st-nav');
   if (navEl && window.ResizeObserver) {
-    try { new ResizeObserver(scheduleNavFlow).observe(navEl); } catch (e) { /* 旧环境退化为 resize 监听 */ }
+    try { new ResizeObserver(() => scheduleNavFlow(true)).observe(navEl); } catch (e) { /* 旧环境退化为 resize 监听 */ }
   }
-  window.addEventListener('resize', scheduleNavFlow, { passive: true });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleNavFlow).catch(() => {});
+  window.addEventListener('resize', () => scheduleNavFlow(true), { passive: true });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => scheduleNavFlow(true)).catch(() => {});
 }
 
 function dataSignature(data) {
@@ -554,6 +573,19 @@ function renderRoute(opts) {
   }
 
   ctx.resetCleanup();
+  // 仅真实切换路由时给 #view 加一次淡入标记；同页筛选/搜索/设置预览/切题重绘一律不播入场动画
+  if (viewEnterTimer) { clearTimeout(viewEnterTimer); viewEnterTimer = 0; }
+  if (rootEl) {
+    rootEl.classList.remove('view-enter');
+    if (!previewOnly && safeRoute !== prevKey) {
+      void rootEl.offsetWidth;
+      rootEl.classList.add('view-enter');
+      viewEnterTimer = setTimeout(() => {
+        viewEnterTimer = 0;
+        if (rootEl) rootEl.classList.remove('view-enter');
+      }, 300);
+    }
+  }
   const renderers = {
     home: renderHome, reading: renderReading, 'reading/practice': renderReadingPractice, 'reading/result': renderReadingResult,
     sat: renderSat, 'sat/practice': renderSatPractice, notebook: renderNotebook, drill: renderDrill, special: renderSpecial, analytics: renderAnalytics,

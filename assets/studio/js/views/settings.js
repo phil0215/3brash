@@ -28,7 +28,6 @@ let recordingShortcut = null;
 let activeCat = 'appearance';
 let returnFocus = null;
 let closeTimer = null;
-let paneAnimTimer = 0;
 let keyHandler = null;
 let scrollLock = null;
 let closing = false;
@@ -263,15 +262,6 @@ function renderSheet(opts) {
   const contentEl = layer.querySelector('[data-set-content]');
   contentEl.innerHTML = paneHtml;
   contentEl.scrollTop = o.resetScroll ? 0 : prevScroll;
-  if (o.animate) {
-    contentEl.classList.add('pane-in');
-    clearTimeout(paneAnimTimer);
-    // 动画 260ms + 各级错峰延迟 64ms；等整段收尾后再移除，避免切页太快把动效拦腰截断
-    paneAnimTimer = setTimeout(() => {
-      if (contentEl) contentEl.classList.remove('pane-in');
-      paneAnimTimer = 0;
-    }, 360);
-  }
   const focusKey = o.focusKey !== undefined ? o.focusKey : prevFocus;
   if (focusKey) {
     const target = Array.from(layer.querySelectorAll('[data-focus-key]')).find((el) => el.getAttribute('data-focus-key') === focusKey);
@@ -346,7 +336,7 @@ function activateCat(id, opts) {
   }
   recordingShortcut = null;
   activeCat = id;
-  renderSheet({ resetScroll: o.resetScroll !== false, focusKey: 'tab:' + id, animate: o.animate !== false });
+  renderSheet({ resetScroll: o.resetScroll !== false, focusKey: 'tab:' + id });
 }
 
 function onLayerClick(e) {
@@ -365,7 +355,7 @@ function onLayerClick(e) {
   const tab = t.closest('[data-set-cat]');
   if (tab) {
     const id = tab.getAttribute('data-set-cat');
-    activateCat(id, { resetScroll: true, animate: true });
+    activateCat(id, { resetScroll: true });
     return;
   }
   const scEdit = t.closest('[data-shortcut-edit]');
@@ -606,7 +596,7 @@ function onKeyDown(e) {
     if (nextIdx >= 0) {
       e.preventDefault();
       e.stopPropagation();
-      activateCat(CATS[nextIdx].id, { resetScroll: true, animate: true, focus: true });
+      activateCat(CATS[nextIdx].id, { resetScroll: true, focus: true });
       return;
     }
   }
@@ -642,7 +632,7 @@ export function openSettingsSheet(ctx, opts) {
     if (!closing) {
       sheetCtx = ctx;
       if (hasCat) activeCat = o.cat;
-      renderSheet({ keepScroll: !hasFocus, focusKey: hasFocus ? o.focusKey : null, scrollToFocus: hasFocus, animate: false });
+      renderSheet({ keepScroll: !hasFocus, focusKey: hasFocus ? o.focusKey : null, scrollToFocus: hasFocus });
       return;
     }
     recordingShortcut = null;
@@ -686,7 +676,7 @@ export function openSettingsSheet(ctx, opts) {
   layer.addEventListener('change', onLayerChange);
   keyHandler = onKeyDown;
   document.addEventListener('keydown', keyHandler, true);
-  renderSheet({ resetScroll: !hasFocus, focusKey: hasFocus ? o.focusKey : null, scrollToFocus: hasFocus, animate: false });
+  renderSheet({ resetScroll: !hasFocus, focusKey: hasFocus ? o.focusKey : null, scrollToFocus: hasFocus });
   const sheet = layer.querySelector('.st-set-sheet');
   if (sheet && !hasFocus) { try { sheet.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
   // 先让浏览器画出底部初始帧，再加 is-open 触发滑入，避免首帧直接跳到位

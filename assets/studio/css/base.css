@@ -208,12 +208,11 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
   background: var(--surface);
   color: var(--ink);
   font-size: 13.5px; font-weight: 600;
-  transition: background .15s, border-color .15s, transform .08s, opacity .15s;
+  transition: background .15s, border-color .15s, opacity .15s;
   white-space: nowrap;
   user-select: none;
 }
 .btn:hover { background: var(--surface-2); border-color: var(--ink-2); }
-.btn:active { transform: translateY(1px); }
 .btn.primary { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 .btn.primary:hover { opacity: .9; }
 [data-theme="dark"] .btn.primary { background: var(--accent); border-color: var(--accent); color: #1b1410; }
@@ -575,13 +574,19 @@ body.notebook-open { overflow: hidden; }
   .st-side-foot { gap: 4px; padding-top: 6px; }
   .st-side-link { height: 40px; min-height: 40px; }
 }
+@media (min-width: 621px) and (max-width: 1180px) {
+  /* 平板/窄窗口：错题本顶栏改为「标签一行 + 操作一行」，避免标签被横向裁切成半截 */
+  .notebook-bar { flex-wrap: wrap; row-gap: 6px; }
+  .notebook-tabs { width: 100%; flex: 1 1 100%; flex-wrap: wrap; overflow-x: visible; row-gap: 4px; }
+  .notebook-actions { margin-left: auto; }
+}
 @media (max-width: 620px) {
   .st-app.notebook-mode .st-side { height: auto; }
   .st-app.notebook-mode .st-main { height: auto; flex: 1 1 auto; min-height: 0; }
   .notebook-bar { flex-wrap: wrap; row-gap: 6px; padding: 7px 11px; min-height: 0; }
   .notebook-actions { order: 1; width: 100%; justify-content: flex-end; }
   .notebook-meta { display: inline; margin-right: auto; }
-  .notebook-tabs { order: 2; width: 100%; flex: 1 1 100%; gap: 3px; }
+  .notebook-tabs { order: 2; width: 100%; flex: 1 1 100%; gap: 3px; flex-wrap: wrap; overflow-x: visible; row-gap: 4px; }
   .nb-tab { height: 34px; padding: 0 9px; font-size: 12.5px; }
   .notebook-full { padding-left: 7px; padding-right: 7px; }
 }

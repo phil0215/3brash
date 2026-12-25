@@ -95,7 +95,7 @@ textarea.answer-input { height: auto; min-height: 84px; padding: 10px 13px; line
 .fb-spent { max-width: 110px; flex: 0 0 auto !important; }
 .fb-grade { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 .fb-grade-label { font-size: 12px; font-weight: 650; color: var(--muted); margin-right: 2px; }
-.grade-btn { display: inline-flex; align-items: center; gap: 4px; height: 34px; padding: 0 12px; border-radius: 9px; font-size: 12.5px; font-weight: 650; border: 1.5px solid var(--line); background: var(--surface); color: var(--muted); transition: all .15s; }
+.grade-btn { display: inline-flex; align-items: center; gap: 4px; height: 34px; padding: 0 12px; border-radius: 9px; font-size: 12.5px; font-weight: 650; border: 1.5px solid var(--line); background: var(--surface); color: var(--muted); transition: background .15s, border-color .15s, color .15s; }
 .grade-btn.correct.on { border-color: var(--green); background: var(--green-soft); color: var(--green); }
 .grade-btn.wrong.on { border-color: var(--red); background: var(--red-soft); color: var(--red); }
 .grade-btn:hover { border-color: var(--ink-2); }
@@ -184,8 +184,8 @@ textarea.answer-input { height: auto; min-height: 84px; padding: 10px 13px; line
 .dot.pend { background: var(--amber); border-color: var(--amber); }
 .dot.marked { background: var(--amber-soft); border-color: var(--amber); }
 .np-grid { padding: 12px 17px; display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 8px; overflow: auto; }
-.np-btn { position: relative; height: 44px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface); font-size: 13px; font-weight: 700; color: var(--ink-2); transition: border-color .15s, transform .08s; }
-.np-btn:hover { border-color: var(--ink-2); transform: translateY(-1px); }
+.np-btn { position: relative; height: 44px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface); font-size: 13px; font-weight: 700; color: var(--ink-2); transition: border-color .15s, background .15s; }
+.np-btn:hover { border-color: var(--ink-2); background: var(--surface-2); }
 .np-btn.ok { background: var(--green-soft); border-color: var(--green-soft); color: var(--green); }
 .np-btn.bad { background: var(--red-soft); border-color: var(--red-soft); color: var(--red); }
 .np-btn.pend { background: var(--amber-soft); border-color: var(--amber-soft); color: var(--amber); }
@@ -209,7 +209,6 @@ textarea.answer-input { height: auto; min-height: 84px; padding: 10px 13px; line
 .calc-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .calc-key { height: 46px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); font-size: 14.5px; font-weight: 650; color: var(--ink-2); transition: background .12s, border-color .12s; }
 .calc-key:hover { background: var(--surface-2); border-color: var(--line-strong); }
-.calc-key:active { transform: translateY(1px); }
 .calc-key.fn { background: var(--surface-2); font-size: 12.5px; color: var(--muted); }
 .calc-key.op { background: var(--accent-soft); border-color: transparent; color: var(--accent-strong); font-size: 17px; }
 [data-theme="dark"] .calc-key.op { color: var(--accent); }

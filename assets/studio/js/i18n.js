@@ -133,6 +133,8 @@ const PATTERNS = [
   [/^\/ (\d+) 道数学错题$/, (m) => '/ ' + m[1] + ' math mistakes'],
   [/^(\d+) 题 · 未重做$/, (m) => plural(m[1], 'question') + ' · not redone'],
   [/^答案 ([A-H])$/, (m) => 'Answer ' + m[1]],
+  [/^答案 (.+)$/, (m) => 'Answer ' + translateCore(m[1])],
+  [/^关键词：(.+)$/, (m) => 'Keyword: ' + translateCore(m[1])],
   [/^已作答 (\d+) \/ (\d+) 题$/, (m) => m[1] + ' / ' + m[2] + ' answered'],
   [/^第 (\d+) \/ (\d+) 题 · (回答正确|回答错误)$/, (m) => 'Question ' + m[1] + ' / ' + m[2] + ' · ' + (m[3] === '回答正确' ? 'Correct' : 'Incorrect')],
   [/^(.+?) · 第 (\d+) \/ (\d+) 题 · (回答正确|回答错误)$/, (m) => translateCore(m[1]) + ' · Question ' + m[2] + ' / ' + m[3] + ' · ' + (m[4] === '回答正确' ? 'Correct' : 'Incorrect')],

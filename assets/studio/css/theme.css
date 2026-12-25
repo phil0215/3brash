@@ -267,7 +267,7 @@ select.input { background-position: calc(100% - 15px) 18px, calc(100% - 10px) 18
   border-color: var(--line);
   box-shadow: var(--shadow);
 }
-.hub-index-item:hover { transform: translateY(-1px); border-color: var(--line-strong); box-shadow: var(--shadow); }
+.hub-index-item:hover { border-color: var(--line-strong); box-shadow: var(--shadow); }
 .hi-num { width: 34px; height: 34px; border-radius: 10px; font-size: 11.5px; font-weight: 750; }
 .hi-main { gap: 0; }
 .hi-main b { font-size: 15px; font-weight: 680; }
@@ -333,12 +333,11 @@ select.input { background-position: calc(100% - 15px) 18px, calc(100% - 10px) 18
   border: 1px solid var(--line);
   min-width: 0; text-align: left; font: inherit; color: inherit;
   cursor: pointer;
-  transition: border-color .15s, background .15s, transform .1s;
+  transition: border-color .15s, background .15s;
 }
 .htp-stat span, .ts-stat span { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .htp-stat b, .ts-stat b { font-size: 22px; line-height: 1.2; font-weight: 720; letter-spacing: -.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
 .htp-stat:hover:not(:disabled), .ts-stat:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
-.htp-stat:active:not(:disabled), .ts-stat:active:not(:disabled) { transform: scale(.985); }
 .htp-stat:disabled, .ts-stat:disabled { opacity: .45; cursor: default; }
 .htp-progress, .ts-progress { gap: 10px; }
 .htp-progress span, .ts-progress span { font-size: 12.5px; }
@@ -749,6 +748,29 @@ html[data-lang="en"] .st-brand-text span { font-size: 8.3px; letter-spacing: 0; 
 
 .about-meta > span { min-width: 0; max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
 
+/* 英文界面：KPI 标签允许完整换行，不被窄卡片裁掉 */
+html[data-lang="en"] .kpi-label { white-space: normal; line-height: 1.25; overflow-wrap: break-word; }
+/* 英文极窄屏（≤380px）：首页主按钮与分区操作按钮整行排开，文字完整显示不裁切 */
+@media (max-width: 380px) {
+  html[data-lang="en"] .hub-hero .hero-actions .btn { flex: 1 1 100%; max-width: 100%; min-width: 0; height: auto; min-height: 44px; padding-top: 8px; padding-bottom: 8px; white-space: normal; line-height: 1.25; text-align: center; }
+  html[data-lang="en"] .hub-hero .hero-actions .btn span { white-space: normal; overflow: visible; text-overflow: clip; }
+  html[data-lang="en"] .hub-sec-actions .btn { flex: 1 1 100%; justify-content: center; max-width: 100%; white-space: normal; line-height: 1.25; height: auto; min-height: 34px; padding-top: 6px; padding-bottom: 6px; }
+  html[data-lang="en"] .hub-index { grid-template-columns: minmax(0, 1fr); }
+  html[data-lang="en"] .hi-main b { white-space: normal; overflow-wrap: anywhere; }
+  /* 英文极窄屏底部 Dock：标签允许两行，不再被截成 Dashbo… / Mistake… */
+  html[data-lang="en"] .st-nav { height: 66px; }
+  html[data-lang="en"] .st-nav-item { height: 54px; min-height: 54px; padding: 4px 1px; gap: 2px; }
+  html[data-lang="en"] .st-nav-item > span:not(.st-nav-badge) { white-space: normal; line-height: 1.05; text-align: center; }
+  /* 英文极窄屏分析页范围分段按钮收紧内边距，3 项同排不撑破 320 视口 */
+  html[data-lang="en"] .analytics-view .seg { max-width: 100%; }
+  html[data-lang="en"] .analytics-view .seg button { padding-left: 8px; padding-right: 8px; font-size: 12px; }
+  /* 英文极窄屏：KPI 说明允许完整显示，不再被两行夹断 */
+  html[data-lang="en"] .kpi-sub { -webkit-line-clamp: 3; }
+  /* 英文极窄屏：错题本标签收紧内边距与字号，尽量两行排完 */
+  html[data-lang="en"] .notebook-bar { padding-left: 9px; padding-right: 9px; }
+  html[data-lang="en"] .nb-tab { padding: 0 7px; font-size: 11.5px; gap: 4px; }
+}
+
 /* ---------- 侧栏：最小化（图标栏）与关闭（滑走）动效 ---------- */
 .st-side {
   transition: width .42s cubic-bezier(.22,.75,.22,1), flex-basis .42s cubic-bezier(.22,.75,.22,1),
@@ -994,8 +1016,6 @@ html[data-lang="en"] .st-brand-text span { font-size: 8.3px; letter-spacing: 0; 
   scrollbar-width: thin;
 }
 .st-set-pane-title { margin: 0 0 6px; font-size: 15px; font-weight: 720; letter-spacing: -.01em; color: var(--ink); }
-.st-set-content.pane-in .st-set-pane { animation: setPaneIn .18s ease; }
-@keyframes setPaneIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
 
 .st-set-sheet .set-row { padding: 14px 0; gap: 10px 16px; flex-wrap: wrap; align-items: center; }
 .st-set-sheet .set-main { flex: 1 1 200px; }
@@ -1087,8 +1107,7 @@ html[data-lang="en"] .st-brand-text span { font-size: 8.3px; letter-spacing: 0; 
 }
 
 body.reduce-motion .st-set-sheet,
-body.reduce-motion .st-set-backdrop,
-body.reduce-motion .st-set-content.pane-in .st-set-pane {
+body.reduce-motion .st-set-backdrop {
   transition: none !important;
   animation: none !important;
 }
@@ -1435,9 +1454,6 @@ body.reduce-motion .st-search-spinner { animation: none; }
   --mo-spring: cubic-bezier(.34, 1.32, .64, 1);
   --mo-soft: cubic-bezier(.4, 0, .2, 1);
 }
-@media (prefers-reduced-motion: no-preference) {
-  html { scroll-behavior: smooth; }
-}
 
 @keyframes moFadeIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes moRise { from { opacity: 0; transform: translate3d(0, 10px, 0); } to { opacity: 1; transform: none; } }
@@ -1450,34 +1466,10 @@ body.reduce-motion .st-search-spinner { animation: none; }
 @keyframes moToastIn { from { opacity: 0; transform: translate3d(0, 14px, 0) scale(.94); } to { opacity: 1; transform: none; } }
 @keyframes moZoomIn { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
 @keyframes moPop { 0% { opacity: 0; transform: scale(.6); } 62% { opacity: 1; transform: scale(1.07); } 100% { opacity: 1; transform: scale(1); } }
-@keyframes moBarX { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes moBarY { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-@keyframes moDonutIn { from { opacity: 0; transform: rotate(-24deg) scale(.88); } to { opacity: 1; transform: none; } }
-@keyframes moPaneIn { from { opacity: 0; transform: translate3d(0, 8px, 0); } to { opacity: 1; transform: none; } }
-@keyframes moSegOn { from { transform: scale(.93); } to { transform: scale(1); } }
 
-/* 1 · 页面与分区入场：页面轻淡入，分区自下而上错峰浮现，形成连续层次 */
-.page { animation: moFadeIn .28s var(--mo-ease) backwards; }
-.page > :not(.sat-sheet-backdrop):not(.sat-sheet):not(.rd-tool-drawer):not(.rd-note-pop):not(.rd-ann-bar) {
-  animation: moRise .42s var(--mo-ease) backwards;
-}
-.page > :nth-child(1) { animation-delay: 0ms; }
-.page > :nth-child(2) { animation-delay: 30ms; }
-.page > :nth-child(3) { animation-delay: 60ms; }
-.page > :nth-child(4) { animation-delay: 90ms; }
-.page > :nth-child(5) { animation-delay: 120ms; }
-.page > :nth-child(6) { animation-delay: 150ms; }
-.page > :nth-child(n+7) { animation-delay: 150ms; }
-.notebook-view { animation: moFadeIn .28s var(--mo-ease) backwards; }
-.notebook-bar { animation: moRiseSm .38s var(--mo-ease) backwards; }
-
-/* 阅读 / SAT 考场独立页面：只动非 fixed 的内容层，不干扰答题卡与工具抽屉定位 */
-.rd-practice-page .rd-pbar { animation: moRiseSm .36s var(--mo-ease) backwards; }
-.rd-practice-page .rd-split { animation: moRise .42s 45ms var(--mo-ease) backwards; }
-.rd-practice-page .rd-qfoot { animation: moRiseSm .38s 90ms var(--mo-ease) backwards; }
-.sat-run .sat-bbar { animation: moRiseSm .36s var(--mo-ease) backwards; }
-.sat-run .sat-qcard { animation: moRise .42s 45ms var(--mo-ease) backwards; }
-.sat-run .sat-foot { animation: moRiseSm .38s 90ms var(--mo-ease) backwards; }
+/* 1 · 页面入场：只在真实切换路由时由 #view.view-enter 播放一次轻淡入；
+      同页筛选、搜索、设置即时预览、切题等重绘一律不重播动画，避免界面闪烁抽搐 */
+.st-view.view-enter { animation: moFadeIn .18s ease backwards; }
 
 /* 2 · 侧栏导航：选中底板变成一块会流动的共享指示器（桌面竖排 / 平板图标栏 / 手机横栏通用） */
 @media (min-width: 621px) {
@@ -1510,21 +1502,19 @@ body.reduce-motion .st-search-spinner { animation: none; }
 .st-nav-badge { transition: transform .3s var(--mo-spring); }
 .st-nav-item.active .st-nav-badge:not([hidden]) { transform: scale(1.06); }
 
-/* 3 · 顶栏 / 账户区与图标微交互 */
+/* 3 · 顶栏 / 账户区与图标微交互：只动图标内部，不改变任何按钮的命中框 */
 .st-brand-mark { transition: transform .38s var(--mo-spring); }
 @media (hover: hover) {
   .st-brand:hover .st-brand-mark { transform: rotate(-4deg) scale(1.05); }
 }
-.st-settings-btn { transition: transform .24s var(--mo-spring), background-color .2s var(--mo-soft), color .2s var(--mo-soft); }
+.st-settings-btn { transition: background-color .2s var(--mo-soft), color .2s var(--mo-soft); }
 .st-settings-btn .ic { transition: transform .46s var(--mo-spring); }
 @media (hover: hover) {
   .st-settings-btn:hover .ic { transform: rotate(45deg); }
 }
-.st-settings-btn:active { transform: scale(.9); }
 .st-settings-btn:active .ic { transform: rotate(90deg) scale(.94); transition-duration: .14s; }
 .st-avatar { transition: transform .32s var(--mo-spring); }
-.st-account-btn { transition: transform .24s var(--mo-spring), background-color .2s var(--mo-soft); }
-.st-account-btn:active { transform: scale(.985); }
+.st-account-btn { transition: background-color .2s var(--mo-soft); }
 @media (hover: hover) {
   .st-account-btn:hover .st-avatar { transform: scale(1.06); }
 }
@@ -1566,10 +1556,8 @@ body.reduce-motion .st-search-spinner { animation: none; }
 .st-search-row.is-active .st-search-ic { transform: scale(1.08) rotate(-3deg); }
 @media (hover: hover) {
   .st-search-row:hover .st-search-ic { transform: scale(1.08) rotate(-3deg); }
-  .st-search-chip:hover { transform: translateY(-1px); }
 }
-.st-search-chip { transition: transform .24s var(--mo-spring), background-color .18s var(--mo-soft), border-color .18s var(--mo-soft), color .18s var(--mo-soft); }
-.st-search-chip:active { transform: scale(.95); }
+.st-search-chip { transition: background-color .18s var(--mo-soft), border-color .18s var(--mo-soft), color .18s var(--mo-soft); }
 
 .st-modal { animation: moModalIn .4s var(--mo-spring) backwards; }
 .st-modal-layer { animation: moFadeIn .2s ease backwards; }
@@ -1581,17 +1569,10 @@ body.reduce-motion .st-search-spinner { animation: none; }
 .st-lightbox .lb-nav.prev:hover { transform: translateY(-50%) scale(1.08); }
 .st-lightbox .lb-nav.next:hover { transform: translateY(-50%) scale(1.08); }
 
-/* 5 · 设置 / 账户 / 手机更多 / 答题工具抽屉 */
-.st-set-content.pane-in .st-set-pane { animation: moPaneIn .26s var(--mo-ease) backwards; }
-.st-set-content.pane-in .st-set-pane > * { animation: moRiseSm .26s var(--mo-ease) backwards; }
-.st-set-content.pane-in .st-set-pane > :nth-child(2) { animation-delay: 16ms; }
-.st-set-content.pane-in .st-set-pane > :nth-child(3) { animation-delay: 32ms; }
-.st-set-content.pane-in .st-set-pane > :nth-child(4) { animation-delay: 48ms; }
-.st-set-content.pane-in .st-set-pane > :nth-child(n+5) { animation-delay: 64ms; }
-
+/* 5 · 手机更多 / 答题工具抽屉与答题卡 */
 .st-sheet-backdrop { animation: moFadeIn .22s ease backwards; }
 .st-sheet-panel { animation: moSheetUp .42s var(--mo-spring) backwards; }
-.st-sheet-link { animation: moRiseSm .36s var(--mo-ease) backwards; transition: transform .22s var(--mo-spring), background-color .18s var(--mo-soft), color .18s var(--mo-soft); }
+.st-sheet-link { animation: moRiseSm .36s var(--mo-ease) backwards; transition: background-color .18s var(--mo-soft), color .18s var(--mo-soft); }
 .st-sheet-link:nth-child(2) { animation-delay: 28ms; }
 .st-sheet-link:nth-child(3) { animation-delay: 56ms; }
 .st-sheet-link:nth-child(4) { animation-delay: 84ms; }
@@ -1602,51 +1583,29 @@ body.reduce-motion .st-search-spinner { animation: none; }
   .st-sheet-link:hover .sl-ic { transform: scale(1.08) rotate(-2deg); }
   .st-sheet-link:hover .ic:last-child { transform: translateX(3px); }
 }
-.st-sheet-link:active { transform: scale(.985); }
 
 .tool-panel { animation: moDrawerIn .36s var(--mo-ease) backwards; }
 .sat-sheet.open { animation: moSheetRight .34s var(--mo-ease) backwards; }
 .sat-sheet-backdrop:not([hidden]) { animation: moFadeIn .22s ease backwards; }
 .rd-tool-drawer:not([hidden]), .sat-tool-drawer:not([hidden]), .rd-note-pop:not([hidden]) { animation: moPopIn .26s var(--mo-ease) backwards; }
+.sat-tool-drawer.no-enter { animation: none !important; }
 
-/* 6 · 列表、卡片与选项错峰入场 + 悬浮 / 按压反馈（不改变任何颜色与布局） */
-:is(.hub-index, .board-grid, .kpi-grid, .unit-grid, .special-preview-grid, .special-list, .hub-module-grid, .hub-train-grid, .hub-dist-grid, .hub-wlist, .sat-papers, .sat-topics, .sat-stats, .choice-list, .sat-choices, .rd-options, .queue-list, .lib-list, .rec-list, .st-sheet-links, .st-account-content, .hub-type-rows, .hub-cause-rows) > :nth-child(-n+8) {
-  animation: moRiseSm .4s var(--mo-ease) backwards;
-}
-:is(.hub-index, .board-grid, .kpi-grid, .unit-grid, .special-preview-grid, .special-list, .hub-module-grid, .hub-train-grid, .hub-dist-grid, .hub-wlist, .sat-papers, .sat-topics, .sat-stats, .choice-list, .sat-choices, .rd-options, .queue-list, .lib-list, .rec-list, .st-sheet-links, .st-account-content, .hub-type-rows, .hub-cause-rows) > :nth-child(2) { animation-delay: 30ms; }
-:is(.hub-index, .board-grid, .kpi-grid, .unit-grid, .special-preview-grid, .special-list, .hub-module-grid, .hub-train-grid, .hub-dist-grid, .hub-wlist, .sat-papers, .sat-topics, .sat-stats, .choice-list, .sat-choices, .rd-options, .queue-list, .lib-list, .rec-list, .st-sheet-links, .st-account-content, .hub-type-rows, .hub-cause-rows) > :nth-child(3) { animation-delay: 60ms; }
-:is(.hub-index, .board-grid, .kpi-grid, .unit-grid, .special-preview-grid, .special-list, .hub-module-grid, .hub-train-grid, .hub-dist-grid, .hub-wlist, .sat-papers, .sat-topics, .sat-stats, .choice-list, .sat-choices, .rd-options, .queue-list, .lib-list, .rec-list, .st-sheet-links, .st-account-content, .hub-type-rows, .hub-cause-rows) > :nth-child(4) { animation-delay: 90ms; }
-:is(.hub-index, .board-grid, .kpi-grid, .unit-grid, .special-preview-grid, .special-list, .hub-module-grid, .hub-train-grid, .hub-dist-grid, .hub-wlist, .sat-papers, .sat-topics, .sat-stats, .choice-list, .sat-choices, .rd-options, .queue-list, .lib-list, .rec-list, .st-sheet-links, .st-account-content, .hub-type-rows, .hub-cause-rows) > :nth-child(5) { animation-delay: 120ms; }
-:is(.hub-index, .board-grid, .kpi-grid, .unit-grid, .special-preview-grid, .special-list, .hub-module-grid, .hub-train-grid, .hub-dist-grid, .hub-wlist, .sat-papers, .sat-topics, .sat-stats, .choice-list, .sat-choices, .rd-options, .queue-list, .lib-list, .rec-list, .st-sheet-links, .st-account-content, .hub-type-rows, .hub-cause-rows) > :nth-child(6) { animation-delay: 150ms; }
-:is(.hub-index, .board-grid, .kpi-grid, .unit-grid, .special-preview-grid, .special-list, .hub-module-grid, .hub-train-grid, .hub-dist-grid, .hub-wlist, .sat-papers, .sat-topics, .sat-stats, .choice-list, .sat-choices, .rd-options, .queue-list, .lib-list, .rec-list, .st-sheet-links, .st-account-content, .hub-type-rows, .hub-cause-rows) > :nth-child(n+7) { animation-delay: 175ms; }
-
+/* 6 · 卡片与选项：悬浮只反馈描边/阴影/内部图标，不移动元素自身，避免指针在边缘反复触发 hover 抽搐 */
 .board-card, .unit-card, .special-preview, .special-row, .hub-index-item, .rec-vcard, .lib-card, .sat-paper, .sat-topic {
-  transition: transform .26s var(--mo-spring), border-color .2s var(--mo-soft), box-shadow .26s var(--mo-soft), background-color .2s var(--mo-soft);
+  transition: border-color .2s var(--mo-soft), box-shadow .26s var(--mo-soft), background-color .2s var(--mo-soft);
 }
 .bc-ic, .uc-ic, .sr-ic, .sp-ic, .hi-num, .ssi-ic, .sl-ic, .bc-go { transition: transform .3s var(--mo-spring); }
 @media (hover: hover) {
-  .board-card:hover, .unit-card:hover:not([disabled]), .special-preview:hover, .special-row:hover {
-    transform: translate3d(0, -3px, 0);
-  }
-  .hub-index-item:hover, .rec-vcard:hover, .lib-card:hover, .sat-paper:not([disabled]):hover { transform: translate3d(0, -2px, 0); }
-  .sat-topic:hover:not([disabled]) { transform: translate3d(0, -2px, 0); }
   .board-card:hover .bc-ic, .unit-card:hover .uc-ic, .special-row:hover .sr-ic, .special-preview:hover .sp-ic, .hub-index-item:hover .hi-num {
     transform: scale(1.07) rotate(-2deg);
   }
   .board-card:hover .bc-go { transform: translateX(2px); }
 }
-.board-card:active, .unit-card:active:not([disabled]), .special-preview:active, .special-row:active, .hub-index-item:active, .rec-vcard:active, .lib-card:active, .sat-paper:active:not([disabled]), .sat-topic:active:not([disabled]) {
-  transform: translate3d(0, -1px, 0) scale(.992);
-  transition-duration: .08s;
-}
 
-.ss-item, .lib-doc, .nb-tab { transition: transform .22s var(--mo-spring), background-color .18s var(--mo-soft), color .18s var(--mo-soft), border-color .18s var(--mo-soft); }
-.ss-item:hover { transform: translateX(2px); }
-.lib-doc:hover { transform: translateY(-1px); }
-.nb-tab:active, .ss-item:active { transform: scale(.96); }
+.ss-item, .lib-doc, .nb-tab { transition: background-color .18s var(--mo-soft), color .18s var(--mo-soft), border-color .18s var(--mo-soft); }
 
 .choice-btn, .sat-choice, .rd-opt, .grade-btn {
-  transition: transform .24s var(--mo-spring), background-color .18s var(--mo-soft), border-color .18s var(--mo-soft), color .18s var(--mo-soft), box-shadow .2s var(--mo-soft);
+  transition: background-color .18s var(--mo-soft), border-color .18s var(--mo-soft), color .18s var(--mo-soft), box-shadow .2s var(--mo-soft);
 }
 .choice-btn .choice-letter, .sat-choice .sat-choice-l, .rd-opt .rd-opt-key {
   transition: transform .3s var(--mo-spring), background-color .18s var(--mo-soft), border-color .18s var(--mo-soft), color .18s var(--mo-soft);
@@ -1654,16 +1613,10 @@ body.reduce-motion .st-search-spinner { animation: none; }
 .choice-btn.sel .choice-letter,
 .sat-choice.is-sel .sat-choice-l, .sat-choice.is-correct .sat-choice-l, .sat-choice.is-wrong .sat-choice-l,
 .rd-opt.is-selected .rd-opt-key, .rd-opt.is-correct .rd-opt-key, .rd-opt.is-wrong .rd-opt-key { transform: scale(1.07); }
-@media (hover: hover) {
-  .choice-btn:hover, .sat-choice:hover:not(:disabled), .rd-opt:hover:not(:disabled) { transform: translateY(-1px); }
-}
-.choice-btn:active, .sat-choice:active:not(:disabled), .rd-opt:active:not(:disabled), .grade-btn:active { transform: scale(.988); transition-duration: .07s; }
-.sat-choice.is-sel, .sat-choice.is-correct, .rd-opt.is-selected, .rd-opt.is-correct { transform: translateY(-1px); }
 .rd-opt-x { transition: transform .24s var(--mo-spring), color .18s var(--mo-soft), background-color .18s var(--mo-soft); }
 @media (hover: hover) {
   .rd-opt-x:hover { transform: scale(1.12) rotate(-6deg); }
 }
-.rd-opt-x:active { transform: scale(.9); }
 
 .feedback { animation: moRise .4s var(--mo-ease) backwards; }
 .feedback .fb-banner .fb-ic { animation: moPop .42s var(--mo-spring) 60ms backwards; }
@@ -1672,42 +1625,28 @@ body.reduce-motion .st-search-spinner { animation: none; }
 .feedback .fb-section:nth-of-type(3) { animation-delay: 90ms; }
 .feedback .fb-section:nth-of-type(4) { animation-delay: 130ms; }
 
-/* 7 · 开关、分段控件、设置页签、按钮按压反馈 */
+/* SAT 考场内按钮/选项状态即时切换：切题重建后不让指针下的新元素重播悬停渐变，避免每道题闪一下 */
+.sat-exam .btn, .sat-exam .sat-qmenu-btn, .sat-exam .sat-choice, .sat-exam .sat-mark-btn,
+.sat-exam .sat-tool-btn, .sat-exam .sat-elim-toggle, .sat-exam .sat-undel, .sat-exam .sat-sheet-close { transition: none !important; }
+
+/* 7 · 开关、分段控件、设置页签、按钮：保留颜色/阴影过渡，不让可点击元素自身位移或缩放 */
 .btn, .btn.primary, .btn.accent, .btn.ghost, .btn.danger, .btn.green,
 .icon-btn, .st-side-toggle, .st-side-link, .st-side-open, .st-search-clear, .st-search-close, .st-set-close {
-  transition: transform .24s var(--mo-spring), background-color .2s var(--mo-soft), border-color .2s var(--mo-soft), color .2s var(--mo-soft), opacity .2s var(--mo-soft), box-shadow .24s var(--mo-soft);
+  transition: background-color .2s var(--mo-soft), border-color .2s var(--mo-soft), color .2s var(--mo-soft), opacity .2s var(--mo-soft), box-shadow .24s var(--mo-soft);
 }
-@media (hover: hover) {
-  .btn:hover, .icon-btn:hover, .st-side-toggle:hover, .st-side-link:hover, .st-side-open:hover { transform: translateY(-1px); }
-}
-.btn:active, .icon-btn:active, .st-side-toggle:active, .st-side-link:active, .st-side-open:active, .st-search-clear:active, .st-search-close:active, .st-set-close:active {
-  transform: scale(.95); transition-duration: .07s;
-}
-.btn[disabled], .btn.disabled { transform: none !important; }
 
 .switch { transition: background-color .24s var(--mo-soft); }
 .switch i { transition: transform .34s var(--mo-spring), background-color .2s var(--mo-soft); }
-.seg button { transition: transform .24s var(--mo-spring), background-color .2s var(--mo-soft), color .2s var(--mo-soft), box-shadow .2s var(--mo-soft); }
-.seg button.on { animation: moSegOn .24s var(--mo-spring); }
-.seg button:active { transform: scale(.94); }
+.seg button { transition: background-color .2s var(--mo-soft), color .2s var(--mo-soft), box-shadow .2s var(--mo-soft); }
 
-.st-set-tab { transition: transform .2s var(--mo-spring), background-color .2s var(--mo-soft), color .2s var(--mo-soft); }
+.st-set-tab { transition: background-color .2s var(--mo-soft), color .2s var(--mo-soft); }
 .st-set-tab .ic { transition: transform .3s var(--mo-spring); }
 .st-set-tab[aria-selected="true"] .ic { transform: scale(1.08); }
 @media (hover: hover) {
   .st-set-tab:hover .ic { transform: scale(1.08); }
 }
-.st-set-tab:active { transform: scale(.975); }
 
-/* 8 · 数据流动：进度条、柱状图、堆叠条、环形图生长 */
-.bar > i { transform-origin: left center; animation: moBarX .54s var(--mo-ease) backwards; }
-.act-bar { transform-origin: center bottom; animation: moBarY .5s var(--mo-ease) backwards; }
-.stack-read, .stack-math { transform-origin: left center; animation: moBarX .5s var(--mo-ease) backwards; }
-.stack-read { animation-delay: 50ms; }
-.stack-math { animation-delay: 110ms; }
-.donut-svg { transform-origin: 50% 50%; animation: moDonutIn .56s var(--mo-ease) backwards; }
-
-/* 9 · 减少动态效果 & 系统低动态偏好：一发关闭全部动画，避免眩晕与耗电 */
+/* 8 · 减少动态效果 & 系统低动态偏好：一发关闭全部动画，避免眩晕与耗电 */
 body.reduce-motion *,
 body.reduce-motion *::before,
 body.reduce-motion *::after {
@@ -1720,7 +1659,7 @@ body.reduce-motion *::after {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
-/* 10 · 手机浮层入场幅度收敛，避免贴边瞬移出视口 */
+/* 9 · 手机浮层入场幅度收敛，避免贴边瞬移出视口 */
 @media (max-width: 720px) {
   .st-set-sheet { transform: translate3d(0, 28px, 0) scale(.97); }
   .st-set-layer.is-open .st-set-sheet { transform: translate3d(0, 0, 0) scale(1); }

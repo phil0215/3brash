@@ -635,7 +635,6 @@ function runSession(root, ctx, bank, session, token, tm) {
   let sheetOpen = false;
   let elimMode = false;
   let examTimerHidden = false;
-  let firstPaint = true;
   let resultUi = { showAll: false };
   let activeTool = '';
   let calcExpr = '';
@@ -835,6 +834,8 @@ function runSession(root, ctx, bank, session, token, tm) {
       b.classList.toggle('is-sel', on);
       b.setAttribute('aria-checked', on ? 'true' : 'false');
     });
+    const cell = root.querySelector('.sat-sheet [data-sat-jump="' + session.idx + '"]');
+    if (cell) cell.classList.toggle('answered', !!String(session.answers[qid] || '').trim());
   }
   function toggleElim(letter) {
     const qid = session.qids[session.idx];
@@ -851,6 +852,57 @@ function runSession(root, ctx, bank, session, token, tm) {
     const row = root.querySelector('.sat-choice-row[data-sat-opt-row="' + letter + '"]');
     if (row) row.classList.toggle('is-elim', off);
     root.querySelectorAll('[data-sat-elim="' + letter + '"]').forEach((b) => b.setAttribute('aria-pressed', off ? 'true' : 'false'));
+  }
+
+  // 答题卡原地开合：只同步格子状态并显示/隐藏已有浮层，不再整页 paint，避免题目与选项重播闪烁
+  function syncSheetCells() {
+    const total = session.qids.length;
+    let qNo = session.idx + 1, qTotal = total;
+    if (session.kind === 'paper') {
+      const mod = currentModule(session);
+      if (mod) { qNo = session.idx - mod.start + 1; qTotal = mod.end - mod.start; }
+    }
+    const cnt = root.querySelector('.sat-sheet-count');
+    if (cnt) cnt.textContent = qNo + ' / ' + qTotal;
+    const isTopic = isPracticeKind(session);
+    root.querySelectorAll('.sat-sheet [data-sat-jump]').forEach((b) => {
+      const i = Number(b.getAttribute('data-sat-jump'));
+      const qid = session.qids[i];
+      const ans = String((session.answers || {})[qid] || '').trim();
+      b.classList.toggle('answered', !!ans);
+      b.classList.toggle('current', i === session.idx);
+      b.classList.toggle('marked', isMarked(qid));
+      b.classList.toggle('wrong', !!(isTopic && session.graded && session.graded[qid] != null && session.graded[qid] === false));
+    });
+  }
+  function setSheetOpen(open) {
+    const page = root.querySelector('.sat-exam');
+    const sheet = root.querySelector('.sat-sheet');
+    const backdrop = root.querySelector('.sat-sheet-backdrop');
+    const btn = root.querySelector('[data-sat-sheet-btn]');
+    if (!page || !sheet) { sheetOpen = false; return; }
+    sheetOpen = !!open;
+    if (sheetOpen) {
+      activeTool = '';
+      elimMode = false;
+      page.classList.remove('has-tool', 'is-elim-mode');
+      renderToolDrawer();
+      syncSheetCells();
+      if (backdrop) backdrop.hidden = false;
+      sheet.hidden = false;
+      sheet.classList.add('open');
+      if (btn) btn.setAttribute('aria-expanded', 'true');
+      const closeBtn = sheet.querySelector('[data-sat-sheet-close]');
+      if (closeBtn) { try { closeBtn.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+    } else {
+      if (backdrop) backdrop.hidden = true;
+      sheet.hidden = true;
+      sheet.classList.remove('open');
+      if (btn) {
+        btn.setAttribute('aria-expanded', 'false');
+        try { btn.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+      }
+    }
   }
 
   // ---------- 工具：计算器 / Reference / 草稿 ----------
@@ -1326,7 +1378,7 @@ function runSession(root, ctx, bank, session, token, tm) {
       toast('已清除本题标注');
     }
   }
-  function renderToolDrawer() {
+  function renderToolDrawer(quiet) {
     const page = root.querySelector('.sat-exam');
     if (!page) return;
     page.classList.toggle('has-tool', !!activeTool);
@@ -1337,8 +1389,10 @@ function runSession(root, ctx, bank, session, token, tm) {
     });
     const dr = page.querySelector('[data-sat-drawer]');
     if (!dr) return;
-    if (!activeTool) { dr.hidden = true; dr.innerHTML = ''; return; }
+    if (!activeTool) { dr.hidden = true; dr.innerHTML = ''; dr.classList.remove('no-enter'); return; }
     dr.hidden = false;
+    // 切题重建时工具抽屉保持原位刷新，不重播入场动画
+    dr.classList.toggle('no-enter', !!quiet);
     if (activeTool === 'calc') { dr.innerHTML = satCalcDrawerHtml(); syncCalc(); }
     else if (activeTool === 'ref') { dr.innerHTML = satRefDrawerHtml(); }
     else if (activeTool === 'ann') { dr.innerHTML = satAnnDrawerHtml(annFor(session.qids[session.idx])); }
@@ -1378,7 +1432,7 @@ function runSession(root, ctx, bank, session, token, tm) {
       if (openDirs) { openDirs.removeAttribute('open'); e.preventDefault(); return; }
       if (satNoteEditing) { hideSatNotePop(); hideSatAnnBar(); clearSatSelection(); e.preventDefault(); return; }
       if (activeTool) { activeTool = ''; renderToolDrawer(); e.preventDefault(); return; }
-      if (sheetOpen) { sheetOpen = false; paint(); e.preventDefault(); return; }
+      if (sheetOpen) { setSheetOpen(false); e.preventDefault(); return; }
       return;
     }
     if (activeTool === 'calc') {
@@ -1587,7 +1641,7 @@ function runSession(root, ctx, bank, session, token, tm) {
     const elimToggle = canElim
       ? '<button class="sat-elim-toggle' + (elimMode ? ' is-on' : '') + '" type="button" data-sat-elim-toggle aria-pressed="' + (elimMode ? 'true' : 'false') + '" title="排除选项：开启后点击选项即可划掉" aria-label="排除选项"><span class="sat-elim-mark" aria-hidden="true">ABC</span></button>'
       : '';
-    const pageClass = 'sat-run sat-exam' + (activeTool ? ' has-tool' : '') + (elimMode ? ' is-elim-mode' : '') + (firstPaint ? ' sat-enter' : '');
+    const pageClass = 'sat-run sat-exam' + (activeTool ? ' has-tool' : '') + (elimMode ? ' is-elim-mode' : '');
 
     root.innerHTML =
       '<section class="' + pageClass + '" style="--sat-scale:' + satScaleOf(ctx) + ';">' +
@@ -1641,7 +1695,6 @@ function runSession(root, ctx, bank, session, token, tm) {
           sheetHtml(isTopic) +
         '</aside>' +
       '</section>';
-    firstPaint = false;
 
     // ---- 绑定 ----
     root.querySelector('[data-sat-exit]').addEventListener('click', () => { save(); exitToHub(); });
@@ -1688,8 +1741,8 @@ function runSession(root, ctx, bank, session, token, tm) {
     root.querySelectorAll('[data-sat-topic-submit]').forEach((b) => b.addEventListener('click', submitTopicCurrent));
     root.querySelectorAll('[data-sat-topic-finish]').forEach((b) => b.addEventListener('click', finishTopic));
     root.querySelectorAll('[data-sat-paper-submit]').forEach((b) => b.addEventListener('click', requestSubmitPaper));
-    root.querySelectorAll('[data-sat-sheet-btn]').forEach((b) => b.addEventListener('click', () => { sheetOpen = true; activeTool = ''; elimMode = false; paint(); }));
-    root.querySelectorAll('[data-sat-sheet-close]').forEach((b) => b.addEventListener('click', () => { sheetOpen = false; paint(); }));
+    root.querySelectorAll('[data-sat-sheet-btn]').forEach((b) => b.addEventListener('click', () => setSheetOpen(true)));
+    root.querySelectorAll('[data-sat-sheet-close]').forEach((b) => b.addEventListener('click', () => setSheetOpen(false)));
     root.querySelectorAll('[data-sat-jump]').forEach((b) => b.addEventListener('click', () => goIdx(Number(b.getAttribute('data-sat-jump')))));
     root.querySelectorAll('[data-sat-tool]').forEach((b) => b.addEventListener('click', () => toggleTool(b.getAttribute('data-sat-tool'))));
     const drawerEl = root.querySelector('[data-sat-drawer]');
@@ -1701,7 +1754,7 @@ function runSession(root, ctx, bank, session, token, tm) {
       if (keyBtn) { pressCalc(keyBtn.getAttribute('data-sat-calc-key')); return; }
       if (target.closest('[data-sat-scratch-clear]')) { clearScratch(); }
     });
-    renderToolDrawer();
+    renderToolDrawer(true);
     wrapWideTables(root);
     applyAnnHighlights(qid);
     if (oldScroll) {

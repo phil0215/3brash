@@ -21,26 +21,11 @@ function matchQuery(card, q) {
   return q.split(/\s+/).every((w) => hay.includes(w));
 }
 
-export function renderLibrary(root, ctx) {
-  clearSearchTimer();
-  const { data, progress, state, boardDefs } = ctx;
+function computeLibrary(ctx) {
+  const { data, progress, state } = ctx;
   const now = Date.now();
   const cards = data.cards || [];
   const q = (state.libQuery || '').trim().toLowerCase();
-  // 首页「全部阅读错题 / 全部数学错题」通过 ?mode=read|math 直达筛选；只在地址栏模式变化时应用一次
-  let hashMode = '';
-  try {
-    const qi = (window.location.hash || '').indexOf('?');
-    if (qi >= 0) {
-      const mm = new URLSearchParams(window.location.hash.slice(qi + 1)).get('mode');
-      if (mm === 'read' || mm === 'math' || mm === 'all') hashMode = mm;
-    }
-  } catch (e) { /* ignore */ }
-  if (hashMode && state.libModeParam !== hashMode) {
-    state.libMode = hashMode;
-    state.libModeParam = hashMode;
-    state.libLimit = 30;
-  }
   const mode = state.libMode || 'all';
   const status = state.libStatus || 'all';
   const docId = state.libDoc || 'all';
@@ -67,6 +52,78 @@ export function renderLibrary(root, ctx) {
     math: cards.filter((c) => c.mode !== 'read').length,
     read: cards.filter((c) => c.mode === 'read').length
   };
+  return { cards, progress, state, now, q, mode, status, docId, sort, limit, list, shown, docs, counts };
+}
+
+function resultsHtml(m) {
+  const { cards, progress, state, now, q, docId, list, shown } = m;
+  return '<div class="lib-summary"><span>找到 <b>' + list.length + '</b> 道错题</span>' +
+      (docId !== 'all' ? '<span class="chip accent">已按文档筛选 <button type="button" data-lib-doc="all" class="chip-x" aria-label="清除文档筛选">×</button></span>' : '') +
+      (q ? '<span class="chip">关键词：' + escapeHtml(state.libQuery || '') + '</span>' : '') +
+      '<button class="btn ghost sm" type="button" data-lib-reset>重置筛选</button></div>' +
+    '<div class="lib-list">' +
+      (shown.length
+        ? shown.map((c) => {
+            const st = cardStatus(getCardProgress(progress, c.id), now);
+            const qImgs = c.questionImages || [];
+            const extraReasons = c.reasons || [];
+            const thumb = qImgs[0];
+            const hasTags = extraReasons.length || c.solutionText || c.answer || qImgs.length;
+            return '<div class="lib-card panel" data-card-id="' + escapeHtml(c.id) + '">' +
+              '<div class="lc-thumb' + (thumb ? '' : ' no-img') + '">' + (thumb ? '<img src="' + escapeHtml(thumb) + '" alt="题目缩略图" loading="lazy">' : icon(c.mode === 'read' ? 'read' : 'book', 'lg')) + '</div>' +
+              '<div class="lc-main">' +
+                '<div class="lc-title-row"><b>' + escapeHtml(c.title) + '</b>' +
+                  (c.mode === 'read' ? '<span class="chip blue">阅读</span>' : '<span class="chip accent">数学</span>') +
+                  '<span class="chip ' + (st === 'mastered' ? 'green' : st === 'wrong' ? 'red' : st === 'new' ? 'gray' : 'amber') + '">' + statusLabel(st) + '</span>' +
+                '</div>' +
+                '<div class="lc-meta">' + icon('folder', 'sm') + '<span>' + escapeHtml(c.docTitle) + '</span>' +
+                  (c.paper && c.paper !== c.docTitle ? '<span>· ' + escapeHtml(c.paper) + '</span>' : '') +
+                  (c.srcLabel && c.srcLabel !== c.docTitle && c.srcLabel !== c.paper ? '<span>· ' + escapeHtml(c.srcLabel) + '</span>' : '') +
+                  (c.updatedAt ? '<span>· ' + fmtRelative(c.updatedAt) + '更新</span>' : '') + '</div>' +
+                (hasTags
+                  ? '<div class="lc-tags">' + extraReasons.slice(0, 4).map((r) => '<span class="chip red">' + escapeHtml(r) + '</span>').join('') +
+                    (c.answer ? '<span class="chip">答案 ' + escapeHtml(c.answer.slice(0, 24)) + '</span>' : '') +
+                    (c.solutionText ? '<span class="chip gray">含解析</span>' : '') +
+                    (qImgs.length ? '<span class="chip gray">' + qImgs.length + ' 张题图</span>' : '') + '</div>'
+                  : '') +
+              '</div>' +
+              '<div class="lc-actions">' +
+                '<button class="btn sm primary" type="button" data-start-card="' + escapeHtml(c.id) + '">' + icon('play', 'sm') + '<span>练这题</span></button>' +
+                '<button class="btn sm" type="button" data-open-card="' + escapeHtml(c.id) + '">' + icon('eye', 'sm') + '<span>详情</span></button>' +
+              '</div>' +
+            '</div>';
+          }).join('')
+        : '<div class="panel">' + (cards.length
+            ? emptyBlock('search', '没有符合条件的错题', '换个条件试试。', '<button class="btn" type="button" data-lib-reset>重置筛选</button>')
+            : emptyBlock('book', '错题资料库还是空的', '', '<a class="btn primary" href="#/notebook?new=1">去添加错题</a>')) +
+          '</div>') +
+    '</div>' +
+    (list.length > shown.length
+      ? '<div class="lib-more"><button class="btn" type="button" data-lib-more>再显示 30 道（还剩 ' + (list.length - shown.length) + ' 道）</button></div>'
+      : '');
+}
+
+export function renderLibrary(root, ctx) {
+  clearSearchTimer();
+  const { data, state } = ctx;
+  const cards = data.cards || [];
+  // 首页「全部阅读错题 / 全部数学错题」通过 ?mode=read|math 直达筛选；只在地址栏模式变化时应用一次
+  let hashMode = '';
+  try {
+    const qi = (window.location.hash || '').indexOf('?');
+    if (qi >= 0) {
+      const mm = new URLSearchParams(window.location.hash.slice(qi + 1)).get('mode');
+      if (mm === 'read' || mm === 'math' || mm === 'all') hashMode = mm;
+    }
+  } catch (e) { /* ignore */ }
+  if (hashMode && state.libModeParam !== hashMode) {
+    state.libMode = hashMode;
+    state.libModeParam = hashMode;
+    state.libLimit = 30;
+  }
+
+  const m0 = computeLibrary(ctx);
+  const { mode, status, docId, sort, docs, counts } = m0;
 
   root.innerHTML =
     '<section class="page library-view">' +
@@ -109,70 +166,84 @@ export function renderLibrary(root, ctx) {
         '</select>' +
       '</div>' +
 
-      '<div class="lib-summary"><span>找到 <b>' + list.length + '</b> 道错题</span>' +
-        (docId !== 'all' ? '<span class="chip accent">已按文档筛选 <button type="button" data-lib-doc="all" class="chip-x" aria-label="清除文档筛选">×</button></span>' : '') +
-        (q ? '<span class="chip">关键词：' + escapeHtml(state.libQuery || '') + '</span>' : '') +
-        '<button class="btn ghost sm" type="button" data-lib-reset>重置筛选</button></div>' +
-
-      '<div class="lib-list">' +
-        (shown.length
-          ? shown.map((c) => {
-              const st = cardStatus(getCardProgress(progress, c.id), now);
-              const qImgs = c.questionImages || [];
-              const extraReasons = c.reasons || [];
-              const thumb = qImgs[0];
-              const hasTags = extraReasons.length || c.solutionText || c.answer || qImgs.length;
-              return '<div class="lib-card panel" data-card-id="' + escapeHtml(c.id) + '">' +
-                '<div class="lc-thumb' + (thumb ? '' : ' no-img') + '">' + (thumb ? '<img src="' + escapeHtml(thumb) + '" alt="题目缩略图" loading="lazy">' : icon(c.mode === 'read' ? 'read' : 'book', 'lg')) + '</div>' +
-                '<div class="lc-main">' +
-                  '<div class="lc-title-row"><b>' + escapeHtml(c.title) + '</b>' +
-                    (c.mode === 'read' ? '<span class="chip blue">阅读</span>' : '<span class="chip accent">数学</span>') +
-                    '<span class="chip ' + (st === 'mastered' ? 'green' : st === 'wrong' ? 'red' : st === 'new' ? 'gray' : 'amber') + '">' + statusLabel(st) + '</span>' +
-                  '</div>' +
-                  '<div class="lc-meta">' + icon('folder', 'sm') + '<span>' + escapeHtml(c.docTitle) + '</span>' +
-                    (c.paper && c.paper !== c.docTitle ? '<span>· ' + escapeHtml(c.paper) + '</span>' : '') +
-                    (c.srcLabel && c.srcLabel !== c.docTitle && c.srcLabel !== c.paper ? '<span>· ' + escapeHtml(c.srcLabel) + '</span>' : '') +
-                    (c.updatedAt ? '<span>· ' + fmtRelative(c.updatedAt) + '更新</span>' : '') + '</div>' +
-                  (hasTags
-                    ? '<div class="lc-tags">' + extraReasons.slice(0, 4).map((r) => '<span class="chip red">' + escapeHtml(r) + '</span>').join('') +
-                      (c.answer ? '<span class="chip">答案 ' + escapeHtml(c.answer.slice(0, 24)) + '</span>' : '') +
-                      (c.solutionText ? '<span class="chip gray">含解析</span>' : '') +
-                      (qImgs.length ? '<span class="chip gray">' + qImgs.length + ' 张题图</span>' : '') + '</div>'
-                    : '') +
-                '</div>' +
-                '<div class="lc-actions">' +
-                  '<button class="btn sm primary" type="button" data-start-card="' + escapeHtml(c.id) + '">' + icon('play', 'sm') + '<span>练这题</span></button>' +
-                  '<button class="btn sm" type="button" data-open-card="' + escapeHtml(c.id) + '">' + icon('eye', 'sm') + '<span>详情</span></button>' +
-                '</div>' +
-              '</div>';
-            }).join('')
-          : '<div class="panel">' + (cards.length
-              ? emptyBlock('search', '没有符合条件的错题', '换个条件试试。', '<button class="btn" type="button" data-lib-reset>重置筛选</button>')
-              : emptyBlock('book', '错题资料库还是空的', '', '<a class="btn primary" href="#/notebook?new=1">去添加错题</a>')) +
-            '</div>') +
-      '</div>' +
-
-      (list.length > shown.length
-        ? '<div class="lib-more"><button class="btn" type="button" data-lib-more>再显示 30 道（还剩 ' + (list.length - shown.length) + ' 道）</button></div>'
-        : '') +
+      '<div data-lib-results></div>' +
     '</section>';
 
-  const rerender = () => renderLibrary(root, ctx);
+  const resultsHost = root.querySelector('[data-lib-results]');
   const search = root.querySelector('[data-lib-search]');
+  const statusSel = root.querySelector('[data-lib-status]');
+  const sortSel = root.querySelector('[data-lib-sort]');
+
+  const syncControls = () => {
+    root.querySelectorAll('[data-lib-mode]').forEach((b) => {
+      const on = b.getAttribute('data-lib-mode') === (state.libMode || 'all');
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    root.querySelectorAll('.lib-docs [data-lib-doc]').forEach((b) => {
+      const on = b.getAttribute('data-lib-doc') === (state.libDoc || 'all');
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      const wrap = b.closest('.lib-doc-wrap');
+      if (wrap) wrap.classList.toggle('active', on);
+    });
+    if (search && search.value !== (state.libQuery || '')) search.value = state.libQuery || '';
+    if (statusSel) statusSel.value = state.libStatus || 'all';
+    if (sortSel) sortSel.value = state.libSort || 'recent';
+  };
+
+  const bindResults = () => {
+    if (!resultsHost) return;
+    resultsHost.querySelectorAll('[data-lib-reset]').forEach((b) => b.addEventListener('click', resetFilters));
+    resultsHost.querySelectorAll('[data-lib-doc]').forEach((b) => b.addEventListener('click', () => {
+      clearSearchTimer();
+      state.libDoc = b.getAttribute('data-lib-doc');
+      state.libLimit = 30;
+      syncControls();
+      paintResults();
+    }));
+    const more = resultsHost.querySelector('[data-lib-more]');
+    if (more) more.addEventListener('click', () => {
+      clearSearchTimer();
+      state.libLimit = (state.libLimit || 30) + 30;
+      paintResults();
+    });
+    resultsHost.querySelectorAll('[data-start-card]').forEach((b) => b.addEventListener('click', () => {
+      clearSearchTimer();
+      ctx.startCard(b.getAttribute('data-start-card'));
+    }));
+    resultsHost.querySelectorAll('[data-open-card]').forEach((b) => b.addEventListener('click', () => {
+      clearSearchTimer();
+      ctx.openCardModal(b.getAttribute('data-open-card'));
+    }));
+  };
+
+  // 局部刷新结果区：输入搜索、切筛选、加载更多都不重建工具条/搜索框，不丢焦点、不闪整页
+  const paintResults = () => {
+    if (!resultsHost) return;
+    resultsHost.innerHTML = resultsHtml(computeLibrary(ctx));
+    bindResults();
+  };
+
+  function resetFilters() {
+    clearSearchTimer();
+    state.libQuery = ''; state.libMode = 'all'; state.libModeParam = ''; state.libStatus = 'all'; state.libDoc = 'all'; state.libSort = 'recent'; state.libLimit = 30;
+    try { history.replaceState(null, '', '#/library'); } catch (e) { /* ignore */ }
+    syncControls();
+    paintResults();
+  }
+
+  paintResults();
+
   if (search) {
     let composing = false;
-    const schedule = (pos) => {
+    const schedule = () => {
       clearSearchTimer();
       const expect = state.libQuery;
       searchTimer = setTimeout(() => {
         searchTimer = null;
         if (state.route !== 'library' || state.libQuery !== expect) return;
-        renderLibrary(root, ctx);
-        const n = root.querySelector('[data-lib-search]');
-        if (n) {
-          n.focus();
-          try { n.setSelectionRange(pos, pos); } catch (e) { /* ignore */ }
-        }
+        paintResults();
       }, 160);
     };
     const commit = () => {
@@ -186,45 +257,38 @@ export function renderLibrary(root, ctx) {
     search.addEventListener('input', () => {
       commit();
       if (composing) return;
-      const pos = search.selectionStart;
-      schedule(typeof pos === 'number' ? pos : state.libQuery.length);
+      schedule();
     });
     search.addEventListener('compositionend', () => {
       composing = false;
       commit();
-      const pos = search.selectionStart;
-      schedule(typeof pos === 'number' ? pos : state.libQuery.length);
+      schedule();
     });
   }
   root.querySelectorAll('[data-lib-mode]').forEach((b) => b.addEventListener('click', () => {
+    clearSearchTimer();
     const nextMode = b.getAttribute('data-lib-mode');
     state.libMode = nextMode; state.libModeParam = ''; state.libLimit = 30;
     try { history.replaceState(null, '', nextMode === 'all' ? '#/library' : '#/library?mode=' + nextMode); } catch (e) { /* ignore */ }
-    rerender();
+    syncControls();
+    paintResults();
   }));
-  root.querySelectorAll('[data-lib-doc]').forEach((b) => b.addEventListener('click', () => {
-    state.libDoc = b.getAttribute('data-lib-doc'); state.libLimit = 30; rerender();
-  }));
-  const st = root.querySelector('[data-lib-status]');
-  if (st) st.addEventListener('change', () => { state.libStatus = st.value; state.libLimit = 30; rerender(); });
-  const so = root.querySelector('[data-lib-sort]');
-  if (so) so.addEventListener('change', () => { state.libSort = so.value; rerender(); });
-  root.querySelectorAll('[data-lib-reset]').forEach((b) => b.addEventListener('click', () => {
+  root.querySelectorAll('.lib-docs [data-lib-doc]').forEach((b) => b.addEventListener('click', () => {
     clearSearchTimer();
-    state.libQuery = ''; state.libMode = 'all'; state.libModeParam = ''; state.libStatus = 'all'; state.libDoc = 'all'; state.libSort = 'recent'; state.libLimit = 30;
-    try { history.replaceState(null, '', '#/library'); } catch (e) { /* ignore */ }
-    rerender();
+    state.libDoc = b.getAttribute('data-lib-doc'); state.libLimit = 30;
+    syncControls();
+    paintResults();
   }));
-  const more = root.querySelector('[data-lib-more]');
-  if (more) more.addEventListener('click', () => { state.libLimit = (state.libLimit || 30) + 30; rerender(); });
-  root.querySelectorAll('[data-start-card]').forEach((b) => b.addEventListener('click', () => {
+  if (statusSel) statusSel.addEventListener('change', () => {
     clearSearchTimer();
-    ctx.startCard(b.getAttribute('data-start-card'));
-  }));
-  root.querySelectorAll('[data-open-card]').forEach((b) => b.addEventListener('click', () => {
+    state.libStatus = statusSel.value; state.libLimit = 30;
+    paintResults();
+  });
+  if (sortSel) sortSel.addEventListener('change', () => {
     clearSearchTimer();
-    ctx.openCardModal(b.getAttribute('data-open-card'));
-  }));
+    state.libSort = sortSel.value;
+    paintResults();
+  });
   root.querySelectorAll('button, a, select').forEach((el) => el.addEventListener('click', clearSearchTimer));
   if (ctx.setCleanup) ctx.setCleanup(clearSearchTimer);
 }

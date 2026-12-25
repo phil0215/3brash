@@ -10,6 +10,53 @@ function clearSearchTimer() {
   if (searchTimer) { clearTimeout(searchTimer); searchTimer = null; }
 }
 
+function computeSpecialBoards(ctx, groups, activeGroup, query, sort) {
+  const { progress, boardDefs } = ctx;
+  let boards = [];
+  if (activeGroup === 'all') {
+    groups.forEach((g) => boards.push(...g.boards.map((b) => Object.assign({ _group: g.title }, b))));
+  } else {
+    const g = groups.find((x) => x.id === activeGroup);
+    if (g) boards = g.boards.map((b) => Object.assign({ _group: g.title }, b));
+  }
+  if (query) {
+    boards = boards.filter((b) => (b.title + ' ' + (b.sub || '') + ' ' + (b.desc || '') + ' ' + (b._group || '')).toLowerCase().includes(query));
+  }
+  // de-dup boards between groups by id when showing all
+  if (activeGroup === 'all') {
+    const seen = new Set();
+    boards = boards.filter((b) => { if (seen.has(b.id)) return false; seen.add(b.id); return true; });
+  }
+  if (sort === 'count') boards = boards.slice().sort((a, b) => b.count - a.count);
+  if (sort === 'weak') boards = boards.slice().sort((a, b) => boardProgressPct(a, progress, Date.now()) - boardProgressPct(b, progress, Date.now()));
+  if (sort === 'name') boards = boards.slice().sort((a, b) => a.title.localeCompare(b.title, 'zh-CN'));
+  return boards;
+}
+
+function specialResultsHtml(boards, activeDef, activeGroup, progress) {
+  return '<div class="special-list-head"><div><h2>' + escapeHtml(activeGroup === 'all' ? '全部专项' : activeDef.title) + '</h2>' +
+      '<span class="small muted">当前 ' + boards.length + ' 个</span></div>' +
+      '<span class="chip gray">' + boards.reduce((a, b) => a + b.count, 0) + ' 题次</span></div>' +
+    (boards.length
+      ? '<div class="special-list">' + boards.map((b) => specialRowHtml(b, progress)).join('') + '</div>'
+      : '<div class="panel">' + emptyBlock('search', '没有匹配的专项', '换个关键词试试。') + '</div>');
+}
+
+function bindSpecialResults(host, ctx, cardMap, progress) {
+  if (!host) return;
+  bindBoardCards(host, ctx);
+  host.querySelectorAll('.special-row').forEach((row) => {
+    row.addEventListener('click', (e) => {
+      clearSearchTimer();
+      if (e.target.closest('[data-start-board], a, button')) return;
+      const id = row.getAttribute('data-special-id');
+      const b = ctx.boardDefs.byId.get(id);
+      if (b) openBoardPreview(b, cardMap, progress, ctx);
+    });
+  });
+  host.querySelectorAll('button, a, select').forEach((el) => el.addEventListener('click', clearSearchTimer));
+}
+
 export function renderSpecial(root, ctx) {
   clearSearchTimer();
   const { data, progress, boardDefs, state, params } = ctx;
@@ -31,31 +78,10 @@ export function renderSpecial(root, ctx) {
       try { history.replaceState(null, '', wantHash); } catch (e) { /* ignore */ }
     }
   }
-  const query = (state.specialQuery || '').trim().toLowerCase();
-  const sort = state.specialSort || 'default';
-
-  let boards = [];
-  if (activeGroup === 'all') {
-    groups.forEach((g) => boards.push(...g.boards.map((b) => Object.assign({ _group: g.title }, b))));
-  } else {
-    const g = groups.find((x) => x.id === activeGroup);
-    if (g) boards = g.boards.map((b) => Object.assign({ _group: g.title }, b));
-  }
-  if (query) {
-    boards = boards.filter((b) => (b.title + ' ' + (b.sub || '') + ' ' + (b.desc || '') + ' ' + (b._group || '')).toLowerCase().includes(query));
-  }
-  // de-dup boards between groups by id when showing all
-  if (activeGroup === 'all') {
-    const seen = new Set();
-    boards = boards.filter((b) => { if (seen.has(b.id)) return false; seen.add(b.id); return true; });
-  }
-  if (sort === 'count') boards = boards.slice().sort((a, b) => b.count - a.count);
-  if (sort === 'weak') boards = boards.slice().sort((a, b) => boardProgressPct(a, progress, Date.now()) - boardProgressPct(b, progress, Date.now()));
-  if (sort === 'name') boards = boards.slice().sort((a, b) => a.title.localeCompare(b.title, 'zh-CN'));
-
   const totalSpecial = groups.reduce((a, g) => a + g.boards.length, 0);
   const totalTouches = groups.reduce((a, g) => a + g.boards.reduce((x, b) => x + b.count, 0), 0);
   const activeDef = groups.find((g) => g.id === activeGroup);
+  const sort = state.specialSort || 'default';
 
   root.innerHTML =
     '<section class="page special-view">' +
@@ -88,12 +114,7 @@ export function renderSpecial(root, ctx) {
                   '<option value="name"' + (sort === 'name' ? ' selected' : '') + '>按名称排序</option>' +
                 '</select>' +
               '</div>' +
-              '<div class="special-list-head"><div><h2>' + escapeHtml(activeGroup === 'all' ? '全部专项' : activeDef.title) + '</h2>' +
-                '<span class="small muted">当前 ' + boards.length + ' 个</span></div>' +
-                '<span class="chip gray">' + boards.reduce((a, b) => a + b.count, 0) + ' 题次</span></div>' +
-              (boards.length
-                ? '<div class="special-list">' + boards.map((b) => specialRowHtml(b, progress)).join('') + '</div>'
-                : '<div class="panel">' + emptyBlock('search', '没有匹配的专项', '换个关键词试试。') + '</div>') +
+              '<div data-special-results></div>' +
             '</div>' +
           '</div>'
         : '<div class="panel">' + emptyBlock('special', '还没有可用的专项训练', '收录错题后自动生成。',
@@ -101,6 +122,16 @@ export function renderSpecial(root, ctx) {
     '</section>';
 
   bindBoardCards(root, ctx);
+  const resultsHost = root.querySelector('[data-special-results]');
+  const paintResults = () => {
+    if (!resultsHost) return;
+    const query = (state.specialQuery || '').trim().toLowerCase();
+    const sort = state.specialSort || 'default';
+    const boards = computeSpecialBoards(ctx, groups, activeGroup, query, sort);
+    resultsHost.innerHTML = specialResultsHtml(boards, activeDef, activeGroup, progress);
+    bindSpecialResults(resultsHost, ctx, cardMap, progress);
+  };
+  paintResults();
   root.querySelectorAll('[data-special-group]').forEach((b) => {
     b.addEventListener('click', () => {
       clearSearchTimer();
@@ -112,18 +143,13 @@ export function renderSpecial(root, ctx) {
   const search = root.querySelector('[data-special-search]');
   if (search) {
     let composing = false;
-    const schedule = (pos) => {
+    const schedule = () => {
       clearSearchTimer();
       const expect = state.specialQuery;
       searchTimer = setTimeout(() => {
         searchTimer = null;
         if (state.route !== 'special' || state.specialQuery !== expect) return;
-        renderSpecial(root, ctx);
-        const next = root.querySelector('[data-special-search]');
-        if (next) {
-          next.focus();
-          try { next.setSelectionRange(pos, pos); } catch (e) { /* ignore */ }
-        }
+        paintResults();
       }, 160);
     };
     const commit = () => { state.specialQuery = search.value; };
@@ -134,31 +160,20 @@ export function renderSpecial(root, ctx) {
     search.addEventListener('input', () => {
       commit();
       if (composing) return;
-      const pos = search.selectionStart;
-      schedule(typeof pos === 'number' ? pos : state.specialQuery.length);
+      schedule();
     });
     search.addEventListener('compositionend', () => {
       composing = false;
       commit();
-      const pos = search.selectionStart;
-      schedule(typeof pos === 'number' ? pos : state.specialQuery.length);
+      schedule();
     });
   }
   const sortSel = root.querySelector('[data-special-sort]');
-  if (sortSel) sortSel.addEventListener('change', () => { state.specialSort = sortSel.value; renderSpecial(root, ctx); });
+  if (sortSel) sortSel.addEventListener('change', () => { clearSearchTimer(); state.specialSort = sortSel.value; paintResults(); });
   root.querySelectorAll('button, a, select').forEach((el) => el.addEventListener('click', clearSearchTimer));
   if (ctx.setCleanup) ctx.setCleanup(clearSearchTimer);
 
-  // click a row (excluding start button) opens preview
-  root.querySelectorAll('.special-row').forEach((row) => {
-    row.addEventListener('click', (e) => {
-      clearSearchTimer();
-      if (e.target.closest('[data-start-board], a, button')) return;
-      const id = row.getAttribute('data-special-id');
-      const b = boardDefs.byId.get(id);
-      if (b) openBoardPreview(b, cardMap, progress, ctx);
-    });
-  });
+
 }
 
 function openBoardPreview(board, cardMap, progress, ctx) {
