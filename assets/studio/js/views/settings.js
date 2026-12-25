@@ -369,6 +369,57 @@ function applyPatch(patch, focusKey) {
   renderSheet({ keepScroll: true, focusKey });
 }
 
+// 设置项原地更新：只改被点击的那个开关/分段按钮，不重建整个设置面板，避免其他按钮跟着一起闪动
+function applyPatchInPlace(patch) {
+  if (!sheetCtx) return;
+  dirty = true;
+  sheetCtx.applySettings(patch);
+}
+
+function syncToggleDom(btn, on) {
+  if (!btn) return;
+  btn.classList.toggle('on', !!on);
+  btn.setAttribute('aria-checked', on ? 'true' : 'false');
+}
+
+function syncSegDom(btn) {
+  if (!btn) return;
+  const seg = btn.closest('.seg');
+  if (!seg) return;
+  Array.prototype.forEach.call(seg.querySelectorAll('button'), function (b) {
+    const on = b === btn;
+    if (on) {
+      b.classList.add('on');
+      b.setAttribute('aria-pressed', 'true');
+    } else {
+      if (b.classList.contains('on')) {
+        // 旧选中项瞬时退选，不跟新点的那颗一起播过渡
+        b.classList.add('seg-instant');
+        b.classList.remove('on');
+        b.setAttribute('aria-pressed', 'false');
+        void b.offsetWidth;
+        requestAnimationFrame(function () { b.classList.remove('seg-instant'); });
+      } else {
+        b.classList.remove('on');
+        b.setAttribute('aria-pressed', 'false');
+      }
+    }
+  });
+}
+
+// 切主题时全局颜色会变，临时关掉其它元素的颜色过渡，只保留被点击按钮自身那一下过渡
+let themeSwitchTimer = 0;
+function suppressGlobalTransitionsDuringTheme(keepBtn) {
+  const root = document.documentElement;
+  root.classList.add('theme-switching');
+  if (keepBtn) keepBtn.classList.add('theme-switch-keep');
+  clearTimeout(themeSwitchTimer);
+  themeSwitchTimer = setTimeout(function () {
+    root.classList.remove('theme-switching');
+    if (keepBtn) keepBtn.classList.remove('theme-switch-keep');
+  }, 260);
+}
+
 function readBackupFile(f) {
   // 旧编辑器在支持压缩的浏览器上导出的 .json.gz 与普通 .json 都认
   return new Promise((resolve, reject) => {
@@ -538,20 +589,26 @@ function onLayerClick(e) {
   const themeBtn = t.closest('[data-theme-set]');
   if (themeBtn) {
     const v = themeBtn.getAttribute('data-theme-set');
-    if (v !== ctx.settings.theme) applyPatch({ theme: v }, 'theme:' + v);
+    if (v !== ctx.settings.theme) {
+      syncSegDom(themeBtn);
+      suppressGlobalTransitionsDuringTheme(themeBtn);
+      applyPatchInPlace({ theme: v });
+    }
     return;
   }
   const fontBtn = t.closest('[data-font-scale]');
   if (fontBtn) {
     const v = Number(fontBtn.getAttribute('data-font-scale'));
-    applyPatch({ fontScale: v }, 'font:' + v);
+    syncSegDom(fontBtn);
+    applyPatchInPlace({ fontScale: v });
     return;
   }
   const sideBtn = t.closest('[data-sidebar-mode]');
   if (sideBtn) {
     const v = sideBtn.getAttribute('data-sidebar-mode');
+    syncSegDom(sideBtn);
     if (typeof ctx.setSidebarMode === 'function') ctx.setSidebarMode(v);
-    renderSheet({ keepScroll: true, focusKey: 'side:' + v });
+    dirty = true;
     return;
   }
   const choice = t.closest('[data-choice-key]');
@@ -564,17 +621,34 @@ function onLayerClick(e) {
         toast('先开启「答对自动下一题」');
         return;
       }
-      applyPatch({ autoNextDelay: v }, 'delay:' + raw);
+      syncSegDom(choice);
+      applyPatchInPlace({ autoNextDelay: v });
     }
-    else if (key === 'analyticsRange') applyPatch({ analyticsRange: v }, 'range:' + raw);
+    else if (key === 'analyticsRange') {
+      syncSegDom(choice);
+      applyPatchInPlace({ analyticsRange: v });
+    }
     return;
   }
   const tog = t.closest('[data-toggle]');
   if (tog) {
     const key = tog.getAttribute('data-toggle');
+    const on = !(ctx.settings[key] === true);
     const patch = {};
-    patch[key] = !(ctx.settings[key] === true);
-    applyPatch(patch, 'tog:' + key);
+    patch[key] = on;
+    syncToggleDom(tog, on);
+    if (key === 'autoNext') {
+      const delayBtn = sheetLayer.querySelector('[data-choice-key="autoNextDelay"]');
+      if (delayBtn) {
+        const row = delayBtn.closest('.set-row');
+        if (row) row.classList.toggle('set-row-dependent-off', !on);
+        Array.prototype.forEach.call(delayBtn.closest('.seg').querySelectorAll('button'), function (b) {
+          if (on) b.removeAttribute('aria-disabled');
+          else b.setAttribute('aria-disabled', 'true');
+        });
+      }
+    }
+    applyPatchInPlace(patch);
     return;
   }
   const expBtn = t.closest('[data-export-studio]');
@@ -687,7 +761,7 @@ function onLayerChange(e) {
     const key = sel.getAttribute('data-setting-select');
     const patch = {};
     patch[key] = Number(sel.value);
-    applyPatch(patch, 'sel:' + key);
+    applyPatchInPlace(patch);
     toast(key === 'dailyGoal' ? '每日目标已设为 ' + sel.value + ' 题' : '单次题量已更新');
   }
 }

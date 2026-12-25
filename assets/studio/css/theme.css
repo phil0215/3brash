@@ -1676,3 +1676,9 @@ html[data-theme="dark"] .lc-checkbox { color-scheme: dark; }
   .lib-selbar .lsb-grow { min-width: 0; }
   .lib-selbar .btn { padding-left: 10px; padding-right: 10px; }
 }
+
+/* 设置项原地切换：切主题时只有被点的那颗分段按钮播过渡，其余按钮不跟着一起动 */
+html.theme-switching *:not(.theme-switch-keep),
+html.theme-switching *:not(.theme-switch-keep)::before,
+html.theme-switching *:not(.theme-switch-keep)::after { transition: none !important; }
+.seg button.seg-instant { transition: none !important; }
