@@ -1,0 +1,82 @@
+/* 首屏身份门禁：沿用现有主题变量与浮层骨架，不新增配色、不改模板 */
+
+.st-gate {
+  position: fixed; inset: 0; z-index: 90;
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px 16px; box-sizing: border-box;
+  background: var(--bg); color: var(--ink);
+  overflow-y: auto;
+}
+.st-gate[hidden] { display: none; }
+.st-gate-card {
+  width: min(460px, 100%);
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .10);
+  padding: 28px 26px 24px; box-sizing: border-box;
+  display: flex; flex-direction: column; gap: 16px;
+}
+.st-gate-brand { display: flex; align-items: center; gap: 12px; }
+.st-gate-mark {
+  width: 40px; height: 40px; flex: 0 0 40px;
+  display: grid; place-items: center;
+  border-radius: 12px; background: var(--accent-soft); color: var(--accent);
+  font-size: 20px; font-weight: 700;
+}
+.st-gate-brand h1 { margin: 0; font-size: 19px; font-weight: 700; color: var(--ink); }
+.st-gate-brand p { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
+.st-gate-lead { margin: 0; font-size: 13px; line-height: 1.6; color: var(--muted); }
+.st-gate-local-note {
+  padding: 10px 12px; border-radius: var(--radius-xs);
+  background: var(--green-soft); border: 1px solid var(--green);
+  font-size: 12px; line-height: 1.6; color: var(--green);
+}
+.st-gate-tabs { display: flex; gap: 6px; padding: 4px; border-radius: var(--radius-xs); background: var(--surface-2); }
+.st-gate-tab {
+  flex: 1 1 0; min-width: 0; height: 36px; padding: 0 6px;
+  border: 0; border-radius: var(--radius-xs);
+  background: transparent; color: var(--muted);
+  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.st-gate-tab.is-active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.st-gate-form { display: flex; flex-direction: column; gap: 12px; }
+.st-gate-field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.st-gate-field input {
+  width: 100%; box-sizing: border-box; height: 42px; padding: 0 12px;
+  border: 1px solid var(--line-strong); border-radius: var(--radius-xs);
+  background: var(--surface-2); color: var(--ink);
+  font: inherit; font-size: 14px; font-weight: 500;
+}
+.st-gate-field input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.st-gate-code-row { display: flex; gap: 8px; }
+.st-gate-code-row input { flex: 1 1 auto; min-width: 0; }
+.st-gate-code-row .btn { flex: 0 0 auto; white-space: nowrap; }
+.st-gate-submit { width: 100%; height: 44px; }
+.st-gate-err { margin: 0; font-size: 12px; line-height: 1.5; color: var(--red); }
+.st-gate-choices { display: flex; flex-direction: column; gap: 10px; }
+.st-gate-choice {
+  display: flex; align-items: flex-start; gap: 12px; width: 100%; text-align: left;
+  padding: 14px; border: 1px solid var(--line); border-radius: var(--radius-xs);
+  background: var(--surface-2); color: var(--ink); cursor: pointer;
+  font: inherit; transition: border-color .15s, background .15s;
+}
+.st-gate-choice:hover { border-color: var(--accent); background: var(--surface); }
+.st-gate-choice:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+.st-gate-choice b { display: block; font-size: 14px; font-weight: 700; margin-bottom: 3px; }
+.st-gate-choice span { display: block; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.st-gate-choice-tag {
+  flex: 0 0 auto; margin-left: auto; padding: 2px 8px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 700;
+}
+.st-gate-divider { display: flex; align-items: center; gap: 10px; color: var(--faint); font-size: 12px; }
+.st-gate-divider::before, .st-gate-divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.st-gate-note { margin: 0; font-size: 12px; line-height: 1.6; color: var(--muted); }
+.st-gate-link {
+  border: 0; background: none; padding: 0; color: var(--accent);
+  font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: underline;
+}
+.st-gate-back { align-self: flex-start; }
+@media (max-width: 420px) {
+  .st-gate { padding: 14px 10px; }
+  .st-gate-card { padding: 22px 18px 20px; }
+}

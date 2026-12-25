@@ -2,7 +2,7 @@
 import { escapeHtml, studioExportFull, backupKind, DEFAULT_SETTINGS, DEFAULT_SHORTCUTS, SHORTCUT_IDS, sanitizeShortcuts, normalizeShortcutKey, shortcutKeyLabel } from '../store.js';
 import { icon } from '../icons.js';
 import { confirmDialog, downloadText, toast } from '../ui.js';
-import { getLang, setLang, translateTree, translateText, getLanguages, getLangMeta, isChineseLang } from '../i18n.js';
+import { getLang, setLang, translateTree } from '../i18n.js';
 import { accountPaneHtml, attachAccountPane, detachAccountPane, flushAccountPane, accountPaneClick, accountPaneInput, accountPaneFocusOut, accountPaneChange } from './account.js';
 
 const CATS = [
@@ -35,12 +35,12 @@ let scrollLock = null;
 let closing = false;
 let dirty = false;
 let deepLinkOpen = false;
-let langOpen = false;
-let langBusy = false;
 
 function reducedMotion() {
   return !!(document.body && document.body.classList.contains('reduce-motion'));
 }
+
+function L(zh, en) { return getLang() === 'en' ? en : zh; }
 
 function lockPageScroll() {
   if (scrollLock) return;
@@ -89,30 +89,6 @@ function selectRow(key, title, ariaLabel, options, current, desc) {
     '</select></div>';
 }
 
-function langOptionLabel(l, current) {
-  const zhMode = isChineseLang(current);
-  if (!zhMode) return escapeHtml(l.native);
-  if (l.code === 'zh' || l.code === 'zh-Hant') return escapeHtml(l.native);
-  const zhName = current === 'zh-Hant' ? translateText(l.zh) : l.zh;
-  return '<span class="lang-opt-native">' + escapeHtml(l.native) + '</span><span class="lang-opt-zh">（' + escapeHtml(zhName) + '）</span>';
-}
-
-function langPickerHtml() {
-  const cur = getLang();
-  const curMeta = getLangMeta(cur);
-  const rows = getLanguages().map((l) => {
-    const on = l.code === cur;
-    return '<button type="button" class="lang-opt' + (on ? ' is-on' : '') + '" role="option" id="lang-opt-' + l.code + '" aria-selected="' + (on ? 'true' : 'false') + '" data-lang-pick="' + l.code + '" data-focus-key="lang:' + l.code + '" data-no-i18n>' +
-      '<span class="lang-opt-text">' + langOptionLabel(l, cur) + '</span>' + (on ? icon('check') : '') + '</button>';
-  }).join('');
-  return '<div class="lang-picker' + (langOpen ? ' is-open' : '') + (langBusy ? ' is-busy' : '') + '" data-lang-picker>' +
-    '<button type="button" class="lang-trigger" role="combobox" aria-haspopup="listbox" aria-expanded="' + (langOpen ? 'true' : 'false') + '" aria-controls="langListbox" aria-label="界面语言" data-lang-trigger data-focus-key="lang-picker">' +
-      icon('globe', 'lang-lead') + '<span class="lang-current" data-no-i18n>' + escapeHtml(curMeta.native) + '</span>' + icon('chevronDown', 'lang-chev') +
-    '</button>' +
-    '<div class="lang-menu" id="langListbox" role="listbox" aria-label="界面语言"' + (langOpen ? '' : ' hidden') + '>' + rows + '</div>' +
-  '</div>';
-}
-
 function appearancePane(ctx) {
   const settings = ctx.settings;
   const sidebarMode = typeof ctx.getSidebarMode === 'function' ? ctx.getSidebarMode() : 'expanded';
@@ -121,7 +97,7 @@ function appearancePane(ctx) {
     rowHtml('主题', '',
       choiceSeg('data-theme-set', '', [['light', '浅色'], ['dark', '深色'], ['system', '跟随系统']], settings.theme, 'theme', '主题')) +
     rowHtml('语言', '',
-      langPickerHtml(), 'set-row-lang') +
+      choiceSeg('data-lang-set', '', [['zh', '简体中文'], ['en', 'English']], getLang(), 'lang', '界面语言')) +
     toggleRow('reduceMotion', '减少动态效果', '', settings.reduceMotion === true) +
     rowHtml('题目字号', '',
       choiceSeg('data-font-scale', '', [[0.9, '小'], [1, '标准'], [1.15, '大'], [1.3, '特大']], Number(settings.fontScale), 'font', '题目字号')) +
@@ -165,8 +141,17 @@ function dataPane(ctx) {
   const progCards = Object.keys(progress.cards || {}).length;
   const bytesOf = (key) => { try { return (localStorage.getItem(key) || '').length; } catch (e) { return 0; } };
   const lsUsage = ['cuoti:studio:progress:v1', 'cuoti:studio:history:v1', 'cuoti:studio:settings:v1', 'cuoti:studio:session:v1', 'cuoti:studio:result:v1'].reduce((a, k) => a + bytesOf(k), 0);
+  let identity = null;
+  try { identity = JSON.parse(localStorage.getItem('cuoti:identity:v1') || 'null'); } catch (e) { /* ignore */ }
+  const mode = identity && identity.mode;
+  const cloudLabel = mode === 'cloud' ? '云账户与同步'
+    : mode === 'guest' ? '注册账户并同步本机数据（游客体验中）'
+    : '升级为云端账户（保留本机错题并同步）';
   return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-data" aria-labelledby="st-set-tab-data">' +
     '<h3 class="st-set-pane-title">数据与备份</h3>' +
+    '<div class="data-actions">' +
+      '<button class="btn primary" type="button" data-cloud-upgrade data-no-i18n>' + icon('user', 'sm') + '<span>' + cloudLabel + '</span></button>' +
+    '</div>' +
     '<div class="data-stats">' +
       '<div class="ds-item"><span>错题卡</span><b>' + (data.cards ? data.cards.length : 0) + '</b><small>' + (data.docs ? data.docs.length : 0) + ' 个文档</small></div>' +
       '<div class="ds-item"><span>已产生进度</span><b>' + progCards + '</b><small>张卡片</small></div>' +
@@ -174,7 +159,7 @@ function dataPane(ctx) {
       '<div class="ds-item"><span>练习数据体积</span><b>' + (lsUsage > 1024 ? (lsUsage / 1024).toFixed(1) + ' KB' : lsUsage + ' B') + '</b><small>localStorage</small></div>' +
       '<div class="ds-item"><span>断点练习</span><b>' + (active ? active.questionIds.length : 0) + '</b><small>' + (active ? '道待继续' : '没有断点') + '</small></div>' +
     '</div>' +
-    '<div class="data-storage-line"><span class="hint" data-storage-text>本机存储：检测中…</span></div>' +
+    '<div class="data-storage-line"><span class="hint" data-storage-text>' + L('本机存储：检测中…', 'Device storage: checking…') + '</span></div>' +
     '<div class="data-actions">' +
       '<button class="btn primary" type="button" data-export-studio data-focus-key="act:export">' + icon('download', 'sm') + '<span>导出完整备份（错题 + 图片 + 进度）</span></button>' +
       '<label class="btn" for="importStudioFile">' + icon('upload', 'sm') + '<span>导入备份</span>' +
@@ -203,22 +188,23 @@ function hydrateStorageInfo(host) {
   const el = host.querySelector('[data-storage-text]');
   if (!el) return;
   const S = (typeof navigator !== 'undefined' && navigator.storage) || null;
-  if (!S || typeof S.estimate !== 'function') { el.textContent = '本机存储：当前浏览器不支持用量查询'; return; }
+  if (!S || typeof S.estimate !== 'function') { el.textContent = L('本机存储：当前浏览器不支持用量查询', 'Device storage: usage query is not supported by this browser'); return; }
   const setText = (txt) => { if (el.isConnected) el.textContent = txt; };
   let usage = null;
   let guarded = null;
   const paint = () => {
     if (usage === null && guarded === null) return;
-    const bits = ['本机存储'];
-    if (usage !== null) bits.push('已用 ' + usage);
-    if (guarded === true) bits.push('已受保护，浏览器不会自动清理错题');
-    else if (guarded === false) bits.push('未受保护，建议在浏览器站点设置里允许保存数据');
+    // 异步结果晚于 translateTree 到达；按当前界面语言现算，避免英文界面出现中文状态行
+    const bits = [L('本机存储', 'Device storage')];
+    if (usage !== null) bits.push(L('已用', 'Used') + ' ' + usage);
+    if (guarded === true) bits.push(L('已受保护，浏览器不会自动清理错题', 'Protected — your browser will not auto-clear mistakes'));
+    else if (guarded === false) bits.push(L('未受保护，建议在浏览器站点设置里允许保存数据', 'Not protected — allow site data in your browser settings'));
     setText(bits.join(' · '));
   };
   S.estimate().then((est) => {
     const used = est && typeof est.usage === 'number' ? est.usage : 0;
     const quota = est && typeof est.quota === 'number' ? est.quota : 0;
-    usage = fmtStorageBytes(used) + (quota ? ' / 上限 ' + fmtStorageBytes(quota) : '');
+    usage = fmtStorageBytes(used) + (quota ? ' ' + L('/ 上限', '/ limit') + ' ' + fmtStorageBytes(quota) : '');
     paint();
   }).catch(() => { /* ignore */ });
   if (typeof S.persisted === 'function') {
@@ -254,7 +240,9 @@ function shortcutsPane(ctx) {
     '<h3 class="st-set-pane-title">快捷键</h3>' +
     '<div class="sc-editor">' +
       '<div class="sc-head">' +
-        '<span class="small muted">' + (recordingShortcut ? '按 Esc 取消' : '点击按键修改') + '</span>' +
+        '<span class="small muted">' + (recordingShortcut
+          ? L('按 Esc 取消', 'Press Esc to cancel')
+          : L('点击按键修改 · 选择题中 1–8 / A–H 优先用于选选项', 'Click a key to change · 1–8 / A–H select answers first')) + '</span>' +
         '<button class="btn sm" type="button" data-shortcut-reset-all data-focus-key="sc:reset-all"' + (allDefault || recordingShortcut ? ' disabled' : '') + '>全部恢复默认</button>' +
       '</div>' +
       '<div class="sc-list">' + rows + '</div>' +
@@ -272,7 +260,7 @@ function aboutPane(ctx) {
     '<h3 class="st-set-pane-title">关于三把刷</h3>' +
     '<div class="about-box">' +
       '<div class="about-brand"><span class="st-brand-mark">刷</span><div><b>三把刷</b><small>错题 · 刷题 · 测试 · XiaoLi Studio</small></div></div>' +
-      '<div class="about-meta"><span>版本 <b class="mono">' + escapeHtml(version) + '</b></span><span>存储 <b>IndexedDB（只读）+ localStorage</b></span></div>' +
+      '<div class="about-meta"><span>版本 <b class="mono">' + escapeHtml(version) + '</b></span><span>存储 <b>IndexedDB（错题本与图片）+ localStorage（进度与设置）</b></span></div>' +
       '<div class="row wrap set-about-links">' +
         '<a class="btn sm" href="#/notebook">打开错题本 ' + icon('edit', 'sm') + '</a>' +
         '<a class="btn sm" href="#/sat">SAT 数学</a>' +
@@ -335,8 +323,6 @@ function renderSheet(opts) {
   contentEl.scrollTop = o.resetScroll ? 0 : prevScroll;
   if (activeCat === 'data') hydrateStorageInfo(contentEl);
   const focusKey = o.focusKey !== undefined ? o.focusKey : prevFocus;
-  const keepLangMenu = o.keepLangMenu === true;
-  if (!keepLangMenu) langOpen = false;
   if (focusKey) {
     const target = Array.from(layer.querySelectorAll('[data-focus-key]')).find((el) => el.getAttribute('data-focus-key') === focusKey);
     // 搜索或跳转目标可能被禁用/已移出当前面板：焦点回退到当前分类标签，避免掉到 body 丢失键盘位置
@@ -351,7 +337,7 @@ function renderSheet(opts) {
   }
   // 当前激活分类始终滚进可视区：搜索直达「关于/快捷键」、点分类、重绘后都不会藏在屏幕外
   revealNavTab(navEl, layer.querySelector('.st-set-tab[aria-selected="true"]'));
-  if (getLang() !== 'zh') translateTree(layer);
+  if (getLang() === 'en') translateTree(layer);
 }
 
 // 供跨标签页设置/语言同步后刷新当前已打开的设置窗口（控件高亮与文案跟随最新状态）
@@ -367,57 +353,6 @@ function applyPatch(patch, focusKey) {
   dirty = true;
   sheetCtx.applySettings(patch);
   renderSheet({ keepScroll: true, focusKey });
-}
-
-// 设置项原地更新：只改被点击的那个开关/分段按钮，不重建整个设置面板，避免其他按钮跟着一起闪动
-function applyPatchInPlace(patch) {
-  if (!sheetCtx) return;
-  dirty = true;
-  sheetCtx.applySettings(patch);
-}
-
-function syncToggleDom(btn, on) {
-  if (!btn) return;
-  btn.classList.toggle('on', !!on);
-  btn.setAttribute('aria-checked', on ? 'true' : 'false');
-}
-
-function syncSegDom(btn) {
-  if (!btn) return;
-  const seg = btn.closest('.seg');
-  if (!seg) return;
-  Array.prototype.forEach.call(seg.querySelectorAll('button'), function (b) {
-    const on = b === btn;
-    if (on) {
-      b.classList.add('on');
-      b.setAttribute('aria-pressed', 'true');
-    } else {
-      if (b.classList.contains('on')) {
-        // 旧选中项瞬时退选，不跟新点的那颗一起播过渡
-        b.classList.add('seg-instant');
-        b.classList.remove('on');
-        b.setAttribute('aria-pressed', 'false');
-        void b.offsetWidth;
-        requestAnimationFrame(function () { b.classList.remove('seg-instant'); });
-      } else {
-        b.classList.remove('on');
-        b.setAttribute('aria-pressed', 'false');
-      }
-    }
-  });
-}
-
-// 切主题时全局颜色会变，临时关掉其它元素的颜色过渡，只保留被点击按钮自身那一下过渡
-let themeSwitchTimer = 0;
-function suppressGlobalTransitionsDuringTheme(keepBtn) {
-  const root = document.documentElement;
-  root.classList.add('theme-switching');
-  if (keepBtn) keepBtn.classList.add('theme-switch-keep');
-  clearTimeout(themeSwitchTimer);
-  themeSwitchTimer = setTimeout(function () {
-    root.classList.remove('theme-switching');
-    if (keepBtn) keepBtn.classList.remove('theme-switch-keep');
-  }, 260);
 }
 
 function readBackupFile(f) {
@@ -462,9 +397,10 @@ async function onImportFile(input) {
     let res = null;
     if (ctx.importBackup) res = await ctx.importBackup(obj);
     else { ctx.importStudio(obj); res = { added: 0, skipped: 0, folders: 0, studio: true, kind: 'studio' }; }
+    const studioPart = res.studio ? '，进度 / 历史 / 设置已恢复' : '';
     toast(res.kind === 'studio'
       ? 'Studio 备份已导入'
-      : ('已导入：新增 ' + res.added + ' 本错题本' + (res.folders ? '、' + res.folders + ' 个文件夹' : '') + (res.skipped ? '，本机已有 ' + res.skipped + ' 本未改动' : '')));
+      : ('已导入：新增 ' + res.added + ' 本错题本' + (res.folders ? '、' + res.folders + ' 个文件夹' : '') + (res.skipped ? '，跳过 ' + res.skipped + ' 本（本机已有或内容无效）' : '') + studioPart));
     dirty = false;
     if (sheetCtx) renderSheet({ keepScroll: true, focusKey: 'act:export' });
   } catch (e) {
@@ -478,7 +414,6 @@ async function onImportFile(input) {
 function activateCat(id, opts) {
   if (!id || !CATS.some((c) => c.id === id)) return;
   const o = opts || {};
-  langOpen = false;
   if (id === activeCat) {
     if (o.focus && sheetLayer) {
       const btn = sheetLayer.querySelector('[data-set-cat="' + id + '"]');
@@ -496,6 +431,10 @@ function onLayerClick(e) {
   if (!t || !t.closest) return;
   const ctx = sheetCtx;
   if (!ctx || closing) return;
+  if (t.closest('[data-cloud-upgrade]')) {
+    document.dispatchEvent(new CustomEvent('cuoti:open-cloud'));
+    return;
+  }
   if (t.closest('[data-set-close]')) { closeSettingsSheet(ctx); return; }
   if (activeCat === 'account' && accountPaneClick(e, ctx, (focusKey, opts) => {
     dirty = true;
@@ -553,62 +492,32 @@ function onLayerClick(e) {
     recordingShortcut = null;
     renderSheet({ keepScroll: true });
   }
-  if (langOpen && !t.closest('[data-lang-picker]')) {
-    langOpen = false;
-    const interactive = t.closest('button, a, input, select, label, [data-set-cat]');
-    if (!interactive) { renderSheet({ keepScroll: true }); return; }
-  }
-  const langTrigger = t.closest('[data-lang-trigger]');
-  if (langTrigger) {
-    if (langBusy) return;
-    langOpen = !langOpen;
-    renderSheet({ keepScroll: true, focusKey: 'lang-picker', keepLangMenu: true });
-    return;
-  }
-  const langPick = t.closest('[data-lang-pick]');
-  if (langPick) {
-    const v = langPick.getAttribute('data-lang-pick');
-    if (v === getLang()) {
-      langOpen = false;
-      renderSheet({ keepScroll: true, focusKey: 'lang-picker' });
-      return;
-    }
-    if (langBusy) return;
-    langBusy = true;
-    dirty = true;
-    Promise.resolve().then(() => setLang(v)).then(() => {
-      langBusy = false;
-      langOpen = false;
-      if (sheetLayer && !closing) renderSheet({ keepScroll: true, focusKey: 'lang-picker' });
-    }).catch(() => {
-      langBusy = false;
-      if (sheetLayer && !closing) renderSheet({ keepScroll: true, focusKey: 'lang-picker' });
-    });
-    return;
-  }
   const themeBtn = t.closest('[data-theme-set]');
   if (themeBtn) {
     const v = themeBtn.getAttribute('data-theme-set');
-    if (v !== ctx.settings.theme) {
-      syncSegDom(themeBtn);
-      suppressGlobalTransitionsDuringTheme(themeBtn);
-      applyPatchInPlace({ theme: v });
-    }
+    if (v !== ctx.settings.theme) applyPatch({ theme: v }, 'theme:' + v);
+    return;
+  }
+  const langBtn = t.closest('[data-lang-set]');
+  if (langBtn) {
+    const v = langBtn.getAttribute('data-lang-set');
+    if (v === getLang()) return;
+    dirty = true;
+    setLang(v);
+    renderSheet({ keepScroll: true, focusKey: 'lang:' + v });
     return;
   }
   const fontBtn = t.closest('[data-font-scale]');
   if (fontBtn) {
     const v = Number(fontBtn.getAttribute('data-font-scale'));
-    syncSegDom(fontBtn);
-    applyPatchInPlace({ fontScale: v });
+    applyPatch({ fontScale: v }, 'font:' + v);
     return;
   }
   const sideBtn = t.closest('[data-sidebar-mode]');
   if (sideBtn) {
     const v = sideBtn.getAttribute('data-sidebar-mode');
-    syncSegDom(sideBtn);
     if (typeof ctx.setSidebarMode === 'function') ctx.setSidebarMode(v);
-    dirty = true;
+    renderSheet({ keepScroll: true, focusKey: 'side:' + v });
     return;
   }
   const choice = t.closest('[data-choice-key]');
@@ -621,34 +530,17 @@ function onLayerClick(e) {
         toast('先开启「答对自动下一题」');
         return;
       }
-      syncSegDom(choice);
-      applyPatchInPlace({ autoNextDelay: v });
+      applyPatch({ autoNextDelay: v }, 'delay:' + raw);
     }
-    else if (key === 'analyticsRange') {
-      syncSegDom(choice);
-      applyPatchInPlace({ analyticsRange: v });
-    }
+    else if (key === 'analyticsRange') applyPatch({ analyticsRange: v }, 'range:' + raw);
     return;
   }
   const tog = t.closest('[data-toggle]');
   if (tog) {
     const key = tog.getAttribute('data-toggle');
-    const on = !(ctx.settings[key] === true);
     const patch = {};
-    patch[key] = on;
-    syncToggleDom(tog, on);
-    if (key === 'autoNext') {
-      const delayBtn = sheetLayer.querySelector('[data-choice-key="autoNextDelay"]');
-      if (delayBtn) {
-        const row = delayBtn.closest('.set-row');
-        if (row) row.classList.toggle('set-row-dependent-off', !on);
-        Array.prototype.forEach.call(delayBtn.closest('.seg').querySelectorAll('button'), function (b) {
-          if (on) b.removeAttribute('aria-disabled');
-          else b.setAttribute('aria-disabled', 'true');
-        });
-      }
-    }
-    applyPatchInPlace(patch);
+    patch[key] = !(ctx.settings[key] === true);
+    applyPatch(patch, 'tog:' + key);
     return;
   }
   const expBtn = t.closest('[data-export-studio]');
@@ -663,7 +555,9 @@ function onLayerClick(e) {
       const day = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
       downloadText('cuoti-backup-' + day + '.json', JSON.stringify(rec), 'application/json');
       const cards = rec.lib.items.reduce((n, it) => n + ((it.data && it.data.cards) ? it.data.cards.length : 0), 0);
-      toast('完整备份已导出：' + rec.lib.items.length + ' 本错题本 · ' + cards + ' 道错题');
+      toast(rec.libOk === false
+        ? '仅导出进度与设置：本机错题本读取失败，这份备份不含错题与图片'
+        : '完整备份已导出：' + rec.lib.items.length + ' 本错题本 · ' + cards + ' 道错题');
     }).catch(() => {
       toast('导出失败：读取错题本数据时出错，请重试');
     }).then(() => {
@@ -731,13 +625,10 @@ function onLayerClick(e) {
         showLastResult: DEFAULT_SETTINGS.showLastResult,
         analyticsRange: DEFAULT_SETTINGS.analyticsRange
       }, null);
-      const finishDefaults = () => {
-        if (typeof c.setSidebarMode === 'function') c.setSidebarMode('expanded');
-        if (sheetLayer && !closing) renderSheet({ keepScroll: true, focusKey: 'act:defaults' });
-        toast('已恢复默认设置');
-      };
-      if (getLang() !== 'zh') Promise.resolve(setLang('zh')).then(finishDefaults, finishDefaults);
-      else finishDefaults();
+      if (getLang() !== 'zh') setLang('zh');
+      if (typeof c.setSidebarMode === 'function') c.setSidebarMode('expanded');
+      renderSheet({ keepScroll: true, focusKey: 'act:defaults' });
+      toast('已恢复默认设置');
     });
   }
 }
@@ -761,7 +652,7 @@ function onLayerChange(e) {
     const key = sel.getAttribute('data-setting-select');
     const patch = {};
     patch[key] = Number(sel.value);
-    applyPatchInPlace(patch);
+    applyPatch(patch, 'sel:' + key);
     toast(key === 'dailyGoal' ? '每日目标已设为 ' + sel.value + ' 题' : '单次题量已更新');
   }
 }
@@ -816,43 +707,7 @@ function onKeyDown(e) {
     try { e.target.blur(); } catch (err) { /* ignore */ }
     return;
   }
-  if (langOpen && e.target && e.target.closest && e.target.closest('[data-lang-picker]')) {
-    const opts = Array.from(sheetLayer.querySelectorAll('[data-lang-pick]'));
-    const curIdx = opts.indexOf(document.activeElement);
-    let nextIdx = -1;
-    if (e.key === 'ArrowDown') nextIdx = curIdx < 0 ? 0 : (curIdx + 1) % opts.length;
-    else if (e.key === 'ArrowUp') nextIdx = curIdx < 0 ? opts.length - 1 : (curIdx - 1 + opts.length) % opts.length;
-    else if (e.key === 'Home') nextIdx = 0;
-    else if (e.key === 'End') nextIdx = opts.length - 1;
-    if (nextIdx >= 0) {
-      e.preventDefault(); e.stopPropagation();
-      try { opts[nextIdx].focus({ preventScroll: false }); } catch (err) { /* ignore */ }
-      return;
-    }
-    if (e.key === 'Escape') {
-      e.preventDefault(); e.stopPropagation();
-      langOpen = false;
-      renderSheet({ keepScroll: true, focusKey: 'lang-picker' });
-      return;
-    }
-  } else if (!langOpen && e.key === 'ArrowDown' && e.target && e.target.matches && e.target.matches('[data-lang-trigger]')) {
-    e.preventDefault();
-    e.stopPropagation();
-    langOpen = true;
-    renderSheet({ keepScroll: true, focusKey: 'lang-picker', keepLangMenu: true });
-    requestAnimationFrame(() => {
-      const first = sheetLayer && sheetLayer.querySelector('[data-lang-pick].is-on, [data-lang-pick]');
-      if (first) { try { first.focus({ preventScroll: false }); } catch (err) { /* ignore */ } }
-    });
-    return;
-  }
   if (e.key === 'Escape') {
-    if (langOpen) {
-      e.preventDefault(); e.stopPropagation();
-      langOpen = false;
-      renderSheet({ keepScroll: true, focusKey: 'lang-picker' });
-      return;
-    }
     e.preventDefault();
     e.stopPropagation();
     closeSettingsSheet(sheetCtx);
@@ -899,8 +754,6 @@ export function isSettingsOpen() {
 
 export function openSettingsSheet(ctx, opts) {
   const o = opts || {};
-  langOpen = false;
-  langBusy = false;
   const hasCat = !!(o.cat && CATS.some((c) => c.id === o.cat));
   const hasFocus = typeof o.focusKey === 'string' && o.focusKey.length > 0;
   if (sheetLayer) {
@@ -928,8 +781,6 @@ export function openSettingsSheet(ctx, opts) {
   dirty = false;
   closing = false;
   recordingShortcut = null;
-  langOpen = false;
-  langBusy = false;
   returnFocus = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
   lockPageScroll();
   const layer = document.createElement('div');
@@ -981,8 +832,6 @@ function finishClose(ctx, opts) {
   dirty = false;
   deepLinkOpen = false;
   recordingShortcut = null;
-  langOpen = false;
-  langBusy = false;
   returnFocus = null;
   layer.remove();
   document.body.classList.remove('st-set-open');

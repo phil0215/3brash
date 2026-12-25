@@ -1,5 +1,5 @@
 // Cuoti Studio · 数据层
-// 只读错题本（IndexedDB `cuoti` / kv + localStorage，旧版与 Studio 共用）并兼容其数据；
+// 本机错题本（IndexedDB `cuoti` / kv + localStorage，旧版与 Studio 共用；Studio 导入完整备份时会向其中合并错题）；
 // 练习进度、会话、历史、设置都存在独立的 `cuoti:studio:*` 命名空间里。
 
 export const DAY = 86400000;
@@ -94,10 +94,21 @@ export function loadJSON(key, fallback) {
 // 界面不能还挂着「已自动保存」骗人 —— 答题页的保存胶囊据此显示「未保存：本机存储不足」。
 let lastSaveOk = true;
 
+// 本地数据发生真实变更后通知云同步模块打脏标记；云同步未启用时是纯空操作，
+// 不引入任何依赖，也不改变原有读写语义。
+function notifyLocalChange() {
+  try {
+    if (typeof window !== 'undefined' && typeof window.__STUDIO_LOCAL_CHANGE__ === 'function') {
+      window.__STUDIO_LOCAL_CHANGE__();
+    }
+  } catch (e) { /* 云同步钩子异常绝不影响本机保存 */ }
+}
+
 export function saveJSON(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
     lastSaveOk = true;
+    notifyLocalChange();
     return true;
   } catch (e) {
     lastSaveOk = false;
@@ -230,8 +241,18 @@ function idbPut(db, key, value) {
   return new Promise((resolve, reject) => {
     try {
       const rq = db.transaction('kv', 'readwrite').objectStore('kv').put(value, key);
-      rq.onsuccess = () => resolve(true);
+      rq.onsuccess = () => { notifyLocalChange(); resolve(true); };
       rq.onerror = () => reject(rq.error || new Error('idb-put-failed'));
+    } catch (e) { reject(e); }
+  });
+}
+
+function idbDelete(db, key) {
+  return new Promise((resolve, reject) => {
+    try {
+      const rq = db.transaction('kv', 'readwrite').objectStore('kv').delete(key);
+      rq.onsuccess = () => { notifyLocalChange(); resolve(true); };
+      rq.onerror = () => reject(rq.error || new Error('idb-delete-failed'));
     } catch (e) { reject(e); }
   });
 }
@@ -961,8 +982,24 @@ function libIndexMeta(raw, data) {
   };
 }
 
+// 轻量检测本机是否已有学习数据（错题本 / 进度 / 历史），供首屏身份引导识别存量本地用户。
+export async function hasLocalData() {
+  try {
+    const p = loadProgress();
+    if (p && p.cards && Object.keys(p.cards).length) return true;
+    const h = loadHistory();
+    if (Array.isArray(h) && h.length) return true;
+    const db = await openCuotiDB();
+    const keys = await idbKeys(db);
+    return keys.some((k) => k === 'idx:本机' || k === 'lib:本机' || String(k).indexOf('item:') === 0);
+  } catch (e) { return false; }
+}
+
 export async function studioExportFull() {
   const studio = studioExport();
+  // libOk 只在本机错题本读取失败时置 false：界面据此如实提示「仅导出进度与设置」，
+  // 绝不能把读不到错题本的半成品当成「完整备份已导出」骗用户。
+  let libOk = true;
   const lib = { items: [], folders: readRawFolders(), causes: null, causeBook: null, causeTree: null, grid: null, papers: null, paperCur: '', trash: [] };
   try { const cb = JSON.parse(localStorage.getItem('cuoti:causes:v1') || 'null'); if (isPlainObj(cb)) lib.causeBook = cb; } catch (e) { /* ignore */ }
   try { const ct = JSON.parse(localStorage.getItem('cuoti:ctree:v2') || 'null'); if (Array.isArray(ct) && ct.length) lib.causeTree = ct; } catch (e) { /* ignore */ }
@@ -977,6 +1014,7 @@ export async function studioExportFull() {
       if (!idx && v && Array.isArray(v.items)) idx = Object.assign({}, v);
     }
     const list = idx ? idx.items : [];
+    if (!keys.length && list.length) libOk = false;
     const seen = new Set();
     for (const raw of list) {
       if (!raw || !raw.id || seen.has(String(raw.id))) continue;
@@ -988,6 +1026,7 @@ export async function studioExportFull() {
       const meta = libIndexMeta(raw, data);
       if (!meta) continue;
       meta.data = (data && Array.isArray(data.cards)) ? data : null;
+      if (!meta.data) libOk = false;
       lib.items.push(meta);
     }
     // 索引里漏掉、但 item:<id> 还在的文档也一并带上，避免备份缺本
@@ -1013,8 +1052,8 @@ export async function studioExportFull() {
       if (typeof k !== 'string' || k.indexOf('trash:') !== 0) continue;
       try { const v = await readKV(db, k); if (v) lib.trash.push(v); } catch (e) { /* ignore */ }
     }
-  } catch (e) { /* 读不到 IndexedDB 时仍导出能导出的部分：进度/设置 + 文件夹 */ }
-  return { app: 'cuoti', kind: 'backup', v: 2, at: Date.now(), lib, studio };
+  } catch (e) { libOk = false; /* 读不到 IndexedDB 时仍导出能导出的部分：进度/设置 + 文件夹，但必须标记不完整 */ }
+  return { app: 'cuoti', kind: 'backup', v: 2, at: Date.now(), lib, studio, libOk };
 }
 
 export function backupKind(obj) {
@@ -1027,10 +1066,13 @@ export function backupKind(obj) {
 }
 
 // 把备份里的错题本合并进本机：只补本机没有的 id，已有的一律不动（绝不覆盖用户手上的错题）。
+// 严格区分「条目无效跳过」与「IndexedDB 写盘失败」：后者必须报 storage-full，
+// 由上层 studioImportBackup 统一回滚，绝不能把写满/权限被拒伪装成「本机已有，未改动」。
 async function importLibBackup(lib) {
-  const out = { added: 0, skipped: 0, folders: 0, saved: 0 };
+  const out = { added: 0, skipped: 0, folders: 0, saved: 0, addedKeys: [], prevIndexRaw: undefined, storageFailed: false };
   if (!isPlainObj(lib) || !Array.isArray(lib.items)) return out;
   const db = await openCuotiDB();
+  try { out.prevIndexRaw = await idbGet(db, 'idx:本机'); } catch (e) { out.prevIndexRaw = undefined; }
   let cur = null;
   let alt = null;
   try { const v = await readKV(db, 'idx:本机'); if (isPlainObj(v) && Array.isArray(v.items)) cur = v; } catch (e) { /* ignore */ }
@@ -1047,14 +1089,16 @@ async function importLibBackup(lib) {
     if (!data) { out.skipped++; continue; }
     const meta = libIndexMeta(raw, data);
     if (!meta) { out.skipped++; continue; }
-    try { await idbPut(db, 'item:' + id, data); } catch (e) { out.skipped++; continue; }
+    const key = 'item:' + id;
+    try { await idbPut(db, key, data); } catch (e) { out.storageFailed = true; continue; }
+    out.addedKeys.push(key);
     items.push(meta); addedMeta.push(meta); have.add(id);
     out.added++;
   }
   if (addedMeta.length) {
     const next = Object.assign({}, base, { items });
     // 索引里不想塞整本正文：Studio 与旧编辑器都以 item:<id> 为准
-    try { await idbPut(db, 'idx:本机', next); out.saved = 1; } catch (e) { /* 索引写失败时 Studio 仍能从 item:<id> 读到（lib 缺索引兜底） */ }
+    try { await idbPut(db, 'idx:本机', next); out.saved = 1; } catch (e) { out.storageFailed = true; }
   }
   // 文件夹：按 id 合并，本机已有同名/同 id 的不动
   const folders = readRawFolders();
@@ -1064,27 +1108,62 @@ async function importLibBackup(lib) {
     if (!fid || haveF.has(fid)) return;
     folders.push(f); haveF.add(fid); out.folders++;
   });
-  if (out.folders) saveJSON('cuoti:folders:v1', folders);
+  if (out.folders && !saveJSON('cuoti:folders:v1', folders)) out.storageFailed = true;
   // 错因库：本机没有时才写入，避免把用户已改的错因库冲掉
   try {
-    if (isPlainObj(lib.causeBook) && !localStorage.getItem('cuoti:causes:v1')) saveJSON('cuoti:causes:v1', lib.causeBook);
-    if (Array.isArray(lib.causeTree) && lib.causeTree.length && !localStorage.getItem('cuoti:ctree:v2')) saveJSON('cuoti:ctree:v2', lib.causeTree);
-  } catch (e) { /* ignore */ }
+    if (isPlainObj(lib.causeBook) && !localStorage.getItem('cuoti:causes:v1') && !saveJSON('cuoti:causes:v1', lib.causeBook)) out.storageFailed = true;
+    if (Array.isArray(lib.causeTree) && lib.causeTree.length && !localStorage.getItem('cuoti:ctree:v2') && !saveJSON('cuoti:ctree:v2', lib.causeTree)) out.storageFailed = true;
+  } catch (e) { out.storageFailed = true; }
   return out;
 }
 
+// 整份备份（错题本 + 图片 + 文件夹 + 错因库 + 进度/历史/设置）是一次事务：
+// 先做完所有合法性校验，再记录本机全量快照；lib 与 studio 任一段写盘失败，
+// 都把 localStorage 与 IndexedDB 回滚到导入前的精确内容，再抛 storage-full。
+// 这样「导入失败：原有数据未改动」才是一句真话，不会出现进度被覆盖而错题没导进来的半截状态。
 export async function studioImportBackup(obj) {
   const kind = backupKind(obj);
   if (!kind) throw new Error('bad-backup');
-  let studioOk = false;
-  if (kind === 'studio') { studioImport(obj); studioOk = true; }
-  else if (kind === 'full' && isPlainObj(obj.studio) && backupParts(obj.studio)) { studioImport(obj.studio); studioOk = true; }
-  let lib = null;
-  if (kind === 'full' && isPlainObj(obj.lib)) lib = obj.lib;
-  else if (kind === 'lib') lib = Array.isArray(obj.items) ? obj : obj.lib;
-  let res = { added: 0, skipped: 0, folders: 0, saved: 0 };
-  if (lib) res = await importLibBackup(lib);
-  return { kind, studio: studioOk, added: res.added, skipped: res.skipped, folders: res.folders };
+  const studioObj = kind === 'studio' ? obj
+    : (kind === 'full' && isPlainObj(obj.studio) ? obj.studio : null);
+  const libObj = kind === 'full' && isPlainObj(obj.lib) ? obj.lib
+    : (kind === 'lib' ? (Array.isArray(obj.items) ? obj : obj.lib) : null);
+  if (studioObj && !backupParts(studioObj)) throw new Error('bad-backup');
+  const lsKeys = [KEYS.progress, KEYS.history, KEYS.settings, KEYS.result, KEYS.session,
+    'cuoti:folders:v1', 'cuoti:causes:v1', 'cuoti:ctree:v2'];
+  const snap = {};
+  lsKeys.forEach((k) => { snap[k] = readRawStorage(k); });
+  let db = null;
+  let addedKeys = [];
+  let prevIndexRaw = undefined;
+  const rollback = async () => {
+    lsKeys.forEach((k) => restoreRawStorage(k, snap[k]));
+    if (db) {
+      for (const key of addedKeys) { try { await idbDelete(db, key); } catch (e) { /* ignore */ } }
+      if (prevIndexRaw !== undefined) {
+        try {
+          if (prevIndexRaw === null) await idbDelete(db, 'idx:本机');
+          else await idbPut(db, 'idx:本机', prevIndexRaw);
+        } catch (e) { /* ignore */ }
+      }
+    }
+  };
+  let res = { added: 0, skipped: 0, folders: 0 };
+  try {
+    if (libObj) {
+      db = await openCuotiDB();
+      const libRes = await importLibBackup(libObj);
+      res = libRes;
+      addedKeys = libRes.addedKeys || [];
+      prevIndexRaw = libRes.prevIndexRaw;
+      if (libRes.storageFailed) throw new Error('storage-full');
+    }
+    if (studioObj) studioImport(studioObj);
+    return { kind, studio: !!studioObj, added: res.added, skipped: res.skipped, folders: res.folders };
+  } catch (e) {
+    await rollback();
+    throw e;
+  }
 }
 
 export function resetStudioProgress() {

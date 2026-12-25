@@ -2,7 +2,9 @@
 
 错题 · 刷题 · 测试。XiaoLi Studio 出品。
 
-纯静态网页：没有后端、不需要注册或联网，错题、练习记录与设置都存在你自己浏览器的本机存储里；可选的本机账号只保存昵称与头像，不改变学习数据，所有学习数据保存在这台设备上。
+纯静态网页：错题、练习记录与设置默认都存在你自己浏览器的本机存储里，不登录也能完整使用；可选的本机账号只保存昵称与头像。
+
+自 1.0.5.11 起提供**可选的云账户与跨设备同步**：在侧栏底部点云朵图标，用手机号验证码或微信登录，即可把错题本（含图片）、进度、历史与设置以用户私有快照同步到云端；云端表 `sync_state` 按 `owner_id = auth.uid()` 行级隔离，同步采用「先合并云端、再推送本机」策略，换设备不丢错题。未登录时行为与纯本机版完全一致。
 
 > 原「错题思 / Cuoti」已升级为「三把刷」：保留数学 / 阅读错题本与训练工作台，新增 SAT 数学题库（27 个专项、4 套单元卷、44 题全真模考）。旧 `/3brash/home/` 地址会自动回到工作台。
 
@@ -91,14 +93,14 @@
 │   └── print/   5 个（历史打印分片；线上补丁已并入 assets/print.min.css）
 │
 ├── tests/                自动检查
-│   ├── smoke.py     38 条主流程冒烟
-│   ├── keyboard.py  键盘可达性
+│   ├── audit_live.py 线上产物全量静态体检（8 项：JS/CSS/模块/引用/版本/入口/凭据/重复 ID）
+│   ├── smoke.py     38 条主流程冒烟（需 Playwright）
+│   ├── keyboard.py  键盘可达性（需 Playwright）
 │   ├── csscheck.py  CSS 结构体检（花括号配对、at-rule 没被嵌进样式规则）
 │   └── seed_shot.py 造几张卡并截图
 │
-├── build.py              拼源码、压缩、生成四个页面
-├── cleanup.py            删线上不再使用的文件
-└── push.py               往 GitHub 推文件
+├── build.py              拼源码、压缩、生成四个页面（已冻结，勿用）
+└── cleanup.py            删线上不再使用的文件
 ```
 
 **根目录为什么这么空**：以前 `app.min.js`、`styles.min.css`、`config.js`、`print.css` 全堆在根上，一眼分不出哪些是产物、哪些是人写的。现在产物一律进 `assets/`，根目录只剩入口和版本号。
@@ -143,7 +145,7 @@
 
 **旧构建脚本已冻结**：`src/` 分片和线上 `assets/` 已经分叉，直接跑 `python3 build.py` 会生成缺补丁的 `site/`，不要使用。线上发布直接维护根目录的 `assets/`、四个 `index.html` 和 `version.json`。
 
-版本号任一段不出现 `10`；某段到 `9` 后再改就在末尾加一位（如 `1.0.4.9 → 1.0.4.9.1`），只有大改才进位（当前 `1.0.5.12`）。改版本号要同步以下位置：`version.json` 的 `v`，`index.html`、`studio/index.html`、`math/index.html`、`reading/index.html` 里的 `?v=`，`sw.js` 的 `BUILD` 与 `SHELL`，`src/html/01-head.html` 的 `var BUILD` / `isNewerBuild`，以及 `index.html` 和 `studio/index.html` 里 import map 各模块映射目标的 `?v=`（两个入口现在结构一致，均包含 import map、XMind 脚本和 `theme.css`）。
+版本号任一段不出现 `10`；某段到 `9` 后再改就在末尾加一位（如 `1.0.4.9 → 1.0.4.9.1`），只有大改才进位（当前 `1.0.5.11`）。改版本号要同步以下位置：`version.json` 的 `v`，`index.html`、`studio/index.html`、`math/index.html`、`reading/index.html` 里的 `?v=`，`sw.js` 的 `BUILD` 与 `SHELL`，`src/html/01-head.html` 的 `var BUILD` / `isNewerBuild`，以及 `index.html` 和 `studio/index.html` 里 import map 各模块映射目标的 `?v=`（两个入口现在结构一致，均包含 import map、XMind 脚本和 `theme.css`）。
 
 发布顺序：先推 `assets/` 与 `version.json`，再推四个入口页，避免中间几秒页面指向还不存在的资源。线上核验 `version.json`、资源哈希和页面无 JS 报错后再结束。
 
@@ -152,7 +154,7 @@
 ## 几条改代码时的规矩
 
 - **不要为拆而拆**。`src/css/45-patch-06.css` 末尾的 `.bar{...` 没有闭合，下一行在 `46-patch-07.css` 开头——两半必须一起看。曾经有人按文件补括号，结果整段样式静默失效。
-- **改完必跑 `csscheck`**。CSS 少一个 `}` 不会报错，浏览器会把后面所有规则当成嵌套吞掉，页面只是"变丑了"。
+- **改完必跑 `python3 tests/audit_live.py`**（内含 `csscheck`）。CSS 少一个 `}` 不会报错，浏览器会把后面所有规则当成嵌套吞掉，页面只是"变丑了"；`csscheck` 逐份检查线上 `assets/` 下的 CSS，旧 `build/styles.css` 早已不存在。
 - **`!important` 同权重才看顺序**。`66-doc-fold`、`59-calm`、`75-dark-rail`、`51-rail` 里都埋了 `!important`，覆盖要用同权重，或者 `#stage > .rail` 这种高一级的选择器。
 - **深色只染界面，纸永远是白的**，纸里的字也永远是浅色墨。
 

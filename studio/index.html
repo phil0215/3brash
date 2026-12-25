@@ -17,14 +17,14 @@
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#F4F6F9">
-  <meta name="description" content="三把刷：错题本、数学与阅读训练、专项训练、学习报告、复习计划，以及 SAT 数学 27 个专项和全真模考卷，全部本机保存。">
+  <meta name="description" content="三把刷：错题本、数学与阅读训练、专项训练、学习报告、复习计划，以及 SAT 数学 27 个专项和全真模考卷，支持本机保存与云端账户同步。">
   <title>三把刷 · 错题本 · 刷题 · 测试</title>
   <link rel="manifest" href="/3brash/manifest.webmanifest">
   <link rel="icon" type="image/png" href="/3brash/icon-192.png">
   <link rel="apple-touch-icon" href="/3brash/apple-touch-icon.png">
   <script>
     (function () {
-      var BUILD = "1.0.5.12";
+      var BUILD = "1.0.5.11";
       window.__STUDIO_BUILD = BUILD;
       window.__BUILD = BUILD;
       try {
@@ -40,10 +40,12 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="/3brash/assets/studio/css/base.css?v=1.0.5.12">
-  <link rel="stylesheet" href="/3brash/assets/studio/css/views.css?v=1.0.5.12">
-  <link rel="stylesheet" href="/3brash/assets/studio/css/session.css?v=1.0.5.12">
-  <link rel="stylesheet" href="/3brash/assets/studio/css/theme.css?v=1.0.5.12">
+  <link rel="stylesheet" href="/3brash/assets/studio/css/base.css?v=1.0.5.11">
+  <link rel="stylesheet" href="/3brash/assets/studio/css/views.css?v=1.0.5.11">
+  <link rel="stylesheet" href="/3brash/assets/studio/css/session.css?v=1.0.5.11">
+  <link rel="stylesheet" href="/3brash/assets/studio/css/theme.css?v=1.0.5.11">
+  <link rel="stylesheet" href="/3brash/assets/studio/css/cloud.css?v=1.0.5.11">
+  <link rel="stylesheet" href="/3brash/assets/studio/css/gate.css?v=1.0.5.11">
   <style>
     html { background: #F4F6F9; }
     html[data-theme="dark"] { background: #0D0F14; }
@@ -68,40 +70,41 @@
   <script type="importmap">
 {
     "imports": {
-      "/3brash/assets/sat/data.js": "/3brash/assets/sat/data.js?v=1.0.5.12",
-      "/3brash/assets/studio/js/app.js": "/3brash/assets/studio/js/app.js?v=1.0.5.12",
-      "/3brash/assets/studio/js/boardcard.js": "/3brash/assets/studio/js/boardcard.js?v=1.0.5.12",
-      "/3brash/assets/studio/js/boards.js": "/3brash/assets/studio/js/boards.js?v=1.0.5.12",
-      "/3brash/assets/studio/js/i18n-dict.js": "/3brash/assets/studio/js/i18n-dict.js?v=1.0.5.12",
-      "/3brash/assets/studio/js/i18n.js": "/3brash/assets/studio/js/i18n.js?v=1.0.5.12",
-      "/3brash/assets/studio/js/icons.js": "/3brash/assets/studio/js/icons.js?v=1.0.5.12",
-      "/3brash/assets/studio/js/insights.js": "/3brash/assets/studio/js/insights.js?v=1.0.5.12",
-      "/3brash/assets/studio/js/mathcauses.js": "/3brash/assets/studio/js/mathcauses.js?v=1.0.5.12",
-      "/3brash/assets/studio/js/points.js": "/3brash/assets/studio/js/points.js?v=1.0.5.12",
-      "/3brash/assets/studio/js/reading.js": "/3brash/assets/studio/js/reading.js?v=1.0.5.12",
-      "/3brash/assets/studio/js/readingBank.js": "/3brash/assets/studio/js/readingBank.js?v=1.0.5.12",
-      "/3brash/assets/studio/js/session.js": "/3brash/assets/studio/js/session.js?v=1.0.5.12",
-      "/3brash/assets/studio/js/store.js": "/3brash/assets/studio/js/store.js?v=1.0.5.12",
-      "/3brash/assets/studio/js/ui.js": "/3brash/assets/studio/js/ui.js?v=1.0.5.12",
-      "/3brash/assets/studio/js/views/account.js": "/3brash/assets/studio/js/views/account.js?v=1.0.5.12",
-      "/3brash/assets/studio/js/views/analytics.js": "/3brash/assets/studio/js/views/analytics.js?v=1.0.5.12",
-      "/3brash/assets/studio/js/views/cardmodal.js": "/3brash/assets/studio/js/views/cardmodal.js?v=1.0.5.12",
-      "/3brash/assets/studio/js/views/drill.js": "/3brash/assets/studio/js/views/drill.js?v=1.0.5.12",
-      "/3brash/assets/studio/js/views/home.js": "/3brash/assets/studio/js/views/home.js?v=1.0.5.12",
-      "/3brash/assets/studio/js/views/library.js": "/3brash/assets/studio/js/views/library.js?v=1.0.5.12",
-      "/3brash/assets/studio/js/views/notebook.js": "/3brash/assets/studio/js/views/notebook.js?v=1.0.5.12",
-      "/3brash/assets/studio/js/views/plan.js": "/3brash/assets/studio/js/views/plan.js?v=1.0.5.12",
-      "/3brash/assets/studio/js/views/question.js": "/3brash/assets/studio/js/views/question.js?v=1.0.5.12",
-      "/3brash/assets/studio/js/views/reading.js": "/3brash/assets/studio/js/views/reading.js?v=1.0.5.12",
-      "/3brash/assets/studio/js/views/recorder.js": "/3brash/assets/studio/js/views/recorder.js?v=1.0.5.12",
-      "/3brash/assets/studio/js/views/review.js": "/3brash/assets/studio/js/views/review.js?v=1.0.5.12",
-      "/3brash/assets/studio/js/views/sat.js": "/3brash/assets/studio/js/views/sat.js?v=1.0.5.12",
-      "/3brash/assets/studio/js/views/search.js": "/3brash/assets/studio/js/views/search.js?v=1.0.5.12",
-      "/3brash/assets/studio/js/views/settings.js": "/3brash/assets/studio/js/views/settings.js?v=1.0.5.12",
-      "/3brash/assets/studio/js/views/special.js": "/3brash/assets/studio/js/views/special.js?v=1.0.5.12"
+      "/3brash/assets/sat/data.js": "/3brash/assets/sat/data.js?v=1.0.5.11",
+      "/3brash/assets/studio/js/app.js": "/3brash/assets/studio/js/app.js?v=1.0.5.11",
+      "/3brash/assets/studio/js/boardcard.js": "/3brash/assets/studio/js/boardcard.js?v=1.0.5.11",
+      "/3brash/assets/studio/js/boards.js": "/3brash/assets/studio/js/boards.js?v=1.0.5.11",
+      "/3brash/assets/studio/js/i18n-dict.js": "/3brash/assets/studio/js/i18n-dict.js?v=1.0.5.11",
+      "/3brash/assets/studio/js/i18n.js": "/3brash/assets/studio/js/i18n.js?v=1.0.5.11",
+      "/3brash/assets/studio/js/icons.js": "/3brash/assets/studio/js/icons.js?v=1.0.5.11",
+      "/3brash/assets/studio/js/insights.js": "/3brash/assets/studio/js/insights.js?v=1.0.5.11",
+      "/3brash/assets/studio/js/mathcauses.js": "/3brash/assets/studio/js/mathcauses.js?v=1.0.5.11",
+      "/3brash/assets/studio/js/points.js": "/3brash/assets/studio/js/points.js?v=1.0.5.11",
+      "/3brash/assets/studio/js/reading.js": "/3brash/assets/studio/js/reading.js?v=1.0.5.11",
+      "/3brash/assets/studio/js/readingBank.js": "/3brash/assets/studio/js/readingBank.js?v=1.0.5.11",
+      "/3brash/assets/studio/js/session.js": "/3brash/assets/studio/js/session.js?v=1.0.5.11",
+      "/3brash/assets/studio/js/store.js": "/3brash/assets/studio/js/store.js?v=1.0.5.11",
+      "/3brash/assets/studio/js/ui.js": "/3brash/assets/studio/js/ui.js?v=1.0.5.11",
+      "/3brash/assets/studio/js/views/account.js": "/3brash/assets/studio/js/views/account.js?v=1.0.5.11",
+      "/3brash/assets/studio/js/views/analytics.js": "/3brash/assets/studio/js/views/analytics.js?v=1.0.5.11",
+      "/3brash/assets/studio/js/views/cardmodal.js": "/3brash/assets/studio/js/views/cardmodal.js?v=1.0.5.11",
+      "/3brash/assets/studio/js/views/drill.js": "/3brash/assets/studio/js/views/drill.js?v=1.0.5.11",
+      "/3brash/assets/studio/js/views/home.js": "/3brash/assets/studio/js/views/home.js?v=1.0.5.11",
+      "/3brash/assets/studio/js/views/library.js": "/3brash/assets/studio/js/views/library.js?v=1.0.5.11",
+      "/3brash/assets/studio/js/views/notebook.js": "/3brash/assets/studio/js/views/notebook.js?v=1.0.5.11",
+      "/3brash/assets/studio/js/views/plan.js": "/3brash/assets/studio/js/views/plan.js?v=1.0.5.11",
+      "/3brash/assets/studio/js/views/question.js": "/3brash/assets/studio/js/views/question.js?v=1.0.5.11",
+      "/3brash/assets/studio/js/views/reading.js": "/3brash/assets/studio/js/views/reading.js?v=1.0.5.11",
+      "/3brash/assets/studio/js/views/recorder.js": "/3brash/assets/studio/js/views/recorder.js?v=1.0.5.11",
+      "/3brash/assets/studio/js/views/review.js": "/3brash/assets/studio/js/views/review.js?v=1.0.5.11",
+      "/3brash/assets/studio/js/views/sat.js": "/3brash/assets/studio/js/views/sat.js?v=1.0.5.11",
+      "/3brash/assets/studio/js/views/search.js": "/3brash/assets/studio/js/views/search.js?v=1.0.5.11",
+      "/3brash/assets/studio/js/views/settings.js": "/3brash/assets/studio/js/views/settings.js?v=1.0.5.11",
+      "/3brash/assets/studio/js/views/special.js": "/3brash/assets/studio/js/views/special.js?v=1.0.5.11"
     }
   }
   </script>
+  <script src="/3brash/assets/xmind-import.js?v=1.0.5.11"></script>
   <script>
     if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
       window.addEventListener('load', function () {
@@ -109,12 +112,11 @@
       });
     }
   </script>
-  <script src="/3brash/assets/xmind-import.js?v=1.0.5.12"></script>
   <script>
     (function () {
       var failed = false;
       window.__studioBootFail = function () {
-        if (failed || window.__STUDIO_OK) return;
+        if (failed || window.__STUDIO_OK || window.__GATE_ACTIVE__) return;
         var app = document.getElementById('app');
         if (!app || !app.querySelector('.studio-boot') || app.querySelector('[data-boot-failed]')) return;
         failed = true;
@@ -129,9 +131,16 @@
       };
       window.addEventListener('error', function (e) {
         var t = e && e.target;
-        if (t && t.tagName === 'SCRIPT') window.__studioBootFail();
+        if (t && t.tagName === 'SCRIPT' && String(t.src || '').indexOf('workbuddy-cloud-sdk') < 0) window.__studioBootFail();
       }, true);
-      setTimeout(function () { window.__studioBootFail(); }, 8000);
+      // 启动超时只在「门禁放行后」才开始计时，避免用户在注册/选择界面停留时被误判启动失败
+      var bootTimer = null;
+      window.__studioBootArm = function () {
+        if (failed || window.__STUDIO_OK) return;
+        clearTimeout(bootTimer);
+        bootTimer = setTimeout(function () { window.__studioBootFail(); }, 10000);
+      };
+      window.__studioBootDisarm = function () { clearTimeout(bootTimer); };
     })();
   </script>
   <script type="module">
@@ -164,11 +173,33 @@
           if (u) location.replace(u.pathname + u.search + u.hash); else location.reload();
         });
       }
-      import('/3brash/assets/studio/js/app.js?v=' + encodeURIComponent(BUILD)).then(function (m) {
-        if (!m || m.APP_BUILD !== BUILD) { heal('stale'); }
-      }).catch(function () {
-        if (navigator.onLine === false) fail(); else heal('module');
-      });
+      // 首屏先过身份门禁（注册 / 本地用户 / 游客），放行后再加载软件本体；
+      // 云 SDK 或门禁模块异常时直接放行，绝不让老用户被挡在门外。
+      import('/3brash/assets/studio/js/gate.js?v=' + encodeURIComponent(BUILD))
+        .then(function (g) { return g.initGate(); })
+        .catch(function () { window.__GATE_ACTIVE__ = false; if (window.__studioBootArm) window.__studioBootArm(); })
+        .then(function () {
+          if (window.__studioBootArm) window.__studioBootArm();
+          return import('/3brash/assets/studio/js/app.js?v=' + encodeURIComponent(BUILD));
+        })
+        .then(function (m) {
+          if (!m || m.APP_BUILD !== BUILD) { heal('stale'); }
+        })
+        .catch(function () {
+          if (navigator.onLine === false) fail(); else heal('module');
+        });
+    })();
+  </script>
+  <script>
+    window.__CLOUD_CONFIG__ = {"endpoint": "https://sanbashua-study.app.workbuddy.host", "oauthRelayBaseUrl": "https://www.workbuddy.cn/v2/as/genie-baas/oauth", "publishableKey": "wbpk_4JbAnms9TN1lBczR0EMS44_surOd1qX0AJKVmZw5vIx5IougtxymXoj"};
+  </script>
+  <script src="/3brash/assets/vendor/workbuddy-cloud-sdk.global.js?v=1.0.5.11"></script>
+  <script type="module">
+    (function () {
+      var BUILD = window.__STUDIO_BUILD;
+      import('/3brash/assets/studio/js/cloud-ui.js?v=' + encodeURIComponent(BUILD))
+        .then(function (m) { return m.initCloudUI(); })
+        .catch(function () { /* 云同步不可用时本机功能照常 */ });
     })();
   </script>
 </body>
