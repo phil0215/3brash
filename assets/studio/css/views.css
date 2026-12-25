@@ -2332,3 +2332,28 @@ body.st-testing .st-toast-wrap { bottom: calc(82px + env(safe-area-inset-bottom)
   .nb-doc-del { flex-basis: 40px; width: 40px; height: 40px; }
   .nb-list-head p { display: none; }
 }
+
+/* 总仓库：数学 + 阅读全部错题本合并查看与编辑 */
+.warehouse-view .page-head { align-items: flex-end; }
+.wh-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 12px; margin-bottom: 14px; }
+.wh-toolbar .seg { flex: none; }
+.wh-meta { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.wh-doc-grid { max-width: none; margin: 0; }
+.wh-doc-head { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.wh-doc-head b { min-width: 0; }
+.wh-doc-head .chip { flex: none; font-size: 11px; padding: 1px 7px; border-radius: 99px; }
+.wh-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; color: var(--muted); padding: 42px 20px; }
+.wh-empty-ic { width: 62px; height: 62px; display: grid; place-items: center; border-radius: 18px; background: var(--accent-soft); color: var(--accent-strong); margin-bottom: 4px; }
+[data-theme="dark"] .wh-empty-ic { color: var(--accent); }
+.wh-empty h2 { margin: 0; font-size: 17px; color: var(--ink); }
+.wh-empty p { margin: 0 0 6px; font-size: 13px; }
+.wh-empty-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+@media (max-width: 640px) {
+  .warehouse-view .page-actions { width: 100%; }
+  .warehouse-view .page-actions .btn { flex: 1 1 auto; justify-content: center; min-width: 0; }
+  .wh-toolbar { padding: 9px 10px; gap: 8px; }
+  .wh-toolbar .seg { width: 100%; display: flex; }
+  .wh-toolbar .seg button { flex: 1 1 0; min-width: 0; }
+  .wh-meta { width: 100%; }
+  .wh-doc-grid { grid-template-columns: 1fr; gap: 10px; }
+}

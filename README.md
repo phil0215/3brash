@@ -4,7 +4,7 @@
 
 纯静态网页：错题、练习记录与设置默认都存在你自己浏览器的本机存储里，不登录也能完整使用；可选的本机账号只保存昵称与头像。
 
-自 1.0.5.16 起提供**可选的云账户与跨设备同步**：在侧栏底部点云朵图标，用手机号验证码或微信登录，即可把错题本（含图片）、进度、历史与设置以用户私有快照同步到云端；云端表 `sync_state` 按 `owner_id = auth.uid()` 行级隔离，同步采用「先合并云端、再推送本机」策略，换设备不丢错题。未登录时行为与纯本机版完全一致。
+自 1.0.5.17 起提供**可选的云账户与跨设备同步**：在侧栏底部点云朵图标，用手机号验证码或微信登录，即可把错题本（含图片）、进度、历史与设置以用户私有快照同步到云端；云端表 `sync_state` 按 `owner_id = auth.uid()` 行级隔离，同步采用「先合并云端、再推送本机」策略，换设备不丢错题。未登录时行为与纯本机版完全一致。
 
 > 原「错题思 / Cuoti」已升级为「三把刷」：保留数学 / 阅读错题本与训练工作台，新增 SAT 数学题库（27 个专项、4 套单元卷、44 题全真模考）。旧 `/3brash/home/` 地址会自动回到工作台。
 
@@ -145,7 +145,7 @@
 
 **旧构建脚本已冻结**：`src/` 分片和线上 `assets/` 已经分叉，直接跑 `python3 build.py` 会生成缺补丁的 `site/`，不要使用。线上发布直接维护根目录的 `assets/`、四个 `index.html` 和 `version.json`。
 
-版本号任一段不出现 `10`；某段到 `9` 后再改就在末尾加一位（如 `1.0.4.9 → 1.0.4.9.1`），只有大改才进位（当前 `1.0.5.16`）。改版本号要同步以下位置：`version.json` 的 `v`，`index.html`、`studio/index.html`、`math/index.html`、`reading/index.html` 里的 `?v=`，`sw.js` 的 `BUILD` 与 `SHELL`，`src/html/01-head.html` 的 `var BUILD` / `isNewerBuild`，以及 `index.html` 和 `studio/index.html` 里 import map 各模块映射目标的 `?v=`（两个入口现在结构一致，均包含 import map、XMind 脚本和 `theme.css`）。
+版本号任一段不出现 `10`；某段到 `9` 后再改就在末尾加一位（如 `1.0.4.9 → 1.0.4.9.1`），只有大改才进位（当前 `1.0.5.17`）。改版本号要同步以下位置：`version.json` 的 `v`，`index.html`、`studio/index.html`、`math/index.html`、`reading/index.html` 里的 `?v=`，`sw.js` 的 `BUILD` 与 `SHELL`，`src/html/01-head.html` 的 `var BUILD` / `isNewerBuild`，以及 `index.html` 和 `studio/index.html` 里 import map 各模块映射目标的 `?v=`（两个入口现在结构一致，均包含 import map、XMind 脚本和 `theme.css`）。
 
 发布顺序：先推 `assets/` 与 `version.json`，再推四个入口页，避免中间几秒页面指向还不存在的资源。线上核验 `version.json`、资源哈希和页面无 JS 报错后再结束。
 

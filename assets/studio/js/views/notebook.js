@@ -200,11 +200,155 @@ function renderNotebookList(root, ctx, curMode) {
   }));
 }
 
+// 总仓库：数学 + 阅读的全部错题本合并在这里，不属于任何学科分类；
+// 点开任意一本进入对应学科的编辑器查看与编辑，返回时回到总仓库。
+export function renderWarehouse(root, ctx) {
+  const allDocs = docsOf(ctx)
+    .filter((d) => d && d.id)
+    .slice()
+    .sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
+  const counts = {
+    all: allDocs.length,
+    math: allDocs.filter((d) => d.mode !== 'read').length,
+    read: allDocs.filter((d) => d.mode === 'read').length
+  };
+  const totalCards = allDocs.reduce((n, d) => n + (d.cardCount || 0), 0);
+  const st = ctx.state || (ctx.state = {});
+  if (st.warehouseMode !== 'math' && st.warehouseMode !== 'read') st.warehouseMode = 'all';
+  let mode = st.warehouseMode;
+
+  const openHref = (d) => '#/notebook?mode=' + (d.mode === 'read' ? 'read' : 'math') +
+    '&id=' + encodeURIComponent(d.id) + '&from=warehouse';
+
+  const docCard = (d) => {
+    const isRead = d.mode === 'read';
+    const cards = Array.isArray(d.cards) ? d.cards : [];
+    const first = cards[0] || {};
+    const thumb = (first.questionImages || [])[0] || '';
+    const defaultFolder = isRead ? '阅读错题本' : '数学错题本';
+    const folder = d.folderName && d.folderName !== defaultFolder ? d.folderName : '';
+    const preview = cards.slice(0, 3).map((c) => c.point || c.title || c.wrong || '').filter(Boolean);
+    return '<article class="nb-doc-card wh-doc-card" data-wh-doc="' + escapeHtml(d.id) + '">' +
+      '<button class="nb-doc-open" type="button" data-wh-open="' + escapeHtml(d.id) + '" data-wh-doc-mode="' + (isRead ? 'read' : 'math') + '" aria-label="打开并编辑错题本：' + escapeHtml(d.title) + '" title="查看并编辑">' +
+        '<span class="nb-doc-thumb' + (thumb ? '' : ' no-img') + '">' + (thumb ? '<img src="' + escapeHtml(thumb) + '" alt="" loading="lazy">' : icon(isRead ? 'read' : 'book', 'lg')) + '</span>' +
+        '<span class="nb-doc-info">' +
+          '<span class="wh-doc-head"><b>' + escapeHtml(d.title) + '</b><span class="chip ' + (isRead ? 'blue' : 'accent') + '">' + (isRead ? '阅读' : '数学') + '</span></span>' +
+          '<small>' + (d.cardCount || 0) + ' 道错题 · ' + fmtRelative(d.updatedAt) + '更新' + (folder ? ' · ' + escapeHtml(folder) : '') + '</small>' +
+          (preview.length ? '<em>' + escapeHtml(preview.join(' / ')) + '</em>' : '') +
+        '</span>' +
+        icon('chevronRight', 'nb-doc-go') +
+      '</button>' +
+      '<button class="nb-doc-del" type="button" data-wh-del="' + escapeHtml(d.id) + '" title="删除这本错题本" aria-label="删除错题本：' + escapeHtml(d.title) + '">' + icon('trash', 'sm') + '</button>' +
+    '</article>';
+  };
+
+  const resultsHtml = (list) => {
+    if (allDocs.length && list.length) {
+      return '<div class="nb-doc-grid wh-doc-grid">' + list.map(docCard).join('') + '</div>';
+    }
+    if (!allDocs.length) {
+      return '<div class="panel wh-empty">' +
+        '<span class="wh-empty-ic">' + icon('layers', 'lg') + '</span>' +
+        '<h2>总仓库还是空的</h2>' +
+        '<p>新建数学或阅读错题，之后都会出现在这里。</p>' +
+        '<div class="wh-empty-actions">' +
+          '<a class="btn primary" href="#/notebook?mode=math&new=1&from=warehouse">' + icon('note', 'sm') + '<span>新建数学错题</span></a>' +
+          '<a class="btn primary" href="#/notebook?mode=read&new=1&from=warehouse">' + icon('note', 'sm') + '<span>新建阅读错题</span></a>' +
+        '</div>' +
+      '</div>';
+    }
+    return '<div class="panel wh-empty">' +
+      '<span class="wh-empty-ic">' + icon('search', 'lg') + '</span>' +
+      '<h2>当前筛选下还没有错题本</h2>' +
+      '<p>换个条件试试。</p>' +
+      '<button class="btn primary" type="button" data-wh-mode="all">重置筛选</button>' +
+    '</div>';
+  };
+
+  root.innerHTML =
+    '<section class="page warehouse-view" data-warehouse-view>' +
+      '<div class="page-head">' +
+        '<div><h1>总仓库</h1>' +
+          '<p class="lede">数学与阅读的全部错题本都在这里，点开任意一本就能查看和编辑。</p></div>' +
+        '<div class="page-actions">' +
+          '<a class="btn" href="#/notebook?mode=math&new=1&from=warehouse">' + icon('note', 'sm') + '<span>新建数学错题</span></a>' +
+          '<a class="btn" href="#/notebook?mode=read&new=1&from=warehouse">' + icon('note', 'sm') + '<span>新建阅读错题</span></a>' +
+        '</div>' +
+      '</div>' +
+      '<div class="wh-toolbar panel">' +
+        '<div class="seg" role="group" aria-label="学科筛选">' +
+          [['all', '全部'], ['math', '数学'], ['read', '阅读']].map(([v, label]) =>
+            '<button type="button" class="' + (mode === v ? 'on' : '') + '" aria-pressed="' + (mode === v ? 'true' : 'false') + '" data-wh-mode="' + v + '">' + label + ' ' + counts[v] + '</button>').join('') +
+        '</div>' +
+        '<span class="wh-meta" data-wh-meta>共 ' + counts.all + ' 本 · ' + totalCards + ' 道</span>' +
+      '</div>' +
+      '<div data-wh-results></div>' +
+    '</section>';
+
+  const resultsHost = root.querySelector('[data-wh-results]');
+
+  const syncControls = () => {
+    root.querySelectorAll('[data-wh-mode]').forEach((b) => {
+      const on = b.getAttribute('data-wh-mode') === mode;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  };
+
+  const bindResults = () => {
+    resultsHost.querySelectorAll('[data-wh-open]').forEach((b) => b.addEventListener('click', () => {
+      const id = b.getAttribute('data-wh-open');
+      const doc = allDocs.find((d) => d.id === id);
+      if (!doc) return;
+      window.location.hash = openHref(doc);
+    }));
+    resultsHost.querySelectorAll('[data-wh-del]').forEach((b) => b.addEventListener('click', async (e) => {
+      e.preventDefault(); e.stopPropagation();
+      const id = b.getAttribute('data-wh-del');
+      const doc = allDocs.find((d) => d.id === id);
+      if (!doc) return;
+      const ok = await confirmDialog({
+        title: '删除这本错题本？',
+        message: '《' + doc.title + '》里的 ' + (doc.cardCount || 0) + ' 道错题会一起永久删除，无法恢复。',
+        confirmText: '删除整本', danger: true
+      });
+      if (!ok) return;
+      forgetLastDoc(doc.mode === 'read' ? 'read' : 'math', id);
+      const res = await ctx.deleteCuotiDoc(id);
+      if (res && res.ok) toast('已删除错题本《' + doc.title + '》');
+      else toast('删除失败，请再试一次');
+    }));
+    resultsHost.querySelectorAll('[data-wh-mode]').forEach((b) => b.addEventListener('click', () => {
+      st.warehouseMode = 'all';
+      paint();
+    }));
+  };
+
+  const paint = () => {
+    mode = st.warehouseMode === 'math' || st.warehouseMode === 'read' ? st.warehouseMode : 'all';
+    const list = allDocs.filter((d) => {
+      if (mode === 'all') return true;
+      return mode === 'read' ? d.mode === 'read' : d.mode !== 'read';
+    });
+    syncControls();
+    resultsHost.innerHTML = resultsHtml(list);
+    bindResults();
+  };
+
+  root.querySelectorAll('[data-wh-mode]').forEach((b) => b.addEventListener('click', () => {
+    const next = b.getAttribute('data-wh-mode');
+    st.warehouseMode = next === 'math' || next === 'read' ? next : 'all';
+    paint();
+  }));
+  paint();
+}
+
 export function renderNotebook(root, ctx) {
   const p = ctx.params || {};
   const wantsNew = p.new === '1' || p.new === 'true';
   const wantsRecord = p.tab === 'record' || p.record === '1';
   const wantsCauses = p.causes === '1';
+  const fromWarehouse = p.from === 'warehouse';
   let curMode = p.mode === 'read' || p.mode === 'reading' ? 'read' : (p.mode === 'math' ? 'math' : '');
   let frameDocId = p.id || '';
   // 失效的旧链接（文档已删除）不能把空白编辑器塞给用户：回到最近一篇同科错题
@@ -256,6 +400,10 @@ export function renderNotebook(root, ctx) {
   const newLabel = isRead ? '新建阅读错题' : '新建数学错题';
   const toolsLabel = isRead ? '阅读错题本工具' : '数学错题本工具';
   const frameTitle = isRead ? '阅读错题本 · 录入与编辑' : '数学错题本 · 录入与编辑';
+  const fromQS = fromWarehouse ? '&from=warehouse' : '';
+  const listHref = fromWarehouse ? '#/warehouse' : '#/notebook?mode=' + curMode + '&list=1';
+  const listLabel = fromWarehouse ? '返回总仓库' : '全部错题本';
+  const listTitle = fromWarehouse ? '返回总仓库' : '返回错题本列表';
 
   root.innerHTML =
     '<section class="notebook-view" data-nb-view="editor" data-nb-context="' + curMode + '">' +
@@ -267,7 +415,7 @@ export function renderNotebook(root, ctx) {
           '<a class="nb-tab" href="#/library?mode=' + curMode + '&scope=' + curMode + '" data-nb-library title="' + libTitle + '">' + icon('library', 'sm') + '<span>' + libLabel + '</span></a>' +
         '</div>' +
         '<div class="notebook-actions">' +
-          '<a class="btn ghost sm nb-all-btn" href="#/notebook?mode=' + curMode + '&list=1" title="返回错题本列表">' + icon('grid', 'sm') + '<span>全部错题本</span></a>' +
+          '<a class="btn ghost sm nb-all-btn" href="' + listHref + '" title="' + listTitle + '">' + icon('grid', 'sm') + '<span>' + listLabel + '</span></a>' +
           '<span class="notebook-meta" data-nb-meta>' + notebookMetaText(ctx.data, curMode) + '</span>' +
           (isRead ? '' : '<button class="btn sm" type="button" data-nb-causes title="打开数学错题本的错因库">' + icon('alert', 'sm') + '<span>数学错因库</span></button>') +
           '<button class="btn sm primary" type="button" data-nb-new>' + icon('note', 'sm') + '<span>' + newLabel + '</span></button>' +
@@ -407,7 +555,7 @@ export function renderNotebook(root, ctx) {
       if (view) view.classList.add('rec-active');
       document.body.classList.add('notebook-rec-open');
       syncTabState(true);
-      try { history.replaceState(null, '', '#/notebook?mode=' + curMode + '&tab=record'); } catch (e) { /* ignore */ }
+      try { history.replaceState(null, '', '#/notebook?mode=' + curMode + fromQS + '&tab=record'); } catch (e) { /* ignore */ }
     } else {
       recActive = false;
       if (wrap) wrap.hidden = true;
@@ -416,7 +564,7 @@ export function renderNotebook(root, ctx) {
       if (view) view.classList.remove('rec-active');
       document.body.classList.remove('notebook-rec-open');
       try {
-        if (location.hash.indexOf('tab=record') !== -1) history.replaceState(null, '', '#/notebook?mode=' + curMode);
+        if (location.hash.indexOf('tab=record') !== -1) history.replaceState(null, '', '#/notebook?mode=' + curMode + fromQS);
       } catch (e) { /* ignore */ }
       syncTabState(false);
     }
@@ -461,7 +609,7 @@ export function renderNotebook(root, ctx) {
         doc.__sbNavGuard = true;
         const back = doc.getElementById('backBtn');
         if (back) {
-          const backTitle = isRead ? '返回阅读错题本列表' : '返回数学错题本列表';
+          const backTitle = fromWarehouse ? '返回总仓库' : (isRead ? '返回阅读错题本列表' : '返回数学错题本列表');
           back.title = backTitle;
           back.setAttribute('aria-label', backTitle);
           Array.prototype.forEach.call(back.childNodes, (n) => {
@@ -470,7 +618,7 @@ export function renderNotebook(root, ctx) {
         }
         doc.addEventListener('click', (e) => {
           const btn = e.target && e.target.closest && e.target.closest('#backBtn, [data-nav="home"], .backbtn');
-          if (btn) { e.preventDefault(); e.stopPropagation(); window.location.hash = '#/notebook?mode=' + curMode + '&list=1'; }
+          if (btn) { e.preventDefault(); e.stopPropagation(); window.location.hash = fromWarehouse ? '#/warehouse' : '#/notebook?mode=' + curMode + '&list=1'; }
         }, true);
       }
     } catch (e) { /* 同源失败不影响编辑 */ }
@@ -488,7 +636,7 @@ export function renderNotebook(root, ctx) {
   if (wantsRecord) {
     setRecActive(true);
   } else if (wantsNew) {
-    try { history.replaceState(null, '', '#/notebook?mode=' + curMode); } catch (e) { /* ignore */ }
+    try { history.replaceState(null, '', '#/notebook?mode=' + curMode + fromQS); } catch (e) { /* ignore */ }
   }
   ctx.setCleanup(() => {
     pendingNew = false;

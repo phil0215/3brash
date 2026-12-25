@@ -22,7 +22,7 @@ import { openSettingsSheet, closeSettingsSheetImmediate, isSettingsOpen, refresh
 import { renderQuestion } from './views/question.js';
 import { renderCheck, renderResult, showSessionModal } from './views/review.js';
 import { openCardModal } from './views/cardmodal.js';
-import { renderNotebook, notebookMetaText, isNotebookRecording } from './views/notebook.js';
+import { renderNotebook, renderWarehouse, notebookMetaText, isNotebookRecording } from './views/notebook.js';
 import { renderSat, renderSatPractice } from './views/sat.js';
 import { renderReading, renderReadingPractice, renderReadingResult } from './views/reading.js';
 import { accountFootHtml, openAccountMenu, closeAccountMenuImmediate, isAccountMenuOpen, refreshAccountFooter, syncAccountPane } from './views/account.js';
@@ -33,7 +33,7 @@ import { startI18n, syncLangFromStorage, localizeNow, updateLangLabels } from '.
 const BUILD = window.__STUDIO_BUILD || 'studio';
 export const APP_BUILD = BUILD; // 入口页用它识别被旧 Service Worker 混进来的旧模块
 const ROUTE_TITLES = {
-  home: '工作台', reading: '阅读', sat: 'SAT 数学', notebook: '错题本', drill: '错题训练', special: '专项训练', analytics: '错题分析',
+  home: '工作台', reading: '阅读', sat: 'SAT 数学', notebook: '错题本', warehouse: '总仓库', drill: '错题训练', special: '专项训练', analytics: '错题分析',
   plan: '复习计划', library: '错题资料库', settings: '学习设置',
   'reading/practice': '阅读训练', 'reading/result': '训练结果',
   'sat/practice': 'SAT 数学练习', 'drill/session': '做题', 'drill/check': '检查作答', 'drill/result': '本场结果'
@@ -43,6 +43,7 @@ const state = {
   route: 'home', params: {},
   analyticsRange: null, unitMode: 'all', specialGroup: null, specialQuery: '', specialSort: 'default',
   libQuery: '', libMode: 'all', libStatus: 'all', libDoc: 'all', libSort: 'recent', libLimit: 30,
+  warehouseMode: 'all',
   resultFilter: 'all'
 };
 
@@ -53,7 +54,7 @@ let activeLightboxClose = null;
 
 // ---- 跨标签页联动 ----
 // 错题本（旧版应用）或另一个 Studio 标签页改了题目 / 进度 / 设置，本页不手动刷新也会即时跟上。
-const SOFT_RENDER_ROUTES = ['home', 'drill', 'special', 'analytics', 'plan', 'library'];
+const SOFT_RENDER_ROUTES = ['home', 'drill', 'special', 'analytics', 'plan', 'library', 'warehouse'];
 let tabDataSig = '';
 let tabProgressSig = '';
 let tabHistorySig = '';
@@ -101,7 +102,7 @@ function ensureLaunchHome() {
   const h = window.location.hash || '';
   // 可以直接落地（不需要内存里的作答状态）的页面：带这些 hash 打开新标签页时尊重深链，
   // 不再一律拉回首页，否则从别处复制来的 #/library?mode=read 这类链接会失效。
-  const LANDING_OK = ['home', 'reading', 'sat', 'notebook', 'drill', 'special', 'analytics', 'plan', 'library', 'settings'];
+  const LANDING_OK = ['home', 'reading', 'sat', 'notebook', 'warehouse', 'drill', 'special', 'analytics', 'plan', 'library', 'settings'];
   if (h && LANDING_OK.indexOf(parseHash().route) >= 0) return;
   if (!fresh) {
     if (!h) { try { history.replaceState(null, '', keep + '#/home'); } catch (e) {} }
@@ -210,6 +211,7 @@ function shellHtml() {
         navDeskGroups.map((g, gi) => '<div class="st-nav-label' + (gi === 0 ? ' st-nav-label-first' : '') + '">' + g.label + '</div>' +
           g.items.map(([r, label, ic, route, mode]) => '<a class="st-nav-item is-desktop-nav" href="#/' + r + '" data-route="' + route + '"' + (mode ? ' data-nav-mode="' + mode + '"' : '') + ' title="' + label + '" aria-label="' + label + '">' + icon(ic) + '<span>' + label + '</span>' +
             (route === 'drill' ? '<span class="st-nav-badge" data-nav-count="due" hidden>0</span>' : '') + '</a>').join('')).join('') +
+        '<div class="st-nav-standalone"><a class="st-nav-item is-desktop-nav" href="#/warehouse" data-route="warehouse" title="总仓库" aria-label="总仓库">' + icon('layers') + '<span>总仓库</span></a></div>' +
         navMob.map(([r, label, ic, order]) => '<a class="st-nav-item is-mobile-only" href="#/' + r + '" data-route="' + r + '" data-mobile-order="' + order + '" title="' + label + '" aria-label="' + label + '">' + icon(ic) + '<span>' + label + '</span></a>').join('') +
         '<button class="st-nav-item st-more-btn" type="button" data-mobile-more aria-expanded="false" aria-controls="mobileMoreSheet" aria-label="更多功能">' + icon('menu') + '<span>更多</span></button>' +
       '</nav>' +
@@ -222,6 +224,9 @@ function shellHtml() {
           '<div class="st-sheet-links">' + moreGroups.map((g) => '<div class="st-sheet-group-label">' + g.label + '</div>' + g.links.map(([r, label, ic, desc, route, mode]) =>
             '<a class="st-sheet-link" href="#/' + r + '" data-sheet-route="' + route + '"' + (mode ? ' data-sheet-mode="' + mode + '"' : '') + '><span class="sl-ic">' + icon(ic) + '</span>' +
               '<span class="sl-main"><b>' + label + '</b><small>' + desc + '</small></span>' + icon('chevronRight', 'sm') + '</a>').join('')).join('') +
+            '<div class="st-sheet-standalone"><a class="st-sheet-link" href="#/warehouse" data-sheet-route="warehouse">' +
+              '<span class="sl-ic">' + icon('layers') + '</span>' +
+              '<span class="sl-main"><b>总仓库</b><small>查看并编辑数学与阅读的全部错题本</small></span>' + icon('chevronRight', 'sm') + '</a></div>' +
           '</div>' +
         '</div>' +
       '</div>' +
@@ -502,7 +507,7 @@ function renderRoute(opts) {
     params = state.params || {};
   } else {
     const parsed = parseHash();
-    const known = ['home', 'reading', 'reading/practice', 'reading/result', 'sat', 'sat/practice', 'notebook', 'drill', 'special', 'analytics', 'plan', 'library', 'settings', 'drill/session', 'drill/check', 'drill/result'];
+    const known = ['home', 'reading', 'reading/practice', 'reading/result', 'sat', 'sat/practice', 'notebook', 'warehouse', 'drill', 'special', 'analytics', 'plan', 'library', 'settings', 'drill/session', 'drill/check', 'drill/result'];
     safeRoute = known.indexOf(parsed.route) >= 0 ? parsed.route : 'home';
     params = parsed.params;
     wantsSettings = safeRoute === 'settings';
@@ -550,7 +555,7 @@ function renderRoute(opts) {
   ctx.resetCleanup();
   const renderers = {
     home: renderHome, reading: renderReading, 'reading/practice': renderReadingPractice, 'reading/result': renderReadingResult,
-    sat: renderSat, 'sat/practice': renderSatPractice, notebook: renderNotebook, drill: renderDrill, special: renderSpecial, analytics: renderAnalytics,
+    sat: renderSat, 'sat/practice': renderSatPractice, notebook: renderNotebook, warehouse: renderWarehouse, drill: renderDrill, special: renderSpecial, analytics: renderAnalytics,
     plan: renderPlan, library: renderLibrary,
     'drill/session': renderQuestion, 'drill/check': renderCheck, 'drill/result': renderResult
   };
