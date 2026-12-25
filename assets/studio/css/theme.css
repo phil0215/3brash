@@ -1706,3 +1706,27 @@ html.theme-switching *:not(.theme-switch-keep),
 html.theme-switching *:not(.theme-switch-keep)::before,
 html.theme-switching *:not(.theme-switch-keep)::after { transition: none !important; }
 .seg button.seg-instant { transition: none !important; }
+
+/* 500 MB 空间配额进度条与分级通知：只借用现有主题语义色，不改配色模板 */
+.quota-card { margin: 14px 0 2px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
+.quota-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--ink-2); }
+.quota-head b { font-size: 14px; font-weight: 650; color: var(--ink); font-variant-numeric: tabular-nums; }
+.quota-bar { height: 8px; margin: 10px 0 7px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
+.quota-fill { height: 100%; width: 0; border-radius: 999px; transition: width .25s ease, background-color .25s ease; }
+.quota-fill.is-safe { background: var(--green); }
+.quota-fill.is-blue { background: var(--blue); }
+.quota-fill.is-yellow { background: var(--amber); }
+.quota-fill.is-red { background: var(--red); }
+.quota-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 11.5px; color: var(--muted); }
+.quota-foot > span:first-child { font-weight: 600; }
+.quota-card:has(.quota-fill.is-yellow) .quota-foot > span:first-child { color: var(--amber); }
+.quota-card:has(.quota-fill.is-red) .quota-foot > span:first-child { color: var(--red); }
+.quota-notices { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.quota-notices:empty { display: none; }
+.quota-notice { padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--blue-soft); font-size: 12px; line-height: 1.5; }
+.quota-notice.is-warn { background: var(--amber-soft); }
+.quota-notice.is-danger { background: var(--red-soft); }
+.quota-notice-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--ink); }
+.quota-notice-head span { color: var(--muted); font-variant-numeric: tabular-nums; }
+.quota-notice-msg { margin-top: 2px; color: var(--ink-2); }
+body.reduce-motion .quota-fill { transition: none !important; }

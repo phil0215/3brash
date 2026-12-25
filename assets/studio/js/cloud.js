@@ -4,6 +4,7 @@
 //   sync_state —— 本机已验证事务化的完整备份格式（错题本正文/图片 + 进度/历史/设置）
 //   profiles   —— 账户个人信息（昵称、头像、绑定手机号），密码由官方认证服务保管，前端绝不落明文。
 import { studioExportFull, studioImportBackup, loadProfile, saveProfile } from './store.js';
+import { utf8Bytes, mbOf, evaluateQuota } from './quota.js';
 
 let client = null;
 let currentSession = null;
@@ -17,6 +18,7 @@ const META_KEY = 'cuoti:cloud:sync:v1';
 const IDENTITY_KEY = 'cuoti:identity:v1';
 const TABLE = 'sync_state';
 const PROFILE_TABLE = 'profiles';
+const NOTICE_TABLE = 'quota_notices';
 const GUEST_MS = 3 * 24 * 3600 * 1000; // 游客体验上限：3 天
 
 export function cloudAvailable() {
@@ -321,16 +323,35 @@ export async function pullAndMerge() {
   return { pulled: false };
 }
 
+// 空间阈值通知留档：写入本人私有表，携带绑定手机号与提醒文案，供服务端短信通道消费；
+// 前端只记录「待发送」，绝不谎报短信已送达。
+export async function queueQuotaNotice(info) {
+  const c = getCloud();
+  if (!c || !currentSession || !info) return;
+  const id = readIdentity();
+  const { error } = await c.database.from(NOTICE_TABLE).insert({
+    level: info.level,
+    size_mb: Number((Number(info.mb) || 0).toFixed(1)),
+    phone: String(info.phone || (id && id.cloudPhone) || ''),
+    message: String(info.message || ''),
+    sms_status: 'pending_sms',
+  });
+  if (error) throw new Error(error.message || 'notice-queue-failed');
+}
+
 export async function pushNow() {
   const c = getCloud();
   if (!c || !currentSession) throw new Error('not-signed-in');
   const snap = await studioExportFull();
+  const quotaMb = Number(mbOf(utf8Bytes(snap)).toFixed(1));
+  const id = readIdentity();
+  evaluateQuota(quotaMb, { phone: (id && id.cloudPhone) || '', queueSms: queueQuotaNotice });
   // owner_id 由 DEFAULT auth.uid() 服务端填充，前端绝不传
   const { error } = await c.database.from(TABLE).upsert({ payload: snap }, { onConflict: 'owner_id' });
   if (error) throw new Error(error.message || 'push-failed');
   dirty = false;
-  writeMeta({ lastPushAt: Date.now(), libOk: snap.libOk, lastError: '' });
-  return { at: Date.now(), libOk: snap.libOk };
+  writeMeta({ lastPushAt: Date.now(), libOk: snap.libOk, quotaMb, lastError: '' });
+  return { at: Date.now(), libOk: snap.libOk, quotaMb };
 }
 
 export async function syncNow(reason) {
