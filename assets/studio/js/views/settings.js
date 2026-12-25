@@ -1,5 +1,5 @@
 // 三把刷 · 学习设置（底部滑入的居中设置窗口）
-import { escapeHtml, studioExport, isStudioBackup, DEFAULT_SETTINGS, DEFAULT_SHORTCUTS, SHORTCUT_IDS, sanitizeShortcuts, normalizeShortcutKey, shortcutKeyLabel } from '../store.js';
+import { escapeHtml, studioExportFull, backupKind, DEFAULT_SETTINGS, DEFAULT_SHORTCUTS, SHORTCUT_IDS, sanitizeShortcuts, normalizeShortcutKey, shortcutKeyLabel } from '../store.js';
 import { icon } from '../icons.js';
 import { confirmDialog, downloadText, toast } from '../ui.js';
 import { getLang, setLang, translateTree } from '../i18n.js';
@@ -147,16 +147,16 @@ function dataPane(ctx) {
       '<div class="ds-item"><span>断点练习</span><b>' + (active ? active.questionIds.length : 0) + '</b><small>' + (active ? '道待继续' : '没有断点') + '</small></div>' +
     '</div>' +
     '<div class="data-actions">' +
-      '<button class="btn primary" type="button" data-export-studio data-focus-key="act:export">' + icon('download', 'sm') + '<span>导出 Studio 备份</span></button>' +
-      '<label class="btn" for="importStudioFile">' + icon('upload', 'sm') + '<span>导入 Studio 备份</span>' +
-        '<input id="importStudioFile" type="file" accept="application/json,.json" hidden></label>' +
+      '<button class="btn primary" type="button" data-export-studio data-focus-key="act:export">' + icon('download', 'sm') + '<span>导出完整备份（错题 + 图片 + 进度）</span></button>' +
+      '<label class="btn" for="importStudioFile">' + icon('upload', 'sm') + '<span>导入备份</span>' +
+        '<input id="importStudioFile" type="file" accept="application/json,.json,.gz" hidden></label>' +
       '<button class="btn" type="button" data-reset-session data-focus-key="act:session"' + (active ? '' : ' disabled') + '>' + icon('refresh', 'sm') + '<span>清除断点练习</span></button>' +
       '<button class="btn danger" type="button" data-clear-history data-focus-key="act:history">' + icon('trash', 'sm') + '<span>清空练习记录</span></button>' +
       '<button class="btn danger" type="button" data-reset-progress data-focus-key="act:progress">' + icon('trash', 'sm') + '<span>重置全部复习进度</span></button>' +
       '<button class="btn" type="button" data-restore-defaults data-focus-key="act:defaults">' + icon('refresh', 'sm') + '<span>恢复默认设置</span></button>' +
     '</div>' +
     '<div class="banner info set-data-note">' + icon('info') +
-      '<div>这里只导出练习进度、历史与设置，不含错题本题目与图片；错题与图片请在各科错题本里用「导出」保存完整备份。</div></div>' +
+      '<div>完整备份含错题本题目与图片、文件夹、错因库、练习进度、历史与设置。导入时按 ID 合并：本机已有的错题不覆盖、不删除，只补进本机没有的；也认旧编辑器导出的错题本备份。</div></div>' +
   '</div>';
 }
 
@@ -295,33 +295,59 @@ function applyPatch(patch, focusKey) {
   renderSheet({ keepScroll: true, focusKey });
 }
 
+function readBackupFile(f) {
+  // 旧编辑器在支持压缩的浏览器上导出的 .json.gz 与普通 .json 都认
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onerror = () => reject(new Error('read-failed'));
+    r.onload = async () => {
+      try {
+        const buf = r.result;
+        const u8 = new Uint8Array(buf);
+        if (u8.length > 2 && u8[0] === 0x1f && u8[1] === 0x8b && typeof DecompressionStream === 'function') {
+          const text = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+          resolve(text);
+          return;
+        }
+        resolve(new TextDecoder('utf-8').decode(buf));
+      } catch (e) { reject(e); }
+    };
+    r.readAsArrayBuffer(f);
+  });
+}
+
 async function onImportFile(input) {
   const ctx = sheetCtx;
   const f = input.files && input.files[0];
   if (!f || !ctx) return;
-  const reader = new FileReader();
-  reader.onload = async () => {
-    try {
-      const obj = JSON.parse(String(reader.result || ''));
-      if (!isStudioBackup(obj)) throw new Error('bad');
-      const ok = await confirmDialog({ title: '导入 Studio 备份？', message: '导入会覆盖当前的练习进度、历史记录与设置，并清除当前未完成的断点练习；不会改动错题本里的题目。', confirmText: '导入并覆盖' });
-      if (!ok) { input.value = ''; return; }
-      ctx.importStudio(obj);
-      toast('备份已导入');
-      dirty = false;
-      renderSheet({ keepScroll: true, focusKey: 'act:export' });
-    } catch (e) {
-      toast(e && e.message === 'storage-full'
-        ? '导入失败：本机存储空间不足，原有数据未改动'
-        : '导入失败：这不是有效的 Studio 备份文件');
-    }
-    input.value = '';
-  };
-  reader.onerror = () => {
-    toast('导入失败：无法读取这个文件，请重试');
-    input.value = '';
-  };
-  reader.readAsText(f);
+  try {
+    const text = await readBackupFile(f);
+    const obj = JSON.parse(String(text || ''));
+    const kind = backupKind(obj);
+    if (!kind) throw new Error('bad');
+    const libCount = kind === 'studio' ? 0 : ((obj.lib && Array.isArray(obj.lib.items)) ? obj.lib.items.length : (Array.isArray(obj.items) ? obj.items.length : 0));
+    const msgs = {
+      studio: { t: '导入 Studio 备份？', m: '导入会覆盖当前的练习进度、历史记录与设置，并清除当前未完成的断点练习；不会改动错题本里的题目。', c: '导入并覆盖' },
+      full: { t: '导入完整备份？', m: '将合并 ' + libCount + ' 本错题本（含图片与文件夹）：本机已有的错题保持不动，只补进本机没有的；练习进度、历史与设置会按备份恢复。', c: '合并导入' },
+      lib: { t: '导入错题本备份？', m: '将合并 ' + libCount + ' 本错题本（含图片与文件夹）：本机已有的错题保持不动，只补进本机没有的；不改动练习进度与设置。', c: '合并导入' }
+    };
+    const mm = msgs[kind] || msgs.studio;
+    const ok = await confirmDialog({ title: mm.t, message: mm.m, confirmText: mm.c });
+    if (!ok) { input.value = ''; return; }
+    let res = null;
+    if (ctx.importBackup) res = await ctx.importBackup(obj);
+    else { ctx.importStudio(obj); res = { added: 0, skipped: 0, folders: 0, studio: true, kind: 'studio' }; }
+    toast(res.kind === 'studio'
+      ? 'Studio 备份已导入'
+      : ('已导入：新增 ' + res.added + ' 本错题本' + (res.folders ? '、' + res.folders + ' 个文件夹' : '') + (res.skipped ? '，本机已有 ' + res.skipped + ' 本未改动' : '')));
+    dirty = false;
+    if (sheetCtx) renderSheet({ keepScroll: true, focusKey: 'act:export' });
+  } catch (e) {
+    toast(e && e.message === 'storage-full'
+      ? '导入失败：本机存储空间不足，原有数据未改动'
+      : '导入失败：这不是有效的备份文件，或文件已损坏');
+  }
+  input.value = '';
 }
 
 function activateCat(id, opts) {
@@ -448,10 +474,26 @@ function onLayerClick(e) {
     applyPatch(patch, 'tog:' + key);
     return;
   }
-  if (t.closest('[data-export-studio]')) {
-    const rec = studioExport();
-    downloadText('cuoti-studio-backup-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(rec, null, 2), 'application/json');
-    toast('Studio 备份已导出');
+  const expBtn = t.closest('[data-export-studio]');
+  if (expBtn) {
+    if (expBtn.getAttribute('data-busy') === '1') return;
+    expBtn.setAttribute('data-busy', '1');
+    const label = expBtn.querySelector('span');
+    const oldLabel = label ? label.textContent : '';
+    if (label) label.textContent = '正在打包错题与图片…';
+    studioExportFull().then((rec) => {
+      const d = new Date();
+      const day = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      downloadText('cuoti-backup-' + day + '.json', JSON.stringify(rec), 'application/json');
+      const cards = rec.lib.items.reduce((n, it) => n + ((it.data && it.data.cards) ? it.data.cards.length : 0), 0);
+      toast('完整备份已导出：' + rec.lib.items.length + ' 本错题本 · ' + cards + ' 道错题');
+    }).catch(() => {
+      toast('导出失败：读取错题本数据时出错，请重试');
+    }).then(() => {
+      if (!expBtn.isConnected) return;
+      expBtn.removeAttribute('data-busy');
+      if (label) label.textContent = oldLabel;
+    });
     return;
   }
   const clearSess = t.closest('[data-reset-session]');

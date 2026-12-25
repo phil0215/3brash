@@ -928,6 +928,165 @@ export function studioImport(obj) {
   return true;
 }
 
+
+// ---------- 完整备份：错题本正文 + 图片 + 文件夹 + 错因库 + 练习进度 ----------
+// 导出格式与旧版编辑器（/math/、/reading/）的「错题本备份」保持同一条 `cuoti-backup` 血脉：
+// { app:'cuoti', kind:'backup', v:2, at, lib:{ items:[...], folders, causes, causeBook, causeTree, grid, papers, paperCur, trash }, studio:{ Studio 进度/历史/设置 } }
+// 这样旧编辑器导入它照样能恢复错题，Studio 也能读旧编辑器导出的备份。
+function readRawFolders() {
+  try {
+    const raw = JSON.parse(localStorage.getItem('cuoti:folders:v1') || '[]');
+    if (raw && !Array.isArray(raw) && Array.isArray(raw.list)) return raw.list.slice();
+    return Array.isArray(raw) ? raw.slice() : [];
+  } catch (e) { return []; }
+}
+
+function libIndexMeta(raw, data) {
+  const id = String(raw.id || '').trim();
+  if (!id) return null;
+  const mode = raw.mode === 'read' ? 'read' : 'math';
+  return {
+    id, mode,
+    title: cleanText(raw.title) || cleanText(data && data.paper) || '未命名错题本',
+    created: Number(raw.created) || Date.now(),
+    updated: Number(raw.updated) || Date.now(),
+    opened: Number(raw.opened) || 0,
+    bytes: Number(raw.bytes) || 0,
+    peek: typeof raw.peek === 'string' ? raw.peek : '',
+    thumb: typeof raw.thumb === 'string' ? raw.thumb : '',
+    folder: typeof raw.folder === 'string' ? raw.folder : (mode === 'read' ? 'read' : 'math'),
+    cover: typeof raw.cover === 'string' && raw.cover ? raw.cover : 'paper',
+    tag: typeof raw.tag === 'string' ? raw.tag : '',
+    pc: Number(raw.pc) || 0, rs: Number(raw.rs) || 0, rsAt: Number(raw.rsAt) || 0, next: Number(raw.next) || 0
+  };
+}
+
+export async function studioExportFull() {
+  const studio = studioExport();
+  const lib = { items: [], folders: readRawFolders(), causes: null, causeBook: null, causeTree: null, grid: null, papers: null, paperCur: '', trash: [] };
+  try { const cb = JSON.parse(localStorage.getItem('cuoti:causes:v1') || 'null'); if (isPlainObj(cb)) lib.causeBook = cb; } catch (e) { /* ignore */ }
+  try { const ct = JSON.parse(localStorage.getItem('cuoti:ctree:v2') || 'null'); if (Array.isArray(ct) && ct.length) lib.causeTree = ct; } catch (e) { /* ignore */ }
+  try {
+    const db = await openCuotiDB();
+    const keys = await idbKeys(db);
+    let idx = null;
+    for (const key of ['idx:本机', 'lib:本机']) {
+      let v = null;
+      try { v = await readKV(db, key); } catch (e) { v = null; }
+      if (v && Array.isArray(v.items) && v.items.length) { if (!idx || key === 'lib:本机') idx = Object.assign({}, v); }
+      if (!idx && v && Array.isArray(v.items)) idx = Object.assign({}, v);
+    }
+    const list = idx ? idx.items : [];
+    const seen = new Set();
+    for (const raw of list) {
+      if (!raw || !raw.id || seen.has(String(raw.id))) continue;
+      const id = String(raw.id);
+      seen.add(id);
+      let data = null;
+      try { data = await readKV(db, 'item:' + id); } catch (e) { data = null; }
+      if (!data) data = raw.data || null;
+      const meta = libIndexMeta(raw, data);
+      if (!meta) continue;
+      meta.data = (data && Array.isArray(data.cards)) ? data : null;
+      lib.items.push(meta);
+    }
+    // 索引里漏掉、但 item:<id> 还在的文档也一并带上，避免备份缺本
+    for (const k of keys) {
+      if (typeof k !== 'string' || k.indexOf('item:') !== 0) continue;
+      const id = k.slice(5);
+      if (seen.has(id)) continue;
+      let data = null;
+      try { data = await readKV(db, k); } catch (e) { data = null; }
+      if (!data || !Array.isArray(data.cards)) continue;
+      seen.add(id);
+      const mode = cleanText(data.mode) === 'read' ? 'read' : 'math';
+      const meta = libIndexMeta({ id, mode, title: data.paper || '', folder: mode === 'read' ? 'read' : 'math' }, data);
+      if (meta) { meta.data = data; lib.items.push(meta); }
+    }
+    if (idx) {
+      if (Array.isArray(idx.causes) && idx.causes.length) lib.causes = idx.causes;
+      if (idx.grid) lib.grid = idx.grid;
+      if (idx.papers) lib.papers = idx.papers;
+      if (typeof idx.paperCur === 'string') lib.paperCur = idx.paperCur;
+    }
+    for (const k of keys) {
+      if (typeof k !== 'string' || k.indexOf('trash:') !== 0) continue;
+      try { const v = await readKV(db, k); if (v) lib.trash.push(v); } catch (e) { /* ignore */ }
+    }
+  } catch (e) { /* 读不到 IndexedDB 时仍导出能导出的部分：进度/设置 + 文件夹 */ }
+  return { app: 'cuoti', kind: 'backup', v: 2, at: Date.now(), lib, studio };
+}
+
+export function backupKind(obj) {
+  if (!isPlainObj(obj)) return null;
+  if (backupParts(obj)) return 'studio';
+  const lib = isPlainObj(obj.lib) && Array.isArray(obj.lib.items) ? obj.lib
+    : (Array.isArray(obj.items) && (obj.kind === 'backup' || isPlainObj(obj.lib) || obj.paper !== undefined || obj.causes !== undefined) ? obj : null);
+  if (lib) return (isPlainObj(obj.studio) || obj.kind === 'backup') ? 'full' : 'lib';
+  return null;
+}
+
+// 把备份里的错题本合并进本机：只补本机没有的 id，已有的一律不动（绝不覆盖用户手上的错题）。
+async function importLibBackup(lib) {
+  const out = { added: 0, skipped: 0, folders: 0, saved: 0 };
+  if (!isPlainObj(lib) || !Array.isArray(lib.items)) return out;
+  const db = await openCuotiDB();
+  let cur = null;
+  let alt = null;
+  try { const v = await readKV(db, 'idx:本机'); if (isPlainObj(v) && Array.isArray(v.items)) cur = v; } catch (e) { /* ignore */ }
+  try { const v = await readKV(db, 'lib:本机'); if (isPlainObj(v) && Array.isArray(v.items)) alt = v; } catch (e) { /* ignore */ }
+  const base = cur || alt || { items: [] };
+  const items = Array.isArray(base.items) ? base.items.slice() : [];
+  const have = new Set(items.map((it) => (it && it.id ? String(it.id) : '')).filter(Boolean));
+  const addedMeta = [];
+  for (const raw of lib.items) {
+    if (!isPlainObj(raw) || !raw.id) continue;
+    const id = String(raw.id);
+    if (have.has(id)) { out.skipped++; continue; }
+    const data = isPlainObj(raw.data) && Array.isArray(raw.data.cards) ? raw.data : null;
+    if (!data) { out.skipped++; continue; }
+    const meta = libIndexMeta(raw, data);
+    if (!meta) { out.skipped++; continue; }
+    try { await idbPut(db, 'item:' + id, data); } catch (e) { out.skipped++; continue; }
+    items.push(meta); addedMeta.push(meta); have.add(id);
+    out.added++;
+  }
+  if (addedMeta.length) {
+    const next = Object.assign({}, base, { items });
+    // 索引里不想塞整本正文：Studio 与旧编辑器都以 item:<id> 为准
+    try { await idbPut(db, 'idx:本机', next); out.saved = 1; } catch (e) { /* 索引写失败时 Studio 仍能从 item:<id> 读到（lib 缺索引兜底） */ }
+  }
+  // 文件夹：按 id 合并，本机已有同名/同 id 的不动
+  const folders = readRawFolders();
+  const haveF = new Set(folders.map((f) => (typeof f === 'string' ? f : (f && (f.id || f.key)) || '')).filter(Boolean));
+  (Array.isArray(lib.folders) ? lib.folders : []).forEach((f) => {
+    const fid = typeof f === 'string' ? f : (f && (f.id || f.key) ? String(f.id || f.key) : '');
+    if (!fid || haveF.has(fid)) return;
+    folders.push(f); haveF.add(fid); out.folders++;
+  });
+  if (out.folders) saveJSON('cuoti:folders:v1', folders);
+  // 错因库：本机没有时才写入，避免把用户已改的错因库冲掉
+  try {
+    if (isPlainObj(lib.causeBook) && !localStorage.getItem('cuoti:causes:v1')) saveJSON('cuoti:causes:v1', lib.causeBook);
+    if (Array.isArray(lib.causeTree) && lib.causeTree.length && !localStorage.getItem('cuoti:ctree:v2')) saveJSON('cuoti:ctree:v2', lib.causeTree);
+  } catch (e) { /* ignore */ }
+  return out;
+}
+
+export async function studioImportBackup(obj) {
+  const kind = backupKind(obj);
+  if (!kind) throw new Error('bad-backup');
+  let studioOk = false;
+  if (kind === 'studio') { studioImport(obj); studioOk = true; }
+  else if (kind === 'full' && isPlainObj(obj.studio) && backupParts(obj.studio)) { studioImport(obj.studio); studioOk = true; }
+  let lib = null;
+  if (kind === 'full' && isPlainObj(obj.lib)) lib = obj.lib;
+  else if (kind === 'lib') lib = Array.isArray(obj.items) ? obj : obj.lib;
+  let res = { added: 0, skipped: 0, folders: 0, saved: 0 };
+  if (lib) res = await importLibBackup(lib);
+  return { kind, studio: studioOk, added: res.added, skipped: res.skipped, folders: res.folders };
+}
+
 export function resetStudioProgress() {
   const keys = [KEYS.progress, KEYS.history, KEYS.result, KEYS.session];
   const snapshot = {};

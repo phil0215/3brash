@@ -1,4 +1,12 @@
 export const EN = {
+  "错题文件夹": "Mistake folders",
+  "导出完整备份（错题 + 图片 + 进度）": "Export full backup (mistakes + images + progress)",
+  "导入备份": "Import backup",
+  "搜索标题、考点、错因、解析、复盘、文件夹…": "Search title, point, cause, solution, review, folder…",
+  "完整备份含错题本题目与图片、文件夹、错因库、练习进度、历史与设置。导入时按 ID 合并：本机已有的错题不覆盖、不删除，只补进本机没有的；也认旧编辑器导出的错题本备份。": "A full backup contains: notebook questions and images, folder hierarchy, cause library, practice progress, history and settings. On import, notebooks are merged by ID — existing mistakes on this device are never overwritten or deleted; only new ones are added. Progress, history and settings are restored from the backup. Notebook backups exported by the old editor are also supported.",
+  "导入完整备份？": "Import full backup?",
+  "导入错题本备份？": "Import notebook backup?",
+  "正在打包错题与图片…": "Packing mistakes and images…",
   "三把刷": "Sanbashua",
   "错题 · 刷题 · 测试": "Mistakes · Practice · Tests",
   "错题 · 刷题 · 测试 · XiaoLi Studio": "Mistakes · Practice · Tests · XiaoLi Studio",

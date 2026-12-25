@@ -2,7 +2,7 @@
 import {
   loadCuotiData, loadProgress, loadSettings, saveSettings,
   loadHistory, saveHistory, clearActiveSession, loadActiveSession, saveActiveSession,
-  studioImport, resetStudioProgress, sanitizeSettings, SHORTCUT_IDS
+  studioImport, studioImportBackup, backupKind, resetStudioProgress, sanitizeSettings, SHORTCUT_IDS
 } from './store.js';
 import { buildBoards } from './boards.js';
 import {
@@ -968,6 +968,18 @@ ctx.reloadAll = function (opts) {
   // 从设置浮层里导入备份时只重绘底层页面，不关闭浮层也不整页跳走
   if (opts && opts.preview && previewSettingsView()) return;
   renderRoute({ keepScroll: true });
+};
+
+// 导入完整备份（错题本 + 图片 + 文件夹 + 进度）：错题只合并不覆盖，导入后重新从 IndexedDB 读一遍数据
+ctx.importBackup = async function (obj) {
+  const res = await studioImportBackup(obj);
+  clearActiveSession();
+  ctx.session = null;
+  try {
+    ctx.data = await loadCuotiData();
+  } catch (e) { /* 读失败时保留旧内存数据，页面仍可用 */ }
+  ctx.reloadAll({ preview: true });
+  return res;
 };
 
 ctx.importStudio = function (obj) {

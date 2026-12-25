@@ -143,7 +143,7 @@
 
 **旧构建脚本已冻结**：`src/` 分片和线上 `assets/` 已经分叉，直接跑 `python3 build.py` 会生成缺补丁的 `site/`，不要使用。线上发布直接维护根目录的 `assets/`、四个 `index.html` 和 `version.json`。
 
-版本号统一用简短的「主.次.修订」（当前 `1.0.4.8`，如 `1.0.1`、`1.1.0`），不再往末尾无限追加 `.1` 形成超长数字串；任何一段不出现 `10`，小版本到 `9` 后进位（`1.0.9 → 1.1.0`）。改版本号要同步以下位置：`version.json` 的 `v`，`index.html`、`studio/index.html`、`math/index.html`、`reading/index.html` 里的 `?v=`，`sw.js` 的 `BUILD` 与 `SHELL`，`src/html/01-head.html` 的 `var BUILD` / `isNewerBuild`，以及 `index.html` 和 `studio/index.html` 里 import map 各模块映射目标的 `?v=`（两个入口现在结构一致，均包含 import map、XMind 脚本和 `theme.css`）。
+版本号统一用简短的「主.次.修订」（当前 `1.0.4.9`，如 `1.0.1`、`1.1.0`），不再往末尾无限追加 `.1` 形成超长数字串；任何一段不出现 `10`，小版本到 `9` 后进位（`1.0.9 → 1.1.0`）。改版本号要同步以下位置：`version.json` 的 `v`，`index.html`、`studio/index.html`、`math/index.html`、`reading/index.html` 里的 `?v=`，`sw.js` 的 `BUILD` 与 `SHELL`，`src/html/01-head.html` 的 `var BUILD` / `isNewerBuild`，以及 `index.html` 和 `studio/index.html` 里 import map 各模块映射目标的 `?v=`（两个入口现在结构一致，均包含 import map、XMind 脚本和 `theme.css`）。
 
 发布顺序：先推 `assets/` 与 `version.json`，再推四个入口页，避免中间几秒页面指向还不存在的资源。线上核验 `version.json`、资源哈希和页面无 JS 报错后再结束。
 
