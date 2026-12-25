@@ -788,7 +788,7 @@ export function openSettingsSheet(ctx, opts) {
   renderSheet({ resetScroll: !hasFocus, focusKey: hasFocus ? o.focusKey : null, scrollToFocus: hasFocus });
   const sheet = layer.querySelector('.st-set-sheet');
   if (sheet && !hasFocus) { try { sheet.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
-  // 先让浏览器画出底部初始帧，再加 is-open 触发滑入，避免首帧直接跳到位
+  // 先让浏览器画出初始帧，再加 is-open 触发轻淡入
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
       if (sheetLayer === layer && !closing) layer.classList.add('is-open');
@@ -834,7 +834,7 @@ export function closeSettingsSheet(ctx, opts) {
   sheetLayer.classList.add('is-closing');
   sheetLayer.setAttribute('aria-hidden', 'true');
   sheetLayer.style.pointerEvents = 'none';
-  const wait = reducedMotion() ? 20 : 380;
+  const wait = reducedMotion() ? 20 : 160;
   closeTimer = setTimeout(() => finishClose(ctx || sheetCtx, opts), wait);
 }
 

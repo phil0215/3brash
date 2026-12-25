@@ -1182,7 +1182,7 @@ function teardown(restoreFocus, immediate) {
     old.classList.add('is-closing');
     old.style.pointerEvents = 'none';
     clearTimeout(closeTimer);
-    closeTimer = setTimeout(() => { try { old.remove(); } catch (e) { /* ignore */ } }, 150);
+    closeTimer = setTimeout(() => { try { old.remove(); } catch (e) { /* ignore */ } }, 110);
   }
   if (restoreFocus && prev && document.contains(prev) && typeof prev.focus === 'function') {
     try { prev.focus({ preventScroll: true }); } catch (e) { /* ignore */ }

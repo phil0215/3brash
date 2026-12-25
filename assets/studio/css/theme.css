@@ -535,7 +535,7 @@ kbd { font-size: 11.5px; height: 24px; }
 /* ---------- 手机底部更多面板（桌面隐藏） ---------- */
 .st-sheet { position: fixed; inset: 0; z-index: 120; display: flex; align-items: flex-end; }
 .st-sheet[hidden] { display: none !important; }
-.st-sheet-backdrop { position: absolute; inset: 0; background: rgba(8, 11, 20, .5); backdrop-filter: blur(3px); animation: sheetFade .16s ease; }
+.st-sheet-backdrop { position: absolute; inset: 0; background: rgba(8, 11, 20, .5); backdrop-filter: blur(3px); animation: sheetFade .12s ease; }
 .st-sheet-panel {
   position: relative;
   width: 100%;
@@ -546,9 +546,8 @@ kbd { font-size: 11.5px; height: 24px; }
   border-radius: 22px 22px 0 0;
   padding: 16px 16px calc(22px + env(safe-area-inset-bottom));
   box-shadow: 0 -12px 40px rgba(10, 14, 25, .24);
-  animation: sheetUp .2s cubic-bezier(.2, .8, .2, 1);
+  animation: sheetFade .12s ease;
 }
-@keyframes sheetUp { from { transform: translateY(28px); opacity: .5; } to { transform: none; opacity: 1; } }
 @keyframes sheetFade { from { opacity: 0; } to { opacity: 1; } }
 .st-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 4px 12px; }
 .st-sheet-head > div { display: flex; flex-direction: column; gap: 1px; }
@@ -809,15 +808,14 @@ html[data-lang="en"] .kpi-label { white-space: normal; line-height: 1.25; overfl
 .st-side-open {
   display: inline-flex;
   opacity: 0; visibility: hidden; pointer-events: none;
-  transform: translateX(-10px) scale(.92);
-  transition: opacity .24s ease, transform .4s cubic-bezier(.2,.8,.2,1),
-    visibility 0s linear .4s, background .15s, color .15s, border-color .15s, box-shadow .15s;
+  transition: opacity .14s ease,
+    visibility 0s linear .16s, background .15s, color .15s, border-color .15s, box-shadow .15s;
 }
 
 @media (min-width: 621px) {
   .st-app.side-hidden .st-side-open {
-    opacity: 1; visibility: visible; pointer-events: auto; transform: none;
-    transition: opacity .26s ease .18s, transform .42s cubic-bezier(.2,.8,.2,1) .16s,
+    opacity: 1; visibility: visible; pointer-events: auto;
+    transition: opacity .16s ease,
       visibility 0s linear 0s, background .15s, color .15s, border-color .15s, box-shadow .15s;
   }
   .st-app:not(.notebook-mode) .st-view { transition: padding-left .42s cubic-bezier(.22,.75,.22,1); }
@@ -931,7 +929,7 @@ html[data-lang="en"] .kpi-label { white-space: normal; line-height: 1.25; overfl
 }
 
 
-/* ---------- 学习设置：居中的设置窗口（从下方滑入） ---------- */
+/* ---------- 学习设置：居中的设置窗口（轻淡入，不做位移与缩放） ---------- */
 .st-set-layer {
   position: fixed; inset: 0; z-index: 130;
   display: flex; align-items: center; justify-content: center;
@@ -942,10 +940,10 @@ html[data-lang="en"] .kpi-label { white-space: normal; line-height: 1.25; overfl
   position: absolute; inset: 0;
   background: rgba(8, 11, 20, .44);
   opacity: 0;
-  transition: opacity .22s ease;
+  transition: opacity .16s ease;
   pointer-events: auto;
 }
-.st-set-layer.is-closing .st-set-backdrop { opacity: 0; transition: opacity .26s ease .04s; }
+.st-set-layer.is-closing .st-set-backdrop { opacity: 0; transition: opacity .12s ease; }
 .st-set-layer.is-open .st-set-backdrop { opacity: 1; }
 .st-set-sheet {
   position: relative; z-index: 1;
@@ -958,18 +956,15 @@ html[data-lang="en"] .kpi-label { white-space: normal; line-height: 1.25; overfl
   border-radius: 24px;
   box-shadow: var(--shadow-lg);
   overflow: hidden;
-  transform: translateY(28px) scale(.985);
   opacity: 0;
-  transition: transform .32s cubic-bezier(.2, .85, .2, 1), opacity .2s ease;
+  transition: opacity .14s ease;
   pointer-events: auto;
   outline: none;
-  will-change: transform, opacity;
 }
-.st-set-layer.is-open .st-set-sheet { transform: translateY(0) scale(1); opacity: 1; }
+.st-set-layer.is-open .st-set-sheet { opacity: 1; }
 .st-set-layer.is-closing .st-set-sheet {
-  transform: translateY(28px) scale(.985);
   opacity: 0;
-  transition: transform .26s cubic-bezier(.4, 0, .2, 1), opacity .16s ease;
+  transition: opacity .12s ease;
 }
 .st-set-layer.is-closing { pointer-events: none; }
 
@@ -1052,10 +1047,7 @@ html[data-lang="en"] .kpi-label { white-space: normal; line-height: 1.25; overfl
     height: min(86dvh, 760px);
     max-height: 100%;
     border-radius: 24px;
-    transform: translateY(24px) scale(.985);
   }
-  .st-set-layer.is-open .st-set-sheet { transform: translateY(0) scale(1); }
-  .st-set-layer.is-closing .st-set-sheet { transform: translateY(24px) scale(.985); }
   .st-set-head { padding: 15px 18px 12px; }
   .st-set-title h2 { font-size: 17px; }
   .st-set-body { flex-direction: column; }
@@ -1322,12 +1314,11 @@ body.reduce-motion .st-set-backdrop {
   border-radius: 16px;
   box-shadow: var(--shadow-lg);
   opacity: 0;
-  transform: translateY(6px) scale(.98);
-  transition: opacity .14s ease, transform .18s cubic-bezier(.34, 1.32, .64, 1);
+  transition: opacity .12s ease;
   scrollbar-width: thin;
 }
 .st-acct-pop:focus { outline: none; }
-.st-acct-pop-layer.is-open .st-acct-pop { opacity: 1; transform: translateY(0) scale(1); }
+.st-acct-pop-layer.is-open .st-acct-pop { opacity: 1; }
 .st-acct-view { display: flex; flex-direction: column; gap: 1px; }
 .st-acct-item {
   display: flex; align-items: center; gap: 10px;
@@ -1397,7 +1388,7 @@ body.reduce-motion .st-acct-pop { transition: none !important; transform: none !
 .st-search-backdrop {
   position: absolute; inset: 0;
   background: rgba(15, 23, 42, .36);
-  opacity: 0; transition: opacity .16s ease;
+  opacity: 0; transition: opacity .12s ease;
 }
 .st-search-panel {
   position: relative;
@@ -1409,15 +1400,14 @@ body.reduce-motion .st-acct-pop { transition: none !important; transform: none !
   border-radius: 18px;
   box-shadow: 0 24px 64px rgba(15, 23, 42, .24);
   overflow: hidden;
-  transform: translateY(-10px) scale(.985);
   opacity: 0;
-  transition: transform .2s cubic-bezier(.2,.8,.2,1), opacity .16s ease;
+  transition: opacity .12s ease;
 }
 .st-search-layer.is-open .st-search-backdrop { opacity: 1; }
-.st-search-layer.is-open .st-search-panel { transform: none; opacity: 1; }
+.st-search-layer.is-open .st-search-panel { opacity: 1; }
 .st-search-layer.is-closing { pointer-events: none; }
-.st-search-layer.is-closing .st-search-backdrop { opacity: 0 !important; transition: opacity .14s ease !important; }
-.st-search-layer.is-closing .st-search-panel { opacity: 0 !important; transform: translateY(-6px) scale(.99) !important; transition: opacity .12s ease, transform .14s ease !important; }
+.st-search-layer.is-closing .st-search-backdrop { opacity: 0 !important; transition: opacity .1s ease !important; }
+.st-search-layer.is-closing .st-search-panel { opacity: 0 !important; transition: opacity .1s ease !important; }
 .st-search-bar {
   display: flex; align-items: center; gap: 8px;
   flex: none; padding: 12px 12px 12px 16px;
@@ -1557,207 +1547,21 @@ body.reduce-motion .st-search-spinner { animation: none; }
 }
 
 /* ==========================================================================
-   Motion v2 · 统一流体动效系统
-   只动 transform / opacity 为主，避免触发布局抖动；全部尊重「减少动态效果」。
+   Motion v3 · 克制、自然的界面反馈
+   去掉整页淡入重播、弹簧回弹、位移/缩放/旋转装饰与错峰入场；
+   只保留基础的透明度反馈与功能性动画（加载旋转、录音脉冲），全部尊重「减少动态效果」。
    ========================================================================== */
 :root {
-  --mo-ease: cubic-bezier(.22, 1, .36, 1);
-  --mo-spring: cubic-bezier(.34, 1.32, .64, 1);
-  --mo-soft: cubic-bezier(.4, 0, .2, 1);
+  --mo-ease: cubic-bezier(.2, 0, 0, 1);
+  --mo-spring: cubic-bezier(.2, 0, 0, 1);
+  --mo-soft: cubic-bezier(.2, 0, 0, 1);
 }
 
-@keyframes moFadeIn { from { opacity: 0; } to { opacity: 1; } }
-@keyframes moRise { from { opacity: 0; transform: translate3d(0, 10px, 0); } to { opacity: 1; transform: none; } }
-@keyframes moRiseSm { from { opacity: 0; transform: translate3d(0, 6px, 0); } to { opacity: 1; transform: none; } }
-@keyframes moModalIn { from { opacity: 0; transform: translate3d(0, 20px, 0) scale(.955); } to { opacity: 1; transform: none; } }
-@keyframes moSheetUp { from { opacity: 0; transform: translate3d(0, 42px, 0) scale(.975); } to { opacity: 1; transform: none; } }
-@keyframes moDrawerIn { from { opacity: .35; transform: translate3d(36px, 0, 0); } to { opacity: 1; transform: none; } }
-@keyframes moSheetRight { from { opacity: .4; transform: translate3d(30px, 0, 0); } to { opacity: 1; transform: none; } }
-@keyframes moPopIn { from { opacity: 0; transform: translate3d(0, -6px, 0) scale(.975); } to { opacity: 1; transform: none; } }
-@keyframes moToastIn { from { opacity: 0; transform: translate3d(0, 14px, 0) scale(.94); } to { opacity: 1; transform: none; } }
-@keyframes moZoomIn { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
-@keyframes moPop { 0% { opacity: 0; transform: scale(.6); } 62% { opacity: 1; transform: scale(1.07); } 100% { opacity: 1; transform: scale(1); } }
+/* 页面切换与重绘：内容直接出现，不再整页消失后再淡入/位移；
+   导航选中态沿用基础样式的静态高亮，不再使用流动底板与图标缩放/悬浮位移；
+   颜色、描边、阴影反馈沿用各组件基础过渡，不叠加装饰性 transform 过渡。 */
 
-/* 1 · 页面入场：只在真实切换路由时由 #view.view-enter 播放一次轻淡入；
-      同页筛选、搜索、设置即时预览、切题等重绘一律不重播动画，避免界面闪烁抽搐 */
-.st-view.view-enter { animation: moFadeIn .18s ease backwards; }
-
-/* 2 · 侧栏导航：选中底板变成一块会流动的共享指示器（桌面竖排 / 平板图标栏 / 手机横栏通用） */
-@media (min-width: 621px) {
-  .st-nav { position: relative; }
-}
-.st-nav-flow {
-  position: absolute; left: 0; top: 0; z-index: 0;
-  width: var(--mo-flow-w, 0px); height: var(--mo-flow-h, 0px);
-  border-radius: var(--mo-flow-r, 11px);
-  background: var(--accent-soft);
-  pointer-events: none; opacity: 0;
-  transform: translate3d(var(--mo-flow-x, 0px), var(--mo-flow-y, 0px), 0);
-  transition: transform .42s var(--mo-spring), opacity .22s var(--mo-soft);
-  will-change: transform, opacity;
-}
-.st-nav-flow.is-on { opacity: 1; }
-.st-nav-flow.no-anim { transition: none !important; }
-.st-nav-item {
-  position: relative; z-index: 1;
-  background: transparent !important;
-  transition: color .22s var(--mo-soft);
-}
-.st-nav-item.active, .st-nav-item.active:hover { background: transparent !important; }
-.st-nav-item .ic { transition: transform .34s var(--mo-spring); }
-.st-nav-item.active .ic { transform: scale(1.08); }
-@media (hover: hover) {
-  .st-nav-item:not(.active):hover .ic { transform: translateY(-1px) scale(1.04); }
-}
-.st-nav-item:active .ic { transform: scale(.9); }
-.st-nav-badge { transition: transform .3s var(--mo-spring); }
-.st-nav-item.active .st-nav-badge:not([hidden]) { transform: scale(1.06); }
-
-/* 3 · 顶栏 / 账户区与图标微交互：只动图标内部，不改变任何按钮的命中框 */
-.st-brand-mark { transition: transform .38s var(--mo-spring); }
-@media (hover: hover) {
-  .st-brand:hover .st-brand-mark { transform: rotate(-4deg) scale(1.05); }
-}
-.st-settings-btn { transition: background-color .2s var(--mo-soft), color .2s var(--mo-soft); }
-.st-settings-btn .ic { transition: transform .46s var(--mo-spring); }
-@media (hover: hover) {
-  .st-settings-btn:hover .ic { transform: rotate(45deg); }
-}
-.st-settings-btn:active .ic { transform: rotate(90deg) scale(.94); transition-duration: .14s; }
-.st-avatar { transition: transform .32s var(--mo-spring); }
-.st-account-btn { transition: background-color .2s var(--mo-soft); }
-@media (hover: hover) {
-  .st-account-btn:hover .st-avatar { transform: scale(1.06); }
-}
-
-/* 4 · 居中浮层：更饱满的弹性入场，关闭更轻快；保留原有位置与尺寸 */
-.st-set-sheet {
-  transform: translate3d(0, 38px, 0) scale(.965);
-  transition: transform .42s var(--mo-spring), opacity .24s var(--mo-soft);
-}
-.st-set-backdrop { transition: opacity .28s var(--mo-soft); }
-.st-set-layer.is-open .st-set-sheet { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
-.st-set-layer.is-closing .st-set-sheet {
-  transform: translate3d(0, 24px, 0) scale(.975);
-  opacity: 0;
-  transition: transform .24s var(--mo-soft), opacity .16s ease;
-}
-.st-set-close .ic, .st-search-close .ic, .st-sheet-head .icon-btn .ic, .sat-sheet-head .icon-btn .ic {
-  transition: transform .34s var(--mo-spring);
-}
-@media (hover: hover) {
-  .st-set-close:hover .ic, .st-search-close:hover .ic, .st-sheet-head .icon-btn:hover .ic, .sat-sheet-head .icon-btn:hover .ic { transform: rotate(90deg); }
-}
-
-.st-search-panel {
-  transform: translate3d(0, -16px, 0) scale(.95);
-  transition: transform .4s var(--mo-spring), opacity .24s var(--mo-soft);
-  will-change: transform, opacity;
-}
-.st-search-backdrop { transition: opacity .26s var(--mo-soft); }
-.st-search-layer.is-open .st-search-panel { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
-.st-search-layer.is-closing .st-search-panel {
-  opacity: 0 !important;
-  transform: translate3d(0, -10px, 0) scale(.975) !important;
-  transition: opacity .16s ease, transform .2s var(--mo-soft) !important;
-}
-.st-search-layer.is-open .st-search-bar-ic .ic { animation: moPop .4s var(--mo-spring) 70ms backwards; }
-.st-search-row { transition: background-color .16s var(--mo-soft); }
-.st-search-ic { transition: transform .28s var(--mo-spring), background-color .16s var(--mo-soft), color .16s var(--mo-soft); }
-.st-search-row.is-active .st-search-ic { transform: scale(1.08) rotate(-3deg); }
-@media (hover: hover) {
-  .st-search-row:hover .st-search-ic { transform: scale(1.08) rotate(-3deg); }
-}
-.st-search-chip { transition: background-color .18s var(--mo-soft), border-color .18s var(--mo-soft), color .18s var(--mo-soft); }
-
-.st-modal { animation: moModalIn .4s var(--mo-spring) backwards; }
-.st-modal-layer { animation: moFadeIn .2s ease backwards; }
-.st-toast { animation: moToastIn .36s var(--mo-spring) backwards; }
-.st-lightbox { animation: moFadeIn .22s ease backwards; }
-.st-lightbox img { animation: moZoomIn .32s var(--mo-ease) backwards; }
-.st-lightbox .lb-close, .st-lightbox .lb-nav { transition: transform .24s var(--mo-spring), background-color .18s var(--mo-soft); }
-.st-lightbox .lb-close:hover, .st-lightbox .lb-nav:hover { transform: scale(1.08); }
-.st-lightbox .lb-nav.prev:hover { transform: translateY(-50%) scale(1.08); }
-.st-lightbox .lb-nav.next:hover { transform: translateY(-50%) scale(1.08); }
-
-/* 5 · 手机更多 / 答题工具抽屉与答题卡 */
-.st-sheet-backdrop { animation: moFadeIn .22s ease backwards; }
-.st-sheet-panel { animation: moSheetUp .42s var(--mo-spring) backwards; }
-.st-sheet-link { animation: moRiseSm .36s var(--mo-ease) backwards; transition: background-color .18s var(--mo-soft), color .18s var(--mo-soft); }
-.st-sheet-link:nth-child(2) { animation-delay: 28ms; }
-.st-sheet-link:nth-child(3) { animation-delay: 56ms; }
-.st-sheet-link:nth-child(4) { animation-delay: 84ms; }
-.st-sheet-link:nth-child(5) { animation-delay: 112ms; }
-.st-sheet-link:nth-child(n+6) { animation-delay: 140ms; }
-.st-sheet-link .sl-ic, .st-sheet-link .ic:last-child { transition: transform .3s var(--mo-spring); }
-@media (hover: hover) {
-  .st-sheet-link:hover .sl-ic { transform: scale(1.08) rotate(-2deg); }
-  .st-sheet-link:hover .ic:last-child { transform: translateX(3px); }
-}
-
-.tool-panel { animation: moDrawerIn .36s var(--mo-ease) backwards; }
-.sat-sheet.open { animation: moSheetRight .34s var(--mo-ease) backwards; }
-.sat-sheet-backdrop:not([hidden]) { animation: moFadeIn .22s ease backwards; }
-.rd-tool-drawer:not([hidden]), .sat-tool-drawer:not([hidden]), .rd-note-pop:not([hidden]) { animation: moPopIn .26s var(--mo-ease) backwards; }
-.sat-tool-drawer.no-enter { animation: none !important; }
-
-/* 6 · 卡片与选项：悬浮只反馈描边/阴影/内部图标，不移动元素自身，避免指针在边缘反复触发 hover 抽搐 */
-.board-card, .unit-card, .special-preview, .special-row, .hub-index-item, .rec-vcard, .lib-card, .sat-paper, .sat-topic {
-  transition: border-color .2s var(--mo-soft), box-shadow .26s var(--mo-soft), background-color .2s var(--mo-soft);
-}
-.bc-ic, .uc-ic, .sr-ic, .sp-ic, .hi-num, .ssi-ic, .sl-ic, .bc-go { transition: transform .3s var(--mo-spring); }
-@media (hover: hover) {
-  .board-card:hover .bc-ic, .unit-card:hover .uc-ic, .special-row:hover .sr-ic, .special-preview:hover .sp-ic, .hub-index-item:hover .hi-num {
-    transform: scale(1.07) rotate(-2deg);
-  }
-  .board-card:hover .bc-go { transform: translateX(2px); }
-}
-
-.ss-item, .lib-doc, .nb-tab { transition: background-color .18s var(--mo-soft), color .18s var(--mo-soft), border-color .18s var(--mo-soft); }
-
-.choice-btn, .sat-choice, .rd-opt, .grade-btn {
-  transition: background-color .18s var(--mo-soft), border-color .18s var(--mo-soft), color .18s var(--mo-soft), box-shadow .2s var(--mo-soft);
-}
-.choice-btn .choice-letter, .sat-choice .sat-choice-l, .rd-opt .rd-opt-key {
-  transition: transform .3s var(--mo-spring), background-color .18s var(--mo-soft), border-color .18s var(--mo-soft), color .18s var(--mo-soft);
-}
-.choice-btn.sel .choice-letter,
-.sat-choice.is-sel .sat-choice-l, .sat-choice.is-correct .sat-choice-l, .sat-choice.is-wrong .sat-choice-l,
-.rd-opt.is-selected .rd-opt-key, .rd-opt.is-correct .rd-opt-key, .rd-opt.is-wrong .rd-opt-key { transform: scale(1.07); }
-.rd-opt-x { transition: transform .24s var(--mo-spring), color .18s var(--mo-soft), background-color .18s var(--mo-soft); }
-@media (hover: hover) {
-  .rd-opt-x:hover { transform: scale(1.12) rotate(-6deg); }
-}
-
-.feedback { animation: moRise .4s var(--mo-ease) backwards; }
-.feedback .fb-banner .fb-ic { animation: moPop .42s var(--mo-spring) 60ms backwards; }
-.feedback .fb-section { animation: moRiseSm .36s var(--mo-ease) backwards; }
-.feedback .fb-section:nth-of-type(2) { animation-delay: 50ms; }
-.feedback .fb-section:nth-of-type(3) { animation-delay: 90ms; }
-.feedback .fb-section:nth-of-type(4) { animation-delay: 130ms; }
-
-/* SAT 考场内按钮/选项状态即时切换：切题重建后不让指针下的新元素重播悬停渐变，避免每道题闪一下 */
-.sat-exam .btn, .sat-exam .sat-qmenu-btn, .sat-exam .sat-choice, .sat-exam .sat-mark-btn,
-.sat-exam .sat-tool-btn, .sat-exam .sat-elim-toggle, .sat-exam .sat-undel, .sat-exam .sat-sheet-close { transition: none !important; }
-
-/* 7 · 开关、分段控件、设置页签、按钮：保留颜色/阴影过渡，不让可点击元素自身位移或缩放 */
-.btn, .btn.primary, .btn.accent, .btn.ghost, .btn.danger, .btn.green,
-.icon-btn, .st-side-toggle, .st-side-link, .st-side-open, .st-search-clear, .st-search-close, .st-set-close {
-  transition: background-color .2s var(--mo-soft), border-color .2s var(--mo-soft), color .2s var(--mo-soft), opacity .2s var(--mo-soft), box-shadow .24s var(--mo-soft);
-}
-
-.switch { transition: background-color .24s var(--mo-soft); }
-.switch i { transition: transform .34s var(--mo-spring), background-color .2s var(--mo-soft); }
-.seg button { transition: background-color .2s var(--mo-soft), color .2s var(--mo-soft), box-shadow .2s var(--mo-soft); }
-
-.st-set-tab { transition: background-color .2s var(--mo-soft), color .2s var(--mo-soft); }
-.st-set-tab .ic { transition: transform .3s var(--mo-spring); }
-.st-set-tab[aria-selected="true"] .ic { transform: scale(1.08); }
-@media (hover: hover) {
-  .st-set-tab:hover .ic { transform: scale(1.08); }
-}
-
-/* 8 · 减少动态效果 & 系统低动态偏好：一发关闭全部动画，避免眩晕与耗电 */
+/* 减少动态效果 & 系统低动态偏好：一发关闭全部动画，避免眩晕与耗电 */
 body.reduce-motion *,
 body.reduce-motion *::before,
 body.reduce-motion *::after {
@@ -1768,18 +1572,6 @@ body.reduce-motion *::after {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto !important; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
-}
-
-/* 9 · 手机浮层入场幅度收敛，避免贴边瞬移出视口 */
-@media (max-width: 720px) {
-  .st-set-sheet { transform: translate3d(0, 28px, 0) scale(.97); }
-  .st-set-layer.is-open .st-set-sheet { transform: translate3d(0, 0, 0) scale(1); }
-  .st-set-layer.is-closing .st-set-sheet { transform: translate3d(0, 20px, 0) scale(.98); }
-}
-@media (max-width: 620px) {
-  .st-search-panel { transform: translate3d(0, -10px, 0) scale(.955); }
-  .st-search-layer.is-open .st-search-panel { transform: translate3d(0, 0, 0) scale(1); }
-  .st-search-layer.is-closing .st-search-panel { transform: translate3d(0, -8px, 0) scale(.98) !important; }
 }
 
 /* 侧栏多分组后的矮屏适配：桌面窗口高度不足时收紧导航内边距，常驻 5 组 + 10 项与底部账户仍能整屏放下、不出现滚动条 */
