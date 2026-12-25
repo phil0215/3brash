@@ -16,7 +16,7 @@ function matchQuery(card, q) {
     card.title, card.point, card.docTitle, card.paper, card.topic, card.skill,
     card.answer, card.solutionText || card.solution, card.solution2, card.cod, card.trans, card.right, card.wrongopt,
     card.wrong, card.improve, card.vocab, card.srcLabel,
-    (card.reasons || []).join(' '), card.folderName
+    (card.reasons || []).join(' '), card.folderName, card.folderPath
   ].join(' ').toLowerCase();
   return q.split(/\s+/).every((w) => hay.includes(w));
 }
@@ -31,10 +31,25 @@ function computeLibrary(ctx) {
   const docId = state.libDoc || 'all';
   const sort = state.libSort || 'recent';
   const limit = state.libLimit || 30;
+  const folder = state.libFolder || 'all';
 
-  let list = cards.filter((c) => {
+  // 文件夹面板的计数只随学科/文档变化，不随状态/关键词跳动，切换状态时按钮不会突然消失
+  const base = cards.filter((c) => {
     if (mode !== 'all' && c.mode !== mode) return false;
     if (docId !== 'all' && c.docId !== docId) return false;
+    return true;
+  });
+  const fmap = new Map();
+  base.forEach((c) => {
+    const fp = (c.folderPath || c.folderName || '').trim();
+    if (!fp) return;
+    fmap.set(fp, (fmap.get(fp) || 0) + 1);
+  });
+  const folders = Array.from(fmap, (kv) => ({ path: kv[0], count: kv[1] }))
+    .sort((a, b) => a.path.localeCompare(b.path, 'zh-CN'));
+
+  let list = base.filter((c) => {
+    if (folder !== 'all' && (c.folderPath || c.folderName || '') !== folder) return false;
     if (status !== 'all' && cardStatus(getCardProgress(progress, c.id), now) !== status) return false;
     return matchQuery(c, q);
   });
@@ -52,13 +67,14 @@ function computeLibrary(ctx) {
     math: cards.filter((c) => c.mode !== 'read').length,
     read: cards.filter((c) => c.mode === 'read').length
   };
-  return { cards, progress, state, now, q, mode, status, docId, sort, limit, list, shown, docs, counts };
+  return { cards, progress, state, now, q, mode, status, docId, sort, limit, folder, folders, list, shown, docs, counts };
 }
 
 function resultsHtml(m) {
-  const { cards, progress, state, now, q, docId, list, shown } = m;
+  const { cards, progress, state, now, q, docId, folder, list, shown } = m;
   return '<div class="lib-summary"><span>找到 <b>' + list.length + '</b> 道错题</span>' +
       (docId !== 'all' ? '<span class="chip accent">已按文档筛选 <button type="button" data-lib-doc="all" class="chip-x" aria-label="清除文档筛选">×</button></span>' : '') +
+      (folder !== 'all' ? '<span class="chip accent">文件夹：' + escapeHtml(folder) + '<button type="button" data-lib-folder="all" class="chip-x" aria-label="清除文件夹筛选">×</button></span>' : '') +
       (q ? '<span class="chip">关键词：' + escapeHtml(state.libQuery || '') + '</span>' : '') +
       '<button class="btn ghost sm" type="button" data-lib-reset>重置筛选</button></div>' +
     '<div class="lib-list">' +
@@ -158,10 +174,11 @@ export function renderLibrary(root, ctx) {
         '</div>' +
       '</div>' +
       '<div data-lib-docs></div>' +
+      '<div data-lib-folders></div>' +
 
       '<div class="lib-toolbar panel">' +
         '<div class="search-box grow"><span>' + icon('search', 'sm') + '</span>' +
-          '<input class="input" type="search" data-lib-search placeholder="搜索标题、考点、错因、解析、复盘…" value="' + escapeHtml(state.libQuery || '') + '"></div>' +
+          '<input class="input" type="search" data-lib-search placeholder="搜索标题、考点、错因、解析、复盘、文件夹…" value="' + escapeHtml(state.libQuery || '') + '"></div>' +
         (scopedMode ? '' : '<div class="seg" role="group" aria-label="学科筛选">' +
           '<button type="button" class="' + (mode === 'all' ? 'on' : '') + '" aria-pressed="' + (mode === 'all' ? 'true' : 'false') + '" data-lib-mode="all">全部 ' + counts.all + '</button>' +
           '<button type="button" class="' + (mode === 'math' ? 'on' : '') + '" aria-pressed="' + (mode === 'math' ? 'true' : 'false') + '" data-lib-mode="math">数学 ' + counts.math + '</button>' +
@@ -180,6 +197,7 @@ export function renderLibrary(root, ctx) {
 
   const resultsHost = root.querySelector('[data-lib-results]');
   const docsHost = root.querySelector('[data-lib-docs]');
+  const foldersHost = root.querySelector('[data-lib-folders]');
   const search = root.querySelector('[data-lib-search]');
   const statusSel = root.querySelector('[data-lib-status]');
   const sortSel = root.querySelector('[data-lib-sort]');
@@ -206,12 +224,44 @@ export function renderLibrary(root, ctx) {
         '</div>' +
       '</section>';
   };
+  // 文件夹面板：消费旧编辑器侧栏建的文件夹（多层路径由 store.js 拼成 folderPath）
+  const foldersHtml = (m) => {
+    const fs = m.folders || [];
+    if (!fs.length) return '';
+    const cur = state.libFolder || 'all';
+    const total = fs.reduce((n, f) => n + f.count, 0);
+    return '<section class="lib-folders">' +
+        '<div class="section-title"><h2>错题文件夹</h2><span class="hint">' + fs.length + ' 个 · ' + total + ' 道</span></div>' +
+        '<div class="lib-folder-row">' +
+          '<button class="lib-folder' + (cur === 'all' ? ' active' : '') + '" type="button" aria-pressed="' + (cur === 'all' ? 'true' : 'false') + '" data-lib-folder="all"><span>' + icon('grid', 'sm') + '</span><b>全部</b><small>' + total + '</small></button>' +
+          fs.map((f) => '<button class="lib-folder' + (cur === f.path ? ' active' : '') + '" type="button" aria-pressed="' + (cur === f.path ? 'true' : 'false') + '" data-lib-folder="' + escapeHtml(f.path) + '" title="' + escapeHtml(f.path) + '"><b>' + escapeHtml(f.path) + '</b><small>' + f.count + '</small></button>').join('') +
+        '</div>' +
+      '</section>';
+  };
+  const bindFolders = () => {
+    if (!foldersHost) return;
+    foldersHost.querySelectorAll('[data-lib-folder]').forEach((b) => b.addEventListener('click', () => {
+      clearSearchTimer();
+      state.libFolder = b.getAttribute('data-lib-folder');
+      state.libLimit = 30;
+      syncControls();
+      paintResults();
+    }));
+  };
+  const paintFolders = () => {
+    if (!foldersHost) return;
+    foldersHost.innerHTML = foldersHtml(computeLibrary(ctx));
+    bindFolders();
+  };
+
   const bindDocs = () => {
     if (!docsHost) return;
     docsHost.querySelectorAll('[data-lib-doc]').forEach((b) => b.addEventListener('click', () => {
       clearSearchTimer();
       state.libDoc = b.getAttribute('data-lib-doc'); state.libLimit = 30;
+      state.libFolder = 'all';
       syncControls();
+      paintFolders();
       paintResults();
     }));
   };
@@ -239,6 +289,11 @@ export function renderLibrary(root, ctx) {
       const wrap = b.closest('.lib-doc-wrap');
       if (wrap) wrap.classList.toggle('active', on);
     });
+    root.querySelectorAll('.lib-folder-row [data-lib-folder]').forEach((b) => {
+      const on = b.getAttribute('data-lib-folder') === (state.libFolder || 'all');
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
     if (search && search.value !== (state.libQuery || '')) search.value = state.libQuery || '';
     if (statusSel) statusSel.value = state.libStatus || 'all';
     if (sortSel) sortSel.value = state.libSort || 'recent';
@@ -247,6 +302,13 @@ export function renderLibrary(root, ctx) {
   const bindResults = () => {
     if (!resultsHost) return;
     resultsHost.querySelectorAll('[data-lib-reset]').forEach((b) => b.addEventListener('click', resetFilters));
+    resultsHost.querySelectorAll('[data-lib-folder]').forEach((b) => b.addEventListener('click', () => {
+      clearSearchTimer();
+      state.libFolder = b.getAttribute('data-lib-folder');
+      state.libLimit = 30;
+      syncControls();
+      paintResults();
+    }));
     resultsHost.querySelectorAll('[data-lib-doc]').forEach((b) => b.addEventListener('click', () => {
       clearSearchTimer();
       state.libDoc = b.getAttribute('data-lib-doc');
@@ -282,17 +344,19 @@ export function renderLibrary(root, ctx) {
     state.libQuery = '';
     state.libMode = scopedMode || 'all';
     state.libModeParam = scopedMode ? 'scope:' + scopedMode : '';
-    state.libStatus = 'all'; state.libDoc = 'all'; state.libSort = 'recent'; state.libLimit = 30;
+    state.libStatus = 'all'; state.libDoc = 'all'; state.libFolder = 'all'; state.libSort = 'recent'; state.libLimit = 30;
     try {
       history.replaceState(null, '', scopedMode ? '#/library?mode=' + scopedMode + '&scope=' + scopedMode : '#/library');
     } catch (e) { /* ignore */ }
     syncControls();
     paintDocs();
+    paintFolders();
     paintResults();
   }
 
   syncControls();
   paintDocs();
+  paintFolders();
   paintResults();
 
   if (search) {
@@ -329,10 +393,11 @@ export function renderLibrary(root, ctx) {
     clearSearchTimer();
     const nextMode = b.getAttribute('data-lib-mode');
     state.libMode = nextMode; state.libModeParam = ''; state.libLimit = 30;
-    state.libDoc = 'all';
+    state.libDoc = 'all'; state.libFolder = 'all';
     try { history.replaceState(null, '', nextMode === 'all' ? '#/library' : '#/library?mode=' + nextMode); } catch (e) { /* ignore */ }
     syncControls();
     paintDocs();
+    paintFolders();
     paintResults();
   }));
   if (statusSel) statusSel.addEventListener('change', () => {

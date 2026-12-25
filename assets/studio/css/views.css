@@ -2272,3 +2272,17 @@ body.st-testing .st-toast-wrap { bottom: calc(82px + env(safe-area-inset-bottom)
   .kpi-grid.six .kpi-ic { width: 26px; height: 26px; border-radius: 8px; }
   .kpi-grid.six .kpi-val { font-size: 16px; letter-spacing: -.03em; white-space: normal; }
 }
+
+/* 错题资料库 · 文件夹面板：横向滚动的胶囊筛选，消费错题本侧栏建的多层文件夹 */
+.lib-folders { margin-top: 14px; }
+.lib-folder-row { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 6px; overscroll-behavior-x: contain; scrollbar-width: thin; }
+.lib-folder-row::-webkit-scrollbar { height: 6px; }
+.lib-folder-row::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 3px; }
+.lib-folder { display: inline-flex; align-items: center; gap: 6px; flex: none; max-width: 280px; height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--text, inherit); font-size: 12.5px; line-height: 1; cursor: pointer; }
+.lib-folder > span { display: inline-flex; color: var(--muted); }
+.lib-folder b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lib-folder small { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.lib-folder:hover { border-color: var(--line-strong); }
+.lib-folder:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lib-folder.active { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.lib-folder.active small { color: var(--accent); }

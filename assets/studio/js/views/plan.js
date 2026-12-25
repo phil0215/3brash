@@ -149,7 +149,7 @@ export function renderPlan(root, ctx) {
                     '<span class="q-num">' + (idx + 1) + '</span>' +
                     '<div class="q-main"><div class="q-title">' + escapeHtml(c.title) + '</div>' +
                       '<div class="q-meta">' + (c.mode === 'read' ? '<span class="chip blue">阅读</span>' : '<span class="chip accent">数学</span>') +
-                        '<span>' + escapeHtml(c.folderName) + '</span>' +
+                        '<span>' + escapeHtml(c.folderPath || c.folderName) + '</span>' +
                         (c.reasons && c.reasons.length ? '<span class="chip red">' + escapeHtml(c.reasons[0]) + '</span>' : '') +
                         (p && p.lastAt ? '<span>' + fmtRelative(p.lastAt) + '练过</span>' : '<span>还没练过</span>') + '</div></div>' +
                     '<span class="chip ' + (st === 'new' ? 'gray' : st === 'wrong' ? 'red' : 'amber') + '">' + statusLabel(st) + '</span>' +
