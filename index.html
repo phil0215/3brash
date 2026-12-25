@@ -15,7 +15,20 @@
       } catch (e) {}
     })();
   </script>
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <script>
+    /* 老域名入口：绝不直接跳走，先把老域名本机错题/进度/设置完整搬到托管站再跳转。
+       老域名原数据一律保留当灾备；?nojump=1 可留在本站调试。 */
+    (function () {
+      try {
+        if (window.parent && window.parent !== window) return;
+        if (location.hostname !== 'phil0215.github.io') return;
+        if (/[?&]nojump=1(?:&|$)/.test(location.search)) return;
+        var dest = 'https://sanbashua-study.app.workbuddy.host/?sharecode=G3U6I3T4ZG' + (location.hash || '#/home');
+        location.replace('/3brash/migrate.html?mode=auto&target=' + encodeURIComponent(dest));
+      } catch (e) {}
+    })();
+  </script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#F4F6F9">
   <meta name="description" content="三把刷：错题本、数学与阅读训练、专项训练、学习报告、复习计划，以及 SAT 数学 27 个专项和全真模考卷，支持本机保存与云端账户同步。">
   <title>三把刷 · 错题本 · 刷题 · 测试</title>
