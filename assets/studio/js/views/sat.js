@@ -667,7 +667,7 @@ function runSession(root, ctx, bank, session, token, tm) {
       if (session.idx !== idx) return;
       if (window.location.hash.indexOf('/sat/practice') < 0) return;
       if (activeTool || sheetOpen) return;
-      if (document.querySelector('.st-modal-layer, .st-search-layer, .st-set-layer, .st-account-layer')) return;
+      if (document.querySelector('.st-modal-layer, .st-search-layer, .st-set-layer, .st-account-layer, #mobileMoreSheet:not([hidden])')) return;
       const cur = qAt(idx);
       if (!cur || !answerAccepts(cur, session.answers && session.answers[qid])) return;
       if (!session.graded || session.graded[qid] !== true) return;
@@ -1053,7 +1053,7 @@ function runSession(root, ctx, bank, session, token, tm) {
     if (token.dead || !session || session.finished) return;
     if (satNoteEditing) return;
     // 先处理弹层/输入框，避免搜索框或设置层打开后浮条残留在底层。
-    if (document.querySelector('.st-modal-layer, .st-search-layer, .st-set-layer, .st-account-layer')) {
+    if (document.querySelector('.st-modal-layer, .st-search-layer, .st-set-layer, .st-account-layer, #mobileMoreSheet:not([hidden])')) {
       const b0 = root.querySelector('[data-sat-ann-bar]');
       if (b0) b0.hidden = true;
       return;
@@ -1339,7 +1339,7 @@ function runSession(root, ctx, bank, session, token, tm) {
   function onKeyDown(e) {
     if (token.dead || session.finished) return;
     if (e.defaultPrevented || e.isComposing || e.keyCode === 229) return;
-    if (document.querySelector('.st-modal-layer, .st-search-layer, .st-set-layer, .st-account-layer')) return;
+    if (document.querySelector('.st-modal-layer, .st-search-layer, .st-set-layer, .st-account-layer, #mobileMoreSheet:not([hidden])')) return;
     const tgt = e.target;
     const tag = (tgt && tgt.tagName) || '';
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (tgt && tgt.isContentEditable)) return;

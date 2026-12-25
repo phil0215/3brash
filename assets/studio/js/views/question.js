@@ -33,6 +33,9 @@ function warnSaveFailure(failed) {
 
 export function renderQuestion(root, ctx) {
   if (ctx.resetCleanup) ctx.resetCleanup();
+  // 任一浮层压在做题页上时，单键快捷键和自动下一题都必须停手：
+  // 搜索/设置/账户/更多面板与工具层、确认框、灯箱一样属于顶层交互，不能穿透改变底层的选项或切题。
+  const overlayOpen = () => !!document.querySelector('.tool-layer, .st-modal-layer, .st-lightbox, .st-search-layer, .st-set-layer, .st-account-layer, #mobileMoreSheet:not([hidden])');
   const session = ctx.session || ctx.loadSessionIntoMemory();
   if (!session) { window.location.hash = '#/drill'; return; }
   ctx.session = session;
@@ -364,7 +367,7 @@ export function renderQuestion(root, ctx) {
         // 只推进同一场、同一题、仍为自动判定正确的题；浮层打开或改判后不抢切题
         if (!ctx.session || ctx.session !== mySession || ctx.session.index !== idx) return;
         if (window.location.hash.indexOf('/drill/session') < 0) return;
-        if (document.querySelector('.tool-layer, .st-modal-layer, .st-lightbox')) return;
+        if (overlayOpen()) return;
         const cur = currentQuestion(ctx.session);
         if (!cur || !cur.submitted || cur.grade !== 'correct' || cur.autoGrade !== 'match') return;
         goNext();
@@ -386,7 +389,7 @@ export function renderQuestion(root, ctx) {
     if (e.defaultPrevented || e.isComposing || e.keyCode === 229) return;
     // 带 Ctrl / ⌘ / Alt 的组合键交还给浏览器和系统：Ctrl+C 复制、Ctrl+S 保存、Ctrl+← 后退不能被答题页单键快捷键吞掉
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (document.querySelector('.tool-layer') || document.querySelector('.st-modal-layer') || document.querySelector('.st-lightbox')) return;
+    if (overlayOpen()) return;
     const tag = (document.activeElement && document.activeElement.tagName) || '';
     const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
     if (e.key === 'Escape') return;

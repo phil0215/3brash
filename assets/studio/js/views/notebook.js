@@ -6,6 +6,31 @@ import { icon } from '../icons.js';
 import { toast } from '../ui.js';
 import { mountRecorder } from './recorder.js';
 
+// 录制中保护：录题视图是路由页，浏览器后退或程序改 hash 会触发路由重绘并销毁录制器。
+// 录制开始时在当前地址上再压一条同 URL 的历史哨兵，后退先被哨兵与 app 的 popstate 守卫拦下；
+// 程序跳转则由 app 的 hashchange 守卫退回，确保已录内容不会在用户不知情时丢失。
+let liveRecApi = null;
+let recGuardPushed = false;
+
+export function isNotebookRecording() {
+  return !!(liveRecApi && liveRecApi.isRecording());
+}
+
+function pushRecGuard() {
+  if (recGuardPushed) return;
+  try {
+    const base = history.state && typeof history.state === 'object' ? history.state : {};
+    history.pushState(Object.assign({}, base, { __sbRecGuard: 1 }), '', location.pathname + location.search + '#/notebook?tab=record');
+    recGuardPushed = true;
+  } catch (e) { /* 压栈失败时仍由 hashchange 守卫兜底 */ }
+}
+
+function dropRecGuard() {
+  if (!recGuardPushed) return;
+  recGuardPushed = false;
+  try { history.back(); } catch (e) { /* ignore */ }
+}
+
 // 顶栏计数：篇数与旧版页面一致，道数与工作台「已收录错题」一致。
 export function notebookMetaText(data) {
   const docs = data && data.docs ? data.docs.length : 0;
@@ -171,9 +196,16 @@ export function renderNotebook(root, ctx) {
       if (wrap) wrap.hidden = false;
       if (wrap && !recApi) {
         try {
-          recApi = mountRecorder(wrap, ctx);
+          recApi = mountRecorder(wrap, ctx, {
+            onPhase(phase) {
+              if (phase === 'idle') dropRecGuard();
+              else pushRecGuard();
+            }
+          });
+          liveRecApi = recApi;
         } catch (e) {
           wrap.hidden = true;
+          liveRecApi = null;
           toast('录错题视图加载失败，请刷新页面后再试');
           return;
         }
@@ -286,6 +318,15 @@ export function renderNotebook(root, ctx) {
     if (recApi) {
       try { recApi.destroy(); } catch (e) { /* ignore */ }
       recApi = null;
+    }
+    liveRecApi = null;
+    if (recGuardPushed) {
+      recGuardPushed = false;
+      try {
+        const st = history.state && typeof history.state === 'object' ? Object.assign({}, history.state) : {};
+        if (st.__sbRecGuard) delete st.__sbRecGuard;
+        history.replaceState(Object.keys(st).length ? st : null, '', location.href);
+      } catch (e) { /* ignore */ }
     }
   });
 }

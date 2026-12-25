@@ -21,7 +21,7 @@ import { openSettingsSheet, closeSettingsSheet, closeSettingsSheetImmediate, isS
 import { renderQuestion } from './views/question.js';
 import { renderCheck, renderResult, showSessionModal } from './views/review.js';
 import { openCardModal } from './views/cardmodal.js';
-import { renderNotebook, notebookMetaText } from './views/notebook.js';
+import { renderNotebook, notebookMetaText, isNotebookRecording } from './views/notebook.js';
 import { renderSat, renderSatPractice } from './views/sat.js';
 import { renderReading, renderReadingPractice, renderReadingResult } from './views/reading.js';
 import { accountFootHtml, openAccountSheet, closeAccountSheetImmediate, isAccountOpen, refreshAccountFooter, syncAccountSheet } from './views/account.js';
@@ -612,6 +612,7 @@ async function startWithBoard(board, opts) {
 }
 
 ctx.startBoard = function (id, opts) {
+  if (isNotebookRecording()) { toast('正在录制，请先点「结束并保存」或取消录制'); return; }
   const b = ctx.boardDefs.byId.get(id);
   if (!b || !b.count) {
     // 空板块不再只弹 toast：直接带到对应的新增错题入口
@@ -624,6 +625,7 @@ ctx.startBoard = function (id, opts) {
 };
 
 ctx.startCard = function (cardId) {
+  if (isNotebookRecording()) { toast('正在录制，请先点「结束并保存」或取消录制'); return; }
   const card = ctx.cardMap.get(cardId);
   if (!card) { toast('找不到这道错题'); return; }
   const existing = ctx.peekSession();
@@ -656,6 +658,7 @@ ctx.startCard = function (cardId) {
 };
 
 ctx.startCustom = function (cardIds, title, sub) {
+  if (isNotebookRecording()) { toast('正在录制，请先点「结束并保存」或取消录制'); return; }
   const ids = (cardIds || []).filter((id) => ctx.cardMap.has(id));
   if (!ids.length) { toast('没有可练的题目'); return; }
   const board = { id: 'custom:' + Date.now(), title: title || '自定义练习', sub: sub || '', kind: 'custom', cardIds: ids };
@@ -663,6 +666,7 @@ ctx.startCustom = function (cardIds, title, sub) {
 };
 
 ctx.resumeActiveSession = function () {
+  if (isNotebookRecording()) { toast('正在录制，请先点「结束并保存」或取消录制'); return; }
   const sess = ctx.peekSession();
   if (!sess) { toast('没有可以继续的练习'); return; }
   ctx.session = sess;
@@ -931,8 +935,34 @@ function globalHandlers() {
   });
   let routeRefreshToken = 0;
   let changedToken = 0;
+  let recHashRestorePending = false;
+  // 录制中按浏览器后退：错题本压入的同 URL 哨兵留在原地，把当前条目重新顶回哨兵位即可留在录制页。
+  // 注意：改 hash 的普通跳转也会伴随一次 popstate，此时地址已经不是录制地址，应交给下面的 hashchange 守卫回退，不能在这里改回地址。
+  window.addEventListener('popstate', () => {
+    if (recHashRestorePending) return;
+    if (!isNotebookRecording()) return;
+    const p = parseHash();
+    if (!(p.route === 'notebook' && String(p.params.tab || '') === 'record')) return;
+    try {
+      const base = history.state && typeof history.state === 'object' ? history.state : {};
+      history.pushState(Object.assign({}, base, { __sbRecGuard: 1 }), '', location.pathname + location.search + '#/notebook?tab=record');
+    } catch (e) { /* ignore */ }
+    toast('正在录制，请先点「结束并保存」或取消录制');
+  });
   async function handleHashChange() {
-    const nextRoute = parseHash().route;
+    const parsed = parseHash();
+    if (recHashRestorePending) {
+      recHashRestorePending = false;
+      // 被拦下的跳转退回录制地址时不再重绘，保住正在录制的视图与画布
+      if (isNotebookRecording()) return;
+    }
+    if (isNotebookRecording() && !(parsed.route === 'notebook' && String(parsed.params.tab || '') === 'record')) {
+      toast('正在录制，请先点「结束并保存」或取消录制');
+      recHashRestorePending = true;
+      try { history.back(); } catch (e) { recHashRestorePending = false; }
+      return;
+    }
+    const nextRoute = parsed.route;
     const leavingNotebook = currentRouteKey === 'notebook' && nextRoute !== 'notebook';
     changedToken++;
     closeModal();

@@ -272,7 +272,8 @@ function makeCardSheet(card) {
 }
 
 // ---------- 录题视图 ----------
-export function mountRecorder(host, ctx) {
+export function mountRecorder(host, ctx, opts) {
+  const onPhase = opts && typeof opts.onPhase === 'function' ? opts.onPhase : null;
   let destroyed = false;
   let strokes = [];
   let currentStroke = null;
@@ -845,8 +846,10 @@ export function mountRecorder(host, ctx) {
   }
 
   function setPhase(next) {
+    const prev = phase;
     phase = next;
     updateButtons();
+    if (prev !== next && onPhase) { try { onPhase(next); } catch (e) { /* 阶段回调失败不影响录制 */ } }
   }
 
   // ---------- 录制 ----------
@@ -1224,10 +1227,15 @@ export function mountRecorder(host, ctx) {
     if (f) handleFile(f);
   });
 
+  // 顶层浮层打开时，录题页的全局粘贴 / Ctrl+Z 不能穿透到被遮住的画布
+  function overlayOpen() {
+    return !!document.querySelector('.st-modal-layer, .st-search-layer, .st-set-layer, .st-account-layer, #mobileMoreSheet:not([hidden])');
+  }
+
   // 粘贴题目截图（只在录题视图可见且焦点不在输入框时生效）
   function onPaste(e) {
     if (destroyed || !host.isConnected || host.hidden) return;
-    if (document.querySelector('.st-modal-layer')) return;
+    if (overlayOpen()) return;
     const ae = document.activeElement;
     if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.isContentEditable)) return;
     const items = e.clipboardData && e.clipboardData.items;
@@ -1253,7 +1261,7 @@ export function mountRecorder(host, ctx) {
     if (String(e.key || '').toLowerCase() !== 'z') return;
     const ae = document.activeElement;
     if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.isContentEditable)) return;
-    if (document.querySelector('.st-modal-layer')) return;
+    if (overlayOpen()) return;
     if (!strokes.length) return;
     e.preventDefault();
     undoStroke();

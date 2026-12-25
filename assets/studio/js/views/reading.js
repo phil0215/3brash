@@ -1114,7 +1114,7 @@ export function renderReadingPractice(root, ctx) {
       if (sess.idx !== idx) return;
       if (window.location.hash.indexOf('/reading/practice') < 0) return;
       if (activeTool || noteEditing) return;
-      if (document.querySelector('.st-modal-layer, .st-search-layer, .st-set-layer, .st-account-layer')) return;
+      if (document.querySelector('.st-modal-layer, .st-search-layer, .st-set-layer, .st-account-layer, #mobileMoreSheet:not([hidden])')) return;
       const cur = currentQ();
       if (!cur || cur.id !== q.id) return;
       if (!Object.prototype.hasOwnProperty.call(sess.graded || {}, q.id)) return;
@@ -1323,7 +1323,7 @@ export function renderReadingPractice(root, ctx) {
   function attachKeys() {
     keyHandler = (ev) => {
       if (!alive || !sess) return;
-      if (document.querySelector('.st-modal-layer, .st-search-layer, .st-set-layer, .st-account-layer')) return;
+      if (document.querySelector('.st-modal-layer, .st-search-layer, .st-set-layer, .st-account-layer, #mobileMoreSheet:not([hidden])')) return;
       if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
       if (ev.defaultPrevented || ev.isComposing || ev.keyCode === 229) return;
       const tag = ev.target && ev.target.tagName;
