@@ -184,7 +184,6 @@ function accountPaneHtml(ctx) {
         '</div>' +
       '</div>' +
       '<div class="acct-avatar-actions">' +
-        '<button class="btn sm" type="button" data-acct-pick data-focus-key="acct:pick">' + icon('upload', 'sm') + '<span>更换头像</span></button>' +
         '<button class="btn sm ghost" type="button" data-acct-avatar-reset data-focus-key="acct:reset"' + (profile.avatar ? '' : ' hidden') + '>' + icon('trash', 'sm') + '<span>恢复默认头像</span></button>' +
       '</div>' +
       '<div data-acct-stats>' + statsHtml(ctx) + '</div>' +
