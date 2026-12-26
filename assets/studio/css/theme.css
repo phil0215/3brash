@@ -231,7 +231,7 @@ select.input { background-position: calc(100% - 15px) 18px, calc(100% - 10px) 18
   padding: 28px 30px;
   margin-bottom: 14px;
   border-radius: 22px;
-  background: linear-gradient(135deg, var(--surface) 58%, var(--accent-soft));
+  background: var(--surface);
   border: 1px solid var(--line);
   box-shadow: var(--shadow);
 }
@@ -1963,8 +1963,8 @@ button.st-top-tab { border-top: 0; border-left: 0; border-right: 0; background: 
 }
 
 /* 1.0.5.39.9.7：设置页丰富化——个性化主题色 / 圆角 / 界面密度 / 字体，以及云端备份状态卡 */
-html[data-accent="teal"] { --accent: #0D9488; --accent-strong: #0F766E; --accent-soft: #E4F5F2; }
-html[data-theme="dark"][data-accent="teal"] { --accent: #5EEAD4; --accent-strong: #99F6E4; --accent-soft: #123632; }
+html[data-accent="teal"] { --accent: #0CA6B8; --accent-strong: #098A99; --accent-soft: #E1F5F7; }
+html[data-theme="dark"][data-accent="teal"] { --accent: #4DD4E0; --accent-strong: #7CE6EF; --accent-soft: #133C42; }
 html[data-accent="rose"] { --accent: #E11D48; --accent-strong: #BE123C; --accent-soft: #FFE4E9; }
 html[data-theme="dark"][data-accent="rose"] { --accent: #FB7185; --accent-strong: #FDA4AF; --accent-soft: #3B1A22; }
 html[data-accent="amber"] { --accent: #C2410C; --accent-strong: #9A3412; --accent-soft: #FFEDD5; }
@@ -4523,3 +4523,17 @@ html[data-theme="dark"] .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .color-
   .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .set-grid .set-row.set-row-lang { align-items: center; }
   .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .set-grid .set-row.set-row-lang > .set-main { flex: 1 1 calc(100% - 30px); min-width: 0; padding-top: 0; }
 }
+
+/* ---------- 2026-12-27：Anki 青绿精确校准（只动 theme.css，不改 JS / HTML / 存储） ---------- */
+/* 实时预览岛：JS 会把旧主题色写成内联 --pv-accent，按规范用 !important 锁定为品牌青绿 */
+.st-set-layer .set-preview-stage {
+  --pv-accent: #0CA6B8 !important;
+  --pv-accent-soft: rgba(12, 166, 184, .15) !important;
+}
+/* 配额进度条四色：不跟品牌色，也不随深色主题 / 设置窗作用域漂移 */
+.quota-fill.is-blue { background: #2563EB; }
+.quota-fill.is-green { background: #059669; }
+.quota-fill.is-yellow { background: #B86E06; }
+.quota-fill.is-red { background: #DC2626; }
+/* 全部线性图标统一 1.5px 细描边（覆盖 SVG 自带 1.8 与局部 1.55/1.9/2.2） */
+.ic { stroke-width: 1.5px !important; }
