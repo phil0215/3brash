@@ -299,15 +299,42 @@ export function securityPaneClick(e, rerender) {
   }
   if (t.closest('[data-sec-boost]')) {
     if (busy) return true;
+    const btn = t.closest('[data-sec-boost]');
+    const prev = boostOn;
+    const next = !prev;
     busy = true;
-    const next = !boostOn;
+    // 原地切换开关状态，让 CSS 滑块动画完整播放；接口失败再滑回原状态，不整块重绘造成「卡一下」
+    boostOn = next;
+    if (btn) {
+      btn.classList.toggle('is-on', next);
+      btn.setAttribute('aria-checked', next ? 'true' : 'false');
+      btn.setAttribute('aria-busy', 'true');
+    }
+    const syncPwdBoost = () => {
+      const form = host && host.querySelector('.sec-pwd-form .sec-form');
+      if (!form) return;
+      const old = form.querySelector('.sec-sf');
+      if (next && !old) {
+        const err = form.querySelector('[data-sec-err]');
+        if (err) err.insertAdjacentHTML('beforebegin', secondFactorHtml());
+      } else if (!next && old) {
+        old.remove();
+      }
+    };
     setSecurityBoost(next).then(() => {
-      boostOn = next;
+      syncPwdBoost();
       toast(next ? L('已开启账户安全加强', 'Security boost enabled') : L('已关闭账户安全加强', 'Security boost disabled'));
-      if (typeof rerender === 'function') rerender('tab:security');
-      else host.innerHTML = securityPaneHtml();
-    }).catch((err) => toast(friendlyError(err, L('设置失败，请稍后重试', 'Could not update setting'))))
-      .finally(() => { busy = false; });
+    }).catch((err) => {
+      boostOn = prev;
+      if (btn) {
+        btn.classList.toggle('is-on', prev);
+        btn.setAttribute('aria-checked', prev ? 'true' : 'false');
+      }
+      toast(friendlyError(err, L('设置失败，请稍后重试', 'Could not update setting')));
+    }).finally(() => {
+      busy = false;
+      if (btn) btn.removeAttribute('aria-busy');
+    });
     return true;
   }
   if (t.closest('[data-sec-sf-getcode]')) {

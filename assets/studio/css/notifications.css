@@ -180,3 +180,12 @@ body.st-testing .st-topbar-bell { display: none !important; }
   .st-notif-row { flex-wrap: wrap; }
   .st-notif-row time { margin-left: 0; flex-basis: 100%; }
 }
+/* 1.0.5.39.9.9.6 通知中心交互动效：标签页/按钮按压回弹、未读角标弹出、列表项轻按 */
+.st-notif-tab { transition: background .18s ease, color .18s ease, transform .12s ease; }
+.st-notif-mini-btn { transition: background .15s, opacity .15s, transform .12s ease; }
+.st-notif-item { transition: background .15s, border-color .15s, transform .12s ease; }
+.st-notif-tab:active,
+.st-notif-mini-btn:active:not(:disabled),
+.st-notif-item:active { transform: scale(.98); }
+.st-notif-badge:not([hidden]) { animation: notifBadgePop .24s cubic-bezier(.34,1.56,.64,1); }
+@keyframes notifBadgePop { from { opacity: 0; transform: scale(.55); } to { opacity: 1; transform: scale(1); } }

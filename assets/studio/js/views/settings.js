@@ -1025,7 +1025,23 @@ function onLayerClick(e) {
       requestNotificationPermission().then((p) => {
         tog.removeAttribute('data-busy');
         if (p === 'granted') {
+          // 在原地打开开关，让滑块动画完整播放；权限卡片同步修改，不整块重绘造成「卡一下」
+          syncToggleDom(tog, true);
           applyPatchInPlace({ notifyBrowser: true });
+          if (sheetLayer && activeCat === 'notifications') {
+            const pane = sheetLayer.querySelector('#st-set-panel-notifications');
+            const card = pane && pane.querySelector('.notify-perm-card');
+            if (card) {
+              const dot = card.querySelector('.notify-perm-dot');
+              if (dot) dot.className = 'notify-perm-dot is-granted';
+              const permEl = card.querySelector('[data-notify-perm]');
+              if (permEl) permEl.textContent = L('已允许', 'Allowed');
+              const desc = card.querySelector('.notify-perm-main small');
+              if (desc) desc.textContent = L('已允许；到点会在系统通知里提醒你', 'Allowed — reminders will pop up as system notifications');
+              const allowBtn = card.querySelector('[data-notify-perm-request]');
+              if (allowBtn) allowBtn.remove();
+            }
+          }
           toast(L('已开启浏览器学习提醒', 'Browser study reminders enabled'));
         } else if (p === 'denied') {
           toast(L('浏览器通知已被拒绝，请在网站设置里重新允许后再开启', 'Notifications are denied — allow them in site settings first'));
@@ -1034,7 +1050,6 @@ function onLayerClick(e) {
         } else {
           toast(L('没有拿到浏览器通知权限，学习提醒尚未开启', 'Browser notification permission not granted — study reminders remain off'));
         }
-        if (sheetLayer && !closing && activeCat === 'notifications') renderSheet({ keepScroll: true, focusKey: 'tog:notifyBrowser' });
       });
       return;
     }

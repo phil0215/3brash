@@ -2065,3 +2065,84 @@ html[data-font="serif"] { --font: "Songti SC", "STSong", "Noto Serif SC", "SimSu
   .home-recent-panel { padding: 4px 14px 8px; }
   .home-quick a { padding: 10px 12px; font-size: 13px; }
 }
+
+/* ==========================================================================
+   1.0.5.39.9.9.6 交互微动效增强（用户反馈：开关要滑过去，类似动效要多一些）
+   - 所有开关：滑块弹簧式左右滑动 + 轨道/阴影渐变，点击瞬间轻微回弹；
+   - 按钮/分段/标签/菜单项/光标按下时轻缩，松开回弹（仅 :active，悬停绝不位移/缩放）；
+   - 菜单、二级菜单、弹窗、提示、设置分页入场轻滑淡入；进度条与勾选状态平滑过渡；
+   - 全部受「减少动态效果」/系统低动态偏好一键关闭。
+   ========================================================================== */
+
+/* 开关滑块：往旁边滑过去，不再瞬间跳变 */
+.switch { transition: background-color .22s ease, box-shadow .22s ease; }
+.switch i { transition: transform .26s cubic-bezier(.34,1.56,.64,1), box-shadow .2s ease; }
+.switch:not(.on):active i { transform: scale(.9); }
+.switch.on:active i { transform: translateX(18px) scale(.9); }
+.st-set-sheet .switch.on:active i { transform: translateX(19px) scale(.9); }
+.sec-switch { transition: background-color .22s ease, opacity .18s ease; }
+.sec-switch > span { transition: transform .26s cubic-bezier(.34,1.56,.64,1), box-shadow .2s ease; }
+.sec-switch:not(.is-on):active > span { transform: scale(.9); }
+.sec-switch.is-on:active > span { transform: translateX(20px) scale(.9); }
+.sec-switch[aria-busy="true"] { opacity: .72; }
+
+/* 按钮与可点击项按压反馈 */
+.btn { transition: background .15s, border-color .15s, opacity .15s, color .15s, transform .12s ease; }
+.icon-btn { transition: background .15s, color .15s, border-color .15s, transform .12s ease; }
+.seg button { transition: background .18s ease, color .18s ease, box-shadow .18s ease, transform .12s ease; }
+.st-set-tab { transition: background .18s ease, color .18s ease, transform .12s ease; }
+.st-set-tab .ic { transition: color .18s ease, transform .2s cubic-bezier(.34,1.56,.64,1); }
+.st-set-tab[aria-selected="true"] .ic { transform: scale(1.08); }
+.st-acct-item { transition: background-color .14s ease, transform .12s ease; }
+.st-search-chip { transition: background .15s, border-color .15s, color .15s, transform .12s ease; }
+.lang-trigger { transition: border-color .12s ease, background-color .12s ease, transform .12s ease; }
+.lang-opt { transition: background-color .14s ease, color .14s ease, transform .12s ease; }
+.sc-key-btn { transition: border-color .15s, background .15s, color .15s, box-shadow .15s, transform .12s ease; }
+.rd-tab { transition: background .14s ease, color .14s ease, transform .12s ease; }
+.st-top-tab { transition: color .18s ease, border-color .22s ease, opacity .12s ease; }
+
+.btn:active:not([disabled]):not(.disabled),
+.icon-btn:active,
+.seg button:active,
+.st-search-chip:active,
+.lang-trigger:active,
+.sc-key-btn:active,
+.rd-tab:active { transform: scale(.97); }
+.st-set-tab:active,
+.st-acct-item:active,
+.lang-opt:active { transform: scale(.985); }
+.st-top-tab:active { opacity: .72; }
+.st-nav-item:active { opacity: .78; }
+
+/* 菜单与二级菜单入场：轻微滑入段位，避免生硬出现 */
+.st-acct-pop {
+  transition: opacity .14s ease, transform .16s cubic-bezier(.2,.8,.2,1);
+  transform: translateY(4px) scale(.99);
+}
+.st-acct-pop-layer.is-open .st-acct-pop { transform: none; }
+.st-acct-flyout {
+  transition: opacity .14s ease, transform .16s cubic-bezier(.2,.8,.2,1);
+  transform: translateX(-4px);
+}
+.st-acct-flyout.is-open { transform: none; }
+.st-acct-opt .st-acct-check { animation: acctCheckPop .22s cubic-bezier(.34,1.56,.64,1); }
+@keyframes acctCheckPop { from { opacity: 0; transform: scale(.55); } to { opacity: 1; transform: scale(1); } }
+
+/* 弹窗 / 轻提示 / 设置分页入场 */
+.st-modal { animation: modalPop .18s cubic-bezier(.2,.8,.2,1); }
+@keyframes modalPop { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: none; } }
+.st-toast { animation: toastRise .18s cubic-bezier(.2,.8,.2,1); }
+@keyframes toastRise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.st-set-pane { animation: paneIn .18s ease; }
+@keyframes paneIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* 进度条与勾选状态 */
+.bar > i { transition: width .34s cubic-bezier(.22,.75,.22,1), background-color .25s ease; }
+.sc-key-btn.is-recording kbd { animation: keyRecPulse 1.1s ease-in-out infinite; }
+@keyframes keyRecPulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+
+body.reduce-motion .st-acct-pop,
+body.reduce-motion .st-acct-flyout { transform: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .st-acct-pop, .st-acct-flyout { transform: none !important; }
+}
