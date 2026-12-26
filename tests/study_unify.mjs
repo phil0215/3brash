@@ -207,7 +207,7 @@ async function run() {
     assert.equal(get(K.vocabHistory).length, 1);
     assert.deepEqual(S.countStudyDrafts(), { sat: 0, reading: 0 });
     assert.equal(env.dirtyCalls, beforeDirty + 1);
-    console.log('[8/10] 断点练习统计与清除覆盖错题/数学/阅读，不动历史 OK');
+    console.log('[8/11] 断点练习统计与清除覆盖错题/数学/阅读，不动历史 OK');
   }
 
   // 9) 云端拉取合并：两端进度/历史/刷词都不丢，本机自定义设置、偏好与未完成断点不被云端旧数据顶掉
@@ -255,7 +255,7 @@ async function run() {
     env.ls.delete(K.settings);
     await S.studioImportBackup({ app: 'cuoti-studio', settings: { dailyGoal: 40 } }, { merge: true });
     assert.equal(get(K.settings).dailyGoal, 40);
-    console.log('[9/10] 云拉取合并保留两端进度/历史/刷词/断点，默认设置设备可恢复云端设置 OK');
+    console.log('[9/11] 云拉取合并保留两端进度/历史/刷词/断点，默认设置设备可恢复云端设置 OK');
   }
 
   // 10) 手动导入（不带 merge）仍按备份恢复，且写盘失败整体回滚；合并模式失败也整体回滚
@@ -287,9 +287,45 @@ async function run() {
     assert.equal(get(K.settings).dailyGoal, 30);
     assert.equal(env.ls.get(K.main), snapMain);
     assert.equal(get(K.vocab).xp, 100);
-    console.log('[10/10] 手动导入仍为恢复语义，合并/覆盖写盘失败整体回滚 OK');
+    console.log('[10/11] 手动导入仍为恢复语义，合并/覆盖写盘失败整体回滚 OK');
   }
-  console.log('全站学习数据统一回归：10/10 全绿');
+  // 11) 阅读上一场成绩：随备份导出、坏数据拒绝、云合并取较新、手动导入恢复，写盘失败整体回滚
+  {
+    const S = await loadStore();
+    env.ls.clear();
+    const last = { v: 1, id: 'rd1', at: NOW, mode: 'drill', kind: 'drill', title: '略读训练', total: 2, correct: 1, wrong: 1, blank: 0, elapsedMs: 1000,
+      items: [{ qid: 'q1', ok: true }, { qid: 'q2', ok: false }] };
+    put(K.rdL, last);
+    assert.deepEqual(S.studioExport().readingLast, last);
+    put(K.rdL, { v: 1, at: NOW, items: [{ ok: true }] }); // 缺 qid 的坏本机数据不导出
+    assert.equal(S.studioExport().readingLast, undefined);
+    assert.equal(S.isStudioBackup({ app: 'cuoti-studio', readingLast: 'bad' }), false);
+    await assert.rejects(() => S.studioImportBackup({ app: 'cuoti-studio', readingLast: { v: 1, at: NOW, items: [{}] } }), /bad-backup/);
+    // 云合并：云端较新则采用；本机较新则保留；本机缺失则补齐
+    put(K.rdL, Object.assign({}, last, { at: NOW - 1000, id: 'local' }));
+    await S.studioImportBackup({ app: 'cuoti-studio', readingLast: Object.assign({}, last, { at: NOW + 2000, id: 'cloud-new' }) }, { merge: true });
+    assert.equal(get(K.rdL).id, 'cloud-new');
+    await S.studioImportBackup({ app: 'cuoti-studio', readingLast: Object.assign({}, last, { at: NOW - 5000, id: 'cloud-old' }) }, { merge: true });
+    assert.equal(get(K.rdL).id, 'cloud-new');
+    env.ls.delete(K.rdL);
+    await S.studioImportBackup({ app: 'cuoti-studio', readingLast: Object.assign({}, last, { id: 'cloud-fill' }) }, { merge: true });
+    assert.equal(get(K.rdL).id, 'cloud-fill');
+    // 手动导入：按备份恢复阅读上一场（即使备份时间较早）
+    await S.studioImport({ app: 'cuoti-studio', readingLast: Object.assign({}, last, { at: NOW - 9000, id: 'manual-backup' }) });
+    assert.equal(get(K.rdL).id, 'manual-backup');
+    // 手动导入写盘失败：历史与阅读上一场都回滚，不出现半套数据
+    put(K.main, [{ id: 'h-keep', finishedAt: NOW, total: 1, correct: 1, wrong: 0, pending: 0, blank: 0, results: [] }]);
+    const beforeMain = env.ls.get(K.main), beforeLast = env.ls.get(K.rdL);
+    env.failKey = K.rdL;
+    assert.throws(() => S.studioImport({ app: 'cuoti-studio',
+      history: [{ id: 'h-new', finishedAt: NOW + 1, total: 1, correct: 1, wrong: 0, pending: 0, blank: 0, results: [] }],
+      readingLast: Object.assign({}, last, { id: 'fail-new' }) }), /storage-full/);
+    env.failKey = null;
+    assert.equal(env.ls.get(K.main), beforeMain);
+    assert.equal(env.ls.get(K.rdL), beforeLast);
+    console.log('[11/11] 阅读上一场成绩随备份导出/合并/恢复并支持失败回滚 OK');
+  }
+  console.log('全站学习数据统一回归：11/11 全绿');
 }
 
 run().catch((e) => { console.error(e); process.exit(1); });

@@ -12,6 +12,8 @@ let currentSession = null;
 let syncing = false;
 let syncTimer = null;
 let dirty = false;
+let applyingRemote = false;
+let resyncNeeded = false;
 let initStarted = false;
 const listeners = new Set();
 
@@ -533,10 +535,16 @@ export async function pullAndMerge() {
   const { data, error } = await c.database.from(TABLE).select('payload, updated_at').maybeSingle();
   if (error) throw new Error(error.message || 'pull-failed');
   if (data && data.payload) {
-    // 云端拉取按合并处理：进度按卡片取较新、历史并集、刷词取大、本机自定义设置与未完成断点不被覆盖
-    const res = await studioImportBackup(data.payload, { merge: true });
-    writeMeta({ lastPullAt: Date.now(), cloudUpdatedAt: data.updated_at });
-    return { pulled: true, cloudUpdatedAt: data.updated_at, result: res };
+    // 云端拉取按合并处理：进度按卡片取较新、历史并集、刷词取大、本机自定义设置与未完成断点不被覆盖。
+    // applyingRemote 只屏蔽这次合并写盘回传的本地变更通知，不会吞掉同步期间用户新产生的改动。
+    applyingRemote = true;
+    try {
+      const res = await studioImportBackup(data.payload, { merge: true });
+      writeMeta({ lastPullAt: Date.now(), cloudUpdatedAt: data.updated_at });
+      return { pulled: true, cloudUpdatedAt: data.updated_at, result: res };
+    } finally {
+      applyingRemote = false;
+    }
   }
   writeMeta({ lastPullAt: Date.now() });
   return { pulled: false };
@@ -578,11 +586,13 @@ export async function syncNow(reason) {
   const c = getCloud();
   if (!c || !currentSession) return { skipped: true };
   syncing = true;
+  resyncNeeded = false;
   emit();
   try {
-    // 只有登录 / 注册 / 手动点「立即同步」且本机没有待推改动时才先拉云端合并再推；
-    // 本机改动触发的同步（local-change / 切后台 / 恢复联网）只推不拉，绝不能用云端旧数据把刚改的设置、进度顶掉
-    const shouldPull = reason === 'sign-in' || reason === 'register' || (reason === 'manual' && !dirty);
+    // 登录 / 注册 / 手动点「立即同步」一律先拉云端合并在推：拉取已是非破坏性合并（本机新数据与偏好不丢），
+    // 手动同步即使本机有待推改动，也能同时拿到其他设备的数据再一起推上去，不会用单端快照覆盖云端。
+    // 本机改动触发的自动同步（local-change / 切后台 / 恢复联网）只推不拉，减少不必要的往返。
+    const shouldPull = reason === 'sign-in' || reason === 'register' || reason === 'manual';
     const pulled = shouldPull ? await pullAndMerge() : { pulled: false };
     const pushed = await pushNow();
     try { await pushProfile(); } catch (e) { /* 资料表暂不可用不阻断学习数据同步 */ }
@@ -593,12 +603,29 @@ export async function syncNow(reason) {
     throw e;
   } finally {
     syncing = false;
+    // 同步进行期间用户又产生了本机改动：pushNow 的快照可能早于这些改动，补排一次增量同步，绝不丢掉刚写的记录
+    if (resyncNeeded) {
+      resyncNeeded = false;
+      dirty = true;
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => {
+        if (!currentSession || !dirty) return;
+        syncNow('local-change').catch(() => { /* 错误已写入 meta 并由界面显示 */ });
+      }, 400);
+    }
     emit();
   }
 }
 
 export function markDirty() {
-  if (syncing) return;
+  if (applyingRemote) return;
+  if (syncing) {
+    // 不丢弃同步期间的本机改动：记下待补推，本轮同步结束后自动再同步一次
+    resyncNeeded = true;
+    dirty = true;
+    emit();
+    return;
+  }
   dirty = true;
   emit();
   if (!currentSession) return;

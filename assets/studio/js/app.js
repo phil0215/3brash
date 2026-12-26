@@ -1105,8 +1105,8 @@ ctx.refreshAfterSettings = function () {
     window.location.hash = '#/drill';
     return;
   }
-  // 数学训练 / 阅读 / 刷词不走软预览：清空、重置或清除断点后关闭设置窗时必须重绘，页面统计与侧栏口径保持一致
-  if (cur === 'sat' || cur === 'reading' || cur === 'vocab') {
+  // 数学训练 / 阅读（含结果页）/ 刷词不走软预览：清空、重置或清除断点后关闭设置窗时必须重绘，页面统计与侧栏口径保持一致
+  if (cur === 'sat' || cur === 'reading' || cur === 'reading/result' || cur === 'vocab') {
     if (dataMutatedInSettings) renderRoute({ keepScroll: true });
     return;
   }

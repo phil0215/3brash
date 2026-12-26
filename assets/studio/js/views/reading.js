@@ -3,7 +3,7 @@
 import { icon } from '../icons.js';
 import {
   escapeHtml, fmtClock, fmtDuration, uid, getCardProgress, cardStatus, statusLabel, fmtRelative,
-  DEFAULT_SHORTCUTS, sanitizeShortcuts, normalizeShortcutKey, markLocalDirty
+  sanitizeShortcuts, normalizeShortcutKey, markLocalDirty
 } from '../store.js';
 import { toast, confirmDialog, openModal, closeModal, enterExamFullscreen, exitExamFullscreen } from '../ui.js';
 import { readingTypeLabel } from '../insights.js';
@@ -1361,12 +1361,10 @@ export function renderReadingPractice(root, ctx) {
       const optionKeys = (q.options || []).map((o) => o.key);
       const isOptionKey = optionKeys.indexOf(pressed) >= 0;
       if (!isOptionKey && key && key === sc.mark) { ev.preventDefault(); toggleCurrentMark(); return; }
-      // 工具键只在用户改成不与选项冲突的按键时生效；默认 C/S 不抢选项 C/S
+      // 工具键只在当前按键不是选项键时生效（如默认 C 遇选项 C 仍先选 C，无选项冲突时开计算器；草稿 S 始终可用）
       if (!isOptionKey && key) {
-        const calcKey = sc.calc !== DEFAULT_SHORTCUTS.calc ? sc.calc : '';
-        const scratchKey = sc.scratch !== DEFAULT_SHORTCUTS.scratch ? sc.scratch : '';
-        if (key === calcKey) { ev.preventDefault(); activeTool = activeTool === 'calc' ? '' : 'calc'; renderToolDrawer(); return; }
-        if (key === scratchKey) { ev.preventDefault(); activeTool = activeTool === 'ann' ? '' : 'ann'; renderToolDrawer(); return; }
+        if (key === sc.calc) { ev.preventDefault(); activeTool = activeTool === 'calc' ? '' : 'calc'; renderToolDrawer(); return; }
+        if (key === sc.scratch) { ev.preventDefault(); activeTool = activeTool === 'ann' ? '' : 'ann'; renderToolDrawer(); return; }
       }
       let pick = '';
       if (isOptionKey) pick = pressed;

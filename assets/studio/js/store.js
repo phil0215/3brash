@@ -1098,6 +1098,9 @@ export function studioExport() {
   const readingWrong = safePlainMap(READING_WRONG_KEY);
   if (satWrong && Object.keys(satWrong).length) out.satWrong = satWrong;
   if (readingWrong && Object.keys(readingWrong).length) out.readingWrong = readingWrong;
+  // 阅读上一场成绩：跨设备/恢复备份后阅读结果页仍能打开，不再是「还没有阅读训练记录」
+  const readingLast = safeReadingLast();
+  if (readingLast) out.readingLast = readingLast;
   return out;
 }
 
@@ -1113,6 +1116,17 @@ function safePlainMap(key) {
   try {
     const raw = JSON.parse(localStorage.getItem(key) || 'null');
     return isPlainObj(raw) ? raw : null;
+  } catch (e) { return null; }
+}
+// 阅读上一场成绩（阅读结果页读取）：旧备份没有该字段；出现即须为 v1 + 合法时间 + 带 qid 的明细数组
+function isValidReadingLast(v) {
+  if (!isPlainObj(v) || v.v !== 1 || !(toTimestamp(v.at) > 0) || !Array.isArray(v.items)) return false;
+  return v.items.every((it) => isPlainObj(it) && typeof it.qid === 'string' && it.qid);
+}
+function safeReadingLast() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(READING_LAST_KEY) || 'null');
+    return isValidReadingLast(raw) ? raw : null;
   } catch (e) { return null; }
 }
 // 合并两份按时间倒序的记录：按 id 去重，保留双方全部记录（导入/云端合并绝不丢本机新记录）
@@ -1177,7 +1191,8 @@ function backupParts(obj) {
   const hasHistory = own('history');
   const hasSettings = own('settings') && SETTINGS_KEYS.some((k) => Object.prototype.hasOwnProperty.call(obj.settings, k));
   const hasVocab = own('vocab');
-  const study = {};
+  if (own('readingLast') && !isValidReadingLast(obj.readingLast)) return null;
+  const study = { readingLast: own('readingLast') };
   studyLists.concat(studyMaps).forEach((k) => { study[k] = own(k); });
   const hasStudy = Object.keys(study).some((k) => study[k]);
   if (!hasProgress && !hasHistory && !hasSettings && !hasVocab && !hasStudy) return null;
@@ -1265,7 +1280,7 @@ export function studioImport(obj, opts) {
   const parts = backupParts(obj);
   if (!parts) throw new Error('bad-backup');
   const keys = [KEYS.progress, KEYS.history, KEYS.settings, KEYS.result, KEYS.session, KEYS.vocab,
-    KEYS.vocabHistory, SAT_HISTORY_KEY, READING_HISTORY_KEY, SAT_WRONG_KEY, READING_WRONG_KEY];
+    KEYS.vocabHistory, SAT_HISTORY_KEY, READING_HISTORY_KEY, READING_LAST_KEY, SAT_WRONG_KEY, READING_WRONG_KEY];
   const snapshot = {};
   keys.forEach((k) => { snapshot[k] = readRawStorage(k); });
   const fail = () => {
@@ -1314,6 +1329,12 @@ export function studioImport(obj, opts) {
   if (st.readingWrong) {
     const cur = safePlainMap(READING_WRONG_KEY) || {};
     if (!saveJSON(READING_WRONG_KEY, Object.assign({}, obj.readingWrong, cur))) fail();
+  }
+  if (st.readingLast) {
+    // 手动导入：按备份恢复阅读上一场；云拉取合并：与本机上一场取较新的一份，本机缺失时补齐
+    const cur = merge ? safeReadingLast() : null;
+    const takeIncoming = !cur || (toTimestamp(obj.readingLast.at) || 0) > (toTimestamp(cur.at) || 0);
+    if (takeIncoming && !saveJSON(READING_LAST_KEY, obj.readingLast)) fail();
   }
   if (!merge) clearActiveSession();
   return true;
@@ -1500,7 +1521,7 @@ export async function studioImportBackup(obj, opts) {
     : (kind === 'lib' ? (Array.isArray(obj.items) ? obj : obj.lib) : null);
   if (studioObj && !backupParts(studioObj)) throw new Error('bad-backup');
   const lsKeys = [KEYS.progress, KEYS.history, KEYS.settings, KEYS.result, KEYS.session, KEYS.vocab,
-    KEYS.vocabHistory, SAT_HISTORY_KEY, READING_HISTORY_KEY, SAT_WRONG_KEY, READING_WRONG_KEY,
+    KEYS.vocabHistory, SAT_HISTORY_KEY, READING_HISTORY_KEY, READING_LAST_KEY, SAT_WRONG_KEY, READING_WRONG_KEY,
     'cuoti:folders:v1', 'cuoti:causes:v1', 'cuoti:ctree:v2'];
   const snap = {};
   lsKeys.forEach((k) => { snap[k] = readRawStorage(k); });
