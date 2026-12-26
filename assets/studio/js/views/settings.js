@@ -20,7 +20,7 @@ const CATS = [
   { id: 'practice', label: '训练与答题', short: '训练', icon: 'play', group: 'pref', tone: 'blue' },
   { id: 'overview', label: '首页与统计', short: '首页', icon: 'chart', group: 'pref', tone: 'teal' },
   { id: 'backup', label: '云端备份', short: '云备份', icon: 'cloud', group: 'data', tone: 'blue' },
-  { id: 'storage', label: '空间与缓存', short: '空间', icon: 'sliders', group: 'data', tone: 'orange' },
+  { id: 'storage', label: '空间与缓存', short: '空间', icon: 'sliders', group: 'data', tone: 'teal' },
   { id: 'data', label: '数据与备份', short: '数据', icon: 'download', group: 'data', tone: 'gray' },
   { id: 'shortcuts', label: '快捷键', short: '快捷键', icon: 'keyboard', group: 'data', tone: 'gray' },
   { id: 'help', label: '帮助与反馈', short: '帮助', icon: 'help', group: 'about', tone: 'purple' },
@@ -705,6 +705,7 @@ function storagePane(ctx) {
     : L('当前额度 500 MB，尚未提交扩容申请', 'Current limit 500 MB, no upgrade request yet');
   return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-storage" aria-labelledby="st-set-tab-storage">' +
     '<h3 class="st-set-pane-title">' + L('空间与缓存', 'Space & cache') + '</h3>' +
+    '<div class="set-sec-label">' + L('云空间额度', 'Cloud storage quota') + '</div>' +
     '<div class="banner info set-data-note">' + icon('info') +
       '<div>' + L('每个账户最多 500 MB 云端备份空间，按完整备份的真实体积计算（错题、图片、进度、历史与设置）。超过上限时，可申请扩容权限，或清理缓存与不再需要的错题图片。',
         'Each account gets up to 500 MB of cloud backup, measured by the real size of the full backup (mistakes, images, progress, history and settings). Above the limit, request more space or clear cache and unneeded mistakes/images.') + '</div></div>' +
@@ -717,6 +718,7 @@ function storagePane(ctx) {
         '<span data-no-i18n>' + L('上限 500 MB · 400 / 450 / 470 MB 分级提醒', 'Limit 500 MB · alerts at 400 / 450 / 470 MB') + '</span></div>' +
     '</div>' +
     '<div class="quota-notices" data-quota-notices data-no-i18n></div>' +
+    '<div class="set-sec-label">' + L('空间不足时', 'When space runs low') + '</div>' +
     '<div class="quota-actions">' +
       '<div class="quota-action-row">' +
         '<div><b>' + L('空间不够？申请扩容权限', 'Need more space? Request a quota increase') + '</b>' +
@@ -1075,54 +1077,6 @@ function onLayerClick(e) {
     document.dispatchEvent(new CustomEvent('cuoti:open-cloud'));
     return;
   }
-  const backupNow = t.closest('[data-backup-now]');
-  if (backupNow) {
-    if (backupNow.getAttribute('data-busy') === '1') return;
-    let signed = false;
-    try { signed = Boolean(getSession()); } catch (e) { signed = false; }
-    if (!signed) {
-      toast('请先登录云账户，再使用云端备份');
-      document.dispatchEvent(new CustomEvent('cuoti:open-cloud'));
-      return;
-    }
-    backupNow.setAttribute('data-busy', '1');
-    const label = backupNow.querySelector('span');
-    const oldLabel = label ? label.textContent : '';
-    if (label) label.textContent = '正在备份到云端…';
-    cloudSyncNow('manual').then((r) => {
-      if (r && r.skipped) { toast('正在同步中，请稍后再试'); return; }
-      toast('已备份到云端');
-      if (sheetLayer && !closing && (activeCat === 'backup' || activeCat === 'storage')) renderSheet({ keepScroll: true, focusKey: activeCat === 'backup' ? 'backup:now' : 'storage:backup' });
-    }).catch((err) => {
-      toast(translateText('云端备份失败：') + translateText(friendlyError(err, '网络异常，本机数据未受影响')));
-    }).then(() => {
-      if (!backupNow.isConnected) return;
-      backupNow.removeAttribute('data-busy');
-      if (label) label.textContent = oldLabel;
-    });
-    return;
-  }
-  const backupPull = t.closest('[data-backup-pull]');
-  if (backupPull) {
-    if (backupPull.getAttribute('data-busy') === '1') return;
-    let signed = false;
-    try { signed = Boolean(getSession()); } catch (e) { signed = false; }
-    if (!signed) {
-      toast('请先登录云账户，再使用云端恢复');
-      document.dispatchEvent(new CustomEvent('cuoti:open-cloud'));
-      return;
-    }
-    backupPull.setAttribute('data-busy', '1');
-    pullAndMerge().then((r) => {
-      toast(r && r.pulled ? '已从云端合并恢复；本机已有内容不会被覆盖' : '云端还没有备份，已跳过恢复');
-      if (sheetLayer && !closing && activeCat === 'backup') renderSheet({ keepScroll: true, focusKey: 'backup:pull' });
-    }).catch((err) => {
-      toast(translateText('从云端恢复失败：') + translateText(friendlyError(err, '网络异常，本机数据未受影响')));
-    }).then(() => {
-      if (backupPull.isConnected) backupPull.removeAttribute('data-busy');
-    });
-    return;
-  }
   const quotaUpgrade = t.closest('[data-quota-upgrade]');
   if (quotaUpgrade) {
     if (quotaUpgrade.getAttribute('data-busy') === '1') return;
@@ -1170,6 +1124,54 @@ function onLayerClick(e) {
       }).finally(() => {
         if (clearCache.isConnected) clearCache.removeAttribute('data-busy');
       });
+    });
+    return;
+  }
+  const backupNow = t.closest('[data-backup-now]');
+  if (backupNow) {
+    if (backupNow.getAttribute('data-busy') === '1') return;
+    let signed = false;
+    try { signed = Boolean(getSession()); } catch (e) { signed = false; }
+    if (!signed) {
+      toast('请先登录云账户，再使用云端备份');
+      document.dispatchEvent(new CustomEvent('cuoti:open-cloud'));
+      return;
+    }
+    backupNow.setAttribute('data-busy', '1');
+    const label = backupNow.querySelector('span');
+    const oldLabel = label ? label.textContent : '';
+    if (label) label.textContent = '正在备份到云端…';
+    cloudSyncNow('manual').then((r) => {
+      if (r && r.skipped) { toast('正在同步中，请稍后再试'); return; }
+      toast('已备份到云端');
+      if (sheetLayer && !closing && (activeCat === 'backup' || activeCat === 'storage')) renderSheet({ keepScroll: true, focusKey: activeCat === 'backup' ? 'backup:now' : 'storage:backup' });
+    }).catch((err) => {
+      toast(translateText('云端备份失败：') + translateText(friendlyError(err, '网络异常，本机数据未受影响')));
+    }).then(() => {
+      if (!backupNow.isConnected) return;
+      backupNow.removeAttribute('data-busy');
+      if (label) label.textContent = oldLabel;
+    });
+    return;
+  }
+  const backupPull = t.closest('[data-backup-pull]');
+  if (backupPull) {
+    if (backupPull.getAttribute('data-busy') === '1') return;
+    let signed = false;
+    try { signed = Boolean(getSession()); } catch (e) { signed = false; }
+    if (!signed) {
+      toast('请先登录云账户，再使用云端恢复');
+      document.dispatchEvent(new CustomEvent('cuoti:open-cloud'));
+      return;
+    }
+    backupPull.setAttribute('data-busy', '1');
+    pullAndMerge().then((r) => {
+      toast(r && r.pulled ? '已从云端合并恢复；本机已有内容不会被覆盖' : '云端还没有备份，已跳过恢复');
+      if (sheetLayer && !closing && activeCat === 'backup') renderSheet({ keepScroll: true, focusKey: 'backup:pull' });
+    }).catch((err) => {
+      toast(translateText('从云端恢复失败：') + translateText(friendlyError(err, '网络异常，本机数据未受影响')));
+    }).then(() => {
+      if (backupPull.isConnected) backupPull.removeAttribute('data-busy');
     });
     return;
   }

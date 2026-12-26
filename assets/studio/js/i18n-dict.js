@@ -1884,4 +1884,5 @@ export const EN = {
   "备份策略": "Backup policy",
   "热门问题": "Popular questions",
   "查看快捷键": "View shortcuts",
+  "空间与缓存": "Space & cache",
 };

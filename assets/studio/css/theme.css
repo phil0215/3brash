@@ -1718,15 +1718,6 @@ html.theme-switching *:not(.theme-switch-keep)::after { transition: none !import
 .quota-notice-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--ink); }
 .quota-notice-head span { color: var(--muted); font-variant-numeric: tabular-nums; }
 .quota-notice-msg { margin-top: 2px; color: var(--ink-2); }
-.quota-actions { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 2px; }
-.quota-action-row {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-  padding: 11px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2);
-}
-.quota-action-row > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1 1 220px; }
-.quota-action-row b { font-size: 13px; font-weight: 650; color: var(--ink); }
-.quota-action-row small { font-size: 11.5px; line-height: 1.5; color: var(--muted); }
-.quota-action-row .btn { flex: 0 0 auto; }
 body.reduce-motion .quota-fill { transition: none !important; }
 
 
@@ -2181,7 +2172,7 @@ body.reduce-motion .st-acct-flyout { transform: none !important; }
   .st-acct-pop, .st-acct-flyout { transform: none !important; }
 }
 
-/* 1.0.5.39.9.9.9.1.1.4：学习设置按豆包设置模板改版——宽屏左栏（头像+彩色图标分组）与右侧居中标题分组列表 */
+/* 1.0.5.39.9.9.9.1.1.5：学习设置按豆包设置模板改版——宽屏左栏（头像+彩色图标分组）与右侧居中标题分组列表 */
 .st-set-layer .st-set-sheet:not(.st-cloud-sheet) {
   width: min(1060px, calc(100vw - 48px));
   max-width: none;
@@ -2442,3 +2433,17 @@ body.reduce-motion .st-acct-flyout { transform: none !important; }
   .st-set-sheet:not(.st-cloud-sheet) .st-set-profile-meta,
   .st-set-sheet:not(.st-cloud-sheet) .st-set-profile-chev { display: none; }
 }
+
+/* 空间与缓存：额度说明 / 申请扩容 / 清理缓存 */
+.quota-actions { display: flex; flex-direction: column; gap: 8px; margin: 0 0 10px; }
+.quota-action-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 11px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2);
+}
+.quota-action-row > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1 1 220px; }
+.quota-action-row b { font-size: 13px; font-weight: 650; color: var(--ink); }
+.quota-action-row small { font-size: 11.5px; line-height: 1.5; color: var(--muted); }
+.quota-action-row .btn { flex: 0 0 auto; }
+.st-set-sheet:not(.st-cloud-sheet) [data-quota-card] { margin-bottom: 10px; }
+.st-set-sheet:not(.st-cloud-sheet) .set-data-note { margin: 0 0 10px; }
+.st-set-sheet:not(.st-cloud-sheet) .quota-notices:empty { display: none; }
