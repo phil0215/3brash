@@ -723,6 +723,36 @@ export async function queueQuotaNotice(info) {
   if (error) throw new Error(error.message || 'notice-queue-failed');
 }
 
+// 申请提高 500 MB 云端备份额度：写入本人私有 quota_notices 表留档，等待管理员审核。
+// 只记录申请，不谎报已扩容；sms_status 用 pending_review 避免触发配额提醒短信通道。
+export async function requestQuotaUpgrade(mb) {
+  const c = getCloud();
+  if (!c || !currentSession) throw new Error('not-signed-in');
+  const id = readIdentity();
+  const size = Number((Number(mb) || 0).toFixed(1));
+  const { error } = await c.database.from(NOTICE_TABLE).insert({
+    level: 'quota_upgrade',
+    size_mb: size,
+    phone: String((id && (id.cloudPhone || id.cloudEmail)) || ''),
+    message: '申请提高每账户 500 MB 云端备份上限，当前备份体积 ' + size + ' MB',
+    sms_status: 'pending_review',
+  });
+  if (error) throw new Error(error.message || 'upgrade-request-failed');
+  const at = Date.now();
+  try {
+    localStorage.setItem('cuoti:quota:upgrade:v1', JSON.stringify({ at, mb: size }));
+  } catch (e) { /* 本机留档失败不影响云端申请 */ }
+  return { at, mb: size };
+}
+
+export function readQuotaUpgrade() {
+  try {
+    const o = JSON.parse(localStorage.getItem('cuoti:quota:upgrade:v1') || 'null');
+    if (!o || typeof o !== 'object') return null;
+    return { at: Number(o.at) || 0, mb: Number(o.mb) || 0 };
+  } catch (e) { return null; }
+}
+
 export async function pushNow() {
   const c = getCloud();
   if (!c || !currentSession) throw new Error('not-signed-in');
