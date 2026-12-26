@@ -1876,4 +1876,12 @@ export const EN = {
   "首页问候区显示连续学习天数": "Show your study streak in the home greeting",
   "统计页图表与错题分布的时间窗口": "Time window for charts and mistake distribution on the analytics page",
   "主题色已切换：自定义 ": "Accent color set: custom ",
+  "帮助与反馈": "Help & feedback",
+  "偏好设置": "Preferences",
+  "主题与字号": "Theme & text size",
+  "布局": "Layout",
+  "主题色与界面": "Accent & interface",
+  "备份策略": "Backup policy",
+  "热门问题": "Popular questions",
+  "查看快捷键": "View shortcuts",
 };

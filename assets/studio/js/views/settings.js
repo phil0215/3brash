@@ -10,18 +10,19 @@ import { securityPaneHtml, attachSecurityPane, detachSecurityPane, hydrateSecuri
 import { notificationPermission, requestNotificationPermission, sendTestNotification } from '../notifications.js';
 
 const CATS = [
-  { id: 'account', label: '账户与资料', short: '账户', icon: 'user' },
-  { id: 'security', label: '账户安全', short: '安全', icon: 'shield' },
-  { id: 'general', label: '通用设置', short: '通用', icon: 'settings' },
-  { id: 'notifications', label: '通知与提醒', short: '通知', icon: 'bell' },
-  { id: 'appearance', label: '外观与显示', short: '外观', icon: 'sun' },
-  { id: 'personalize', label: '个性化与颜色', short: '配色', icon: 'palette' },
-  { id: 'practice', label: '训练与答题', short: '训练', icon: 'play' },
-  { id: 'overview', label: '首页与统计', short: '首页', icon: 'chart' },
-  { id: 'backup', label: '云端备份', short: '云备份', icon: 'cloud' },
-  { id: 'data', label: '数据与备份', short: '数据', icon: 'download' },
-  { id: 'shortcuts', label: '快捷键', short: '快捷键', icon: 'keyboard' },
-  { id: 'about', label: '关于三把刷', short: '关于', icon: 'info' }
+  { id: 'account', label: '账户与资料', short: '账户', icon: 'user', group: 'account', tone: 'blue' },
+  { id: 'security', label: '账户安全', short: '安全', icon: 'shield', group: 'account', tone: 'green' },
+  { id: 'general', label: '通用设置', short: '通用', icon: 'settings', group: 'pref', tone: 'gray' },
+  { id: 'notifications', label: '通知与提醒', short: '通知', icon: 'bell', group: 'pref', tone: 'purple' },
+  { id: 'appearance', label: '外观与显示', short: '外观', icon: 'sun', group: 'pref', tone: 'green' },
+  { id: 'personalize', label: '个性化与颜色', short: '配色', icon: 'palette', group: 'pref', tone: 'orange' },
+  { id: 'practice', label: '训练与答题', short: '训练', icon: 'play', group: 'pref', tone: 'blue' },
+  { id: 'overview', label: '首页与统计', short: '首页', icon: 'chart', group: 'pref', tone: 'teal' },
+  { id: 'backup', label: '云端备份', short: '云备份', icon: 'cloud', group: 'data', tone: 'blue' },
+  { id: 'data', label: '数据与备份', short: '数据', icon: 'download', group: 'data', tone: 'gray' },
+  { id: 'shortcuts', label: '快捷键', short: '快捷键', icon: 'keyboard', group: 'data', tone: 'gray' },
+  { id: 'help', label: '帮助与反馈', short: '帮助', icon: 'help', group: 'about', tone: 'purple' },
+  { id: 'about', label: '关于三把刷', short: '关于', icon: 'info', group: 'about', tone: 'blue' }
 ];
 
 const BACKUP_INTERVALS = [
@@ -123,12 +124,139 @@ function unlockPageScroll() {
   scrollLock = null;
 }
 
+const ROW_ICON_MAP = {
+  '语言': ['globe', 'blue'], 'Language': ['globe', 'blue'],
+  '打开错题本时直接进入上次那一本': ['book', 'blue'], 'Open the last notebook directly': ['book', 'blue'],
+  '新建错题的解法默认排列': ['layers', 'teal'], 'Default solution layout for new mistakes': ['layers', 'teal'],
+  '键盘快捷键': ['keyboard', 'gray'], 'Keyboard shortcuts': ['keyboard', 'gray'],
+  '减少动态效果': ['spark', 'purple'], 'Reduce motion': ['spark', 'purple'],
+  '通知入口显示未读角标': ['bell', 'purple'], 'Show unread badge on the bell': ['bell', 'purple'],
+  '系统与更新通知': ['alert', 'blue'], 'System & update notices': ['alert', 'blue'],
+  '空间与云同步提醒': ['cloud', 'blue'], 'Storage & cloud sync alerts': ['cloud', 'blue'],
+  '今日待复习提醒': ['clock', 'orange'], 'Due-review reminder': ['clock', 'orange'],
+  '开启浏览器学习提醒': ['globe', 'purple'], 'Enable browser study reminders': ['globe', 'purple'],
+  '提醒方式': ['clock', 'blue'], 'Reminder mode': ['clock', 'blue'],
+  '每天提醒时间': ['clock', 'orange'], 'Daily reminder time': ['clock', 'orange'],
+  '提醒间隔': ['clock', 'teal'], 'Reminder interval': ['clock', 'teal'],
+  '只在有待复习错题时提醒': ['target', 'green'], 'Only remind when mistakes are due': ['target', 'green'],
+  '主题': ['sun', 'green'], 'Theme': ['sun', 'green'],
+  '题目字号': ['type', 'blue'], 'Question font size': ['type', 'blue'],
+  '侧栏显示': ['panel', 'blue'], 'Sidebar display': ['panel', 'blue'],
+  '侧栏待复习角标': ['bell', 'orange'], 'Sidebar due-review badge': ['bell', 'orange'],
+  '主题色': ['palette', 'orange'], 'Accent color': ['palette', 'orange'],
+  '圆角风格': ['layers', 'purple'], 'Corner style': ['layers', 'purple'],
+  '界面密度': ['grid', 'teal'], 'Interface density': ['grid', 'teal'],
+  '界面字体': ['type', 'purple'], 'Interface font': ['type', 'purple'],
+  '每日目标': ['target', 'blue'], 'Daily goal': ['target', 'blue'],
+  '单次题量': ['layers', 'blue'], 'Questions per session': ['layers', 'blue'],
+  '打乱题目顺序': ['refresh', 'teal'], 'Shuffle questions': ['refresh', 'teal'],
+  '显示计时器': ['clock', 'orange'], 'Show timer': ['clock', 'orange'],
+  '答对自动下一题': ['play', 'green'], 'Auto-advance on correct': ['play', 'green'],
+  '自动切题等待': ['clock', 'purple'], 'Auto-advance delay': ['clock', 'purple'],
+  '首页显示连续打卡': ['fire', 'orange'], 'Show streak on home': ['fire', 'orange'],
+  '显示上一场成绩': ['award', 'blue'], 'Show last score': ['award', 'blue'],
+  '错题分析时间范围': ['chart', 'teal'], 'Analysis time range': ['chart', 'teal'],
+  '备份方式': ['cloud', 'blue'], 'Backup mode': ['cloud', 'blue'],
+  '自动备份间隔': ['clock', 'teal'], 'Auto-backup interval': ['clock', 'teal']
+};
+
+function rowIconHtml(title) {
+  const hit = ROW_ICON_MAP[String(title || '')] || ['sliders', 'gray'];
+  return '<span class="set-ic tone-' + hit[1] + '" aria-hidden="true">' + icon(hit[0]) + '</span>';
+}
+
+// 外观页主题行：桌面端仿豆包「当前值 + 箭头」悬停右侧展开三项浮层；窄屏回退到分段按钮
+function themeRowHtml(theme) {
+  const opts = [
+    ['system', '跟随系统', 'System', 'monitor'],
+    ['light', '浅色模式', 'Light', 'sun'],
+    ['dark', '深色模式', 'Dark', 'moon']
+  ];
+  const cur = opts.find((o) => o[0] === theme) || opts[1];
+  const inline = opts.map(([v, zh, en]) => '<button type="button" class="' + (cur[0] === v ? 'on' : '') + '" aria-pressed="' + (cur[0] === v ? 'true' : 'false') + '" data-theme-set="' + v + '" data-focus-key="theme:' + v + '">' + L(zh, en) + '</button>').join('');
+  const fly = opts.map(([v, zh, en, ic]) => '<button type="button" class="set-fly-opt' + (cur[0] === v ? ' on' : '') + '" role="menuitemradio" aria-checked="' + (cur[0] === v ? 'true' : 'false') + '" data-theme-set="' + v + '">' + icon(ic) + '<span>' + L(zh, en) + '</span>' + (cur[0] === v ? icon('check', 'set-fly-check') : '') + '</button>').join('');
+  return '<div class="set-row set-row-theme">' + rowIconHtml(L('主题', 'Theme')) +
+    '<div class="set-main"><b>' + L('主题', 'Theme') + '</b><small>' + L('浅色、深色或跟随系统', 'Light, dark, or follow system') + '</small></div>' +
+    '<div class="seg set-theme-inline" role="group" aria-label="' + L('主题', 'Theme') + '">' + inline + '</div>' +
+    '<button type="button" class="set-fly-trigger" data-theme-trigger aria-haspopup="menu" aria-label="' + L('主题', 'Theme') + '"><span data-theme-label>' + L(cur[1], cur[2]) + '</span>' + icon('chevronRight') + '</button>' +
+    '<div class="set-flyout" role="menu">' + fly + '</div></div>';
+}
+
+function syncThemeRowDom(btn) {
+  const row = btn && btn.closest ? btn.closest('.set-row-theme') : null;
+  if (!row) return;
+  const v = btn.getAttribute('data-theme-set');
+  row.querySelectorAll('[data-theme-set]').forEach((b) => {
+    const on = b.getAttribute('data-theme-set') === v;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.setAttribute('aria-checked', on ? 'true' : 'false');
+  });
+  row.querySelectorAll('.set-fly-opt').forEach((b) => {
+    const ck = b.querySelector('.set-fly-check');
+    if (b.classList.contains('on')) { if (!ck) b.insertAdjacentHTML('beforeend', icon('check', 'set-fly-check')); }
+    else if (ck) ck.remove();
+  });
+  const lab = row.querySelector('[data-theme-label]');
+  if (lab) lab.textContent = v === 'dark' ? L('深色模式', 'Dark') : v === 'system' ? L('跟随系统', 'System') : L('浅色模式', 'Light');
+}
+
+const HELP_FAQS = [
+  ['错题图片放上去会消失或抽搐吗？', 'Do mistake images disappear or jitter?', '错题 图片 保存 自动保存 抽搐 消失 notebook image', 'data', '数据与备份'],
+  ['怎么开启云端备份？自动备份间隔在哪改？', 'How do I turn on cloud backup and change the interval?', '云端 备份 自动 间隔 同步 backup cloud', 'backup', '云端备份'],
+  ['怎么开启通知和浏览器学习提醒？', 'How do I turn on notifications and browser reminders?', '通知 提醒 浏览器 权限 声音 notification reminder', 'notifications', '通知与提醒'],
+  ['快捷键在哪里改？答题数字键怎么用？', 'Where do I change shortcuts and use number keys?', '快捷键 数字键 方向键 键盘 shortcut keyboard', 'shortcuts', '快捷键'],
+  ['主题、字号、侧栏和主题色怎么调？', 'How do I change theme, font size, sidebar and accent color?', '主题 字号 侧栏 颜色 外观 深色 浅色 appearance theme', 'appearance', '外观与显示'],
+  ['怎么导出全部数据或从旧版导入？', 'How do I export all data or import from an older version?', '导出 导入 备份 数据 迁移 export import', 'data', '数据与备份'],
+  ['换设备或换浏览器后怎样恢复错题和进度？', 'How do I restore mistakes and progress on a new device?', '换设备 恢复 云同步 登录 账号 sync device', 'backup', '云端备份']
+];
+
+function helpPane(ctx) {
+  const chips = ['备份', '通知', '快捷键', '错题', '主题'];
+  const chipHtml = chips.map((c) => {
+    const en = c === '备份' ? 'Backup' : c === '通知' ? 'Notifications' : c === '快捷键' ? 'Shortcuts' : c === '错题' ? 'Mistakes' : 'Theme';
+    return '<button type="button" class="help-chip" data-help-chip="' + L(c, en) + '">' + L(c, en) + '</button>';
+  }).join('');
+  const qHtml = HELP_FAQS.map(([zh, en, kw, jump, target], i) => {
+    const enTarget = { backup: 'Cloud backup', notifications: 'Notifications', shortcuts: 'Shortcuts', appearance: 'Appearance', data: 'Data & backup' }[jump] || '';
+    return '<button type="button" class="help-q" data-help-q data-help-keywords="' + escapeHtml(kw + ' ' + zh + ' ' + en) + '" data-help-jump="' + jump + '" data-focus-key="help:q' + i + '">' +
+      '<span class="help-q-num">' + (i + 1) + '</span><span class="help-q-text">' + L(zh, en) + '</span>' +
+      '<span class="help-q-go">' + L(target, enTarget) + icon('chevronRight', 'sm') + '</span></button>';
+  }).join('');
+  return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-help" aria-labelledby="st-set-tab-help">' +
+    '<h3 class="st-set-pane-title">帮助与反馈</h3>' +
+    '<div class="help-hero"><span class="set-ic tone-purple">' + icon('help') + '</span><div><b>' + L('遇到问题？先看这里', 'Need a hand? Start here') + '</b><small>' + L('点问题会直接跳到对应的设置页', 'Tap a question to open the matching settings page') + '</small></div></div>' +
+    '<div class="help-search"><span class="help-search-ic">' + icon('search', 'sm') + '</span><input class="input" type="search" data-help-search data-focus-key="help:search" placeholder="' + L('搜索设置项与常见问题', 'Search settings and common questions') + '" aria-label="' + L('搜索设置项与常见问题', 'Search settings and common questions') + '"></div>' +
+    '<div class="notify-sec-label">' + L('热门问题', 'Popular questions') + '</div>' +
+    '<div class="help-chips">' + chipHtml + '</div>' +
+    '<div class="help-list">' + qHtml + '<div class="help-empty" data-help-empty hidden>' + L('没有找到相关问题，换个关键词试试', 'No matching questions — try another keyword') + '</div></div>' +
+    '<div class="help-actions">' +
+      '<button type="button" class="btn" data-help-jump="shortcuts" data-focus-key="help:shortcuts">' + icon('keyboard', 'sm') + '<span>' + L('查看快捷键', 'View shortcuts') + '</span></button>' +
+      '<button type="button" class="btn primary" data-help-jump="about" data-focus-key="help:about">' + icon('info', 'sm') + '<span>' + L('关于三把刷', 'About 3brash') + '</span></button>' +
+    '</div>' +
+  '</div>';
+}
+
+function filterHelp(q) {
+  if (!sheetLayer) return;
+  const norm = String(q || '').trim().toLowerCase();
+  let shown = 0;
+  sheetLayer.querySelectorAll('[data-help-q]').forEach((el) => {
+    const hay = (el.getAttribute('data-help-keywords') + ' ' + el.textContent).toLowerCase();
+    const ok = !norm || hay.indexOf(norm) !== -1;
+    el.hidden = !ok;
+    if (ok) { shown++; const num = el.querySelector('.help-q-num'); if (num) num.textContent = String(shown); }
+  });
+  const empty = sheetLayer.querySelector('[data-help-empty]');
+  if (empty) empty.hidden = !norm || shown > 0;
+}
+
 function rowHtml(title, desc, control, cls) {
-  return '<div class="set-row' + (cls ? ' ' + cls : '') + '"><div class="set-main"><b>' + title + '</b>' + (desc ? '<small>' + desc + '</small>' : '') + '</div>' + control + '</div>';
+  return '<div class="set-row' + (cls ? ' ' + cls : '') + '">' + rowIconHtml(title) + '<div class="set-main"><b>' + title + '</b>' + (desc ? '<small>' + desc + '</small>' : '') + '</div>' + control + '</div>';
 }
 
 function toggleRow(key, title, desc, on) {
-  return '<div class="set-row">' +
+  return '<div class="set-row">' + rowIconHtml(title) +
     '<div class="set-main"><b>' + title + '</b>' + (desc ? '<small>' + desc + '</small>' : '') + '</div>' +
     '<button class="switch' + (on ? ' on' : '') + '" type="button" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" aria-label="' + title + '" data-toggle="' + key + '" data-focus-key="tog:' + key + '"><i></i></button></div>';
 }
@@ -146,7 +274,7 @@ function choiceSeg(attr, choiceKey, items, current, focusPrefix, ariaLabel, disa
 }
 
 function selectRow(key, title, ariaLabel, options, current, desc, disabled) {
-  return '<div class="set-row"><div class="set-main"><b>' + title + '</b>' + (desc ? '<small>' + desc + '</small>' : '') + '</div>' +
+  return '<div class="set-row">' + rowIconHtml(title) + '<div class="set-main"><b>' + title + '</b>' + (desc ? '<small>' + desc + '</small>' : '') + '</div>' +
     '<select class="input set-select" data-setting-select="' + key + '" aria-label="' + ariaLabel + '" data-focus-key="sel:' + key + '"' + (disabled ? ' disabled' : '') + '>' +
       options.map(([n, label]) => '<option value="' + n + '"' + (Number(current) === Number(n) ? ' selected' : '') + '>' + label + '</option>').join('') +
     '</select></div>';
@@ -180,6 +308,7 @@ function generalPane(ctx) {
   const settings = ctx.settings;
   return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-general" aria-labelledby="st-set-tab-general">' +
     '<h3 class="st-set-pane-title">通用设置</h3>' +
+    '<div class="set-sec-label">' + L('偏好设置', 'Preferences') + '</div>' +
     '<div class="set-grid">' +
       rowHtml('语言', '切换界面语言，立即生效', langPickerHtml(), 'set-row-lang set-row-wide') +
       toggleRow('openLastNotebook', '打开错题本时直接进入上次那一本', '关闭则先显示该学科全部错题本列表，再点开具体一本', settings.openLastNotebook === true) +
@@ -246,7 +375,7 @@ function notificationsPane(ctx) {
       rowHtml(L('提醒方式', 'Reminder mode'), L('每天固定时间，或每隔一段时间提醒一次', 'A fixed time each day, or repeated at an interval'),
         choiceSeg('', 'reminderMode', [['daily', L('每天定时', 'Daily')], ['interval', L('间隔提醒', 'Interval')]], mode, 'notifyMode', L('提醒方式', 'Reminder mode'))) +
       (daily
-        ? '<div class="set-row"><div class="set-main"><b>' + L('每天提醒时间', 'Daily reminder time') + '</b><small>' + L('到点会提醒；错过时间会在下次打开页面时补一次', 'Fires at this time; if missed, delivers once the next time the page is open') + '</small></div>' +
+        ? '<div class="set-row">' + rowIconHtml(L('每天提醒时间', 'Daily reminder time')) + '<div class="set-main"><b>' + L('每天提醒时间', 'Daily reminder time') + '</b><small>' + L('到点会提醒；错过时间会在下次打开页面时补一次', 'Fires at this time; if missed, delivers once the next time the page is open') + '</small></div>' +
           '<input class="input set-time" type="time" step="60" value="' + escapeHtml(time) + '" data-notify-time data-focus-key="notify:time" aria-label="' + L('每天提醒时间', 'Daily reminder time') + '"></div>'
         : selectRow('reminderInterval', L('提醒间隔', 'Reminder interval'), L('提醒间隔', 'Reminder interval'), intervalOptions, interval, L('每隔这么久提醒一次，页面打开期间生效', 'Remind at this interval while the page is open'))) +
       toggleRow('reminderOnlyDue', L('只在有待复习错题时提醒', 'Only remind when mistakes are due'), L('关闭后即使今天没有到期错题，到点也会提醒你自由练习', 'When off, still reminds you to study even if nothing is due'), s.reminderOnlyDue !== false) +
@@ -264,11 +393,14 @@ function appearancePane(ctx) {
   const sidebarMode = typeof ctx.getSidebarMode === 'function' ? ctx.getSidebarMode() : 'expanded';
   return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-appearance" aria-labelledby="st-set-tab-appearance">' +
     '<h3 class="st-set-pane-title">外观与显示</h3>' +
-    '<div class="set-grid">' +
-      rowHtml('主题', '浅色、深色或跟随系统',
-        choiceSeg('data-theme-set', '', [['light', '浅色'], ['dark', '深色'], ['system', '跟随系统']], settings.theme, 'theme', '主题')) +
+    '<div class="set-sec-label">' + L('主题与字号', 'Theme & text size') + '</div>' +
+    '<div class="set-grid set-grid-fly">' +
+      themeRowHtml(settings.theme) +
       rowHtml('题目字号', '做题页题目文字大小',
         choiceSeg('data-font-scale', '', [[0.9, '小'], [1, '标准'], [1.15, '大'], [1.3, '特大']], Number(settings.fontScale), 'font', '题目字号')) +
+    '</div>' +
+    '<div class="set-sec-label">' + L('布局', 'Layout') + '</div>' +
+    '<div class="set-grid">' +
       rowHtml('侧栏显示', '展开、仅图标或隐藏侧栏',
         choiceSeg('data-sidebar-mode', '', [['expanded', '展开'], ['mini', '仅图标'], ['hidden', '隐藏']], sidebarMode, 'side', '侧栏显示'), 'set-row-side-mode') +
       toggleRow('showNavBadge', '侧栏待复习角标', '显示或隐藏「错题训练」旁的待复习数量', settings.showNavBadge !== false) +
@@ -286,6 +418,7 @@ function personalizePane(ctx) {
   }).join('');
   return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-personalize" aria-labelledby="st-set-tab-personalize">' +
     '<h3 class="st-set-pane-title">个性化与颜色</h3>' +
+    '<div class="set-sec-label">' + L('主题色与界面', 'Accent & interface') + '</div>' +
     '<div class="set-grid">' +
       rowHtml('主题色', '只调整按钮、选中态与进度条的强调色；选预设或点色盘自己调',
         '<div class="accent-controls"><div class="seg color-seg" role="group" aria-label="主题色">' + accentSeg + '</div>' +
@@ -308,6 +441,7 @@ function practicePane(ctx) {
   const autoNextOn = settings.autoNext === true;
   return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-practice" aria-labelledby="st-set-tab-practice">' +
     '<h3 class="st-set-pane-title">训练与答题</h3>' +
+    '<div class="set-sec-label">' + L('训练与答题', 'Practice & answering') + '</div>' +
     '<div class="set-grid">' +
       selectRow('dailyGoal', '每日目标', '每日目标', [5, 10, 15, 20, 30, 40, 60].map((n) => [n, n + ' 题 / 天']), settings.dailyGoal) +
       selectRow('sessionSize', '单次题量', '单次题量', [10, 20, 30, 50, 0].map((n) => [n, n ? n + ' 题' : '全部']), settings.sessionSize, '仅错题训练生效') +
@@ -324,6 +458,7 @@ function overviewPane(ctx) {
   const settings = ctx.settings;
   return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-overview" aria-labelledby="st-set-tab-overview">' +
     '<h3 class="st-set-pane-title">首页与统计</h3>' +
+    '<div class="set-sec-label">' + L('首页与统计', 'Home & stats') + '</div>' +
     '<div class="set-grid">' +
       toggleRow('showHomeStreak', '首页显示连续打卡', '首页问候区显示连续学习天数', settings.showHomeStreak !== false) +
       toggleRow('showLastResult', '显示上一场成绩', '训练页顶部', settings.showLastResult !== false) +
@@ -385,6 +520,7 @@ function backupPane(ctx) {
       '<div class="backup-status-main"><span class="backup-dot"></span><div><b>' + modeLabel + '</b><small>' + statusDesc + '</small></div></div>' +
       '<button class="btn sm" type="button" data-cloud-open data-focus-key="backup:cloud">' + icon('cloud', 'sm') + '<span>' + L('云账户与同步', 'Cloud account & sync') + '</span></button>' +
     '</div>' +
+    '<div class="set-sec-label">' + L('备份策略', 'Backup policy') + '</div>' +
     '<div class="set-grid">' +
       rowHtml('备份方式', manual ? '只在手动点击时上传，适合流量敏感或想自己掌控时机的场景' : '按下方间隔自动备份到云端，本机改动先保存在本机',
         choiceSeg('', 'backupMode', [['auto', '自动备份'], ['manual', '手动备份']], manual ? 'manual' : 'auto', 'backupMode', '备份方式')) +
@@ -621,17 +757,28 @@ function aboutPane(ctx) {
 // scrollIntoView 在横向滚动容器里实测不会带动外层 nav 滚动，这里按几何位置直接算目标 scrollLeft。
 function revealNavTab(nav, tab) {
   if (!nav || !tab) return;
-  const max = nav.scrollWidth - nav.clientWidth;
-  if (max <= 2) return;
   const nr = nav.getBoundingClientRect();
   const tr = tab.getBoundingClientRect();
   if (!nr.width || !tr.width) return;
-  const pad = 10;
-  if (tr.left >= nr.left + pad && tr.right <= nr.right - pad) return;
-  const target = Math.max(0, Math.min(max, nav.scrollLeft + (tr.left - nr.left) - (nr.width - tr.width) / 2));
-  if (Math.abs(target - nav.scrollLeft) < 1) return;
-  try { nav.scrollTo({ left: target, behavior: reducedMotion() ? 'auto' : 'smooth' }); }
-  catch (e) { nav.scrollLeft = target; }
+  if (nav.scrollWidth > nav.clientWidth + 2) {
+    const max = nav.scrollWidth - nav.clientWidth;
+    const pad = 10;
+    if (tr.left >= nr.left + pad && tr.right <= nr.right - pad) return;
+    const target = Math.max(0, Math.min(max, nav.scrollLeft + (tr.left - nr.left) - (nr.width - tr.width) / 2));
+    if (Math.abs(target - nav.scrollLeft) < 1) return;
+    try { nav.scrollTo({ left: target, behavior: reducedMotion() ? 'auto' : 'smooth' }); }
+    catch (e) { nav.scrollLeft = target; }
+    return;
+  }
+  if (nav.scrollHeight > nav.clientHeight + 2) {
+    const pad = 8;
+    if (tr.top >= nr.top + pad && tr.bottom <= nr.bottom - pad) return;
+    const max = nav.scrollHeight - nav.clientHeight;
+    const target = Math.max(0, Math.min(max, nav.scrollTop + (tr.top - nr.top) - (nr.height - tr.height) / 2));
+    if (Math.abs(target - nav.scrollTop) < 1) return;
+    try { nav.scrollTo({ top: target, behavior: reducedMotion() ? 'auto' : 'smooth' }); }
+    catch (e) { nav.scrollTop = target; }
+  }
 }
 
 function renderSheet(opts) {
@@ -645,11 +792,16 @@ function renderSheet(opts) {
   const contentEl0 = layer.querySelector('[data-set-content]');
   const prevScroll = contentEl0 ? contentEl0.scrollTop : 0;
   const navEl = layer.querySelector('[data-set-nav]');
-  // 重绘分类条会重置 scrollLeft：保留原位，避免在「快捷键/关于」改一个开关就被弹回最左边
+  // 重绘分类条会重置滚动位置：保留原位，避免在「快捷键/关于」改一个开关就被弹回最上面
   const prevNavScroll = navEl ? navEl.scrollLeft : 0;
-  const navHtml = CATS.map((c) =>
-    '<button type="button" class="st-set-tab" role="tab" id="st-set-tab-' + c.id + '" aria-selected="' + (activeCat === c.id ? 'true' : 'false') + '" aria-controls="st-set-panel-' + c.id + '" tabindex="' + (activeCat === c.id ? '0' : '-1') + '" data-set-cat="' + c.id + '" data-focus-key="tab:' + c.id + '" title="' + c.label + '" aria-label="' + c.label + '">' +
-      icon(c.icon) + '<span>' + (c.short || c.label) + '</span></button>').join('');
+  const prevNavTop = navEl ? navEl.scrollTop : 0;
+  let prevGroup = '';
+  const navHtml = CATS.map((c) => {
+    const sep = prevGroup && prevGroup !== c.group ? '<div class="st-set-nav-sep" role="separator"></div>' : '';
+    prevGroup = c.group;
+    return sep + '<button type="button" class="st-set-tab" role="tab" id="st-set-tab-' + c.id + '" aria-selected="' + (activeCat === c.id ? 'true' : 'false') + '" aria-controls="st-set-panel-' + c.id + '" tabindex="' + (activeCat === c.id ? '0' : '-1') + '" data-set-cat="' + c.id + '" data-focus-key="tab:' + c.id + '" title="' + c.label + '" aria-label="' + c.label + '">' +
+      '<span class="set-ic tone-' + c.tone + '" aria-hidden="true">' + icon(c.icon) + '</span><span>' + c.label + '</span></button>';
+  }).join('');
   const paneHtml =
     activeCat === 'account' ? accountPaneHtml(ctx) :
     activeCat === 'security' ? securityPaneHtml() :
@@ -662,11 +814,16 @@ function renderSheet(opts) {
     activeCat === 'backup' ? backupPane(ctx) :
     activeCat === 'data' ? dataPane(ctx) :
     activeCat === 'shortcuts' ? shortcutsPane(ctx) :
+    activeCat === 'help' ? helpPane(ctx) :
     aboutPane(ctx);
   if (navEl) {
     navEl.innerHTML = navHtml;
     navEl.scrollLeft = prevNavScroll;
+    navEl.scrollTop = prevNavTop;
   }
+  const curCat = CATS.find((c) => c.id === activeCat);
+  const titleEl = layer.querySelector('#stSetTitle');
+  if (titleEl) titleEl.textContent = curCat ? curCat.label : '学习设置';
   const contentEl = layer.querySelector('[data-set-content]');
   contentEl.innerHTML = paneHtml;
   if (activeCat === 'account') attachAccountPane(contentEl, ctx);
@@ -692,7 +849,9 @@ function renderSheet(opts) {
     }
   }
   // 当前激活分类始终滚进可视区：搜索直达「关于/快捷键」、点分类、重绘后都不会藏在屏幕外
-  revealNavTab(navEl, layer.querySelector('.st-set-tab[aria-selected="true"]'));
+  const revealActive = () => { if (sheetLayer !== layer) return; revealNavTab(navEl, layer.querySelector('.st-set-tab[aria-selected="true"]')); };
+  revealActive();
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => requestAnimationFrame(revealActive));
   refreshHeaderProfile();
   if (getLang() !== 'zh') translateTree(layer);
 }
@@ -840,6 +999,17 @@ function onLayerClick(e) {
   if (!t || !t.closest) return;
   const ctx = sheetCtx;
   if (!ctx || closing) return;
+  const helpChip = t.closest('[data-help-chip]');
+  if (helpChip && sheetLayer) {
+    const input = sheetLayer.querySelector('[data-help-search]');
+    if (input) { input.value = helpChip.getAttribute('data-help-chip') || ''; filterHelp(input.value); input.focus(); }
+    return;
+  }
+  const helpJump = t.closest('[data-help-jump]');
+  if (helpJump) {
+    activateCat(helpJump.getAttribute('data-help-jump'), { focus: true });
+    return;
+  }
   if (t.closest('[data-cloud-upgrade]') || t.closest('[data-cloud-open]')) {
     document.dispatchEvent(new CustomEvent('cuoti:open-cloud'));
     return;
@@ -1036,11 +1206,15 @@ function onLayerClick(e) {
   const themeBtn = t.closest('[data-theme-set]');
   if (themeBtn) {
     const v = themeBtn.getAttribute('data-theme-set');
-    if (v !== ctx.settings.theme) {
-      syncSegDom(themeBtn);
+    const changed = v !== ctx.settings.theme;
+    if (changed) {
+      syncThemeRowDom(themeBtn);
       suppressGlobalTransitionsDuringTheme(themeBtn);
       applyPatchInPlace({ theme: v });
     }
+    // 鼠标选完主题后收起焦点，避免浮层在指针移开后仍因 :focus-within 常驻
+    try { themeBtn.blur(); } catch (e) { /* ignore */ }
+    if (!changed) return;
     return;
   }
   const fontBtn = t.closest('[data-font-scale]');
@@ -1285,6 +1459,7 @@ function onLayerClick(e) {
 
 function onLayerInput(e) {
   const t = e.target;
+  if (t && t.matches && t.matches('[data-help-search]')) { filterHelp(t.value); return; }
   if (t && t.matches && t.matches('[data-accent-custom]')) {
     const hex = String(t.value || '');
     if (/^#[0-9a-fA-F]{6}$/.test(hex)) {
@@ -1535,14 +1710,18 @@ export function openSettingsSheet(ctx, opts) {
   layer.innerHTML =
     '<div class="st-set-backdrop" data-set-close></div>' +
     '<div class="st-set-sheet" role="dialog" aria-modal="true" aria-labelledby="stSetTitle" tabindex="-1">' +
-      '<header class="st-set-head">' +
-        '<div class="st-set-title">' + icon('settings') + '<h2 id="stSetTitle">学习设置</h2></div>' +
-        '<div class="st-set-head-right"><div class="st-set-profile-slot" data-set-profile-slot></div>' +
-        '<button class="icon-btn st-set-close" type="button" data-set-close aria-label="关闭设置" title="关闭设置" data-focus-key="close">' + icon('close') + '</button></div>' +
-      '</header>' +
-      '<div class="st-set-body">' +
-        '<nav class="st-set-nav" role="tablist" aria-label="设置分类" data-set-nav></nav>' +
-        '<div class="st-set-main"><div class="st-set-content" data-set-content></div></div>' +
+      '<div class="st-set-layout">' +
+        '<aside class="st-set-side">' +
+          '<div class="st-set-profile-slot" data-set-profile-slot></div>' +
+          '<nav class="st-set-nav" role="tablist" aria-label="设置分类" data-set-nav></nav>' +
+        '</aside>' +
+        '<section class="st-set-main">' +
+          '<header class="st-set-pane-head">' +
+            '<h2 class="st-set-pane-title" id="stSetTitle">学习设置</h2>' +
+            '<button class="icon-btn st-set-close" type="button" data-set-close aria-label="关闭设置" title="关闭设置" data-focus-key="close">' + icon('close') + '</button>' +
+          '</header>' +
+          '<div class="st-set-content" data-set-content></div>' +
+        '</section>' +
       '</div>' +
     '</div>';
   document.body.appendChild(layer);
