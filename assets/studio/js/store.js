@@ -88,7 +88,15 @@ export const DEFAULT_SETTINGS = {
   showLastResult: true,
   analyticsRange: 30,
   openLastNotebook: false,
-  notebookSolDir: 'col'
+  notebookSolDir: 'col',
+  // 个性化：主题色 / 圆角 / 界面密度 / 字体（默认保持原有靛蓝主题不变）
+  accentColor: 'indigo',
+  cornerStyle: 'standard',
+  uiDensity: 'comfortable',
+  fontStyle: 'system',
+  // 云端备份：默认沿用自动同步；手动模式只在用户点「立即备份」时上传
+  backupMode: 'auto',
+  backupInterval: 15
 };
 
 // ---------- localStorage helpers ----------
@@ -870,6 +878,12 @@ export function sanitizeSettings(raw) {
   out.analyticsRange = enumNumber(src.analyticsRange, [7, 30, 90], DEFAULT_SETTINGS.analyticsRange);
   out.openLastNotebook = src.openLastNotebook === true;
   out.notebookSolDir = src.notebookSolDir === 'row' ? 'row' : 'col';
+  out.accentColor = ['indigo', 'teal', 'rose', 'amber', 'violet', 'slate'].indexOf(src.accentColor) >= 0 ? src.accentColor : DEFAULT_SETTINGS.accentColor;
+  out.cornerStyle = (src.cornerStyle === 'soft' || src.cornerStyle === 'sharp') ? src.cornerStyle : DEFAULT_SETTINGS.cornerStyle;
+  out.uiDensity = src.uiDensity === 'compact' ? 'compact' : DEFAULT_SETTINGS.uiDensity;
+  out.fontStyle = src.fontStyle === 'serif' ? 'serif' : DEFAULT_SETTINGS.fontStyle;
+  out.backupMode = src.backupMode === 'manual' ? 'manual' : 'auto';
+  out.backupInterval = enumNumber(src.backupInterval, [5, 15, 30, 60, 180, 360, 720, 1440, 4320, 10080], DEFAULT_SETTINGS.backupInterval);
   return out;
 }
 
@@ -1144,7 +1158,7 @@ function mergeStudyList(localList, incoming, cap, timeOf) {
 }
 const recTime = (r) => toTimestamp(r && (r.finishedAt || r.at));
 
-const SETTINGS_KEYS = ['dailyGoal', 'sessionSize', 'shuffle', 'showTimer', 'autoNext', 'autoNextDelay', 'fontScale', 'keyboard', 'shortcuts', 'openLastNotebook', 'theme', 'reduceMotion', 'showNavBadge', 'showHomeStreak', 'showLastResult', 'analyticsRange', 'notebookSolDir'];
+const SETTINGS_KEYS = ['dailyGoal', 'sessionSize', 'shuffle', 'showTimer', 'autoNext', 'autoNextDelay', 'fontScale', 'keyboard', 'shortcuts', 'openLastNotebook', 'theme', 'reduceMotion', 'showNavBadge', 'showHomeStreak', 'showLastResult', 'analyticsRange', 'notebookSolDir', 'accentColor', 'cornerStyle', 'uiDensity', 'fontStyle', 'backupMode', 'backupInterval'];
 
 function isPlainObj(v) {
   return Boolean(v) && typeof v === 'object' && !Array.isArray(v);

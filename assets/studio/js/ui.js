@@ -184,12 +184,21 @@ export function normalizeTheme(theme) {
   return 'light';
 }
 
-export function applyTheme(theme, reduceMotion) {
+export function applyTheme(theme, reduceMotion, prefs) {
   const resolved = normalizeTheme(theme);
-  document.documentElement.setAttribute('data-theme', resolved);
+  const root = document.documentElement;
+  root.setAttribute('data-theme', resolved);
   // head 里的 boot-reduce 只负责首屏防闪；运行后交给 body.reduce-motion，才能即时关闭
-  document.documentElement.classList.remove('boot-reduce');
+  root.classList.remove('boot-reduce');
   document.body.classList.toggle('reduce-motion', !!reduceMotion);
+  // 个性化设置：只在开启相关偏好时改 CSS 变量/根属性，默认值与旧版视觉完全一致
+  if (prefs && typeof prefs === 'object') {
+    const accents = ['indigo', 'teal', 'rose', 'amber', 'violet', 'slate'];
+    root.setAttribute('data-accent', accents.indexOf(prefs.accentColor) >= 0 ? prefs.accentColor : 'indigo');
+    root.setAttribute('data-corners', prefs.cornerStyle === 'soft' || prefs.cornerStyle === 'sharp' ? prefs.cornerStyle : 'standard');
+    root.setAttribute('data-density', prefs.uiDensity === 'compact' ? 'compact' : 'comfortable');
+    root.setAttribute('data-font', prefs.fontStyle === 'serif' ? 'serif' : 'system');
+  }
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', resolved === 'dark' ? '#0D0F14' : '#F4F6F9');
 }

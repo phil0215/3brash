@@ -3,19 +3,38 @@ import { escapeHtml, studioExportFull, backupKind, DEFAULT_SETTINGS, DEFAULT_SHO
 import { QUOTA_MB, utf8Bytes, mbOf, bandOf, evaluateQuota, readNotices, quotaLabel } from '../quota.js';
 import { icon } from '../icons.js';
 import { confirmDialog, downloadText, toast } from '../ui.js';
+import { getSession, readMeta, readIdentity, syncNow as cloudSyncNow, pullAndMerge } from '../cloud.js';
 import { getLang, setLang, translateTree, translateText, getLanguages, getLangMeta, isChineseLang } from '../i18n.js';
 import { accountPaneHtml, attachAccountPane, detachAccountPane, flushAccountPane, accountPaneClick, accountPaneInput, accountPaneFocusOut, accountPaneChange } from './account.js';
 import { securityPaneHtml, attachSecurityPane, detachSecurityPane, hydrateSecurityPane, securityPaneClick, securityPaneInput } from './security.js';
 
 const CATS = [
-  { id: 'appearance', label: '外观与显示', icon: 'sun' },
   { id: 'account', label: '账户与资料', icon: 'user' },
   { id: 'security', label: '账户安全', icon: 'shield' },
+  { id: 'general', label: '通用设置', icon: 'settings' },
+  { id: 'appearance', label: '外观与显示', icon: 'sun' },
+  { id: 'personalize', label: '个性化与颜色', icon: 'palette' },
   { id: 'practice', label: '训练与答题', icon: 'play' },
   { id: 'overview', label: '首页与统计', icon: 'chart' },
+  { id: 'backup', label: '云端备份', icon: 'cloud' },
   { id: 'data', label: '数据与备份', icon: 'download' },
   { id: 'shortcuts', label: '快捷键', icon: 'keyboard' },
   { id: 'about', label: '关于三把刷', icon: 'info' }
+];
+
+const BACKUP_INTERVALS = [
+  [5, '每 5 分钟'], [15, '每 15 分钟'], [30, '每 30 分钟'],
+  [60, '每 1 小时'], [180, '每 3 小时'], [360, '每 6 小时'], [720, '每 12 小时'],
+  [1440, '每 1 天'], [4320, '每 3 天'], [10080, '每 7 天']
+];
+
+const ACCENT_OPTIONS = [
+  ['indigo', '靛蓝', '#4F46E5'],
+  ['teal', '青绿', '#0D9488'],
+  ['rose', '玫红', '#E11D48'],
+  ['amber', '琥珀', '#C2410C'],
+  ['violet', '紫罗', '#7C3AED'],
+  ['slate', '石墨', '#475569']
 ];
 
 const SHORTCUT_ACTIONS = [
@@ -30,7 +49,7 @@ const SHORTCUT_ACTIONS = [
 let sheetLayer = null;
 let sheetCtx = null;
 let recordingShortcut = null;
-let activeCat = 'appearance';
+let activeCat = 'general';
 let returnFocus = null;
 let closeTimer = null;
 let keyHandler = null;
@@ -87,9 +106,9 @@ function choiceSeg(attr, choiceKey, items, current, focusPrefix, ariaLabel, disa
     }).join('') + '</div>';
 }
 
-function selectRow(key, title, ariaLabel, options, current, desc) {
+function selectRow(key, title, ariaLabel, options, current, desc, disabled) {
   return '<div class="set-row"><div class="set-main"><b>' + title + '</b>' + (desc ? '<small>' + desc + '</small>' : '') + '</div>' +
-    '<select class="input set-select" data-setting-select="' + key + '" aria-label="' + ariaLabel + '" data-focus-key="sel:' + key + '">' +
+    '<select class="input set-select" data-setting-select="' + key + '" aria-label="' + ariaLabel + '" data-focus-key="sel:' + key + '"' + (disabled ? ' disabled' : '') + '>' +
       options.map(([n, label]) => '<option value="' + n + '"' + (Number(current) === Number(n) ? ' selected' : '') + '>' + label + '</option>').join('') +
     '</select></div>';
 }
@@ -118,21 +137,52 @@ function langPickerHtml() {
   '</div>';
 }
 
+function generalPane(ctx) {
+  const settings = ctx.settings;
+  return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-general" aria-labelledby="st-set-tab-general">' +
+    '<h3 class="st-set-pane-title">通用设置</h3>' +
+    rowHtml('语言', '切换界面语言，立即生效', langPickerHtml(), 'set-row-lang') +
+    toggleRow('openLastNotebook', '打开错题本时直接进入上次那一本', '关闭则先显示该学科全部错题本列表，再点开具体一本', settings.openLastNotebook === true) +
+    rowHtml('新建错题的解法默认排列', '只影响之后新建的错题；已有错题保持原来的排列',
+      choiceSeg('', 'notebookSolDir', [['col', '上下栏'], ['row', '左右栏']], settings.notebookSolDir === 'row' ? 'row' : 'col', 'solDir', '新建错题的解法默认排列')) +
+    toggleRow('keyboard', '键盘快捷键', '做题时启用数字键选选项、方向键切题等快捷键', settings.keyboard !== false) +
+    toggleRow('reduceMotion', '减少动态效果', '关闭侧栏、面板与页面过渡动画', settings.reduceMotion === true) +
+  '</div>';
+}
+
 function appearancePane(ctx) {
   const settings = ctx.settings;
   const sidebarMode = typeof ctx.getSidebarMode === 'function' ? ctx.getSidebarMode() : 'expanded';
   return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-appearance" aria-labelledby="st-set-tab-appearance">' +
     '<h3 class="st-set-pane-title">外观与显示</h3>' +
-    rowHtml('主题', '',
+    rowHtml('主题', '浅色、深色或跟随系统',
       choiceSeg('data-theme-set', '', [['light', '浅色'], ['dark', '深色'], ['system', '跟随系统']], settings.theme, 'theme', '主题')) +
-    rowHtml('语言', '',
-      langPickerHtml(), 'set-row-lang') +
-    toggleRow('reduceMotion', '减少动态效果', '', settings.reduceMotion === true) +
-    rowHtml('题目字号', '',
+    rowHtml('题目字号', '做题页题目文字大小',
       choiceSeg('data-font-scale', '', [[0.9, '小'], [1, '标准'], [1.15, '大'], [1.3, '特大']], Number(settings.fontScale), 'font', '题目字号')) +
-    rowHtml('侧栏显示', '',
+    rowHtml('侧栏显示', '展开、仅图标或隐藏侧栏',
       choiceSeg('data-sidebar-mode', '', [['expanded', '展开'], ['mini', '仅图标'], ['hidden', '隐藏']], sidebarMode, 'side', '侧栏显示'), 'set-row-side-mode') +
-    toggleRow('showNavBadge', '侧栏待复习角标', '', settings.showNavBadge !== false) +
+    toggleRow('showNavBadge', '侧栏待复习角标', '显示或隐藏「错题训练」旁的待复习数量', settings.showNavBadge !== false) +
+  '</div>';
+}
+
+function personalizePane(ctx) {
+  const settings = ctx.settings;
+  const accent = settings.accentColor || 'indigo';
+  const accentSeg = ACCENT_OPTIONS.map(([v, label, color]) => {
+    const on = accent === v;
+    return '<button type="button" class="color-opt' + (on ? ' on' : '') + '" aria-pressed="' + (on ? 'true' : 'false') + '" data-choice-key="accentColor" data-choice-value="' + v + '" data-focus-key="accent:' + v + '">' +
+      '<i style="background:' + color + '"></i><span>' + label + '</span></button>';
+  }).join('');
+  return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-personalize" aria-labelledby="st-set-tab-personalize">' +
+    '<h3 class="st-set-pane-title">个性化与颜色</h3>' +
+    rowHtml('主题色', '只调整按钮、选中态与进度条的强调色，不改动页面底色与卡片样式',
+      '<div class="seg color-seg" role="group" aria-label="主题色">' + accentSeg + '</div>', 'set-row-accent') +
+    rowHtml('圆角风格', '影响卡片、弹窗与输入框的圆角大小',
+      choiceSeg('', 'cornerStyle', [['standard', '标准'], ['soft', '圆润'], ['sharp', '利落']], settings.cornerStyle || 'standard', 'corner', '圆角风格')) +
+    rowHtml('界面密度', '紧凑模式会收紧页面与设置行的留白，一屏看到更多内容',
+      choiceSeg('', 'uiDensity', [['comfortable', '舒适'], ['compact', '紧凑']], settings.uiDensity === 'compact' ? 'compact' : 'comfortable', 'density', '界面密度')) +
+    rowHtml('界面字体', '默认无衬线，或切换为衬线（宋体风格）',
+      choiceSeg('', 'fontStyle', [['system', '默认'], ['serif', '衬线']], settings.fontStyle === 'serif' ? 'serif' : 'system', 'fontStyle', '界面字体')) +
   '</div>';
 }
 
@@ -143,16 +193,12 @@ function practicePane(ctx) {
     '<h3 class="st-set-pane-title">训练与答题</h3>' +
     selectRow('dailyGoal', '每日目标', '每日目标', [5, 10, 15, 20, 30, 40, 60].map((n) => [n, n + ' 题 / 天']), settings.dailyGoal) +
     selectRow('sessionSize', '单次题量', '单次题量', [10, 20, 30, 50, 0].map((n) => [n, n ? n + ' 题' : '全部']), settings.sessionSize, '仅错题训练生效') +
-    toggleRow('openLastNotebook', '打开错题本时直接进入上次那一本', '关闭则先显示该学科全部错题本列表，再点开具体一本', settings.openLastNotebook === true) +
-    rowHtml('新建错题的解法默认排列', '只影响之后新建的错题；已有错题保持原来的排列',
-      choiceSeg('', 'notebookSolDir', [['col', '上下栏'], ['row', '左右栏']], settings.notebookSolDir === 'row' ? 'row' : 'col', 'solDir', '新建错题的解法默认排列')) +
     toggleRow('shuffle', '打乱题目顺序', '阅读、数学训练专项与错题回顾；试卷保持原序', settings.shuffle === true) +
-    toggleRow('showTimer', '显示计时器', '', settings.showTimer !== false) +
+    toggleRow('showTimer', '显示计时器', '做题时显示本场用时', settings.showTimer !== false) +
     toggleRow('autoNext', '答对自动下一题', '仅自动判对的题', autoNextOn) +
     rowHtml('自动切题等待', '开启自动下一题时生效',
       choiceSeg('', 'autoNextDelay', [[300, '0.3 秒'], [500, '0.5 秒'], [1000, '1 秒']], Number(settings.autoNextDelay) || 500, 'delay', '自动切题等待', !autoNextOn),
       autoNextOn ? '' : 'set-row-dependent-off') +
-    toggleRow('keyboard', '键盘快捷键', '', settings.keyboard !== false) +
   '</div>';
 }
 
@@ -164,6 +210,62 @@ function overviewPane(ctx) {
     toggleRow('showLastResult', '显示上一场成绩', '训练页顶部', settings.showLastResult !== false) +
     rowHtml('错题分析时间范围', '',
       choiceSeg('', 'analyticsRange', [[7, '近 7 天'], [30, '近 30 天'], [90, '近 90 天']], Number(settings.analyticsRange) || 30, 'range', '错题分析时间范围')) +
+  '</div>';
+}
+
+function fmtBackupTime(ts) {
+  const n = Number(ts) || 0;
+  if (!n) return '还没有备份记录';
+  const d = new Date(n);
+  const now = new Date();
+  const pad = (x) => String(x).padStart(2, '0');
+  const sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+  const hm = pad(d.getHours()) + ':' + pad(d.getMinutes());
+  return sameDay ? '今天 ' + hm : (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 ' + hm;
+}
+
+function fmtBackupEta(ms) {
+  const mins = Math.max(1, Math.ceil(ms / 60000));
+  if (mins < 60) return '约 ' + mins + ' 分钟后';
+  const hours = Math.round(mins / 60);
+  if (hours < 24) return '约 ' + hours + ' 小时后';
+  return '约 ' + Math.round(hours / 24) + ' 天后';
+}
+
+function backupPane(ctx) {
+  const settings = ctx.settings || {};
+  const manual = settings.backupMode === 'manual';
+  const interval = Number(settings.backupInterval) || DEFAULT_SETTINGS.backupInterval;
+  let session = null, meta = {}, identity = null;
+  try { session = getSession(); } catch (e) { session = null; }
+  try { meta = readMeta() || {}; } catch (e) { meta = {}; }
+  try { identity = readIdentity(); } catch (e) { identity = null; }
+  const signed = Boolean(session);
+  const modeLabel = signed ? '已登录云账户' : (identity && identity.mode === 'guest' ? '游客模式，未启用云备份' : '未登录云账户');
+  const last = Number(meta.lastPushAt) || 0;
+  const eta = signed && !manual && last ? fmtBackupEta(Math.max(0, last + interval * 60000 - Date.now())) : '';
+  const statusDesc = signed
+    ? '上次备份：' + fmtBackupTime(last) + (manual ? ' · 手动备份模式' : (eta ? ' · 下次自动备份' + eta : ' · 首次自动备份即将进行'))
+    : '登录云账户后，换设备登录也能恢复错题、进度与设置；游客数据只在本机';
+  const intervalDesc = manual
+    ? '手动备份模式下不会自动上传，改完点下方「立即备份到云端」即可'
+    : '每隔这么久，应用会把完整数据（错题、图片、进度、设置）自动备份到云端；本机改动会先保存在本机';
+  return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-backup" aria-labelledby="st-set-tab-backup">' +
+    '<h3 class="st-set-pane-title">云端备份</h3>' +
+    '<div class="backup-status-card' + (signed ? '' : ' is-offline') + '" data-backup-status>' +
+      '<div class="backup-status-main"><span class="backup-dot"></span><div><b>' + modeLabel + '</b><small>' + statusDesc + '</small></div></div>' +
+      '<button class="btn sm" type="button" data-cloud-open data-focus-key="backup:cloud">' + icon('cloud', 'sm') + '<span>' + L('云账户与同步', 'Cloud account & sync') + '</span></button>' +
+    '</div>' +
+    rowHtml('备份方式', manual ? '只在手动点击时上传，适合流量敏感或想自己掌控时机的场景' : '按下方间隔自动备份到云端，本机改动先保存在本机',
+      choiceSeg('', 'backupMode', [['auto', '自动备份'], ['manual', '手动备份']], manual ? 'manual' : 'auto', 'backupMode', '备份方式')) +
+    selectRow('backupInterval', '自动备份间隔', '自动备份间隔', BACKUP_INTERVALS, interval, intervalDesc, manual) +
+    '<div class="data-actions backup-actions">' +
+      '<button class="btn primary" type="button" data-backup-now data-focus-key="backup:now">' + icon('upload', 'sm') + '<span>立即备份到云端</span></button>' +
+      '<button class="btn" type="button" data-backup-pull data-focus-key="backup:pull">' + icon('download', 'sm') + '<span>从云端恢复（合并）</span></button>' +
+      '<button class="btn" type="button" data-export-studio-from-backup data-focus-key="backup:export">' + icon('download', 'sm') + '<span>导出本机备份文件</span></button>' +
+    '</div>' +
+    '<div class="banner info set-data-note">' + icon('info') +
+      '<div>自动模式下本机改动会先保存在本机，每隔设定间隔自动上传完整快照；点「立即备份到云端」可随时马上备份。手动模式不会自动上传，改完点「立即备份到云端」或切回自动备份即可；「从云端恢复」按 ID 合并，本机已有错题不覆盖、不删除。</div></div>' +
   '</div>';
 }
 
@@ -405,11 +507,14 @@ function renderSheet(opts) {
     '<button type="button" class="st-set-tab" role="tab" id="st-set-tab-' + c.id + '" aria-selected="' + (activeCat === c.id ? 'true' : 'false') + '" aria-controls="st-set-panel-' + c.id + '" tabindex="' + (activeCat === c.id ? '0' : '-1') + '" data-set-cat="' + c.id + '" data-focus-key="tab:' + c.id + '">' +
       icon(c.icon) + '<span>' + c.label + '</span></button>').join('');
   const paneHtml =
-    activeCat === 'appearance' ? appearancePane(ctx) :
     activeCat === 'account' ? accountPaneHtml(ctx) :
     activeCat === 'security' ? securityPaneHtml() :
+    activeCat === 'general' ? generalPane(ctx) :
+    activeCat === 'appearance' ? appearancePane(ctx) :
+    activeCat === 'personalize' ? personalizePane(ctx) :
     activeCat === 'practice' ? practicePane(ctx) :
     activeCat === 'overview' ? overviewPane(ctx) :
+    activeCat === 'backup' ? backupPane(ctx) :
     activeCat === 'data' ? dataPane(ctx) :
     activeCat === 'shortcuts' ? shortcutsPane(ctx) :
     aboutPane(ctx);
@@ -589,8 +694,56 @@ function onLayerClick(e) {
   if (!t || !t.closest) return;
   const ctx = sheetCtx;
   if (!ctx || closing) return;
-  if (t.closest('[data-cloud-upgrade]')) {
+  if (t.closest('[data-cloud-upgrade]') || t.closest('[data-cloud-open]')) {
     document.dispatchEvent(new CustomEvent('cuoti:open-cloud'));
+    return;
+  }
+  const backupNow = t.closest('[data-backup-now]');
+  if (backupNow) {
+    if (backupNow.getAttribute('data-busy') === '1') return;
+    let signed = false;
+    try { signed = Boolean(getSession()); } catch (e) { signed = false; }
+    if (!signed) {
+      toast('请先登录云账户，再使用云端备份');
+      document.dispatchEvent(new CustomEvent('cuoti:open-cloud'));
+      return;
+    }
+    backupNow.setAttribute('data-busy', '1');
+    const label = backupNow.querySelector('span');
+    const oldLabel = label ? label.textContent : '';
+    if (label) label.textContent = '正在备份到云端…';
+    cloudSyncNow('manual').then((r) => {
+      if (r && r.skipped) { toast('正在同步中，请稍后再试'); return; }
+      toast('已备份到云端');
+      if (sheetLayer && !closing && activeCat === 'backup') renderSheet({ keepScroll: true, focusKey: 'backup:now' });
+    }).catch((err) => {
+      toast('云端备份失败：' + (err && err.message ? err.message : '网络异常，本机数据未受影响'));
+    }).then(() => {
+      if (!backupNow.isConnected) return;
+      backupNow.removeAttribute('data-busy');
+      if (label) label.textContent = oldLabel;
+    });
+    return;
+  }
+  const backupPull = t.closest('[data-backup-pull]');
+  if (backupPull) {
+    if (backupPull.getAttribute('data-busy') === '1') return;
+    let signed = false;
+    try { signed = Boolean(getSession()); } catch (e) { signed = false; }
+    if (!signed) {
+      toast('请先登录云账户，再使用云端恢复');
+      document.dispatchEvent(new CustomEvent('cuoti:open-cloud'));
+      return;
+    }
+    backupPull.setAttribute('data-busy', '1');
+    pullAndMerge().then((r) => {
+      toast(r && r.pulled ? '已从云端合并恢复；本机已有内容不会被覆盖' : '云端还没有备份，已跳过恢复');
+      if (sheetLayer && !closing && activeCat === 'backup') renderSheet({ keepScroll: true, focusKey: 'backup:pull' });
+    }).catch((err) => {
+      toast('从云端恢复失败：' + (err && err.message ? err.message : '网络异常，本机数据未受影响'));
+    }).then(() => {
+      if (backupPull.isConnected) backupPull.removeAttribute('data-busy');
+    });
     return;
   }
   if (t.closest('[data-set-close]')) { closeSettingsSheet(ctx); return; }
@@ -741,6 +894,37 @@ function onLayerClick(e) {
       applyPatchInPlace({ notebookSolDir: v === 'row' ? 'row' : 'col' });
       toast(v === 'row' ? '之后新建的错题默认左右栏' : '之后新建的错题默认上下栏');
     }
+    else if (key === 'backupMode') {
+      const mode = v === 'manual' ? 'manual' : 'auto';
+      syncSegDom(choice);
+      applyPatchInPlace({ backupMode: mode });
+      document.dispatchEvent(new CustomEvent('cuoti:backup-settings-changed'));
+      renderSheet({ keepScroll: true, focusKey: 'backupMode:' + mode });
+      toast(mode === 'manual' ? '已切换为手动备份：改完记得点「立即备份到云端」' : '已切换为自动备份：会按设定间隔自动备份到云端');
+    }
+    else if (key === 'accentColor') {
+      const accents = ACCENT_OPTIONS.map((a) => a[0]);
+      if (accents.indexOf(v) < 0) return;
+      syncSegDom(choice);
+      applyPatchInPlace({ accentColor: v });
+      const label = (ACCENT_OPTIONS.find((a) => a[0] === v) || [])[1] || '';
+      toast('主题色已切换：' + label);
+    }
+    else if (key === 'cornerStyle') {
+      syncSegDom(choice);
+      applyPatchInPlace({ cornerStyle: v === 'soft' || v === 'sharp' ? v : 'standard' });
+      toast('圆角风格已更新');
+    }
+    else if (key === 'uiDensity') {
+      syncSegDom(choice);
+      applyPatchInPlace({ uiDensity: v === 'compact' ? 'compact' : 'comfortable' });
+      toast(v === 'compact' ? '已切换为紧凑模式' : '已切换为舒适模式');
+    }
+    else if (key === 'fontStyle') {
+      syncSegDom(choice);
+      applyPatchInPlace({ fontStyle: v === 'serif' ? 'serif' : 'system' });
+      toast(v === 'serif' ? '界面字体已切换为衬线' : '界面字体已恢复默认');
+    }
     return;
   }
   const tog = t.closest('[data-toggle]');
@@ -764,7 +948,7 @@ function onLayerClick(e) {
     applyPatchInPlace(patch);
     return;
   }
-  const expBtn = t.closest('[data-export-studio]');
+  const expBtn = t.closest('[data-export-studio], [data-export-studio-from-backup]');
   if (expBtn) {
     if (expBtn.getAttribute('data-busy') === '1') return;
     expBtn.setAttribute('data-busy', '1');
@@ -825,7 +1009,7 @@ function onLayerClick(e) {
   }
   const restore = t.closest('[data-restore-defaults]');
   if (restore) {
-    confirmDialog({ title: '恢复默认设置？', message: '会把外观、快捷键、训练与统计偏好恢复为默认值，不会删除错题和练习记录。', confirmText: '恢复默认' }).then((ok) => {
+    confirmDialog({ title: '恢复默认设置？', message: '会把通用、外观、个性化、云端备份、快捷键、训练与统计偏好恢复为默认值，不会删除错题和练习记录。', confirmText: '恢复默认' }).then((ok) => {
       if (!ok || !sheetCtx) return;
       const c = sheetCtx;
       recordingShortcut = null;
@@ -846,8 +1030,15 @@ function onLayerClick(e) {
         showLastResult: DEFAULT_SETTINGS.showLastResult,
         analyticsRange: DEFAULT_SETTINGS.analyticsRange,
         openLastNotebook: DEFAULT_SETTINGS.openLastNotebook,
-        notebookSolDir: DEFAULT_SETTINGS.notebookSolDir
+        notebookSolDir: DEFAULT_SETTINGS.notebookSolDir,
+        accentColor: DEFAULT_SETTINGS.accentColor,
+        cornerStyle: DEFAULT_SETTINGS.cornerStyle,
+        uiDensity: DEFAULT_SETTINGS.uiDensity,
+        fontStyle: DEFAULT_SETTINGS.fontStyle,
+        backupMode: DEFAULT_SETTINGS.backupMode,
+        backupInterval: DEFAULT_SETTINGS.backupInterval
       }, null);
+      document.dispatchEvent(new CustomEvent('cuoti:backup-settings-changed'));
       const finishDefaults = () => {
         if (typeof c.setSidebarMode === 'function') c.setSidebarMode('expanded');
         if (sheetLayer && !closing) renderSheet({ keepScroll: true, focusKey: 'act:defaults' });
@@ -880,7 +1071,14 @@ function onLayerChange(e) {
     const patch = {};
     patch[key] = Number(sel.value);
     applyPatchInPlace(patch);
-    toast(key === 'dailyGoal' ? '每日目标已设为 ' + sel.value + ' 题' : '单次题量已更新');
+    if (key === 'backupInterval') {
+      document.dispatchEvent(new CustomEvent('cuoti:backup-settings-changed'));
+      const opt = BACKUP_INTERVALS.find((o) => Number(o[0]) === Number(sel.value));
+      toast('自动备份间隔已设为「' + (opt ? opt[1] : '') + '」');
+      if (sheetLayer && !closing && activeCat === 'backup') renderSheet({ keepScroll: true, focusKey: 'sel:backupInterval' });
+    } else {
+      toast(key === 'dailyGoal' ? '每日目标已设为 ' + sel.value + ' 题' : '单次题量已更新');
+    }
   }
 }
 

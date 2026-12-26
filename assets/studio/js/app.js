@@ -705,7 +705,7 @@ ctx.applySettings = function (patch) {
       if (saved && syncSessionSettings(saved, ctx.settings)) saveActiveSession(saved);
     } catch (e) { /* 断点损坏交给 peekSession 清理，不影响设置保存 */ }
   }
-  applyTheme(ctx.settings.theme, ctx.settings.reduceMotion);
+  applyTheme(ctx.settings.theme, ctx.settings.reduceMotion, ctx.settings);
   rebuild();
   if (typeof ctx.liveApply === 'function') {
     try { ctx.liveApply(ctx.settings); } catch (e) { console.error('[studio] live settings apply failed', e); }
@@ -985,7 +985,7 @@ ctx.reloadData = async function () {
     ctx.history = loadHistory();
     ctx.settings = loadSettings();
     ctx.lastResult = loadLastResult();
-    applyTheme(ctx.settings.theme, ctx.settings.reduceMotion);
+    applyTheme(ctx.settings.theme, ctx.settings.reduceMotion, ctx.settings);
     rebuild();
     renderRoute();
     toast('已重新读取错题本数据');
@@ -1042,7 +1042,7 @@ ctx.reloadAll = function (opts) {
   ctx.history = loadHistory();
   ctx.settings = loadSettings();
   ctx.lastResult = loadLastResult();
-  applyTheme(ctx.settings.theme, ctx.settings.reduceMotion);
+  applyTheme(ctx.settings.theme, ctx.settings.reduceMotion, ctx.settings);
   rebuild();
   // 从设置浮层里导入备份时只重绘底层页面，不关闭浮层也不整页跳走
   if (opts && opts.preview && previewSettingsView()) return;
@@ -1251,7 +1251,7 @@ function globalHandlers() {
         ctx.history = history;
         ctx.lastResult = lastResult;
         ctx.settings = settings;
-        applyTheme(ctx.settings.theme, ctx.settings.reduceMotion);
+        applyTheme(ctx.settings.theme, ctx.settings.reduceMotion, ctx.settings);
         rebuild();
       } catch (e) { /* 读取失败也照常回到 Studio，数据仍在 IndexedDB 里 */ }
     }
@@ -1308,7 +1308,7 @@ function globalHandlers() {
       const cur = ctx.settings || loadSettings();
       const merged = Object.assign({}, cur);
       let changed = false;
-      ['dailyGoal', 'sessionSize', 'shuffle', 'showTimer', 'autoNext', 'autoNextDelay', 'fontScale', 'keyboard', 'shortcuts', 'openLastNotebook', 'notebookSolDir', 'showNavBadge', 'showHomeStreak', 'showLastResult', 'analyticsRange', 'theme', 'reduceMotion'].forEach((k) => {
+      ['dailyGoal', 'sessionSize', 'shuffle', 'showTimer', 'autoNext', 'autoNextDelay', 'fontScale', 'keyboard', 'shortcuts', 'openLastNotebook', 'notebookSolDir', 'showNavBadge', 'showHomeStreak', 'showLastResult', 'analyticsRange', 'theme', 'reduceMotion', 'accentColor', 'cornerStyle', 'uiDensity', 'fontStyle', 'backupMode', 'backupInterval'].forEach((k) => {
         const same = k === 'shortcuts'
           ? !!next.shortcuts && !!cur.shortcuts && SHORTCUT_IDS.every((id) => next.shortcuts[id] === cur.shortcuts[id])
           : next[k] === cur[k];
@@ -1377,7 +1377,7 @@ function globalHandlers() {
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
     const onSystemTheme = () => {
       if (!ctx.settings || ctx.settings.theme !== 'system') return;
-      applyTheme('system', ctx.settings.reduceMotion);
+      applyTheme('system', ctx.settings.reduceMotion, ctx.settings);
     };
     if (mq.addEventListener) mq.addEventListener('change', onSystemTheme);
     else if (mq.addListener) mq.addListener(onSystemTheme);
@@ -1458,7 +1458,7 @@ async function init() {
     ctx.settings = loadSettings();
     ctx.history = loadHistory();
     ctx.lastResult = loadLastResult();
-    applyTheme(ctx.settings.theme, ctx.settings.reduceMotion);
+    applyTheme(ctx.settings.theme, ctx.settings.reduceMotion, ctx.settings);
     rebuild();
     startI18n();
     mountShell();

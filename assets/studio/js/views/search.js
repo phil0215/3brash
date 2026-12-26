@@ -150,7 +150,7 @@ function featureEntries() {
     e('错题资料库', 'Mistake Library', '搜索、筛选与查看全部错题', 'Search, filter and browse all mistakes', 'library', { type: 'route', hash: '#/library' }, ['资料库', '错题库', 'library', 'browse'], 10),
     e('公式参考', 'Formula Sheet', '代数、几何、统计概率与阅读答题策略速查', 'Algebra, geometry, stats, probability and reading strategy reference', 'formula', { type: 'formulaAll' }, ['公式', '速查', 'formula', 'reference'], 9),
     e('账户与头像', 'Account & Avatar', '修改头像、昵称与本机账号', 'Change avatar, display name and local accounts', 'user', { type: 'account' }, ['账户', '头像', '昵称', '个人资料', '本机账号', '切换账号', '退出登录', 'account', 'profile', 'avatar', 'nickname', 'logout'], 9),
-    e('学习设置', 'Study Settings', '外观、账户、训练、数据、快捷键与关于', 'Appearance, account, practice, data, shortcuts and about', 'settings', { type: 'settings' }, ['设置', '选项', 'settings', 'preferences'], 10)
+    e('学习设置', 'Study Settings', '通用、外观、个性化、云端备份、训练、数据、快捷键与关于', 'General, appearance, personalization, cloud backup, practice, data, shortcuts and about', 'settings', { type: 'settings' }, ['设置', '选项', 'settings', 'preferences'], 10)
   ];
 }
 
@@ -168,24 +168,31 @@ function settingsEntries(ctx) {
   });
   return [
     ent('主题', 'Theme', '浅色、深色或跟随系统，选择后立即切换', 'Light, dark or follow system, switches instantly', 'appearance', 'theme:' + theme, ['外观', '深色', '浅色', '即时', 'theme', 'dark', 'light'], 8),
-    ent('语言', 'Language', '简体中文、繁體中文、English、Español 等多语言，选择后立即生效', '简体中文, 繁體中文, English, Español and more, switches instantly', 'appearance', 'lang-picker', ['中文', '英文', '繁体', '多语言', '翻译', '即时', 'language', 'english', 'espanol'], 8),
-    ent('减少动态效果', 'Reduce Motion', '关闭侧栏、面板与页面动效，开关立即生效', 'Turn off sidebar, sheet and page animations, applies instantly', 'appearance', 'tog:reduceMotion', ['动画', '动效', '即时', 'motion', 'animation'], 7),
+    ent('语言', 'Language', '简体中文、繁體中文、English、Español 等多语言，选择后立即生效', '简体中文, 繁體中文, English, Español and more, switches instantly', 'general', 'lang-picker', ['中文', '英文', '繁体', '多语言', '翻译', '即时', 'language', 'english', 'espanol'], 8),
+    ent('减少动态效果', 'Reduce Motion', '关闭侧栏、面板与页面动效，开关立即生效', 'Turn off sidebar, sheet and page animations, applies instantly', 'general', 'tog:reduceMotion', ['动画', '动效', '即时', 'motion', 'animation'], 7),
     ent('题目字号', 'Question Font Size', '做题页题目文字大小（错题训练 / 阅读 / 数学 / 刷词）', 'Question text size in Mistake Practice, Reading, Math and Vocab', 'appearance', 'font:' + Number(s.fontScale || 1), ['字体', '字号', 'font', 'size'], 7),
     ent('侧栏显示', 'Sidebar Display', '展开、仅图标或隐藏侧栏', 'Expanded, icons only or hidden', 'appearance', 'side:' + mode, ['侧边栏', '折叠', '最小化', 'sidebar', 'expand', 'mini'], 7),
     ent('侧栏待复习角标', 'Sidebar Due Badge', '显示或隐藏「错题训练」旁的待复习数量', 'Show or hide the due count beside Mistake Practice', 'appearance', 'tog:showNavBadge', ['角标', '徽标', 'badge', 'due', 'count'], 6),
     ent('账户与资料', 'Account & Profile', '编辑头像、昵称与本机账号', 'Edit avatar, nickname and local accounts', 'account', null, ['账户', '资料', '头像', '昵称', '本机账号', '个人资料', 'account', 'profile', 'avatar', 'nickname'], 8),
     ent('每日目标', 'Daily Goal', '每天计划完成的刷题数量', 'Number of questions planned each day', 'practice', 'sel:dailyGoal', ['目标', '每天', 'goal', 'daily'], 8),
     ent('单次题量', 'Session Size', '错题训练每场抽多少道题', 'Questions per mistake practice session', 'practice', 'sel:sessionSize', ['题量', '数量', 'session', 'size'], 7),
-    ent('打开错题本时直接进入上次那一本', 'Open Last Notebook Directly', '开启后点击学科错题本直接进入上次打开的那一本；关闭则先显示错题本列表', 'Open the last notebook you used directly; turn off to show the notebook list first', 'practice', 'tog:openLastNotebook', ['错题本', '上次', '直达', '列表', 'notebook', 'last', 'open'], 6),
-    ent('新建错题的解法默认排列', 'Default Solution Layout', '新建错题的解法默认上下栏或左右栏，只影响之后新建的错题', 'Default layout for new mistakes\u2019 solutions: stacked or side by side; only affects new mistakes', 'practice', 'solDir:' + (s.notebookSolDir === 'row' ? 'row' : 'col'), ['错题本', '解法', '解析', '排列', '布局', '上下栏', '左右栏', 'layout', 'solution'], 6),
+    ent('打开错题本时直接进入上次那一本', 'Open Last Notebook Directly', '开启后点击学科错题本直接进入上次打开的那一本；关闭则先显示错题本列表', 'Open the last notebook you used directly; turn off to show the notebook list first', 'general', 'tog:openLastNotebook', ['错题本', '上次', '直达', '列表', 'notebook', 'last', 'open'], 6),
+    ent('新建错题的解法默认排列', 'Default Solution Layout', '新建错题的解法默认上下栏或左右栏，只影响之后新建的错题', 'Default layout for new mistakes\u2019 solutions: stacked or side by side; only affects new mistakes', 'general', 'solDir:' + (s.notebookSolDir === 'row' ? 'row' : 'col'), ['错题本', '解法', '解析', '排列', '布局', '上下栏', '左右栏', 'layout', 'solution'], 6),
     ent('打乱题目顺序', 'Shuffle Questions', '阅读与数学训练专项/回顾随机打乱；试卷保持原序', 'Shuffle reading and Math Training focus/review sessions; papers keep their order', 'practice', 'tog:shuffle', ['随机', '顺序', 'shuffle', 'random'], 7),
     ent('显示计时器', 'Show Timer', '做题时显示本场用时（错题训练、数学训练与阅读训练）', 'Show elapsed time during practice (Mistake Practice, Math Training and Reading Practice)', 'practice', 'tog:showTimer', ['计时', '时间', 'timer', 'clock'], 7),
     ent('答对自动下一题', 'Auto-advance When Correct', '仅自动判对的题自动进入下一题', 'Advance automatically only when the answer is auto-graded correct', 'practice', 'tog:autoNext', ['自动', '下一题', 'auto', 'next'], 7),
     ent('自动切题等待', 'Auto-advance Delay', '开启自动下一题时的停留时间：0.3 / 0.5 / 1 秒', 'Delay before auto-advancing: 0.3, 0.5 or 1 second', 'practice', 'delay:' + delay, ['自动切题', '等待', 'delay', 'auto'], 6),
-    ent('键盘快捷键', 'Keyboard Shortcuts', '做题时启用键盘快捷键', 'Enable keyboard shortcuts during practice', 'practice', 'tog:keyboard', ['快捷键', '键盘', 'keyboard', 'shortcut'], 7),
+    ent('键盘快捷键', 'Keyboard Shortcuts', '做题时启用键盘快捷键', 'Enable keyboard shortcuts during practice', 'general', 'tog:keyboard', ['快捷键', '键盘', 'keyboard', 'shortcut'], 7),
     ent('首页显示连续打卡', 'Show Streak on Home', '在首页显示连续学习天数', 'Show your study streak on the dashboard', 'overview', 'tog:showHomeStreak', ['连续', '打卡', 'streak', 'home'], 6),
     ent('显示上一场成绩', 'Show Last Result', '在训练页顶部显示上一场成绩', 'Show last session result at the top of Mistake Practice', 'overview', 'tog:showLastResult', ['成绩', '结果', 'result', 'last'], 6),
     ent('错题分析时间范围', 'Analytics Range', '错题分析统计近 7 / 30 / 90 天', 'Analytics range: last 7, 30 or 90 days', 'overview', 'range:' + range, ['分析', '范围', '时间', 'analytics', 'range'], 6),
+    ent('主题色', 'Accent Color', '个性化选择靛蓝、青绿、玫红、琥珀、紫罗或石墨主题色', 'Personalize with indigo, teal, rose, amber, violet or slate accent colors', 'personalize', 'accent:' + (s.accentColor || 'indigo'), ['颜色', '配色', '主题色', '个性化', 'accent', 'color'], 7),
+    ent('圆角风格', 'Corner Style', '标准、圆润或利落的卡片与弹窗圆角', 'Standard, soft or sharp corners for cards and dialogs', 'personalize', 'corner:' + (s.cornerStyle || 'standard'), ['圆角', '风格', '个性化', 'corner', 'radius'], 6),
+    ent('界面密度', 'Interface Density', '舒适或紧凑留白，一屏显示更多内容', 'Comfortable or compact spacing to fit more on screen', 'personalize', 'density:' + (s.uiDensity === 'compact' ? 'compact' : 'comfortable'), ['密度', '紧凑', '留白', '个性化', 'density', 'compact'], 6),
+    ent('界面字体', 'Interface Font', '默认无衬线或衬线（宋体风格）字体', 'Default sans-serif or serif interface font', 'personalize', 'fontStyle:' + (s.fontStyle === 'serif' ? 'serif' : 'system'), ['字体', '衬线', '宋体', '个性化', 'font', 'serif'], 6),
+    ent('备份方式', 'Backup Mode', '自动备份或手动备份；自动按设定间隔备份到云端，手动只在点击时上传', 'Automatic or manual backup; auto uploads on your interval, manual only on demand', 'backup', 'backupMode:' + (s.backupMode === 'manual' ? 'manual' : 'auto'), ['备份', '自动备份', '手动备份', '云端', 'backup', 'auto', 'manual'], 9),
+    ent('自动备份间隔', 'Auto Backup Interval', '每隔几分钟、几小时或几天自动把完整数据备份到云端', 'Automatically back up full data every chosen minutes, hours or days', 'backup', 'sel:backupInterval', ['备份间隔', '频率', '几分钟', '几小时', '几天', 'backup', 'interval'], 9),
+    ent('立即备份到云端', 'Back Up to Cloud Now', '手动立即把完整数据备份到云端', 'Manually back up full data to the cloud right now', 'backup', 'backup:now', ['立即备份', '云端备份', '同步', 'backup', 'now', 'cloud'], 8),
     ent('导出完整备份', 'Export Full Backup', '导出错题本题目与图片、文件夹、错因库、练习进度、历史与设置', 'Export notebooks, images, folders, causes, practice progress, history and settings', 'data', 'act:export', ['备份', '导出', '完整备份', 'backup', 'export', 'studio'], 9),
     ent('导入备份', 'Import Backup', '从完整备份或错题本备份合并导入，本机已有的错题不覆盖、不删除', 'Merge from a full or notebook backup; existing notebooks are never overwritten or deleted', 'data', null, ['备份', '导入', '恢复', '合并', 'import', 'restore', 'backup', 'studio'], 9),
     ent('清除断点练习', 'Clear Saved Checkpoints', '丢弃错题训练、数学训练与阅读训练里未提交的断点练习', 'Discard unfinished checkpoints from Mistake Practice, Math Training and Reading Practice', 'data', 'act:session', ['断点', '清除', '练习', 'session', 'checkpoint', 'clear'], 6),
