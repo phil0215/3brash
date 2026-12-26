@@ -1796,6 +1796,7 @@ body.reduce-motion .quota-fill { transition: none !important; }
 .st-top-tab { position: relative; display: inline-flex; align-items: center; flex: none; padding: 0 14px; color: var(--muted); font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; border-bottom: 2px solid transparent; transition: color .15s, border-color .15s; }
 .st-top-tab:hover { color: var(--ink); }
 .st-top-tab.is-active { color: var(--ink); font-weight: 750; border-bottom-color: var(--accent); }
+button.st-top-tab { border-top: 0; border-left: 0; border-right: 0; background: transparent; font-family: inherit; cursor: pointer; }
 .st-app.notebook-mode .st-topbar { display: none !important; }
 .st-view { padding-top: 22px; }
 .st-app.notebook-mode .st-view { height: auto; }

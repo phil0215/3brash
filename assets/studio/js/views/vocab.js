@@ -114,6 +114,20 @@ function deckVocab(vocab, deck) { return vocab.filter((item) => item.deck === de
 function groupVocab(vocab, deck, group) { return vocab.filter((item) => item.deck === deck && item.group === Number(group)); }
 function groupLabel(deck, group) { return deck === 'core' ? '第 ' + (group - 4) + ' 组' : deck === 'sat800' ? '第 ' + (group - 9) + ' 组' : '第 ' + group + ' 组'; }
 function deckName(deck) { return deck === 'core' ? '机经核心' : deck === 'sat800' ? 'SAT800' : '蓝色近义词'; }
+
+// 主区顶部页签栏在刷词页显示三套词库选项（与页面词库切换共用同一份 data.deck）
+export function vocabTopTabs() {
+  const active = screen === 'library' ? (libDeck === 'all' ? '' : libDeck) : data.deck;
+  return { active, tabs: ['pair', 'core', 'sat800'].map((deck) => ({ deck, label: deckName(deck) })) };
+}
+function syncTopDeckButtons() {
+  const info = vocabTopTabs();
+  document.querySelectorAll('.st-top-tab[data-vocab-deck]').forEach((btn) => {
+    const on = btn.getAttribute('data-vocab-deck') === info.active;
+    btn.classList.toggle('is-active', on);
+    if (on) btn.setAttribute('aria-current', 'page'); else btn.removeAttribute('aria-current');
+  });
+}
 function getStat(id) { return data.stats[id] || { attempts: 0, correct: 0, wrong: 0, streak: 0, mastery: 0, review: false }; }
 function isMastered(id) { return getStat(id).mastery >= 3; }
 function statusFor(id) { const s = getStat(id); return s.mastery >= 3 ? 'mastered' : s.attempts > 0 ? 'learning' : 'new'; }
@@ -259,7 +273,7 @@ function homeHtml(bank) {
       '<div class="vw-daily-right"><span class="chip accent">LV.' + (level.level + 1) + ' ' + level.name + '</span><span class="muted">' + data.xp + ' XP · 距下一级 ' + level.next + ' XP</span></div>' +
     '</div>' +
     '<div class="panel vw-setup">' +
-      '<div class="vw-section-title">选择词库</div>' + deckSwitchHtml() +
+      '<div class="vw-deck-fallback"><div class="vw-section-title">选择词库</div>' + deckSwitchHtml() + '</div>' +
       '<div class="vw-section-title">选择分组</div><div class="vw-group-grid">' + groupHtml + '</div>' +
       '<div class="vw-section-title">选择模式</div><div class="vw-mode-grid">' + modeHtml + '</div>' +
       '<div class="vw-options">' +
@@ -603,6 +617,7 @@ export function renderVocab(root, ctx) {
     if (token.dead) return;
     VOCAB_REF = bank;
     paint(root, bank);
+    syncTopDeckButtons();
   }).catch((err) => {
     if (token.dead) return;
     console.error('[vocab] load failed', err);
@@ -617,7 +632,7 @@ export function renderVocab(root, ctx) {
     if (b.hasAttribute('data-vw-speak')) { speak(root, b.getAttribute('data-vw-speak')); return; }
     if (b.hasAttribute('data-vw-deck')) {
       data.deck = b.getAttribute('data-vw-deck'); data.group = 'all'; data.roundSize = Number(data.roundSize);
-      selectedMode = 'mixed'; data.mode = 'mixed'; libGroup = 'all'; saveData(); paint(root, bank); return;
+      selectedMode = 'mixed'; data.mode = 'mixed'; libGroup = 'all'; saveData(); paint(root, bank); syncTopDeckButtons(); return;
     }
     if (b.hasAttribute('data-vw-group')) {
       data.group = b.getAttribute('data-vw-group');
@@ -635,7 +650,7 @@ export function renderVocab(root, ctx) {
       libComposing = false;
       screen = b.getAttribute('data-vw-screen');
       if (screen === 'library') { libDeck = 'all'; libGroup = 'all'; libStatus = 'all'; libQuery = ''; libDeepLink = false; }
-      paint(root, bank);
+      paint(root, bank); syncTopDeckButtons();
       return;
     }
     if (b.hasAttribute('data-vw-launch')) { startGame(root, bank, selectedMode); return; }
@@ -644,7 +659,7 @@ export function renderVocab(root, ctx) {
     if (b.hasAttribute('data-vw-quit')) {
       confirmDialog({ title: '结束本轮？', message: '确定结束本轮吗？已经作答的记录会保留。', confirmText: '结束本轮', cancelText: '继续答题' }).then((ok) => {
         if (!ok || token.dead || screen !== 'game') return;
-        clearTimer(); screen = 'home'; paint(root, bank);
+        clearTimer(); screen = 'home'; paint(root, bank); syncTopDeckButtons();
       });
       return;
     }
@@ -673,7 +688,7 @@ export function renderVocab(root, ctx) {
     if (!t || !VOCAB_REF.length) return;
     if (t.hasAttribute('data-vw-timer')) { data.timer = !!t.checked; saveData(); }
     else if (t.hasAttribute('data-vw-sound')) { data.sound = !!t.checked; saveData(); }
-    else if (t.hasAttribute('data-vw-lib-deck')) { libDeck = t.value; libGroup = 'all'; paint(root, VOCAB_REF); }
+    else if (t.hasAttribute('data-vw-lib-deck')) { libDeck = t.value; libGroup = 'all'; paint(root, VOCAB_REF); syncTopDeckButtons(); }
     else if (t.hasAttribute('data-vw-lib-group')) { libGroup = t.value; paint(root, VOCAB_REF); }
     else if (t.hasAttribute('data-vw-lib-status')) { libStatus = t.value; paint(root, VOCAB_REF); }
   };
@@ -715,12 +730,26 @@ export function renderVocab(root, ctx) {
       e.preventDefault(); nextQuestion(root, VOCAB_REF);
     }
   };
+  const onTopDeck = (e) => {
+    const btn = e.target && e.target.closest && e.target.closest('.st-top-tab[data-vocab-deck]');
+    if (!btn) return;
+    const deck = btn.getAttribute('data-vocab-deck');
+    if (!MODE_CONFIG[deck] || !VOCAB_REF.length) return;
+    if (screen === 'game') { toast('本轮结束后再切换词库'); syncTopDeckButtons(); return; }
+    const samePractice = data.deck === deck;
+    const sameLib = screen !== 'library' || libDeck === deck;
+    if (samePractice && sameLib) { syncTopDeckButtons(); return; }
+    data.deck = deck; data.group = 'all'; selectedMode = 'mixed'; data.mode = 'mixed'; libGroup = 'all';
+    if (screen === 'library') libDeck = deck; else screen = 'home';
+    saveData(); paint(root, VOCAB_REF); syncTopDeckButtons();
+  };
   root.addEventListener('click', onClick);
   root.addEventListener('change', onChange);
   root.addEventListener('input', onInput);
   root.addEventListener('compositionstart', onCompStart);
   root.addEventListener('compositionend', onCompEnd);
   document.addEventListener('keydown', onKey);
+  document.addEventListener('click', onTopDeck);
   ctx.setCleanup(() => {
     token.dead = true; clearTimer();
     libComposing = false;
@@ -731,5 +760,6 @@ export function renderVocab(root, ctx) {
     root.removeEventListener('compositionstart', onCompStart);
     root.removeEventListener('compositionend', onCompEnd);
     document.removeEventListener('keydown', onKey);
+    document.removeEventListener('click', onTopDeck);
   });
 }

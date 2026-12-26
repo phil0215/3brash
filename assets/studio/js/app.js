@@ -14,7 +14,7 @@ import {
 import { icon } from './icons.js';
 import { toast, closeModal, confirmDialog, applyTheme } from './ui.js';
 import { renderHome } from './views/home.js';
-import { renderVocab } from './views/vocab.js';
+import { renderVocab, vocabTopTabs } from './views/vocab.js';
 import { renderDrill } from './views/drill.js';
 import { renderSpecial } from './views/special.js';
 import { renderAnalytics } from './views/analytics.js';
@@ -30,7 +30,7 @@ import { renderReading, renderReadingPractice, renderReadingResult } from './vie
 import { accountFootHtml, openAccountMenu, closeAccountMenuImmediate, isAccountMenuOpen, refreshAccountFooter, syncAccountPane } from './views/account.js';
 import { openSearch, closeSearchImmediate, isSearchOpen, refreshSearchLang } from './views/search.js';
 import { addHrefForBoard } from './boardcard.js';
-import { startI18n, syncLangFromStorage, localizeNow, updateLangLabels } from './i18n.js';
+import { startI18n, syncLangFromStorage, localizeNow, updateLangLabels, translateText } from './i18n.js';
 
 const BUILD = window.__STUDIO_BUILD || 'studio';
 export const APP_BUILD = BUILD; // 入口页用它识别被旧 Service Worker 混进来的旧模块
@@ -177,6 +177,11 @@ function tabsForRoute(route, params) {
 function paintTopTabs(route, params) {
   const box = document.querySelector('[data-top-tabs]');
   if (!box) return;
+  if (route === 'vocab') {
+    const info = vocabTopTabs();
+    box.innerHTML = info.tabs.map((t) => '<button type="button" class="st-top-tab' + (t.deck === info.active ? ' is-active' : '') + '" data-vocab-deck="' + t.deck + '"' + (t.deck === info.active ? ' aria-current="page"' : '') + '>' + translateText(t.label) + '</button>').join('');
+    return;
+  }
   const { set, active } = tabsForRoute(route, params || {});
   box.innerHTML = set.map(([r, label]) => '<a class="st-top-tab' + (r === active ? ' is-active' : '') + '" href="#/' + r + '"' + (r === active ? ' aria-current="page"' : '') + '>' + label + '</a>').join('');
 }
