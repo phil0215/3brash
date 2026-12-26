@@ -91,7 +91,6 @@ export const DEFAULT_SETTINGS = {
   notebookSolDir: 'col',
   // 个性化：主题色 / 圆角 / 界面密度 / 字体（默认保持原有靛蓝主题不变）
   accentColor: 'indigo',
-  accentCustom: '#4F46E5',
   cornerStyle: 'standard',
   uiDensity: 'comfortable',
   fontStyle: 'system',
@@ -889,8 +888,7 @@ export function sanitizeSettings(raw) {
   out.analyticsRange = enumNumber(src.analyticsRange, [7, 30, 90], DEFAULT_SETTINGS.analyticsRange);
   out.openLastNotebook = src.openLastNotebook === true;
   out.notebookSolDir = src.notebookSolDir === 'row' ? 'row' : 'col';
-  out.accentColor = ['indigo', 'teal', 'rose', 'amber', 'violet', 'slate', 'custom'].indexOf(src.accentColor) >= 0 ? src.accentColor : DEFAULT_SETTINGS.accentColor;
-  out.accentCustom = /^#[0-9A-Fa-f]{6}$/.test(String(src.accentCustom || '')) ? String(src.accentCustom).toUpperCase() : DEFAULT_SETTINGS.accentCustom;
+  out.accentColor = ['indigo', 'teal', 'rose', 'amber', 'violet', 'slate'].indexOf(src.accentColor) >= 0 ? src.accentColor : DEFAULT_SETTINGS.accentColor;
   out.cornerStyle = (src.cornerStyle === 'soft' || src.cornerStyle === 'sharp') ? src.cornerStyle : DEFAULT_SETTINGS.cornerStyle;
   out.uiDensity = src.uiDensity === 'compact' ? 'compact' : DEFAULT_SETTINGS.uiDensity;
   out.fontStyle = src.fontStyle === 'serif' ? 'serif' : DEFAULT_SETTINGS.fontStyle;
@@ -1192,7 +1190,7 @@ function mergeStudyList(localList, incoming, cap, timeOf) {
 }
 const recTime = (r) => toTimestamp(r && (r.finishedAt || r.at));
 
-const SETTINGS_KEYS = ['dailyGoal', 'sessionSize', 'shuffle', 'showTimer', 'autoNext', 'autoNextDelay', 'fontScale', 'keyboard', 'shortcuts', 'openLastNotebook', 'theme', 'reduceMotion', 'showNavBadge', 'showHomeStreak', 'showLastResult', 'analyticsRange', 'notebookSolDir', 'accentColor', 'accentCustom', 'cornerStyle', 'uiDensity', 'fontStyle', 'backupMode', 'backupInterval', 'notifyBadge', 'notifySystem', 'notifySync', 'notifyStudy', 'notifyBrowser', 'reminderMode', 'reminderTime', 'reminderInterval', 'reminderOnlyDue'];
+const SETTINGS_KEYS = ['dailyGoal', 'sessionSize', 'shuffle', 'showTimer', 'autoNext', 'autoNextDelay', 'fontScale', 'keyboard', 'shortcuts', 'openLastNotebook', 'theme', 'reduceMotion', 'showNavBadge', 'showHomeStreak', 'showLastResult', 'analyticsRange', 'notebookSolDir', 'accentColor', 'cornerStyle', 'uiDensity', 'fontStyle', 'backupMode', 'backupInterval', 'notifyBadge', 'notifySystem', 'notifySync', 'notifyStudy', 'notifyBrowser', 'reminderMode', 'reminderTime', 'reminderInterval', 'reminderOnlyDue'];
 
 function isPlainObj(v) {
   return Boolean(v) && typeof v === 'object' && !Array.isArray(v);
@@ -1604,6 +1602,89 @@ export async function studioImportBackup(obj, opts) {
     await rollback();
     throw e;
   }
+}
+
+// 500 MB 配额超限兜底：把 trimBackupToLimit 的裁剪结果同步回本机。
+// 只删除「原备份里有、裁剪后已移除」的历史条目、回收站条目、图片 base64 附件；
+// 绝不删错题卡本体、题目文字、错因、文件夹、复习进度与设置，也不覆盖裁剪期间用户新产生的数据。
+// 仅由云端「超过 550 MB 且警告满 7 天仍未处理」流程调用，不在普通版本更新中调用。
+export async function studioApplyQuotaTrim(trimmed, original) {
+  if (!isPlainObj(trimmed) || !isPlainObj(original)) return { ok: false, history: 0, trash: 0, images: 0 };
+  const out = { ok: true, history: 0, trash: 0, images: 0 };
+  const oStudio = isPlainObj(original.studio) ? original.studio : {};
+  const tStudio = isPlainObj(trimmed.studio) ? trimmed.studio : {};
+  const keyOf = (r) => { try { return JSON.stringify(r); } catch (e) { return ''; } };
+
+  // 1. 练习历史：只删被裁剪掉的旧记录，本机新增的记录原样保留
+  const HISTORY_FIELDS = [
+    [KEYS.history, 'history'], [SAT_HISTORY_KEY, 'satHistory'],
+    [READING_HISTORY_KEY, 'readingHistory'], [KEYS.vocabHistory, 'vocabHistory'],
+  ];
+  for (const [lsKey, field] of HISTORY_FIELDS) {
+    const orig = Array.isArray(oStudio[field]) ? oStudio[field] : null;
+    const keep = Array.isArray(tStudio[field]) ? tStudio[field] : null;
+    if (!orig || !keep) continue;
+    const keepSet = new Set(keep.map(keyOf));
+    const removed = new Set(orig.filter((r) => !keepSet.has(keyOf(r))).map(keyOf));
+    if (!removed.size) continue;
+    const cur = loadJSON(lsKey, []);
+    if (!Array.isArray(cur)) continue;
+    const next = cur.filter((r) => !removed.has(keyOf(r)));
+    if (next.length !== cur.length && saveJSON(lsKey, next)) out.history += cur.length - next.length;
+  }
+
+  // 2. 回收站：只删原备份里被裁掉的 trash:<id> 键
+  const oTrash = original.lib && Array.isArray(original.lib.trash) ? original.lib.trash : [];
+  const tTrash = trimmed.lib && Array.isArray(trimmed.lib.trash) ? trimmed.lib.trash : [];
+  const keepTrash = new Set(tTrash.map((t) => String(t && t.id)).filter(Boolean));
+  const removedTrash = new Set(oTrash.map((t) => String(t && t.id)).filter(Boolean).filter((id) => !keepTrash.has(id)));
+
+  // 3. 错题图片附件：按 item:<id> 逐卡逐图清空被裁剪掉的 data:image base64，其余字段不动
+  const oItems = original.lib && Array.isArray(original.lib.items) ? original.lib.items : [];
+  const tItems = trimmed.lib && Array.isArray(trimmed.lib.items) ? trimmed.lib.items : [];
+  const tById = new Map(tItems.map((it) => [String(it && it.id), it]));
+  const IMG_KEYS = ['draft', 'blank', 'board', 'solution', 'solution2'];
+  try {
+    const db = await openCuotiDB();
+    const keys = await idbKeys(db);
+    for (const k of keys) {
+      if (typeof k !== 'string') continue;
+      if (k.indexOf('trash:') === 0 && removedTrash.has(k.slice(6))) {
+        if (await idbDelete(db, k)) out.trash++;
+      }
+    }
+    for (const oi of oItems) {
+      const id = String(oi && oi.id || '');
+      const ti = tById.get(id);
+      const oCards = oi && oi.data && Array.isArray(oi.data.cards) ? oi.data.cards : [];
+      const tCards = ti && ti.data && Array.isArray(ti.data.cards) ? ti.data.cards : [];
+      if (!id || !oCards.length || tCards.length !== oCards.length) continue;
+      const cur = await readKV(db, 'item:' + id);
+      if (!isPlainObj(cur) || !Array.isArray(cur.cards) || cur.cards.length !== oCards.length) continue;
+      // 本机在裁剪后有新编辑则跳过，绝不覆盖用户新数据
+      if ((Number(cur.updatedAt) || 0) > (Number(oi.updatedAt) || 0)) continue;
+      let hit = false;
+      for (let i = 0; i < oCards.length; i++) {
+        const oc = oCards[i], tc = tCards[i], cc = cur.cards[i];
+        if (!isPlainObj(oc) || !isPlainObj(tc) || !isPlainObj(cc)) continue;
+        const oi2 = oc.images, ti2 = tc.images, ci2 = cc.images;
+        if (!isPlainObj(oi2) || !isPlainObj(ti2) || !isPlainObj(ci2)) continue;
+        for (const ik of IMG_KEYS) {
+          const a = oi2[ik], b = ti2[ik], c = ci2[ik];
+          if (!Array.isArray(a) || !Array.isArray(b) || !Array.isArray(c) || a.length !== b.length) continue;
+          for (let j = 0; j < a.length; j++) {
+            if (b[j] === '' && typeof a[j] === 'string' && /^data:image\//i.test(a[j]) && c[j] === a[j]) {
+              ci2[ik][j] = '';
+              out.images++;
+              hit = true;
+            }
+          }
+        }
+      }
+      if (hit) { try { await idbPut(db, 'item:' + id, cur); } catch (e) { /* 单本失败不影响其余 */ } }
+    }
+  } catch (e) { out.ok = false; }
+  return out;
 }
 
 // 把刷词「今日已答」归零（保留已掌握/错词舱/XP），用于清空记录与重置进度后与侧栏口径保持一致

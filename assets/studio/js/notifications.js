@@ -190,16 +190,20 @@ function itemBody(it) {
 }
 
 function quotaEnTitle(level) {
-  if (level === 'danger') return 'Storage alert';
-  if (level === 'warn') return 'Storage warning';
+  if (level === 'over_limit_trim') return 'Over-limit cleanup';
+  if (level === 'over') return 'Over-limit warning';
+  if (level === 'danger') return 'Storage warning';
+  if (level === 'warn') return 'Storage reminder';
   return 'Storage reminder';
 }
 
 function quotaEnBody(info) {
   const v = (Number(info && info.mb) || 0).toFixed(1);
   const lv = info && info.level;
-  if (lv === 'danger') return 'Cloud storage is at ' + v + ' MB / 500 MB. Export a full backup and clean up unused mistakes and images soon.';
-  if (lv === 'warn') return 'Cloud storage is at ' + v + ' MB / 500 MB, close to the limit. Consider exporting a backup and tidying up.';
+  if (lv === 'over_limit_trim') return 'Cloud storage exceeded 550 MB for 7 days without action. About 50 MB was removed (old practice history, recycle bin and image attachments). Mistake text, causes, folders and review progress were kept.';
+  if (lv === 'over') return 'Cloud storage is at ' + v + ' MB, over the 550 MB buffer. Clean up mistakes/images, export a full backup or request more space within 7 days, or you will be warned and about 50 MB will be removed.';
+  if (lv === 'danger') return 'Cloud storage is at ' + v + ' MB / 500 MB — limit reached! Clean up, export a backup or request more space. You may temporarily go up to 550 MB.';
+  if (lv === 'warn') return 'Cloud storage is at ' + v + ' MB / 500 MB, running low. Clean up unused mistakes/images or request a quota upgrade.';
   return 'Cloud storage is at ' + v + ' MB / 500 MB. Consider cleaning up unused mistakes and images to avoid sync issues later.';
 }
 

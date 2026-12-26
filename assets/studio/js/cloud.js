@@ -4,8 +4,8 @@
 //   sync_state —— 本机已验证事务化的完整备份格式（错题本正文/图片 + 进度/历史/设置）
 //   profiles   —— 账户个人信息（昵称、头像、绑定手机号），密码由官方认证服务保管，前端绝不落明文。
 // 身份规范：手机 / 邮箱二选一，前端只做规范化与校验，密钥与密码永不落本地存储。
-import { studioExportFull, studioImportBackup, loadProfile, saveProfile, profileSavedAt, loadSettings } from './store.js';
-import { utf8Bytes, mbOf, evaluateQuota } from './quota.js';
+import { studioExportFull, studioImportBackup, studioApplyQuotaTrim, loadProfile, saveProfile, profileSavedAt, loadSettings } from './store.js';
+import { QUOTA_MB, OVER_MB, utf8Bytes, mbOf, evaluateQuota, evaluateOverLimit, cancelOverLimit, markOverLimitTrim, trimBackupToLimit } from './quota.js';
 
 let client = null;
 let currentSession = null;
@@ -19,6 +19,7 @@ let applyingRemote = false;
 let applyingRemoteProfile = false;
 let resyncNeeded = false;
 let initStarted = false;
+let trimmingQuota = false;
 const listeners = new Set();
 
 const META_KEY = 'cuoti:cloud:sync:v1';
@@ -742,6 +743,8 @@ export async function requestQuotaUpgrade(mb) {
   try {
     localStorage.setItem('cuoti:quota:upgrade:v1', JSON.stringify({ at, mb: size }));
   } catch (e) { /* 本机留档失败不影响云端申请 */ }
+  // 用户已主动申请扩容，视为在 7 天宽限期内采取了措施，取消超限自动清理倒计时
+  cancelOverLimit('upgrade');
   return { at, mb: size };
 }
 
@@ -753,13 +756,59 @@ export function readQuotaUpgrade() {
   } catch (e) { return null; }
 }
 
+// 550 MB 超限满 7 天且未清理 / 导出 / 申请扩容：先发警告，再清除多余的约 50 MB（回到 500 MB 内）。
+// 仅裁练习历史、回收站与错题图片 base64 附件；错题卡本体、题目文字、错因、文件夹、进度与设置一律保留。
+// 云端与本机同步裁剪，避免下次推送把已裁数据回填；全程留档并通知用户。
+export async function applyOverLimitTrim() {
+  const c = getCloud();
+  if (!c || !currentSession || trimmingQuota) return { skipped: true };
+  trimmingQuota = true;
+  try {
+    const { data, error } = await c.database.from(TABLE).select('payload, updated_at').maybeSingle();
+    if (error) throw new Error(error.message || 'pull-failed');
+    const snap = (data && data.payload) || await studioExportFull();
+    const mb = mbOf(utf8Bytes(snap));
+    if (mb < OVER_MB) { cancelOverLimit('below-limit'); return { skipped: true }; }
+    const res = trimBackupToLimit(snap, QUOTA_MB * 1024 * 1024);
+    const trimMb = Number(mbOf(res.removedBytes).toFixed(1));
+    // 先写云端，再同步本机；任一失败都保留原状态与警告，绝不假报已清理
+    const { error: upErr } = await c.database.from(TABLE).upsert({ payload: res.payload }, { onConflict: 'owner_id' });
+    if (upErr) throw new Error(upErr.message || 'trim-push-failed');
+    const local = await studioApplyQuotaTrim(res.payload, snap);
+    markOverLimitTrim({ mb, detail: res.detail });
+    const id = readIdentity();
+    const phone = String((id && (id.cloudPhone || id.cloudEmail)) || '');
+    const msg = '云空间已用 ' + mb.toFixed(1) + ' MB，超过 550 MB 且 7 天内未清理、导出或扩容。已按超限规则清除多余的约 ' +
+      trimMb + ' MB（练习历史 ' + res.detail.history + ' 条、回收站 ' + res.detail.trash + ' 项、图片附件 ' + res.detail.images +
+      ' 张），错题文字、错因、文件夹与复习进度均保留。';
+    const info = { level: 'over_limit_trim', mb: mbOf(res.finalBytes), title: '超限清理通知', message: msg, phone, at: Date.now() };
+    try { document.dispatchEvent(new CustomEvent('cuoti:quota-alert', { detail: info })); } catch (e) { /* ignore */ }
+    try { await queueQuotaNotice(info); } catch (e) { /* 通知留档失败不阻断已完成的裁剪 */ }
+    return { trimmed: true, mb, removedMb: trimMb, finalMb: Number(mbOf(res.finalBytes).toFixed(1)), detail: res.detail, local };
+  } finally {
+    trimmingQuota = false;
+  }
+}
+
+export async function checkOverLimit(mb) {
+  const st = evaluateOverLimit(mb);
+  if (st.due) return applyOverLimitTrim();
+  return { skipped: true, over: st.over, daysLeft: st.daysLeft, msLeft: st.msLeft };
+}
+
 export async function pushNow() {
   const c = getCloud();
   if (!c || !currentSession) throw new Error('not-signed-in');
-  const snap = await studioExportFull();
-  const quotaMb = Number(mbOf(utf8Bytes(snap)).toFixed(1));
+  let snap = await studioExportFull();
+  let quotaMb = Number(mbOf(utf8Bytes(snap)).toFixed(1));
   const id = readIdentity();
   evaluateQuota(quotaMb, { phone: (id && id.cloudPhone) || '', queueSms: queueQuotaNotice });
+  // 超过 550 MB 且警告满 7 天仍未处理：先警告、再清除多余的约 50 MB，然后推送裁剪后的快照
+  const over = await checkOverLimit(quotaMb);
+  if (over && over.trimmed) {
+    snap = await studioExportFull();
+    quotaMb = Number(mbOf(utf8Bytes(snap)).toFixed(1));
+  }
   // owner_id 由 DEFAULT auth.uid() 服务端填充，前端绝不传
   const { error } = await c.database.from(TABLE).upsert({ payload: snap }, { onConflict: 'owner_id' });
   if (error) throw new Error(error.message || 'push-failed');

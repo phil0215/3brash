@@ -1,10 +1,10 @@
 // 三把刷 · 学习设置（底部滑入的居中设置窗口）
 import { escapeHtml, studioExportFull, backupKind, DEFAULT_SETTINGS, DEFAULT_SHORTCUTS, SHORTCUT_IDS, sanitizeShortcuts, normalizeShortcutKey, shortcutKeyLabel, loadStudyHistory, countStudyDrafts, loadProfile } from '../store.js';
-import { QUOTA_MB, utf8Bytes, mbOf, bandOf, evaluateQuota, readNotices, quotaLabel } from '../quota.js';
+import { QUOTA_MB, OVER_MB, GRACE_DAYS, utf8Bytes, mbOf, bandOf, evaluateQuota, evaluateOverLimit, readOverState, cancelOverLimit, readNotices, quotaLabel } from '../quota.js';
 import { browserCacheInfo, clearBrowserCache } from '../cache.js';
 import { icon } from '../icons.js';
 import { confirmDialog, downloadText, toast } from '../ui.js';
-import { getSession, readMeta, readIdentity, isDirty as isCloudDirty, syncNow as cloudSyncNow, pullAndMerge, friendlyError, requestQuotaUpgrade, readQuotaUpgrade } from '../cloud.js';
+import { getSession, readMeta, readIdentity, isDirty as isCloudDirty, syncNow as cloudSyncNow, pullAndMerge, friendlyError, requestQuotaUpgrade, readQuotaUpgrade, checkOverLimit } from '../cloud.js';
 import { getLang, setLang, translateTree, translateText, getLanguages, getLangMeta, isChineseLang } from '../i18n.js';
 import { accountPaneHtml, attachAccountPane, detachAccountPane, flushAccountPane, accountPaneClick, accountPaneInput, accountPaneFocusOut, accountPaneChange, profileDisplayName } from './account.js';
 import { securityPaneHtml, attachSecurityPane, detachSecurityPane, hydrateSecurityPane, securityPaneClick, securityPaneInput, refreshSecurityMetaDom } from './security.js';
@@ -589,7 +589,7 @@ function dataPane(ctx) {
         '<div class="quota-fill is-safe" data-quota-fill></div>' +
       '</div>' +
       '<div class="quota-foot"><span data-quota-state data-no-i18n>' + L('空间充足', 'Plenty of space') + '</span>' +
-        '<span data-no-i18n>' + L('上限 500 MB · 400 / 450 / 470 MB 分级提醒', 'Limit 500 MB · alerts at 400 / 450 / 470 MB') + '</span></div>' +
+        '<span data-no-i18n>' + L('上限 500 MB · 100–200 蓝 / 200–300 绿 / 300–400 黄 / 400–500 红', 'Limit 500 MB · 100–200 blue / 200–300 green / 300–400 yellow / 400–500 red') + '</span></div>' +
     '</div>' +
     '<div class="quota-notices" data-quota-notices data-no-i18n></div>' +
     '<div class="data-storage-line"><span class="hint" data-storage-text>' + L('本机存储：检测中…', 'Device storage: checking…') + '</span></div>' +
@@ -646,15 +646,16 @@ function hydrateStorageInfo(host) {
 }
 
 // 500 MB 配额进度条与分级通知：按完整备份的真实 UTF-8 体积测算，与云端 sync_state.payload 同口径。
-// 颜色分档（100–250 蓝 / 251–350 黄 / 351–500 红）与 400/450/470 提醒全部即时生效。
+// 颜色分档（100–200 蓝 / 200–300 绿 / 300–400 黄 / 400–500 红）、450 提醒 / 500 警告 / 550 超限 7 天宽限即时生效。
 async function hydrateQuotaInfo(host) {
   const card = host.querySelector('[data-quota-card]');
   if (!card) return;
   const labels = {
     safe: L('空间充足', 'Plenty of space'),
     blue: L('正常', 'Normal'),
+    green: L('正常', 'Normal'),
     yellow: L('空间偏多', 'Getting full'),
-    red: L('已接近上限', 'Near limit'),
+    red: L('已达上限', 'At limit'),
   };
   const paint = (mb) => {
     if (!card.isConnected) return;
@@ -670,17 +671,30 @@ async function hydrateQuotaInfo(host) {
     if (state) state.textContent = labels[band.key] || labels.safe;
   };
   const noticesEl = host.querySelector('[data-quota-notices]');
-  const paintNotices = () => {
+  const paintNotices = (over) => {
     if (!noticesEl || !noticesEl.isConnected) return;
     const list = readNotices();
-    noticesEl.innerHTML = list.slice(0, 3).map((n) =>
-      '<div class="quota-notice is-' + escapeHtml(n.level || 'remind') + '">' +
+    let html = '';
+    if (over && over.over) {
+      const note = over.due
+        ? L('已超过 550 MB 满 7 天且未处理：下次云同步时会先发出警告，再清除多余的约 50 MB（回到 500 MB 内）。请尽快清理错题图片、导出完整备份或申请扩容。',
+            'Over 550 MB for 7 days with no action: the next cloud sync will warn you, then remove about 50 MB (back under 500 MB). Clean up mistakes/images, export a full backup, or request more space now.')
+        : L('已超过 550 MB 缓冲上限，剩余 ' + over.daysLeft + ' 天宽限。请在期限内清理错题图片、导出完整备份或申请扩容，否则 7 天后将警告并清除多余的约 50 MB。',
+            'Over the 550 MB buffer with ' + over.daysLeft + ' day(s) left. Clean up mistakes/images, export a full backup, or request more space — otherwise you will be warned and about 50 MB will be removed after 7 days.');
+      html += '<div class="quota-notice is-over"><div class="quota-notice-head"><b data-no-i18n>' +
+        L('超限宽限倒计时', 'Over-limit grace period') + '</b><span data-no-i18n>' +
+        (over.due ? L('即将清理', 'Due now') : L('剩余 ' + over.daysLeft + ' 天', over.daysLeft + ' day(s) left')) +
+        '</span></div><div class="quota-notice-msg" data-no-i18n>' + escapeHtml(note) + '</div></div>';
+    }
+    html += list.slice(0, 3).map((n) =>
+      '<div class="quota-notice is-' + escapeHtml(n.level || 'warn') + '">' +
         '<div class="quota-notice-head"><b data-no-i18n>' + escapeHtml(n.title || '') + '</b><span data-no-i18n>' +
           (n.mb != null ? escapeHtml(String(n.mb)) + ' MB' : '') + '</span></div>' +
         '<div class="quota-notice-msg" data-no-i18n>' + escapeHtml(n.message || '') + '</div>' +
       '</div>').join('');
+    noticesEl.innerHTML = html;
   };
-  paintNotices();
+  paintNotices(null);
   try {
     const snap = await studioExportFull();
     const mb = mbOf(utf8Bytes(snap));
@@ -691,8 +705,17 @@ async function hydrateQuotaInfo(host) {
       phone: onCloud ? String(identity.cloudPhone || identity.cloudEmail || '') : '',
       queueSms: onCloud ? (info) => import('../cloud.js').then((m) => m.queueQuotaNotice(info)) : null,
     });
+    const over = evaluateOverLimit(mb);
     paint(mb);
-    paintNotices();
+    paintNotices(over);
+    if (onCloud && over.due) {
+      const trimmed = await checkOverLimit(mb);
+      if (trimmed && trimmed.trimmed) {
+        const curMb = Number(trimmed.finalMb) || QUOTA_MB;
+        paint(curMb);
+        paintNotices(evaluateOverLimit(curMb));
+      }
+    }
   } catch (e) { /* 体积估算失败不阻断设置页 */ }
 }
 
@@ -707,15 +730,15 @@ function storagePane(ctx) {
     '<h3 class="st-set-pane-title">' + L('空间与缓存', 'Space & cache') + '</h3>' +
     '<div class="set-sec-label">' + L('云空间额度', 'Cloud storage quota') + '</div>' +
     '<div class="banner info set-data-note">' + icon('info') +
-      '<div>' + L('每个账户最多 500 MB 云端备份空间，按完整备份的真实体积计算（错题、图片、进度、历史与设置）。超过上限时，可申请扩容权限，或清理缓存与不再需要的错题图片。',
-        'Each account gets up to 500 MB of cloud backup, measured by the real size of the full backup (mistakes, images, progress, history and settings). Above the limit, request more space or clear cache and unneeded mistakes/images.') + '</div></div>' +
+      '<div>' + L('每个账户最多 500 MB 云端备份空间，按完整备份的真实体积计算（错题、图片、进度、历史与设置）。进度条按用量变色：100–200 MB 蓝色、200–300 MB 绿色、300–400 MB 黄色、400–500 MB 红色。到 450 MB 会发消息提醒内存不多并推荐升级；到 500 MB 直接发警告；最多可临时超出到 550 MB，若在 7 天宽限期内不清理、不导出备份也不申请扩容，将先发警告再清除多余的约 50 MB（仅裁练习历史、回收站与图片附件，错题文字、错因、文件夹与复习进度均保留）。',
+        'Each account gets up to 500 MB of cloud backup, measured by the real size of the full backup (mistakes, images, progress, history and settings). The bar changes color: 100–200 MB blue, 200–300 MB green, 300–400 MB yellow, 400–500 MB red. At 450 MB you get a message that space is running low with an upgrade suggestion; at 500 MB a warning; you may temporarily go up to 550 MB, and if you neither clean up, export a full backup nor request more space within a 7-day grace period, you will be warned and about 50 MB will be removed (only old practice history, recycle bin and image attachments — mistake text, causes, folders and review progress are kept).') + '</div></div>' +
     '<div class="quota-card" data-quota-card>' +
       '<div class="quota-head"><span>' + L('云空间用量', 'Cloud storage') + '</span><b data-quota-text data-no-i18n>' + L('检测中…', 'Checking…') + '</b></div>' +
       '<div class="quota-bar" role="progressbar" aria-label="' + L('云空间用量', 'Cloud storage') + '" aria-valuemin="0" aria-valuemax="' + QUOTA_MB + '" aria-valuenow="0" data-quota-bar>' +
         '<div class="quota-fill is-safe" data-quota-fill></div>' +
       '</div>' +
       '<div class="quota-foot"><span data-quota-state data-no-i18n>' + L('空间充足', 'Plenty of space') + '</span>' +
-        '<span data-no-i18n>' + L('上限 500 MB · 400 / 450 / 470 MB 分级提醒', 'Limit 500 MB · alerts at 400 / 450 / 470 MB') + '</span></div>' +
+        '<span data-no-i18n>' + L('上限 500 MB · 100–200 蓝 / 200–300 绿 / 300–400 黄 / 400–500 红', 'Limit 500 MB · 100–200 blue / 200–300 green / 300–400 yellow / 400–500 red') + '</span></div>' +
     '</div>' +
     '<div class="quota-notices" data-quota-notices data-no-i18n></div>' +
     '<div class="set-sec-label">' + L('空间不足时', 'When space runs low') + '</div>' +
@@ -1469,6 +1492,8 @@ function onLayerClick(e) {
       const d = new Date();
       const day = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
       downloadText('cuoti-backup-' + day + '.json', JSON.stringify(rec), 'application/json');
+      // 用户已导出完整备份（转移数据），视为在 7 天宽限期内采取措施，取消超限自动清理倒计时
+      cancelOverLimit('export');
       const cards = rec.lib.items.reduce((n, it) => n + ((it.data && it.data.cards) ? it.data.cards.length : 0), 0);
       toast(rec.libOk === false
         ? '仅导出进度与设置：本机错题本读取失败，这份备份不含错题与图片'
