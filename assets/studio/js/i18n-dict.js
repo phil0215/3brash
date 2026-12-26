@@ -1322,7 +1322,7 @@ export const EN = {
   "道待继续": "to resume",
   "恢复默认设置": "Restore default settings",
   "恢复默认设置？": "Restore default settings?",
-  "恢复默认": "Restore defaults",
+  "恢复默认": "Restore Default",
   "已恢复默认设置": "Default settings restored",
   "提交答案 / 下一题": "Submit answer / next question",
   "点击按键修改": "Click a key to edit",
@@ -1901,4 +1901,8 @@ export const EN = {
   "搜索结果": "Search results",
   "没有找到匹配的设置": "No matching settings",
   "设置分类": "Settings categories",
+  "恢复本页默认？": "Restore this page to defaults?",
+  "只会把本页设置恢复为默认值，不会删除错题和练习记录。": "Only settings on this page are restored to defaults. Mistakes and practice records are not deleted.",
+  "已恢复本页默认设置": "This page's settings were restored to defaults",
+  "恢复本页默认设置": "Restore this page's default settings",
 };

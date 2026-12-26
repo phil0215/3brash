@@ -301,6 +301,44 @@ const HELP_FAQS = [
   ['换设备或换浏览器后怎样恢复错题和进度？', 'How do I restore mistakes and progress on a new device?', '换设备 恢复 云同步 登录 账号 sync device', 'backup', '云端备份']
 ];
 
+// 每个设置页可恢复的默认项（只动偏好，不碰错题/进度/云数据；语言不随页重置）
+const PANE_RESET_KEYS = {
+  general: ['openLastNotebook', 'notebookSolDir', 'keyboard', 'reduceMotion'],
+  notifications: ['notifyBadge', 'notifySystem', 'notifySync', 'notifyStudy', 'notifyBrowser', 'reminderMode', 'reminderTime', 'reminderInterval', 'reminderOnlyDue'],
+  appearance: ['theme', 'fontScale', 'showNavBadge'],
+  personalize: ['accentColor', 'accentCustom', 'cornerStyle', 'uiDensity', 'fontStyle'],
+  practice: ['dailyGoal', 'sessionSize', 'shuffle', 'showTimer', 'autoNext', 'autoNextDelay'],
+  overview: ['showHomeStreak', 'showLastResult', 'analyticsRange'],
+  backup: ['backupMode', 'backupInterval'],
+  shortcuts: ['shortcuts']
+};
+function requestPaneReset(catId) {
+  const keys = PANE_RESET_KEYS[catId];
+  if (!keys || !sheetCtx) return;
+  confirmDialog({
+    title: '恢复本页默认？',
+    message: '只会把本页设置恢复为默认值，不会删除错题和练习记录。',
+    confirmText: '恢复默认'
+  }).then((ok) => {
+    if (!ok || !sheetCtx) return;
+    recordingShortcut = null;
+    const patch = {};
+    keys.forEach((k) => { patch[k] = k === 'shortcuts' ? Object.assign({}, DEFAULT_SHORTCUTS) : DEFAULT_SETTINGS[k]; });
+    if (catId === 'appearance' && typeof sheetCtx.setSidebarMode === 'function') sheetCtx.setSidebarMode('expanded');
+    applyPatch(patch, 'reset:' + catId);
+    if (catId === 'backup') document.dispatchEvent(new CustomEvent('cuoti:backup-settings-changed'));
+    toast('已恢复本页默认设置');
+  });
+}
+
+// 061 · Onigiri 页级 Restore Default：白底描边胶囊直接放进 sticky 标题行右侧（与标题同一行）
+function paneTitle(title, resetCat) {
+  const reset = resetCat
+    ? '<button type="button" class="st-set-pane-reset" data-pane-reset="' + resetCat + '" data-focus-key="reset:' + resetCat + '" aria-label="' + L('恢复本页默认设置', 'Restore this page to defaults') + '">' + L('恢复默认', 'Restore Default') + '</button>'
+    : '';
+  return '<h3 class="st-set-pane-title"><span class="st-set-pane-title-text">' + title + '</span>' + reset + '</h3>';
+}
+
 function helpPane(ctx) {
   const chips = ['备份', '通知', '快捷键', '错题', '主题'];
   const chipHtml = chips.map((c) => {
@@ -314,7 +352,7 @@ function helpPane(ctx) {
       '<span class="help-q-go">' + L(target, enTarget) + icon('chevronRight', 'sm') + '</span></button>';
   }).join('');
   return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-help" aria-labelledby="st-set-tab-help">' +
-    '<h3 class="st-set-pane-title">帮助与反馈</h3>' +
+    paneTitle('帮助与反馈') +
     '<div class="help-hero"><span class="set-ic tone-purple">' + icon('help') + '</span><div><b>' + L('遇到问题？先看这里', 'Need a hand? Start here') + '</b><small>' + L('点问题会直接跳到对应的设置页', 'Tap a question to open the matching settings page') + '</small></div></div>' +
     '<div class="help-search"><span class="help-search-ic">' + icon('search', 'sm') + '</span><input class="input" type="search" data-help-search data-focus-key="help:search" placeholder="' + L('搜索设置项与常见问题', 'Search settings and common questions') + '" aria-label="' + L('搜索设置项与常见问题', 'Search settings and common questions') + '"></div>' +
     '<div class="notify-sec-label">' + L('热门问题', 'Popular questions') + '</div>' +
@@ -682,7 +720,7 @@ function langPickerHtml() {
 function generalPane(ctx) {
   const settings = ctx.settings;
   return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-general" aria-labelledby="st-set-tab-general">' +
-    '<h3 class="st-set-pane-title">通用设置</h3>' +
+    paneTitle('通用设置', 'general') +
     '<div class="set-sec-label">' + L('偏好设置', 'Preferences') + '</div>' +
     '<div class="set-grid">' +
       rowHtml('语言', '切换界面语言，立即生效', langPickerHtml(), 'set-row-lang set-row-wide') +
@@ -732,7 +770,7 @@ function notificationsPane(ctx) {
   const time = /^([01]\d|2[0-3]):[0-5]\d$/.test(String(s.reminderTime || '')) ? String(s.reminderTime) : DEFAULT_SETTINGS.reminderTime;
   const intervalOptions = REMINDER_INTERVALS.map(([n, label]) => [n, L(label, label === '每 15 分钟' ? 'Every 15 min' : label === '每 30 分钟' ? 'Every 30 min' : label === '每 1 小时' ? 'Every hour' : label === '每 2 小时' ? 'Every 2 hours' : label === '每 3 小时' ? 'Every 3 hours' : 'Every 6 hours')]);
   return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-notifications" aria-labelledby="st-set-tab-notifications">' +
-    '<h3 class="st-set-pane-title">通知与提醒</h3>' +
+    paneTitle('通知与提醒', 'notifications') +
     '<div class="notify-sec-label set-sec-head"><span>' + L('站内通知中心', 'In-app notification center') + '</span>' + infoBtn('notifications') + '</div>' +
     '<div class="set-grid">' +
       toggleRow('notifyBadge', L('通知入口显示未读角标', 'Show unread badge on the bell'), L('关闭后不显示红色数字', 'Hides the red number'), s.notifyBadge !== false) +
@@ -765,7 +803,7 @@ function appearancePane(ctx) {
   const settings = ctx.settings;
   const sidebarMode = typeof ctx.getSidebarMode === 'function' ? ctx.getSidebarMode() : 'expanded';
   return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-appearance" aria-labelledby="st-set-tab-appearance">' +
-    '<h3 class="st-set-pane-title">外观与显示</h3>' +
+    paneTitle('外观与显示', 'appearance') +
     '<div class="set-sec-label">' + L('主题与字号', 'Theme & text size') + '</div>' +
     '<div class="set-grid set-grid-fly">' +
       themeRowHtml(settings.theme) +
@@ -790,7 +828,7 @@ function personalizePane(ctx) {
       '<i style="background:' + color + '"></i><span>' + label + '</span></button>';
   }).join('');
   return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-personalize" aria-labelledby="st-set-tab-personalize">' +
-    '<h3 class="st-set-pane-title">个性化与颜色</h3>' +
+    paneTitle('个性化与颜色', 'personalize') +
     '<div class="set-sec-label">' + L('主题色与界面', 'Accent & interface') + '</div>' +
     '<div class="set-grid">' +
       rowHtml('主题色', '只调整按钮、选中态与进度条的强调色；选预设或点色盘自己调',
@@ -813,7 +851,7 @@ function practicePane(ctx) {
   const settings = ctx.settings;
   const autoNextOn = settings.autoNext === true;
   return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-practice" aria-labelledby="st-set-tab-practice">' +
-    '<h3 class="st-set-pane-title">训练与答题</h3>' +
+    paneTitle('训练与答题', 'practice') +
     '<div class="set-sec-label">' + L('训练与答题', 'Practice & answering') + '</div>' +
     '<div class="set-grid">' +
       selectRow('dailyGoal', '每日目标', '每日目标', [5, 10, 15, 20, 30, 40, 60].map((n) => [n, n + ' 题 / 天']), settings.dailyGoal) +
@@ -830,7 +868,7 @@ function practicePane(ctx) {
 function overviewPane(ctx) {
   const settings = ctx.settings;
   return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-overview" aria-labelledby="st-set-tab-overview">' +
-    '<h3 class="st-set-pane-title">首页与统计</h3>' +
+    paneTitle('首页与统计', 'overview') +
     '<div class="set-sec-label">' + L('首页与统计', 'Home & stats') + '</div>' +
     '<div class="set-grid">' +
       toggleRow('showHomeStreak', '首页显示连续打卡', '首页问候区显示连续学习天数', settings.showHomeStreak !== false) +
@@ -886,7 +924,7 @@ function backupPane(ctx) {
   const { signed, manual, interval, modeLabel, statusDesc } = info;
   const intervalDesc = manual ? '手动模式下不会自动上传' : '按间隔自动备份完整数据';
   return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-backup" aria-labelledby="st-set-tab-backup">' +
-    '<h3 class="st-set-pane-title">云端备份</h3>' +
+    paneTitle('云端备份', 'backup') +
     '<div class="backup-status-card' + (signed ? '' : ' is-offline') + '" data-backup-status>' +
       '<div class="backup-status-main"><span class="backup-dot"></span><div><b>' + modeLabel + '</b><small>' + statusDesc + '</small></div></div>' +
       '<button class="btn sm" type="button" data-cloud-open data-focus-key="backup:cloud">' + icon('cloud', 'sm') + '<span>' + L('云账户与同步', 'Cloud account & sync') + '</span></button>' +
@@ -1089,7 +1127,7 @@ function storagePane(ctx) {
         'Upgrade request submitted (' + fmtBackupTime(upgrade.at) + ' · ' + upgrade.mb + ' MB then), awaiting review; limit is still 500 MB')
     : L('当前额度 500 MB，尚未提交扩容申请', 'Current limit 500 MB, no upgrade request yet');
   return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-storage" aria-labelledby="st-set-tab-storage">' +
-    '<h3 class="st-set-pane-title">' + L('空间与缓存', 'Space & cache') + '</h3>' +
+    paneTitle(L('空间与缓存', 'Space & cache')) +
     '<div class="set-sec-label set-sec-head"><span>' + L('云空间额度', 'Cloud storage quota') + '</span>' + infoBtn('quota') + '</div>' +
     '<div class="quota-card" data-quota-card>' +
       '<div class="quota-head"><span>' + L('云空间用量', 'Cloud storage') + '</span><b data-quota-text data-no-i18n>' + L('检测中…', 'Checking…') + '</b></div>' +
@@ -1158,7 +1196,7 @@ function shortcutsPane(ctx) {
   const allDefault = SHORTCUT_IDS.every((id) => shortcuts[id] === DEFAULT_SHORTCUTS[id]);
   const rows = SHORTCUT_ACTIONS.map((a) => shortcutRowHtml(a, shortcuts)).join('');
   return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-shortcuts" aria-labelledby="st-set-tab-shortcuts">' +
-    '<h3 class="st-set-pane-title">快捷键</h3>' +
+    paneTitle('快捷键', 'shortcuts') +
     '<div class="sc-editor">' +
       '<div class="sc-head">' +
         '<span class="small muted">' + (recordingShortcut
@@ -1178,7 +1216,7 @@ function shortcutsPane(ctx) {
 function aboutPane(ctx) {
   const version = ctx.version || '—';
   return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-about" aria-labelledby="st-set-tab-about">' +
-    '<h3 class="st-set-pane-title">关于三把刷</h3>' +
+    paneTitle('关于三把刷') +
     '<div class="about-box">' +
       '<div class="about-brand"><span class="st-brand-mark">刷</span><div><b>三把刷</b><small>错题 · 刷题 · 测试 · XiaoLi Studio</small></div></div>' +
       '<div class="about-meta"><span>版本 <b class="mono">' + escapeHtml(version) + '</b></span><span>存储 <b>IndexedDB（错题本与图片）+ localStorage（进度与设置）</b></span></div>' +
@@ -1911,6 +1949,12 @@ function onLayerClick(e) {
         toast('复习进度已全部重置');
       }
     });
+    return;
+  }
+  const paneReset = t.closest('[data-pane-reset]');
+  if (paneReset) {
+    const catId = paneReset.getAttribute('data-pane-reset');
+    requestPaneReset(catId);
     return;
   }
   const restore = t.closest('[data-restore-defaults]');

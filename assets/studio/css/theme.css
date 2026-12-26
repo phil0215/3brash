@@ -4371,7 +4371,7 @@ html[data-theme="dark"] .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .color-
 
 .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-search-hit {
   display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
-  width: 100%; padding: 7px 10px; border: 0; border-radius: 9px;
+  width: 100%; padding: 7px 10px; border: 0; border-radius: 8px;
   background: transparent; color: var(--set-ink); text-align: left; cursor: pointer;
   font-family: inherit;
   transition: background-color .15s ease;
@@ -4401,7 +4401,7 @@ html[data-theme="dark"] .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .color-
 .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .set-row.is-search-hit:first-child,
 .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .set-row.is-search-hit:last-child {
   background: var(--set-accent-soft);
-  border-radius: 9px;
+  border-radius: 8px;
   transition: background-color .35s ease;
 }
 .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .set-row.is-search-hit .set-main b { color: var(--set-accent-strong); }
@@ -4446,3 +4446,66 @@ html[data-theme="dark"] .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .color-
   }
   .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .set-row-theme .set-theme-inline button { padding-left: 4px; padding-right: 4px; }
 }
+
+/* ==========================================================================
+   061 · Onigiri 页级 Restore Default + 最后几处对齐
+   1) 每个可改偏好的设置页，sticky 标题行右侧放一枚白底描边胶囊「恢复默认」：
+      只重置本页偏好（语言不随页重置，错题/进度/云数据一概不碰），弹确认框，样式为低权重次级按钮。
+   2) 数字统一等宽（tabular-nums），大数字 24 → 26px 对齐 26–30pt 巨型数字档。
+   3) 分组大写小标签补上 uppercase（英文界面成为 Onigiri 式 ACCENT & INTERFACE 标点）；
+      搜索命中与高亮行圆角 9 → 8，回到 22/18/14/10/8/全圆 六级同心阶梯。
+   4) 预览岛与标题间距回到 8pt 网格（16 / 8），标题行高度不变（52 / 48 / 44），导航零挤压。
+   ========================================================================== */
+.st-set-layer { --set-fs-display: 26px; }
+
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-content > .st-set-pane > .st-set-pane-title {
+  justify-content: space-between; gap: 10px;
+  padding: 11px 24px;
+}
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-pane-title-text { min-width: 0; }
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-pane-reset {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  height: 28px; padding: 0 12px; border-radius: 999px;
+  border: 1px solid var(--set-line); background: var(--set-card); color: var(--set-muted);
+  font-family: inherit; font-size: var(--set-fs-body); font-weight: 600; line-height: 1;
+  white-space: nowrap; cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-pane-reset:hover {
+  background: var(--set-soft); border-color: var(--set-line-strong); color: var(--set-ink);
+}
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-pane-reset:active { background: var(--set-soft-2); }
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-pane-reset:focus-visible {
+  outline: 2px solid var(--set-accent-soft); outline-offset: 1px;
+}
+@media (max-width: 860px) and (min-width: 721px) {
+  .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-content > .st-set-pane > .st-set-pane-title { padding: 9px 18px; }
+}
+@media (max-width: 720px) {
+  .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-content > .st-set-pane > .st-set-pane-title { padding: 9px 16px; }
+}
+@media (max-width: 420px) {
+  .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-content > .st-set-pane > .st-set-pane-title { padding: 7px 14px; }
+}
+@media (min-width: 861px) {
+  .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-body { padding: 8px 16px 16px; }
+}
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .set-preview { margin-top: 16px; gap: 8px; }
+
+/* 大写小标签成为整套界面的标点（中文不受影响） */
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .set-sec-label,
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .notify-sec-label { text-transform: uppercase; }
+
+/* 仪表盘数字：等宽数字 + 26px 展示档（头像字标也收进 26px，不再留第五档 24px） */
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .acct-avatar-view { font-size: var(--set-fs-display); }
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .acct-stat b,
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .ds-item b,
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .quota-head b,
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .pv-goal,
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .pv-card b {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 061 圆角收尾：数据统计小卡 12 → 10，预览岛侧栏微行 6 → 8（回到 22/18/14/10/8/全圆 阶梯） */
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .ds-item { border-radius: 10px; }
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .pv-side-item { border-radius: 8px; }
