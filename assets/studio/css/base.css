@@ -67,7 +67,7 @@
 
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body {
   background: var(--bg);
   color: var(--ink);
@@ -99,14 +99,14 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
 *::-webkit-scrollbar-track { background: transparent; }
 
 /* App shell */
-.st-app { display: flex; min-height: 100vh; min-height: 100dvh; }
+.st-app { display: flex; min-height: 100vh; min-height: var(--dvh); }
 .st-side {
   width: var(--side-w);
   flex: 0 0 var(--side-w);
   position: sticky;
   top: 0;
   height: 100vh;
-  height: 100dvh;
+  height: var(--dvh);
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -181,7 +181,7 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
 .st-side-link:hover { background: var(--surface-2); color: var(--ink); }
 .st-side-meta { padding: 0 10px; font-size: 11px; color: var(--faint); display: flex; justify-content: space-between; gap: 6px; }
 
-.st-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+.st-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; min-height: 100vh; min-height: var(--dvh); }
 .st-mobile-bar { display: none; }
 .st-view {
   width: 100%;
@@ -439,7 +439,7 @@ select.input { -webkit-appearance:none;appearance: none; background-image: linea
   :root { --side-w: 76px; }
   .st-app { flex-direction: row; }
   .st-side {
-    width: 76px; flex: 0 0 76px; height: 100vh; height: 100dvh;
+    width: 76px; flex: 0 0 76px; height: 100vh; height: var(--dvh);
     position: sticky; top: 0; flex-direction: column; align-items: center;
     gap: 10px; padding: 14px 9px 12px; border-right: 1px solid var(--line);
     border-bottom: 0; overflow: visible;
@@ -528,9 +528,9 @@ select.input { -webkit-appearance:none;appearance: none; background-image: linea
 
 /* ---------- 错题本视图：旧版录入/编辑器嵌入同一套 Studio 外壳 ---------- */
 body.notebook-open { overflow: hidden; }
-.st-app.notebook-mode { height: 100vh; height: 100dvh; overflow: hidden; }
-.st-app.notebook-mode .st-side { height: 100vh; height: 100dvh; }
-.st-app.notebook-mode .st-main { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+.st-app.notebook-mode { height: 100vh; height: var(--dvh); overflow: hidden; }
+.st-app.notebook-mode .st-side { height: 100vh; height: var(--dvh); }
+.st-app.notebook-mode .st-main { height: 100vh; height: var(--dvh); min-height: 0; overflow: hidden; }
 .st-app.notebook-mode .st-view {
   max-width: none; height: 100%; min-height: 0; flex: 1 1 auto;
   padding: 0; display: flex; flex-direction: column; overflow: hidden;
@@ -610,3 +610,7 @@ body.notebook-open { overflow: hidden; }
 
 /* 路由级标题：只给读屏与结构，不占版面 */
 .nb-sr-title{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+
+/* 1.0.5.22 全端适配：dvh 回退（iPadOS 15.0–15.3 Safari / 旧 Chromium 内核不支持 dvh 时退回 100vh 变量，弹层高度不丢） */
+:root { --dvh: 100dvh; }
+@supports not (height: 100dvh) { :root { --dvh: 100vh; } }

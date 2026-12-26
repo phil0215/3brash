@@ -1267,7 +1267,7 @@ select.input.sort-input, select.input.lib-status, select.input.lib-sort, select.
 }
 @media (max-width: 620px) {
   body.notebook-open.notebook-rec-open { overflow-y: auto; }
-  body.notebook-open.notebook-rec-open .st-app.notebook-mode { height: auto; min-height: 100dvh; overflow: visible; }
+  body.notebook-open.notebook-rec-open .st-app.notebook-mode { height: auto; min-height: var(--dvh); overflow: visible; }
   body.notebook-open.notebook-rec-open .st-app.notebook-mode .st-main { height: auto; overflow: visible; }
   body.notebook-open.notebook-rec-open .st-view { height: auto; overflow: visible; }
   body.notebook-open.notebook-rec-open .notebook-view { height: auto; min-height: 0; }
@@ -1780,18 +1780,18 @@ select.input.sort-input, select.input.lib-status, select.input.lib-sort, select.
 
 /* ===== 阅读全屏测试模式（Bluebook 风格 SAT 考场） ===== */
 body.st-testing { overflow: hidden; }
-body.st-testing .st-app { display: block; min-height: 100dvh; height: 100dvh; overflow: hidden; }
+body.st-testing .st-app { display: block; min-height: var(--dvh); height: var(--dvh); overflow: hidden; }
 body.st-testing .st-side,
 body.st-testing .st-nav,
 body.st-testing .st-side-open,
 body.st-testing .st-more-btn,
 body.st-testing .st-sheet { display: none !important; }
-body.st-testing .st-main { width: 100%; height: 100dvh; min-height: 0 !important; overflow: hidden; }
-body.st-testing .st-view { padding: 0 !important; height: 100dvh; max-width: none !important; overflow: hidden; display: flex; flex-direction: column; }
+body.st-testing .st-main { width: 100%; height: var(--dvh); min-height: 0 !important; overflow: hidden; }
+body.st-testing .st-view { padding: 0 !important; height: var(--dvh); max-width: none !important; overflow: hidden; display: flex; flex-direction: column; }
 body.st-testing .st-view > * { flex: 1 1 auto; min-height: 0; }
 body.st-testing .st-toast-wrap { bottom: calc(82px + env(safe-area-inset-bottom)); }
 
-.rd-practice-page { max-width: none; margin: 0; height: 100dvh; min-height: 0; display: flex; flex-direction: column; background: var(--bg); position: relative; overflow: hidden; }
+.rd-practice-page { max-width: none; margin: 0; height: var(--dvh); min-height: 0; display: flex; flex-direction: column; background: var(--bg); position: relative; overflow: hidden; }
 .rd-practice-page.is-loading, .rd-practice-page.is-missing { align-items: center; justify-content: center; }
 .rd-practice-page.is-loading .rd-loading-lg { min-height: 0; }
 .rd-practice-page.is-missing .rd-empty { max-width: 420px; }
@@ -1910,7 +1910,7 @@ body.st-testing .st-toast-wrap { bottom: calc(82px + env(safe-area-inset-bottom)
   .rd-practice-page .rd-qpanel { height: auto; max-height: none; overflow: visible; }
 }
 @media (max-width: 860px) {
-  .rd-tool-drawer { position: fixed; top: auto; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom)); width: 100%; max-width: none; height: min(62dvh, 520px); border-left: 0; border-top: 1px solid var(--line); border-radius: 16px 16px 0 0; box-shadow: 0 -12px 40px rgba(16, 24, 40, .22); z-index: 90; }
+  .rd-tool-drawer { position: fixed; top: auto; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom)); width: 100%; max-width: none; height: min(calc(var(--dvh) * 0.62), 520px); border-left: 0; border-top: 1px solid var(--line); border-radius: 16px 16px 0 0; box-shadow: 0 -12px 40px rgba(16, 24, 40, .22); z-index: 90; }
   .rd-drawer-head { border-radius: 16px 16px 0 0; }
 }
 @media (max-width: 620px) {
@@ -1941,7 +1941,7 @@ body.st-testing .st-toast-wrap { bottom: calc(82px + env(safe-area-inset-bottom)
   .rd-tfoot-btns .rd-main-btn { min-width: 108px; }
   html[lang="en"] .rd-practice-page .rd-tfoot-btns .rd-prev-btn { width: 40px; padding: 0; justify-content: center; }
   html[lang="en"] .rd-practice-page .rd-tfoot-btns .rd-prev-btn .rd-btn-label { display: none; }
-  .rd-tool-drawer { top: auto; bottom: calc(64px + env(safe-area-inset-bottom)); height: min(66dvh, 540px); }
+  .rd-tool-drawer { top: auto; bottom: calc(64px + env(safe-area-inset-bottom)); height: min(calc(var(--dvh) * 0.66), 540px); }
   .rd-drawer-body { padding: 12px; }
   .rd-calc-box .calc-key { height: 42px; }
 }
@@ -1964,7 +1964,7 @@ body.st-testing .st-toast-wrap { bottom: calc(82px + env(safe-area-inset-bottom)
   --ex-blue: #1763e8;
   --ex-blue-deep: #0d52c9;
   --ex-blue-weak: #eaf2ff;
-  max-width: none; margin: 0; height: 100dvh; min-height: 0; display: flex; flex-direction: column;
+  max-width: none; margin: 0; height: var(--dvh); min-height: 0; display: flex; flex-direction: column;
   background: #fff; color: var(--ex-ink); position: relative; overflow: hidden;
 }
 .sat-exam .sat-bbar {
@@ -2125,7 +2125,7 @@ body.st-testing .st-toast-wrap { bottom: calc(82px + env(safe-area-inset-bottom)
 .sat-scratch-actions { justify-content: flex-end; }
 .sat-exam .sat-sheet-backdrop { z-index: 70; background: rgba(16, 24, 40, .5); }
 .sat-exam .sat-sheet {
-  position: fixed; top: 50%; left: 50%; right: auto; bottom: auto; width: min(620px, calc(100vw - 28px)); max-height: min(76dvh, 640px);
+  position: fixed; top: 50%; left: 50%; right: auto; bottom: auto; width: min(620px, calc(100vw - 28px)); max-height: min(calc(var(--dvh) * 0.76), 640px);
   padding: 20px 22px 22px; background: #fff; border: 1px solid var(--ex-line); border-radius: 8px;
   box-shadow: 0 24px 64px rgba(15, 23, 42, .28); z-index: 71; transform: translate(-50%, -50%); overflow-y: auto;
 }
@@ -2193,7 +2193,7 @@ body.st-testing .st-toast-wrap { bottom: calc(82px + env(safe-area-inset-bottom)
   .sat-exam .sat-foot-btns { gap: 5px; }
   .sat-exam .sat-foot-btns .btn { height: 36px; min-width: 0; padding: 0 13px; font-size: 12.5px; }
   .sat-exam .sat-foot-btns .sat-mainbtn { min-width: 68px; }
-  .sat-exam .sat-tool-drawer { top: auto; left: 0; right: 0; bottom: calc(60px + env(safe-area-inset-bottom)); width: 100%; max-width: none; height: min(66dvh, 540px); border-left: 0; border-top: 1px solid var(--ex-line); border-radius: 16px 16px 0 0; box-shadow: 0 -12px 40px rgba(16, 24, 40, .22); z-index: 90; }
+  .sat-exam .sat-tool-drawer { top: auto; left: 0; right: 0; bottom: calc(60px + env(safe-area-inset-bottom)); width: 100%; max-width: none; height: min(calc(var(--dvh) * 0.66), 540px); border-left: 0; border-top: 1px solid var(--ex-line); border-radius: 16px 16px 0 0; box-shadow: 0 -12px 40px rgba(16, 24, 40, .22); z-index: 90; }
   .sat-exam .sat-tool-drawer .rd-drawer-head { border-radius: 16px 16px 0 0; }
   .sat-scratch-canvas { min-height: 240px; }
   .sat-exam .sat-sheet { width: calc(100vw - 20px); padding: 16px 14px 18px; }

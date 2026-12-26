@@ -682,7 +682,7 @@ body.st-sheet-open { overflow: hidden; }
   .st-nav-item.active { background: var(--accent-soft); color: var(--accent-strong); }
   .st-nav-badge { display: none; }
 
-  .st-main { min-height: calc(100dvh - 52px); }
+  .st-main { min-height: calc(var(--dvh) - 52px); }
   .st-view { padding: 16px 14px calc(98px + env(safe-area-inset-bottom)); }
   .st-view.narrow, .st-view.full { max-width: none; }
 
@@ -953,8 +953,8 @@ html[data-lang="en"] .kpi-label { white-space: normal; line-height: 1.25; overfl
 .st-set-sheet {
   position: relative; z-index: 1;
   width: min(640px, 100%);
-  height: min(820px, calc(100dvh - 48px));
-  max-height: calc(100dvh - 48px);
+  height: min(820px, calc(var(--dvh) - 48px));
+  max-height: calc(var(--dvh) - 48px);
   display: flex; flex-direction: column;
   background: var(--surface);
   border: 1px solid var(--line);
@@ -1092,8 +1092,8 @@ body.reduce-motion .lang-trigger, body.reduce-motion .lang-trigger .lang-chev { 
 @media (max-width: 860px) {
   .st-set-sheet {
     width: min(600px, 100%);
-    height: min(820px, calc(100dvh - 40px));
-    max-height: calc(100dvh - 40px);
+    height: min(820px, calc(var(--dvh) - 40px));
+    max-height: calc(var(--dvh) - 40px);
   }
   .st-set-nav { flex-basis: 160px; padding: 10px 8px; }
   .st-set-tab { font-size: 13.5px; gap: 8px; padding: 9px 10px; }
@@ -1104,8 +1104,8 @@ body.reduce-motion .lang-trigger, body.reduce-motion .lang-trigger .lang-chev { 
   .st-set-layer { padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); }
   .st-set-sheet {
     width: 100%;
-    height: calc(100dvh - 24px - env(safe-area-inset-bottom));
-    max-height: calc(100dvh - 24px - env(safe-area-inset-bottom));
+    height: calc(var(--dvh) - 24px - env(safe-area-inset-bottom));
+    max-height: calc(var(--dvh) - 24px - env(safe-area-inset-bottom));
     border-radius: 28px;
     transform: translate3d(0, 18px, 0) scale(.97);
     transform-origin: 50% 100%;
@@ -1146,8 +1146,8 @@ body.reduce-motion .lang-trigger, body.reduce-motion .lang-trigger .lang-chev { 
 @media (min-width: 621px) and (max-width: 720px) {
   .st-set-sheet {
     width: min(560px, 100%);
-    height: min(800px, calc(100dvh - 24px - env(safe-area-inset-bottom)));
-    max-height: calc(100dvh - 24px - env(safe-area-inset-bottom));
+    height: min(800px, calc(var(--dvh) - 24px - env(safe-area-inset-bottom)));
+    max-height: calc(var(--dvh) - 24px - env(safe-area-inset-bottom));
     transform-origin: 50% 50%;
   }
   .st-set-nav {
@@ -1261,7 +1261,7 @@ body.reduce-motion .st-set-sheet { transform: none !important; }
 .st-account-layer .st-set-sheet {
   width: min(520px, 100%);
   height: auto;
-  max-height: min(640px, calc(100dvh - 40px));
+  max-height: min(640px, calc(var(--dvh) - 40px));
 }
 .st-account-content { padding: 18px 22px 22px; }
 .acct-hero { display: flex; align-items: center; gap: 16px; }
@@ -1358,7 +1358,7 @@ body.reduce-motion .st-set-sheet { transform: none !important; }
   .st-account-name { font-size: 13px; max-width: 84px; }
   .st-account-chev { width: 13px; height: 13px; flex-basis: 13px; }
   .st-settings-btn { width: 36px; height: 36px; flex-basis: 36px; }
-  .st-account-layer .st-set-sheet { width: 100%; height: auto; max-height: 88dvh; }
+  .st-account-layer .st-set-sheet { width: 100%; height: auto; max-height: calc(var(--dvh) * 0.88); }
   .st-account-content { padding: 14px 18px 22px; }
 }
 
@@ -1381,7 +1381,7 @@ body.reduce-motion .st-set-sheet { transform: none !important; }
 .st-acct-pop {
   position: fixed;
   width: 304px; max-width: calc(100vw - 16px);
-  max-height: calc(100dvh - 16px);
+  max-height: calc(var(--dvh) - 16px);
   overflow-y: auto; overscroll-behavior: contain;
   padding: 6px;
   pointer-events: auto;
@@ -1470,7 +1470,7 @@ body.reduce-motion .st-acct-pop { transition: none !important; transform: none !
 .st-search-panel {
   position: relative;
   width: min(680px, 100%);
-  max-height: min(72dvh, 660px);
+  max-height: min(calc(var(--dvh) * 0.72), 660px);
   display: flex; flex-direction: column;
   background: var(--surface);
   border: 1px solid var(--line);
@@ -1612,7 +1612,7 @@ body.reduce-motion .st-search-spinner { animation: none; }
 
 @media (max-width: 620px) {
   .st-search-layer { padding: 12px 10px calc(12px + env(safe-area-inset-bottom)); }
-  .st-search-panel { width: 100%; max-height: calc(100dvh - 24px - env(safe-area-inset-bottom)); border-radius: 16px; }
+  .st-search-panel { width: 100%; max-height: calc(var(--dvh) - 24px - env(safe-area-inset-bottom)); border-radius: 16px; }
   .st-search-bar { padding: 9px 8px 9px 12px; gap: 6px; }
   .st-search-input { height: 38px; }
   .st-search-results { padding: 4px 6px 8px; }
