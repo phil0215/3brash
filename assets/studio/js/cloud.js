@@ -522,6 +522,21 @@ export async function startWechatLogin() {
   if (data && data.url) location.assign(data.url);
 }
 
+// WorkBuddy 账号登录：走 OAuth 中继的 PKCE 授权，回调由 restoreAuth() 的 handleWorkBuddyCallback 接管
+export async function startWorkBuddyLogin() {
+  const c = getCloud();
+  if (!c) throw new Error('cloud-unavailable');
+  const back = new URL(location.href);
+  back.pathname = '/';
+  for (const key of ['code', 'state', 'provider']) back.searchParams.delete(key);
+  const { data, error } = await c.auth.signInWithOAuth({
+    provider: 'workbuddy',
+    redirectTo: back.toString(),
+  });
+  if (error) throw new Error(error.message || 'oauth-failed');
+  if (data && data.url) location.assign(data.url);
+}
+
 export async function signOut() {
   const c = getCloud();
   if (!c) return;

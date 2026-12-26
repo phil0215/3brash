@@ -4,7 +4,7 @@
 import {
   cloudAvailable, initCloud, getSession, readMeta,
   readIdentity, guestDaysLeft, guestExpired, chooseLocal, startGuest,
-  sendCode, verifyCode, signInWithPassword, startWechatLogin,
+  sendCode, verifyCode, signInWithPassword, startWechatLogin, startWorkBuddyLogin,
   sendEmailRecoveryCode, completeEmailRecovery,
   syncNow, loadProfileFromCloud, waitForCloudBootSync, passwordRules, passwordValid,
   parseIdentifier, friendlyError,
@@ -41,6 +41,14 @@ const COPY = {
     recoverLead: '输入注册时使用的邮箱，获取验证码后设置新密码。',
     wechat: '微信登录',
     wechatFail: '微信登录暂不可用，请改用手机或邮箱验证码登录',
+    otherWays: '其他登录方式',
+    methodsTitle: '选择登录方式',
+    methodsLead: '选一种方式登录或注册；已有账户直接登录，没有账户会自动为你创建，错题与进度都会同步上云。',
+    methodEmail: '邮箱', methodEmailDesc: '使用邮箱和密码进行用户注册和登录',
+    methodPhone: '手机验证码', methodPhoneDesc: '使用手机短信验证码进行用户注册和登录',
+    methodWechat: '微信', methodWechatDesc: '用户扫码后使用微信账号登录',
+    methodWorkBuddy: 'WorkBuddy 账号登录', methodWorkBuddyDesc: '使用 WorkBuddy 账号登录应用',
+    oauthFail: '授权登录暂不可用，请改用邮箱或手机验证码',
     close: '关闭',
     modalLead: '注册或登录后，本机错题与进度会自动同步上云，不会丢失。',
     sfTitle: '账户安全加强验证',
@@ -100,6 +108,14 @@ const COPY = {
     recoverLead: 'Enter the email you signed up with, then verify with a code and set a new password.',
     wechat: 'Sign in with WeChat',
     wechatFail: 'WeChat sign-in is unavailable right now. Please use phone or email code instead.',
+    otherWays: 'Other sign-in options',
+    methodsTitle: 'Choose a sign-in method',
+    methodsLead: 'Pick one to sign in or sign up. Existing accounts sign in directly; new ones are created for you, and your mistakes and progress sync to the cloud.',
+    methodEmail: 'Email', methodEmailDesc: 'Register and sign in with email and password',
+    methodPhone: 'Phone code', methodPhoneDesc: 'Register and sign in with an SMS verification code',
+    methodWechat: 'WeChat', methodWechatDesc: 'Scan a QR code to sign in with WeChat',
+    methodWorkBuddy: 'WorkBuddy account', methodWorkBuddyDesc: 'Sign in to the app with your WorkBuddy account',
+    oauthFail: 'Authorization sign-in is unavailable right now. Please use email or phone code instead.',
     close: 'Close',
     modalLead: 'Sign up or sign in to sync your local mistakes and progress to the cloud — nothing is lost.',
     sfTitle: 'Security boost verification',
@@ -218,6 +234,7 @@ function pageHeadHtml() {
     pwd: { title: t('pagePwd'), lead: t('pwdLead'), ic: 'shield' },
     code: { title: t('pageCode'), lead: t('codeLead'), ic: 'spark' },
     register: { title: t('pageReg'), lead: t('regLead'), ic: 'user' },
+    methods: { title: t('methodsTitle'), lead: t('methodsLead'), ic: 'layers' },
     recover: { title: t('recoverTitle'), lead: t('recoverLead'), ic: 'alert' },
     second: { title: t('sfTitle'), lead: t('sfLead'), ic: 'shield' },
   };
@@ -272,6 +289,25 @@ function rulesHtml() {
     '</div></div>';
 }
 
+// 「其他登录方式」列表：把邮箱、手机验证码、微信、WorkBuddy 账号登录全部列出供用户自己选
+function methodListHtml() {
+  const rows = [
+    { key: 'email', title: t('methodEmail'), desc: t('methodEmailDesc'), ic: 'user', go: 'pwd' },
+    { key: 'phone', title: t('methodPhone'), desc: t('methodPhoneDesc'), ic: 'spark', go: 'code' },
+    { key: 'wechat', title: t('methodWechat'), desc: t('methodWechatDesc'), ic: 'globe', oauth: 'wechat' },
+    { key: 'workbuddy', title: t('methodWorkBuddy'), desc: t('methodWorkBuddyDesc'), ic: 'shield', oauth: 'workbuddy' },
+  ];
+  return '<div class="st-gate-methods">' + rows.map((r) =>
+    '<button class="st-gate-method" type="button" data-gate-method="' + r.key + '"' +
+      (r.go ? ' data-gate-go="' + r.go + '"' : ' data-gate-oauth="' + r.oauth + '"') + '>' +
+      '<span class="st-gate-method-ic" aria-hidden="true">' + icon(r.ic) + '</span>' +
+      '<span class="st-gate-method-txt"><b>' + r.title + '</b><span>' + r.desc + '</span></span>' +
+      icon('chevronRight') +
+    '</button>'
+  ).join('') + '</div>' +
+    navHtml([{ go: 'pwd', label: t('backPwd') }]);
+}
+
 function formHtml() {
   if (!cloudAvailable()) return '<p class="st-gate-err">' + t('unavailable') + '</p>';
   if (currentTab === 'pwd') {
@@ -281,8 +317,9 @@ function formHtml() {
       '<button class="btn primary st-gate-submit" type="submit" data-gate-submit>' + t('pwdSubmit') + '</button></form>' +
       navHtml([{ go: 'code', label: t('forgot') }, { go: 'register', label: t('noAccount') }]) +
       '<div class="st-gate-divider"></div>' +
-      '<button class="btn st-gate-wechat is-quiet" type="button" data-gate-wechat>' + t('wechat') + '</button>';
+      '<button class="btn st-gate-wechat is-quiet" type="button" data-gate-go="methods">' + t('otherWays') + '</button>';
   }
+  if (currentTab === 'methods') return methodListHtml();
   if (currentTab === 'code') {
     return '<form class="st-gate-form" data-gate-form novalidate>' + accountField() + codeField() +
       '<p class="st-gate-err" data-gate-err hidden></p>' +
@@ -299,7 +336,7 @@ function formHtml() {
       '<button class="btn primary st-gate-submit" type="submit" data-gate-submit>' + t('regSubmit') + '</button></form>' +
       navHtml([{ go: 'pwd', label: t('hasAccount') }]) +
       '<div class="st-gate-divider"></div>' +
-      '<button class="btn st-gate-wechat" type="button" data-gate-wechat>' + t('wechat') + '</button>';
+      '<button class="btn st-gate-wechat" type="button" data-gate-go="methods">' + t('otherWays') + '</button>';
   }
   if (currentTab === 'second') {
     return '<form class="st-gate-form" data-gate-form novalidate>' + accountField() + codeField() +
@@ -529,18 +566,20 @@ function bind() {
       submitBusy(false);
     }
   });
-  const wx = root.querySelector('[data-gate-wechat]');
-  if (wx) wx.addEventListener('click', async () => {
-    wx.disabled = true;
+  const oauthBtns = root.querySelectorAll('[data-gate-oauth]');
+  oauthBtns.forEach((btn) => btn.addEventListener('click', async () => {
+    const provider = btn.getAttribute('data-gate-oauth');
+    btn.disabled = true;
     err('');
     try {
-      await startWechatLogin();
+      if (provider === 'workbuddy') await startWorkBuddyLogin();
+      else await startWechatLogin();
     } catch (e) {
-      wx.disabled = false;
-      // 微信授权失败不外露 SDK 英文原文，给明确可操作的中文提示
-      err(t('wechatFail'));
+      btn.disabled = false;
+      // 授权失败不外露 SDK 英文原文，给明确可操作的中文提示
+      err(provider === 'workbuddy' ? t('oauthFail') : t('wechatFail'));
     }
-  });
+  }));
   const rec = root.querySelector('[data-gate-recover]');
   if (rec) rec.addEventListener('click', () => { currentTab = 'recover'; clearInterval(countdownTimer); countdown = 0; render(); });
   const back = root.querySelector('[data-gate-back]');

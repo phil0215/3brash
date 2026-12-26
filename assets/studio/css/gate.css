@@ -50,6 +50,27 @@
 }
 .st-gate-nav-sep { color: var(--faint); font-size: 13px; font-weight: 600; }
 .st-gate-wechat.is-quiet { font-size: 12px; font-weight: 500; color: var(--muted); }
+/* 其他登录方式列表：与设置列表同一套变量，不新增配色 */
+.st-gate-methods { display: flex; flex-direction: column; gap: 8px; }
+.st-gate-method {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+  padding: 12px 14px; box-sizing: border-box;
+  border: 1px solid var(--line); border-radius: var(--radius-xs);
+  background: var(--surface-2); color: var(--ink); cursor: pointer; font: inherit;
+  transition: border-color .15s, background .15s;
+}
+.st-gate-method:hover:not(:disabled) { border-color: var(--accent); background: var(--surface); }
+.st-gate-method:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+.st-gate-method:disabled { opacity: .6; cursor: default; }
+.st-gate-method > .ic { width: 16px; height: 16px; flex: 0 0 16px; color: var(--faint); }
+.st-gate-method-ic {
+  width: 34px; height: 34px; flex: 0 0 34px; border-radius: 9px;
+  display: grid; place-items: center; background: var(--accent-soft); color: var(--accent);
+}
+.st-gate-method-ic .ic { width: 18px; height: 18px; }
+.st-gate-method-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+.st-gate-method-txt b { font-size: 14px; font-weight: 700; color: var(--ink); line-height: 1.35; }
+.st-gate-method-txt span { font-size: 12px; line-height: 1.45; color: var(--muted); }
 .st-gate-form { display: flex; flex-direction: column; gap: 12px; }
 .st-gate-field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
 .st-gate-field input {
