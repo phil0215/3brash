@@ -24,9 +24,9 @@ const MODE_CONFIG = {
     { mode: 'review', code: 'REVIEW', title: '错词专项', desc: '优先重现错误联结，连续答对两次后移出错词舱。', review: true }
   ],
   pair: [
-    { mode: 'mixed', code: 'MISSION 01', title: '混合闯关', desc: '近义词、中文释义与语境填空交替出现。', recommend: true },
-    { mode: 'synonym', code: 'MISSION 02', title: '近义词跃迁', desc: '从常见原词出发，找到对应的 SAT 进阶词。' },
-    { mode: 'meaning', code: 'MISSION 03', title: '释义雷达', desc: '看到进阶词，快速识别它的中文核心含义。' },
+    { mode: 'mixed', code: 'MISSION 01', title: '混合闯关', desc: '机经近义词、中文释义与语境填空交替出现。', recommend: true },
+    { mode: 'synonym', code: 'MISSION 02', title: '近义词跃迁', desc: '从托福词汇原词出发，找到对应的机经近义词。' },
+    { mode: 'meaning', code: 'MISSION 03', title: '释义雷达', desc: '看到机经近义词，快速识别它的中文核心含义。' },
     { mode: 'context', code: 'MISSION 04', title: '语境补给', desc: '把词放回原表英文例句，在真实语境中完成回忆。' },
     { mode: 'review', code: 'REVIEW', title: '错词专项', desc: '优先重现错误联结，连续答对两次后移出错词舱。', review: true }
   ],
@@ -113,7 +113,7 @@ function activeGroups(deck) { return deck === 'core' ? CORE_GROUPS : deck === 's
 function deckVocab(vocab, deck) { return vocab.filter((item) => item.deck === deck); }
 function groupVocab(vocab, deck, group) { return vocab.filter((item) => item.deck === deck && item.group === Number(group)); }
 function groupLabel(deck, group) { return deck === 'core' ? '第 ' + (group - 4) + ' 组' : deck === 'sat800' ? '第 ' + (group - 9) + ' 组' : '第 ' + group + ' 组'; }
-function deckName(deck) { return deck === 'core' ? '机经核心' : deck === 'sat800' ? 'SAT800' : '蓝色近义词'; }
+function deckName(deck) { return deck === 'core' ? '机经核心' : deck === 'sat800' ? 'SAT800' : '托福词汇'; }
 
 // 主区顶部页签栏在刷词页显示三套词库选项（与页面词库切换共用同一份 data.deck）
 export function vocabTopTabs() {
@@ -321,7 +321,7 @@ function feedbackHtml(bank, entry, isCorrect, timedOut) {
   } else {
     const links = (entry.pairLinks || []).slice(0, 3).map((id) => bank[id - 1]).filter(Boolean);
     wordLink = '<div class="vw-word-link"><div><strong>' + escapeHtml(entry.base) + '</strong><span>' + escapeHtml(entry.pos) + ' ' + escapeHtml(entry.advancedCn) + '</span></div>' +
-      (links.length ? '<span class="vw-arrow">↔</span><div><strong>' + links.map((it) => escapeHtml(it.base)).join(' / ') + '</strong><span>蓝色近义联结中的常见原词</span></div>' : '') + '</div>';
+      (links.length ? '<span class="vw-arrow">↔</span><div><strong>' + links.map((it) => escapeHtml(it.base)).join(' / ') + '</strong><span>机经近义联结中的托福原词</span></div>' : '') + '</div>';
     detail = '<div class="vw-example"><div>' + escapeHtml(entry.definition || '原表与另一词合并显示，此项无独立英文释义') + '</div><div class="muted">' +
       (entry.exampleEn ? escapeHtml(entry.exampleEn) + ' ' + escapeHtml(entry.exampleZh) : '来源：' + (entry.years || []).join(' / ')) + '</div></div>';
   }
@@ -339,7 +339,7 @@ function questionHtml(bank) {
   const { entry, type } = session.questions[session.index];
   let prompt = '';
   if (type === 'synonym') {
-    prompt = '<div class="vw-prompt-label">哪个蓝色词与这个原词构成近义联结？</div><div class="vw-prompt-word">' + escapeHtml(entry.base) + '</div>' +
+    prompt = '<div class="vw-prompt-label">哪个机经近义词与这个托福原词构成近义联结？</div><div class="vw-prompt-word">' + escapeHtml(entry.base) + '</div>' +
       '<p class="muted">' + escapeHtml(entry.baseCn) + '</p><button class="btn ghost sm" type="button" data-vw-speak="' + escapeHtml(entry.base) + '">朗读原词</button>';
   } else if (type === 'meaning') {
     prompt = '<div class="vw-prompt-label">选出这个英文词的中文核心含义</div><div class="vw-prompt-word">' + escapeHtml(entry.advanced) + '</div>' +

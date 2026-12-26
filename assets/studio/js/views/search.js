@@ -131,8 +131,8 @@ function featureEntries() {
   };
   return [
     e('首页', 'Home', '学习总览、今日任务与快捷入口', 'Study overview, today’s plan and quick actions', 'home', { type: 'route', hash: '#/home' }, ['工作台', '主页', '概览', 'dashboard', 'home'], 12),
-    e('刷词', 'Vocabulary', '三套词库 1,658 词：近义词、释义与语境闯关', 'Three decks, 1,658 words: synonyms, meanings and context drills', 'book', { type: 'route', hash: '#/vocab' }, ['词汇', '单词', '背单词', '词库', '单词闯关', 'sat 词汇', 'vocab', 'vocabulary', 'word', 'words'], 12),
-    e('词库浏览', 'Word Library', '浏览与查词：蓝色近义词、机经核心、SAT800 三套词库共 1,658 词', 'Browse and look up words in the 蓝色近义词, 机经核心 and SAT800 decks (1,658 words)', 'book', { type: 'route', hash: '#/vocab?view=library' }, ['词库浏览', '词库', '查词', '单词表', '单词列表', '蓝色近义词', '机经核心', 'sat800', 'library', 'word list', 'browse'], 11),
+    e('刷词', 'Vocabulary', '三套词库 1,658 词：托福词汇、机经核心、SAT800', 'Three decks, 1,658 words: TOEFL Vocabulary, Exam Core and SAT800', 'book', { type: 'route', hash: '#/vocab' }, ['词汇', '单词', '背单词', '词库', '单词闯关', 'sat 词汇', 'vocab', 'vocabulary', 'word', 'words'], 12),
+    e('词库浏览', 'Word Library', '浏览与查词：托福词汇、机经核心、SAT800 三套词库共 1,658 词', 'Browse and look up words in the TOEFL Vocabulary, Exam Core and SAT800 decks (1,658 words)', 'book', { type: 'route', hash: '#/vocab?view=library' }, ['词库浏览', '词库', '查词', '单词表', '单词列表', '托福词汇', '托福', 'toefl', '机经核心', 'sat800', 'library', 'word list', 'browse'], 11),
     e('阅读训练', 'Reading Practice', '略读、语法、专项与整篇阅读混合训练', 'Skim, grammar, focus and mixed full-passage reading practice', 'read', { type: 'route', hash: '#/reading' }, ['阅读训练', '阅读', 'reading', 'practice'], 12),
     e('数学训练', 'Math Training', '1,245 道题 · 27 个专项 · 4 套单元卷 · 全真模考', '1,245 questions · 27 topics · 4 unit papers · full mock', 'sigma', { type: 'route', hash: '#/sat' }, ['sat', 'math', '数学', '代数', '几何', 'algebra', 'geometry'], 12),
     e('全真模考', 'Full Mock', '44 题 · 2 模块 × 35 分钟，答完立即判分', '44 questions · 2 modules × 35 min · instant scoring', 'clock', { type: 'route', hash: '#/sat/practice?paper=mock' }, ['模考', '模考卷', '全真', 'mock', 'exam', 'paper'], 11),

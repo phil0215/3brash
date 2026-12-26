@@ -376,7 +376,7 @@ const PATTERNS = [
   [/^词根助记：(.+)$/, (m) => 'Mnemonic: ' + m[1]],
   [/^来源：(.+)$/, (m) => 'Source: ' + m[1]],
   [/^本轮 (\d+) 个联结需要加固。先做一次错词专项，再继续闯关。$/, (m) => plural(m[1], 'link') + ' from this round need reinforcing. Do a Review Drill first, then keep going.'],
-  [/^(蓝色近义词|机经核心|SAT800) 词$/, (m) => translateCore(m[1]) + ' word'],
+  [/^(托福词汇|机经核心|SAT800) 词$/, (m) => translateCore(m[1]) + ' word'],
   [/^朗读 (.+)$/, (m) => 'Speak ' + m[1]],
   // 账户安全 / 错题本列表
   [/^登录方式：(.+)$/, (m) => 'Sign-in method: ' + translateCore(m[1])],

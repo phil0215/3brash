@@ -2172,7 +2172,7 @@ body.reduce-motion .st-acct-flyout { transform: none !important; }
   .st-acct-pop, .st-acct-flyout { transform: none !important; }
 }
 
-/* 1.0.5.39.9.9.9.1.1.9：学习设置按豆包设置模板改版——宽屏左栏（头像+彩色图标分组）与右侧居中标题分组列表 */
+/* 1.0.5.39.9.9.9.1.2.0：学习设置按豆包设置模板改版——宽屏左栏（头像+彩色图标分组）与右侧居中标题分组列表 */
 .st-set-layer .st-set-sheet:not(.st-cloud-sheet) {
   width: min(1060px, calc(100vw - 48px));
   max-width: none;
