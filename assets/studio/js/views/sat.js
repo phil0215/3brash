@@ -1,5 +1,5 @@
-// 三把刷 · SAT 数学（专项训练 / 单元卷 / 全真模考）
-// 题库数据在 assets/sat/data.js（约 2MB），只有进入 SAT 数学时才动态载入，不拖慢工作台首屏。
+// 三把刷 · 数学训练（专项训练 / 单元卷 / 全真模考）
+// 题库数据在 assets/sat/data.js（约 2MB），只有进入数学训练时才动态载入，不拖慢工作台首屏。
 import { icon } from '../icons.js';
 import { escapeHtml, fmtDateTime, fmtDuration, fmtClock, uid, sanitizeShortcuts, normalizeShortcutKey } from '../store.js';
 import { toast, confirmDialog, enterExamFullscreen, exitExamFullscreen } from '../ui.js';
@@ -17,7 +17,7 @@ function loadBank() {
   if (!bankPromise) {
     bankPromise = import('../../../sat/data.js').then((m) => {
       const bank = m.SAT_BANK;
-      if (!bank || !Array.isArray(bank.questions)) throw new Error('SAT 题库数据不完整');
+      if (!bank || !Array.isArray(bank.questions)) throw new Error('数学训练题库数据不完整');
       bankCache.bank = bank;
       bankCache.map = new Map(bank.questions.map((q) => [q.id, q]));
       bankCache.topics = new Map(bank.topics.map((t) => [t.id, t]));
@@ -207,7 +207,7 @@ function createWrongSession(bank, wrongMap, onlyIds, settings) {
   ids.sort((a, b) => ((wrongMap[b] && wrongMap[b].lastAt) || 0) - ((wrongMap[a] && wrongMap[a].lastAt) || 0));
   if (settings && settings.shuffle === true && ids.length > 1) ids = shuffle(ids);
   return {
-    v: 1, kind: 'wrong', id: 'wrong', title: 'SAT 错题回顾', sub: `${ids.length} 道错题`,
+    v: 1, kind: 'wrong', id: 'wrong', title: '数学训练错题回顾', sub: `${ids.length} 道错题`,
     qids: ids, answers: {}, graded: {}, marked: {}, idx: 0, startedAt: Date.now(), finished: false, results: null
   };
 }
@@ -216,7 +216,7 @@ function createQuestionSession(bank, qid) {
   const q = bank.questions.find((x) => x.id === id);
   if (!q) return null;
   return {
-    v: 1, kind: 'question', id: 'q:' + id, title: 'SAT · ' + id,
+    v: 1, kind: 'question', id: 'q:' + id, title: '数学训练 · ' + id,
     sub: 'Unit ' + q.unit + ' · ' + id, qids: [id], answers: {}, graded: {}, marked: {}, idx: 0,
     startedAt: Date.now(), finished: false, results: null
   };
@@ -255,7 +255,7 @@ function sessionTitleOf(title, kind, target) {
   if (getLang() !== 'en' || !/[\u4e00-\u9fff]/.test(raw)) return raw;
   const t = translateText(raw);
   if (t && !/[\u4e00-\u9fff]/.test(t)) return t;
-  if (kind === 'question' && /^q:/.test(String(target || ''))) return 'SAT · ' + String(target).slice(2);
+  if (kind === 'question' && /^q:/.test(String(target || ''))) return '数学训练 · ' + String(target).slice(2);
   if (kind === 'topic') {
     const m = raw.match(/^(\d+(?:\.\d+)*)/);
     if (m) return 'Topic ' + m[1];
@@ -316,10 +316,10 @@ function finalize(session) {
 
 // ---------- 通用小视图 ----------
 function loadingHtml(text) {
-  return '<section class="page"><div class="sat-loading"><div class="boot-mark">刷</div><b>' + escapeHtml(text || '正在载入 SAT 数学题库…') + '</b></div></section>';
+  return '<section class="page"><div class="sat-loading"><div class="boot-mark">刷</div><b>' + escapeHtml(text || '正在载入数学训练题库…') + '</b></div></section>';
 }
 function errorHtml(msg) {
-  return '<section class="page"><div class="panel" style="padding:24px"><h2>SAT 数学没能打开</h2>' +
+  return '<section class="page"><div class="panel" style="padding:24px"><h2>数学训练没能打开</h2>' +
     '<p class="muted" style="margin:8px 0 16px">' + escapeHtml(msg || '题库数据载入失败') + '</p>' +
     '<div class="row"><a class="btn primary" href="#/home">返回工作台</a><button class="btn" onclick="location.reload()">重新加载</button></div></div></section>';
 }
@@ -332,7 +332,7 @@ function unitLabel(bank, unitId) {
 export function renderSat(root, ctx) {
   const token = { dead: false };
   ctx.setCleanup(() => { token.dead = true; });
-  root.innerHTML = loadingHtml('正在载入 SAT 数学题库…');
+  root.innerHTML = loadingHtml('正在载入数学训练题库…');
   loadBank().then((bank) => {
     if (token.dead) return;
     drawHub(root, ctx, bank, token);
@@ -395,7 +395,7 @@ function drawHub(root, ctx, bank, token) {
   root.innerHTML =
     '<section class="page sat-page">' +
       '<div class="page-head">' +
-        '<div><div class="eyebrow">SAT MATH · 三把刷专项题库</div><h1>SAT 数学</h1></div>' +
+        '<div><div class="eyebrow">数学训练 · 三把刷专项题库</div><h1>数学训练</h1></div>' +
         '<div class="row"><button class="btn primary" type="button" data-sat-paper="mock">' + icon('play') + '开始全真模考</button></div>' +
       '</div>' +
       '<div class="sat-stats">' +
@@ -423,11 +423,11 @@ function drawHub(root, ctx, bank, token) {
         '<div class="panel-body sat-units">' + topicsByUnit + '</div>' +
       '</section>' +
       '<section class="panel sat-section">' +
-        '<div class="panel-head"><h2>' + icon('book') + 'SAT 错题回顾与练习记录</h2><span class="hint">仅存本机</span></div>' +
+        '<div class="panel-head"><h2>' + icon('book') + '数学训练错题回顾与练习记录</h2><span class="hint">仅存本机</span></div>' +
         '<div class="panel-body">' +
           (wrongIds.length ?
-            '<div class="sat-wrong-banner"><div><b>错题回顾 · 已收集 ' + wrongIds.length + ' 道 SAT 错题</b><span class="muted">答错或未作答的题 · 做对后移除</span></div>' +
-            '<div class="row"><button class="btn accent sm" type="button" data-sat-wrong>' + icon('refresh') + '重练 SAT 错题</button><button class="btn ghost sm" type="button" data-sat-clearwrong>清空</button></div></div>'
+            '<div class="sat-wrong-banner"><div><b>错题回顾 · 已收集 ' + wrongIds.length + ' 道数学训练错题</b><span class="muted">答错或未作答的题 · 做对后移除</span></div>' +
+            '<div class="row"><button class="btn accent sm" type="button" data-sat-wrong>' + icon('refresh') + '重练数学训练错题</button><button class="btn ghost sm" type="button" data-sat-clearwrong>清空</button></div></div>'
             : '<p class="sat-empty-line">暂无错题回顾</p>') +
           '<div class="sat-hist">' + histHtml + '</div>' +
         '</div>' +
@@ -479,21 +479,21 @@ function drawHub(root, ctx, bank, token) {
       confirmDialog({ title: '开始错题回顾？', message: '还有一场没有做完的「' + sessionTitleOf(existing.title, existing.kind, existing.id) + '」，开始错题回顾会覆盖上次断点。', confirmText: '开始回顾', cancelText: '再想想' }).then((ok) => {
         if (!ok) return;
         const sess = createWrongSession(bank, loadWrong(), null, ctx.settings);
-        if (!sess) { toast('SAT 错题库是空的'); return; }
+        if (!sess) { toast('数学训练错题库是空的'); return; }
         saveDraft(sess); goPractice('#/sat/practice?resume=1');
       });
       return;
     }
     const sess = createWrongSession(bank, loadWrong(), null, ctx.settings);
-    if (!sess) { toast('SAT 错题库是空的'); return; }
+    if (!sess) { toast('数学训练错题库是空的'); return; }
     saveDraft(sess); goPractice('#/sat/practice?resume=1');
   });
   const clearWrongBtn = root.querySelector('[data-sat-clearwrong]');
   if (clearWrongBtn) clearWrongBtn.addEventListener('click', async () => {
-    const ok = await confirmDialog({ title: '清空 SAT 错题回顾？', message: '只清空 SAT 数学里的错题清单，不影响三把刷错题本和练习记录。', confirmText: '清空', cancelText: '取消' });
+    const ok = await confirmDialog({ title: '清空数学训练错题回顾？', message: '只清空数学训练里的错题清单，不影响三把刷错题本和练习记录。', confirmText: '清空', cancelText: '取消' });
     if (!ok) return;
     writeLocal(WRONG_KEY, {});
-    toast('SAT 错题回顾已清空');
+    toast('数学训练错题回顾已清空');
     drawHub(root, ctx, bank, token);
   });
 }
@@ -570,7 +570,7 @@ export function renderSatPractice(root, ctx) {
     let session = null;
     if (params.resume) {
       session = loadDraft();
-      if (!session) { toast('没有找到未完成的 SAT 练习'); window.location.hash = '#/sat'; return; }
+      if (!session) { toast('没有找到未完成的数学训练练习'); window.location.hash = '#/sat'; return; }
     } else if (params.paper) {
       const existing = loadDraft();
       if (existing) {
@@ -602,7 +602,7 @@ export function renderSatPractice(root, ctx) {
     } else {
       session = loadDraft();
     }
-    if (!session) { toast('这场 SAT 练习已经结束或不存在'); window.location.hash = '#/sat'; return; }
+    if (!session) { toast('这场数学训练练习已经结束或不存在'); window.location.hash = '#/sat'; return; }
     // 防御：题库里找不到的题目直接剔除，避免空白页
     session.qids = session.qids.filter((id) => bankCache.map.has(id));
     if (!session.qids.length) { saveDraft(null); toast('题目已失效，请重新开始'); window.location.hash = '#/sat'; return; }
@@ -1519,7 +1519,7 @@ function runSession(root, ctx, bank, session, token, tm) {
     const graded = isTopic && session.graded && session.graded[qid] != null ? session.graded[qid] : null;
     const isPaper = session.kind === 'paper';
     const isEn = getLang() === 'en';
-    const eyebrow = isPaper ? 'SAT 数学 · 试卷' : session.kind === 'wrong' ? 'SAT 数学 · 错题回顾' : session.kind === 'question' ? 'SAT 数学 · 单题练习' : 'SAT 数学 · 专项训练';
+    const eyebrow = isPaper ? '数学训练 · 试卷' : session.kind === 'wrong' ? '数学训练 · 错题回顾' : session.kind === 'question' ? '数学训练 · 单题练习' : '数学训练 · 专项训练';
     const qTopic = questionTopicLabel(q);
     const qSource = metaText(q.source);
     const qNo = isPaper ? idxInMod + 1 : session.idx + 1;
@@ -1599,7 +1599,7 @@ function runSession(root, ctx, bank, session, token, tm) {
     '</footer>';
 
     const secLabel = isPaper ? 'Section 2, Module ' + (session.moduleIdx + 1) + ': Math' : eyebrow;
-    const secShort = isPaper ? 'Math · M' + (session.moduleIdx + 1) : session.kind === 'wrong' ? 'SAT · 错题' : session.kind === 'question' ? 'SAT · 单题' : 'SAT · 专项';
+    const secShort = isPaper ? 'Math · M' + (session.moduleIdx + 1) : session.kind === 'wrong' ? '数学训练 · 错题' : session.kind === 'question' ? '数学训练 · 单题' : '数学训练 · 专项';
     const timerText = isPaper
       ? fmtClock(Math.max(0, (session.moduleEndsAt || 0) - Date.now()))
       : fmtClock(Math.max(0, Date.now() - (session.startedAt || Date.now())));
@@ -1840,7 +1840,7 @@ function runSession(root, ctx, bank, session, token, tm) {
       '<section class="page sat-result" style="--sat-scale:' + satScaleOf(ctx) + ';">' +
         '<div class="panel sat-result-hero">' +
           '<div class="sat-result-main">' +
-            '<span class="eyebrow">SAT 数学 · ' + escapeHtml(kindLabel) + '</span>' +
+            '<span class="eyebrow">数学训练 · ' + escapeHtml(kindLabel) + '</span>' +
             '<h1>' + escapeHtml(sessionTitleOf(session.title, session.kind, session.id)) + ' · 已完成</h1>' +
             '<div class="sat-result-stats">' +
               '<div class="sat-stat"><b>' + r.correct + ' / ' + r.total + '</b><span>答对题数</span></div>' +
@@ -1852,7 +1852,7 @@ function runSession(root, ctx, bank, session, token, tm) {
             '<div class="row sat-result-actions">' +
               '<button class="btn primary" type="button" data-sat-again>' + icon('refresh') + (session.kind === 'paper' && session.id === 'mock' ? '再开一套模考' : '再练一次') + '</button>' +
               (wrongItems.length ? '<button class="btn accent" type="button" data-sat-retrywrong>' + icon('target') + '只重练错题（' + wrongItems.length + '）</button>' : '') +
-              '<a class="btn" href="#/sat">返回 SAT 数学</a>' +
+              '<a class="btn" href="#/sat">返回数学训练</a>' +
             '</div>' +
           '</div>' +
           heroExtra +

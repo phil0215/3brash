@@ -1,4 +1,4 @@
-// 三把刷 · 全局搜索：功能、设置、说明/公式、错题、题目、错题本、单词、错因库、专项训练与 SAT 题库
+// 三把刷 · 全局搜索：功能、设置、说明/公式、错题、题目、错题本、单词、错因库、专项训练与数学训练题库
 import { icon } from '../icons.js';
 import { escapeHtml } from '../store.js';
 import { getLang, translateText, translateTree } from '../i18n.js';
@@ -22,8 +22,8 @@ const GROUP_LABEL = {
   causes: ['错因库', 'Cause Library'],
   training: ['专项训练', 'Focused Practice'],
   reading: ['阅读题库', 'Reading Bank'],
-  sat: ['SAT 数学', 'SAT Math'],
-  satq: ['SAT 题目', 'SAT Questions']
+  sat: ['数学训练', 'Math Training'],
+  satq: ['数学训练题目', 'Math Training Questions']
 };
 const GROUP_LIMIT = { features: 8, settings: 8, guides: 8, cards: 12, vocab: 10, docs: 6, causes: 8, training: 8, reading: 8, sat: 8, satq: 6 };
 
@@ -128,9 +128,9 @@ function featureEntries() {
   };
   return [
     e('工作台', 'Dashboard', '学习总览、今日任务与快捷入口', 'Study overview, today’s plan and quick actions', 'home', { type: 'route', hash: '#/home' }, ['首页', '主页', '概览', 'dashboard', 'home'], 12),
-    e('SAT 数学', 'SAT Math', '1,245 道题 · 27 个专项 · 4 套单元卷 · 全真模考', '1,245 questions · 27 topics · 4 unit papers · full mock', 'sigma', { type: 'route', hash: '#/sat' }, ['sat', 'math', '数学', '代数', '几何', 'algebra', 'geometry'], 12),
-    e('SAT 全真模考', 'SAT Full Mock', '44 题 · 2 模块 × 35 分钟，答完立即判分', '44 questions · 2 modules × 35 min · instant scoring', 'clock', { type: 'route', hash: '#/sat/practice?paper=mock' }, ['模考', '模考卷', '全真', 'mock', 'exam', 'paper'], 11),
-    e('SAT 错题回顾', 'SAT Mistake Review', '重做答错或未作答的 SAT 题目', 'Redo SAT questions you missed or left blank', 'xCircle', { type: 'route', hash: '#/sat/practice?wrong=1' }, ['sat 错题', '错题回顾', 'review', 'wrong'], 10),
+    e('数学训练', 'Math Training', '1,245 道题 · 27 个专项 · 4 套单元卷 · 全真模考', '1,245 questions · 27 topics · 4 unit papers · full mock', 'sigma', { type: 'route', hash: '#/sat' }, ['sat', 'math', '数学', '代数', '几何', 'algebra', 'geometry'], 12),
+    e('全真模考', 'Full Mock', '44 题 · 2 模块 × 35 分钟，答完立即判分', '44 questions · 2 modules × 35 min · instant scoring', 'clock', { type: 'route', hash: '#/sat/practice?paper=mock' }, ['模考', '模考卷', '全真', 'mock', 'exam', 'paper'], 11),
+    e('数学训练错题回顾', 'Math Training Mistake Review', '重做答错或未作答的数学训练题目', 'Redo Math Training questions you missed or left blank', 'xCircle', { type: 'route', hash: '#/sat/practice?wrong=1' }, ['sat 错题', '错题回顾', 'review', 'wrong'], 10),
     e('数学错题本', 'Math Notebook', '录入、编辑与整理数学错题', 'Add, edit and organize math mistakes', 'wrongBook', { type: 'route', hash: '#/notebook?mode=math' }, ['数学', '错题本', 'notebook', 'math'], 12),
     e('阅读错题本', 'Reading Notebook', '录入、编辑与整理阅读错题，查看题目里记录的单词', 'Add, edit and organize reading mistakes; review words saved in each question', 'read', { type: 'route', hash: '#/notebook?mode=read' }, ['阅读', '错题本', 'notebook', 'reading', '单词', '单词本', '词汇', 'vocab'], 12),
     e('总仓库', 'All Notebooks', '查看并编辑数学与阅读的全部错题本', 'View and edit all math and reading notebooks in one place', 'layers', { type: 'route', hash: '#/warehouse' }, ['总仓库', '仓库', '全部错题本', '所有错题本', '全部文件', 'all notebooks', 'vault', 'warehouse'], 11),
@@ -170,7 +170,7 @@ function settingsEntries(ctx) {
     ent('账户与资料', 'Account & Profile', '编辑头像、昵称与本机账号', 'Edit avatar, nickname and local accounts', 'account', null, ['账户', '资料', '头像', '昵称', '本机账号', '个人资料', 'account', 'profile', 'avatar', 'nickname'], 8),
     ent('每日目标', 'Daily Goal', '每天计划完成的刷题数量', 'Number of questions planned each day', 'practice', 'sel:dailyGoal', ['目标', '每天', 'goal', 'daily'], 8),
     ent('单次题量', 'Session Size', '错题训练每场抽多少道题', 'Questions per mistake practice session', 'practice', 'sel:sessionSize', ['题量', '数量', 'session', 'size'], 7),
-    ent('打乱题目顺序', 'Shuffle Questions', '阅读与 SAT 专项/回顾随机打乱；试卷保持原序', 'Shuffle reading and SAT focus/review sessions; papers keep their order', 'practice', 'tog:shuffle', ['随机', '顺序', 'shuffle', 'random'], 7),
+    ent('打乱题目顺序', 'Shuffle Questions', '阅读与数学训练专项/回顾随机打乱；试卷保持原序', 'Shuffle reading and Math Training focus/review sessions; papers keep their order', 'practice', 'tog:shuffle', ['随机', '顺序', 'shuffle', 'random'], 7),
     ent('显示计时器', 'Show Timer', '做题时显示本场用时', 'Show elapsed time while practicing', 'practice', 'tog:showTimer', ['计时', '时间', 'timer', 'clock'], 7),
     ent('答对自动下一题', 'Auto-advance When Correct', '仅自动判对的题自动进入下一题', 'Advance automatically only when the answer is auto-graded correct', 'practice', 'tog:autoNext', ['自动', '下一题', 'auto', 'next'], 7),
     ent('自动切题等待', 'Auto-advance Delay', '开启自动下一题时的停留时间：0.3 / 0.5 / 1 秒', 'Delay before auto-advancing: 0.3, 0.5 or 1 second', 'practice', 'delay:' + delay, ['自动切题', '等待', 'delay', 'auto'], 6),
@@ -217,22 +217,22 @@ function guideEntries() {
   });
   out.push({
     group: 'guides', icon: 'info', title: '使用帮助与搜索说明', titleEn: 'Help & Search Guide',
-    desc: '功能、设置、错题、题目、错题本、单词、解析与条款都能搜，SAT 题目可直达',
-    descEn: 'Search features, settings, mistakes, questions, notebooks, words, explanations and terms; jump straight to SAT questions',
+    desc: '功能、设置、错题、题目、错题本、单词、解析与条款都能搜，数学训练题目可直达',
+    descEn: 'Search features, settings, mistakes, questions, notebooks, words, explanations and terms; jump straight to Math Training questions',
     fields: isEn() ? [
-      { label: 'Search scope', labelEn: 'Search scope', text: 'Features, study settings, mistakes, reading and SAT questions, notebooks, words, causes, study boards, guides, terms and formulas.' },
+      { label: 'Search scope', labelEn: 'Search scope', text: 'Features, study settings, mistakes, reading and Math Training questions, notebooks, words, causes, study boards, guides, terms and formulas.' },
       { label: 'How to search', labelEn: 'How to search', text: 'Type a stem, choice, formula, knowledge point, question ID or keyword. Use arrow keys to choose, Enter to open and Esc to close.' },
-      { label: 'SAT questions', labelEn: 'SAT questions', text: 'Matching SAT questions open directly in exam mode at the exact question.' }
+      { label: 'Math Training questions', labelEn: 'Math Training questions', text: 'Matching Math Training questions open directly in exam mode at the exact question.' }
     ] : [
-      { label: '搜索范围', labelEn: 'Search scope', text: '功能页面、学习设置、错题、阅读与 SAT 题目、错题本、单词、错因、训练板块、说明条款与公式。' },
+      { label: '搜索范围', labelEn: 'Search scope', text: '功能页面、学习设置、错题、阅读与数学训练题目、错题本、单词、错因、训练板块、说明条款与公式。' },
       { label: '怎么搜', labelEn: 'How to search', text: '输入题干、选项、公式、知识点、题号或关键词；↑↓ 选择，Enter 打开，Esc 关闭。' },
-      { label: 'SAT 题目直达', labelEn: 'SAT questions', text: '命中的 SAT 题目会直接进入考场模式并定位到那一题。' }
+      { label: '数学训练题目直达', labelEn: 'Math Training questions', text: '命中的数学训练题目会直接进入考场模式并定位到那一题。' }
     ],
     action: {
       type: 'info', title: isEn() ? 'Help & Search Guide' : '使用帮助与搜索说明',
       html: isEn()
-        ? '<div class="st-search-guide"><h4>Help &amp; Search Guide</h4><ul><li><b>What you can search:</b> features, study settings, mistakes, reading and SAT questions, notebooks, words, causes, study boards, guides, terms and formulas.</li><li><b>How to search:</b> type a stem, choice, formula, knowledge point, question ID or keyword. Use ↑↓ to choose, Enter to open, Esc to close.</li><li><b>Words:</b> search “words” or “wordbook” to find vocabulary saved in reading mistakes.</li><li><b>Explanations:</b> search “explanation” or “solution” to find formula notes and explanations; SAT hints and reading explanations are indexed with their questions.</li><li><b>SAT questions:</b> matching SAT Math questions open directly in exam mode at that exact question.</li></ul></div>'
-        : '<div class="st-search-guide"><h4>使用帮助与搜索说明</h4><ul><li><b>可以搜什么：</b>功能页面、学习设置、错题、阅读与 SAT 题目、错题本、单词、错因、训练板块、说明条款与公式。</li><li><b>怎么搜：</b>输入题干、选项、公式、知识点、题号或关键词；↑↓ 选择，Enter 打开，Esc 关闭。</li><li><b>单词：</b>搜「单词」或「单词本」可以找到阅读错题里记录的词汇。</li><li><b>解释与解析：</b>搜「解析」或「解释」可以找到公式说明与题目解析，SAT 解析提示与阅读解析随题目一起检索。</li><li><b>SAT 题目直达：</b>命中的 SAT 数学题会直接打开考场模式并定位到该题。</li></ul></div>'
+        ? '<div class="st-search-guide"><h4>Help &amp; Search Guide</h4><ul><li><b>What you can search:</b> features, study settings, mistakes, reading and Math Training questions, notebooks, words, causes, study boards, guides, terms and formulas.</li><li><b>How to search:</b> type a stem, choice, formula, knowledge point, question ID or keyword. Use ↑↓ to choose, Enter to open, Esc to close.</li><li><b>Words:</b> search “words” or “wordbook” to find vocabulary saved in reading mistakes.</li><li><b>Explanations:</b> search “explanation” or “solution” to find formula notes and explanations; SAT hints and reading explanations are indexed with their questions.</li><li><b>Math Training questions:</b> matching Math Training questions open directly in exam mode at that exact question.</li></ul></div>'
+        : '<div class="st-search-guide"><h4>使用帮助与搜索说明</h4><ul><li><b>可以搜什么：</b>功能页面、学习设置、错题、阅读与数学训练题目、错题本、单词、错因、训练板块、说明条款与公式。</li><li><b>怎么搜：</b>输入题干、选项、公式、知识点、题号或关键词；↑↓ 选择，Enter 打开，Esc 关闭。</li><li><b>单词：</b>搜「单词」或「单词本」可以找到阅读错题里记录的词汇。</li><li><b>解释与解析：</b>搜「解析」或「解释」可以找到公式说明与题目解析，SAT 解析提示与阅读解析随题目一起检索。</li><li><b>数学训练题目直达：</b>命中的数学训练题会直接打开考场模式并定位到该题。</li></ul></div>'
     },
     keywords: ['使用帮助', '帮助', '搜索说明', '功能总览', '功能', '怎么用', '解释', '解析', '答案', '单词本', 'help', 'guide', 'search help', 'features', 'how to', 'explanation', 'solution', 'wordbook'],
     weight: 12,
@@ -253,18 +253,18 @@ function guideEntries() {
     hay: norm('备份与恢复 backup restore 导出 导入 进度 记录 设置 不含 错题本题目 图片 export import progress history settings data')
   });
   out.push({
-    group: 'guides', icon: 'info', title: 'SAT 题库来源与使用说明', titleEn: 'SAT Question Bank Source & Terms',
-    desc: '题目、选项与图形数据整理自公开 SAT 数学备考资料（SAT-Math），仅供个人备考使用；与 College Board 无隶属或授权关系。',
-    descEn: 'Questions, options and figures are compiled from publicly available SAT Math prep materials (SAT-Math), for personal study only; not affiliated with or endorsed by College Board.',
+    group: 'guides', icon: 'info', title: '数学训练题库来源与使用说明', titleEn: 'Math Training Question Bank Source & Terms',
+    desc: '题目、选项与图形数据整理自公开的 SAT-Math 备考资料，仅供个人备考使用；与 College Board 无隶属或授权关系。',
+    descEn: 'Questions, options and figures are compiled from publicly available SAT-Math prep materials, for personal study only; not affiliated with or endorsed by College Board.',
     fields: [{ label: '条款', labelEn: 'Terms', text: isEn() ? 'For personal study only; not affiliated with or endorsed by College Board.' : '仅供个人备考使用；与 College Board 无隶属或授权关系。' }],
     action: {
-      type: 'info', title: isEn() ? 'SAT Question Bank Source & Terms' : 'SAT 题库来源与使用说明',
+      type: 'info', title: isEn() ? 'Math Training Question Bank Source & Terms' : '数学训练题库来源与使用说明',
       html: isEn()
-        ? '<div class="st-search-guide"><h4>SAT Question Bank Source &amp; Terms</h4><p>Questions, options and figures are compiled from publicly available SAT Math prep materials (SAT-Math), for personal study only; not affiliated with or endorsed by College Board.</p></div>'
-        : '<div class="st-search-guide"><h4>SAT 题库来源与使用说明</h4><p>题目、选项与图形数据整理自公开 SAT 数学备考资料（SAT-Math），仅供个人备考使用；与 College Board 无隶属或授权关系。</p></div>'
+        ? '<div class="st-search-guide"><h4>Math Training Question Bank Source &amp; Terms</h4><p>Questions, options and figures are compiled from publicly available SAT-Math prep materials, for personal study only; not affiliated with or endorsed by College Board.</p></div>'
+        : '<div class="st-search-guide"><h4>数学训练题库来源与使用说明</h4><p>题目、选项与图形数据整理自公开的 SAT-Math 备考资料，仅供个人备考使用；与 College Board 无隶属或授权关系。</p></div>'
     },
     keywords: ['sat', '题库', '来源', '声明', '条款', '说明', 'source', 'terms', 'disclaimer', 'college board'], weight: 9,
-    hay: norm('SAT 题库来源与使用说明 source terms disclaimer 题目 选项 图形 公开 备考 资料 SAT-Math 个人 备考 College Board 条款 声明 说明')
+    hay: norm('数学训练题库来源与使用说明 source terms disclaimer 题目 选项 图形 公开 备考 资料 SAT-Math 个人 备考 College Board 条款 声明 说明')
   });
   out.push({
     group: 'guides', icon: 'calculator', title: '考试工具与考场规则', titleEn: 'Test Tools & Exam Rules',
@@ -503,7 +503,7 @@ function safeDescEn(descZh, id, fallback) {
   return fallback || 'Practice board';
 }
 
-// ---------- SAT 题库懒加载与索引 ----------
+// ---------- 数学训练题库懒加载与索引 ----------
 function buildSatIndex(bank) {
   const units = new Map((bank.units || []).map((u) => [u.id, u]));
   const qMap = new Map((bank.questions || []).map((q) => [q.id, q]));
@@ -554,7 +554,7 @@ function buildSatIndex(bank) {
     const rawTopic = String((top ? top.name : q.topic) || '').trim();
     const topicLabel = rawTopic.replace(/^Topic\s*\d+\s*·\s*/i, '').trim() || rawTopic || '题目';
     const topicLabelEn = top ? top.nameEn : safeTitleEn(topicLabel, 'Question');
-    const title = clip(stem, 64) || ('SAT · ' + qid);
+    const title = clip(stem, 64) || ('数学训练 · ' + qid);
     const parts = [stem, choices, topicLabel, topicLabelEn, qid, top ? top.name : '', top ? top.nameEn : '', 'sat math question 题目'];
     if (hint) parts.push(hint, '解析 解释 explanation solution');
     const fields = [];
@@ -562,8 +562,8 @@ function buildSatIndex(bank) {
     if (hint) fields.push({ label: '解析', labelEn: 'Explanation', text: clip(hint, 260) });
     return {
       id: qid, topicId: tid, title, titleEn: title,
-      desc: 'SAT 数学 · ' + topicLabel + ' · ' + qid,
-      descEn: 'SAT Math · ' + topicLabelEn + ' · ' + qid,
+      desc: '数学训练 · ' + topicLabel + ' · ' + qid,
+      descEn: 'Math Training · ' + topicLabelEn + ' · ' + qid,
       fields, metaText: qid,
       hay: norm(parts.join(' '))
     };
@@ -890,8 +890,8 @@ function renderIdle() {
   activeIndex = -1;
   if (inputEl) inputEl.removeAttribute('aria-activedescendant');
   const recent = readRecent();
-  const sugZh = ['错题', '阅读', '数学', '单词', '复习规则', '勾股定理', '每日目标', 'SAT'];
-  const sugEn = ['mistake', 'reading', 'math', 'word', 'review rules', 'Pythagorean', 'daily goal', 'SAT'];
+  const sugZh = ['错题', '阅读', '数学', '单词', '复习规则', '勾股定理', '每日目标', '数学训练'];
+  const sugEn = ['mistake', 'reading', 'math', 'word', 'review rules', 'Pythagorean', 'daily goal', 'math training'];
   const suggestions = isEn() ? sugEn : sugZh;
   let html = '';
   if (recent.length) {
@@ -920,7 +920,7 @@ function renderResults() {
     if (satState === 'loading' || satState === 'idle' || readingState === 'loading' || readingState === 'idle') {
       listEl.innerHTML = '<div class="st-search-state"><span class="st-search-spinner" aria-hidden="true"></span><span>' + L('正在检索题库…', 'Searching question bank…') + '</span></div>';
     } else if (satState === 'error') {
-      listEl.innerHTML = '<div class="st-search-state" role="status"><span class="st-search-state-ic">' + icon('search') + '</span><b>' + L('SAT 题库暂时无法载入', 'SAT questions could not be loaded') + '</b><span>' + L('检查网络后再试一次，其他功能仍可正常搜索。', 'Check your connection and try again. Other features are still searchable.') + '</span><button type="button" class="btn sm ghost" data-search-retry-sat>' + L('重试', 'Retry') + '</button></div>';
+      listEl.innerHTML = '<div class="st-search-state" role="status"><span class="st-search-state-ic">' + icon('search') + '</span><b>' + L('数学训练题库暂时无法载入', 'Math Training questions could not be loaded') + '</b><span>' + L('检查网络后再试一次，其他功能仍可正常搜索。', 'Check your connection and try again. Other features are still searchable.') + '</span><button type="button" class="btn sm ghost" data-search-retry-sat>' + L('重试', 'Retry') + '</button></div>';
     } else {
       listEl.innerHTML = '<div class="st-search-state"><span class="st-search-state-ic">' + icon('search') + '</span><b>' + L('没有找到相关内容', 'No results found') + '</b><span>' + L('换个关键词试试，功能、错题、题目、单词都能搜。', 'Try another keyword — search features, mistakes, questions and words.') + '</span></div>';
     }
@@ -947,9 +947,9 @@ function renderResults() {
     html += '</section>';
   });
   if (satState === 'loading' || satState === 'idle') {
-    html += '<div class="st-search-state st-search-inline-state" role="status"><span class="st-search-spinner" aria-hidden="true"></span><span>' + L('正在载入 SAT 题库，题目结果稍后自动出现…', 'Loading SAT questions — matches will appear automatically…') + '</span></div>';
+    html += '<div class="st-search-state st-search-inline-state" role="status"><span class="st-search-spinner" aria-hidden="true"></span><span>' + L('正在载入数学训练题库，题目结果稍后自动出现…', 'Loading Math Training questions — matches will appear automatically…') + '</span></div>';
   } else if (satState === 'error') {
-    html += '<div class="st-search-state st-search-inline-state" role="status"><span>' + L('SAT 题库暂时无法载入。', 'SAT questions could not be loaded.') + '</span><button type="button" class="btn sm ghost" data-search-retry-sat>' + L('重试', 'Retry') + '</button></div>';
+    html += '<div class="st-search-state st-search-inline-state" role="status"><span>' + L('数学训练题库暂时无法载入。', 'Math Training questions could not be loaded.') + '</span><button type="button" class="btn sm ghost" data-search-retry-sat>' + L('重试', 'Retry') + '</button></div>';
   }
   html += '<div class="st-search-foot-hint"><span><kbd>↑</kbd><kbd>↓</kbd>' + L('选择', 'Navigate') + '</span><span><kbd>Enter</kbd>' + L('打开', 'Open') + '</span><span><kbd>Esc</kbd>' + L('关闭', 'Close') + '</span></div>';
   listEl.innerHTML = html;

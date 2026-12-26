@@ -136,8 +136,8 @@ const PATTERNS = [
   [/^开始今日阅读训练 · (\d+) 题$/, (m) => 'Start reading session · ' + plural(m[1], 'question')],
   [/^开始数学训练 · (\d+) 题$/, (m) => 'Start math session · ' + plural(m[1], 'question')],
   [/^开始阅读训练 · (\d+) 题$/, (m) => 'Start reading session · ' + plural(m[1], 'question')],
-  // 必须放在宽泛的“训练/回顾 · …”拆分规则之前，避免 SAT 错题横幅只翻译前缀
-  [/^错题回顾 · 已收集 (\d+) 道 SAT 错题$/, (m) => 'Mistake review · ' + plural(m[1], 'SAT mistake') + ' saved'],
+  // 必须放在宽泛的“训练/回顾 · …”拆分规则之前，避免 数学训练错题横幅只翻译前缀
+  [/^错题回顾 · 已收集 (\d+) 道数学训练错题$/, (m) => 'Mistake review · ' + plural(m[1], 'Math Training mistake') + ' saved'],
   [/^(.+?(?:训练|回顾)) · (.+)$/, (m) => translateCore(m[1]) + ' · ' + translateCore(m[2])],
   [/^数学专属 · (\d+) 类 (\d+) 项 · 已标 (\d+) \/ (\d+) 道( · XMind 导入)?$/, (m) => 'Math only · ' + m[1] + ' groups, ' + m[2] + ' causes · ' + m[3] + ' / ' + m[4] + ' mistakes labeled' + (m[5] ? ' · Imported from XMind' : '')],
   [/^开始练这 (\d+) 道数学错题$/, (m) => 'Practice ' + plural(m[1], 'math mistake')],

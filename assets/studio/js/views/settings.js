@@ -142,7 +142,7 @@ function practicePane(ctx) {
     selectRow('dailyGoal', '每日目标', '每日目标', [5, 10, 15, 20, 30, 40, 60].map((n) => [n, n + ' 题 / 天']), settings.dailyGoal) +
     selectRow('sessionSize', '单次题量', '单次题量', [10, 20, 30, 50, 0].map((n) => [n, n ? n + ' 题' : '全部']), settings.sessionSize, '仅错题训练生效') +
     toggleRow('openLastNotebook', '打开错题本时直接进入上次那一本', '关闭则先显示该学科全部错题本列表，再点开具体一本', settings.openLastNotebook === true) +
-    toggleRow('shuffle', '打乱题目顺序', '阅读、SAT 专项与错题回顾；试卷保持原序', settings.shuffle === true) +
+    toggleRow('shuffle', '打乱题目顺序', '阅读、数学训练专项与错题回顾；试卷保持原序', settings.shuffle === true) +
     toggleRow('showTimer', '显示计时器', '', settings.showTimer !== false) +
     toggleRow('autoNext', '答对自动下一题', '仅自动判对的题', autoNextOn) +
     rowHtml('自动切题等待', '开启自动下一题时生效',
@@ -351,7 +351,7 @@ function aboutPane(ctx) {
       '<div class="about-meta"><span>版本 <b class="mono">' + escapeHtml(version) + '</b></span><span>存储 <b>IndexedDB（错题本与图片）+ localStorage（进度与设置）</b></span></div>' +
       '<div class="row wrap set-about-links">' +
         '<a class="btn sm" href="#/notebook">打开错题本 ' + icon('edit', 'sm') + '</a>' +
-        '<a class="btn sm" href="#/sat">SAT 数学</a>' +
+        '<a class="btn sm" href="#/sat">数学训练</a>' +
         '<a class="btn sm" href="#/drill">训练中心</a>' +
         '<a class="btn sm" href="#/plan">复习计划</a>' +
       '</div>' +

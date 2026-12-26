@@ -33,10 +33,10 @@ import { startI18n, syncLangFromStorage, localizeNow, updateLangLabels } from '.
 const BUILD = window.__STUDIO_BUILD || 'studio';
 export const APP_BUILD = BUILD; // 入口页用它识别被旧 Service Worker 混进来的旧模块
 const ROUTE_TITLES = {
-  home: '工作台', reading: '阅读', sat: 'SAT 数学', notebook: '错题本', warehouse: '总仓库', drill: '错题训练', special: '专项训练', analytics: '错题分析',
+  home: '工作台', reading: '阅读', sat: '数学训练', notebook: '错题本', warehouse: '总仓库', drill: '错题训练', special: '专项训练', analytics: '错题分析',
   plan: '复习计划', library: '错题资料库', settings: '学习设置',
   'reading/practice': '阅读训练', 'reading/result': '训练结果',
-  'sat/practice': 'SAT 数学练习', 'drill/session': '做题', 'drill/check': '检查作答', 'drill/result': '本场结果'
+  'sat/practice': '数学训练练习', 'drill/session': '做题', 'drill/check': '检查作答', 'drill/result': '本场结果'
 };
 
 const state = {
@@ -155,7 +155,7 @@ function shellHtml() {
       ['notebook?mode=read', '阅读错题本', 'read', 'notebook', 'read']
     ] },
     { label: '数学', items: [
-      ['sat', 'SAT 数学', 'sigma', 'sat'],
+      ['sat', '数学训练', 'sigma', 'sat'],
       ['notebook?mode=math', '数学错题本', 'wrongBook', 'notebook', 'math']
     ] },
     { label: '训练', items: [
@@ -172,7 +172,7 @@ function shellHtml() {
     ['home', '工作台', 'home', '1'],
     ['drill', '错题训练', 'drill', '2'],
     ['notebook', '错题本', 'wrongBook', '3'],
-    ['sat', 'SAT 数学', 'sigma', '4']
+    ['sat', '数学训练', 'sigma', '4']
   ];
   const moreGroups = [
     { label: '阅读', links: [
@@ -1322,7 +1322,7 @@ async function init() {
     }
   } catch (e) { /* ignore */ }
   try { sessionStorage.removeItem('cuoti:studio:heal-at:v1'); } catch (e) { /* ignore */ }
-  app.innerHTML = '<div class="studio-boot"><div class="boot-mark">刷</div><b>正在打开三把刷…</b><span>读取本机错题、SAT 数学题库与学习记录</span></div>';
+  app.innerHTML = '<div class="studio-boot"><div class="boot-mark">刷</div><b>正在打开三把刷…</b><span>读取本机错题、数学训练题库与学习记录</span></div>';
   try {
     // 旧版遗留的 cuoti:studio:ui:v1（侧栏折叠/旧主题镜像）已无读取方，启动时顺手清掉，别占本机存储
     try { localStorage.removeItem('cuoti:studio:ui:v1'); } catch (e) { /* 隐私模式下忽略 */ }

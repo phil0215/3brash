@@ -649,10 +649,10 @@ function openFreeModal() {
   closeAccountMenuImmediate(false);
   const body = getLang() === 'en'
     ? '<div class="acct-help"><p>All study features in Sanbashua are free to use — there is no subscription or paid unlock.</p>' +
-      '<ul class="acct-help-list"><li>Math and reading notebooks, SAT Math, focused practice, mistake analytics and review plans are all available.</li>' +
+      '<ul class="acct-help-list"><li>Math and reading notebooks, Math Training, focused practice, mistake analytics and review plans are all available.</li>' +
       '<li>Everything is stored on this device; no online sign-up is required.</li></ul></div>'
     : '<div class="acct-help"><p>三把刷的全部学习功能免费使用，没有订阅，也没有付费解锁项目。</p>' +
-      '<ul class="acct-help-list"><li>数学与阅读错题本、SAT 数学、专项训练、错题分析、复习计划都可以直接使用。</li>' +
+      '<ul class="acct-help-list"><li>数学与阅读错题本、数学训练、专项训练、错题分析、复习计划都可以直接使用。</li>' +
       '<li>所有数据保存在这台设备上，不需要联网注册账号。</li></ul></div>';
   const modal = openModal({ title: L('免费使用三把刷', 'Free to use Sanbashua'), body: body });
   if (modal) translateTree(modal);

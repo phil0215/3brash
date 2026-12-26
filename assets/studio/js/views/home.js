@@ -251,7 +251,7 @@ export function renderHome(root, ctx) {
               ? '<button class="btn primary lg" type="button" data-start-board="' + heroStart + '">' + icon('play') + '<span>' + (dueIds.length ? '开始今日训练 · ' + dueIds.length + ' 题' : '开始全部错题训练') + '</span></button>'
               : '<a class="btn primary lg" href="#/notebook?new=1">' + icon('edit') + '<span>添加第一道错题</span></a>') +
             '<a class="btn lg" href="#/notebook">' + icon('edit') + '<span>打开错题本</span></a>' +
-            '<a class="btn accent lg" href="#/sat">' + icon('sigma') + '<span>SAT 数学</span></a>' +
+            '<a class="btn accent lg" href="#/sat">' + icon('sigma') + '<span>数学训练</span></a>' +
           '</div>' +
         '</div>' +
         '<div class="hero-goal">' +
@@ -329,8 +329,8 @@ export function renderHome(root, ctx) {
         '</div>' +
         '<div class="sat-strip hub-sat">' +
           '<span class="sat-strip-ic">' + icon('sigma') + '</span>' +
-          '<div class="sat-strip-main"><b>SAT 数学</b><span class="small muted">1,245 题 · 27 专项 · 4 单元卷 · 44 题模考</span></div>' +
-          '<div class="hub-sat-actions"><a class="btn sm primary" href="#/sat">进入 SAT 数学</a><a class="btn sm" href="#/sat/practice?paper=mock">开始模考</a></div>' +
+          '<div class="sat-strip-main"><b>数学训练</b><span class="small muted">1,245 题 · 27 专项 · 4 单元卷 · 44 题模考</span></div>' +
+          '<div class="hub-sat-actions"><a class="btn sm primary" href="#/sat">进入数学训练</a><a class="btn sm" href="#/sat/practice?paper=mock">开始模考</a></div>' +
         '</div>' +
       '</section>' +
 

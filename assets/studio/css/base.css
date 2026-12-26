@@ -30,7 +30,7 @@
   --radius: 18px;
   --radius-sm: 12px;
   --radius-xs: 9px;
-  --side-w: 248px;
+  --side-w: 228px;
   --font: -apple-system, BlinkMacSystemFont, "HarmonyOS Sans SC", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
   --mono: "SFMono-Regular", ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
 }
@@ -420,11 +420,11 @@ select.input { -webkit-appearance:none;appearance: none; background-image: linea
   .page-head h1 { font-size: 34px; }
 }
 @media (max-width: 1240px) {
-  :root { --side-w: 224px; }
+  :root { --side-w: 208px; }
   .st-view { padding: 23px 26px 50px; }
 }
 @media (max-width: 1020px) {
-  :root { --side-w: 204px; }
+  :root { --side-w: 188px; }
   .st-side { padding: 16px 12px 14px; gap: 10px; }
   .st-brand { padding: 2px 6px 10px; }
   .st-nav-item { padding-left: 10px; padding-right: 10px; }
@@ -614,3 +614,5 @@ body.notebook-open { overflow: hidden; }
 /* 1.0.5.22 全端适配：dvh 回退（iPadOS 15.0–15.3 Safari / 旧 Chromium 内核不支持 dvh 时退回 100vh 变量，弹层高度不丢） */
 :root { --dvh: 100dvh; }
 @supports not (height: 100dvh) { :root { --dvh: 100vh; } }
+
+/* 1.0.5.25 侧栏再收窄 20px（用户：选项栏可以再窄一些些）：248→228 / ≤1240 224→208 / ≤1020 204→188，mini 76 不变 */
