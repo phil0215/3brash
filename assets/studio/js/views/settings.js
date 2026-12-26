@@ -47,6 +47,83 @@ const ACCENT_OPTIONS = [
   ['slate', '石墨', '#475569']
 ];
 
+// 左栏分组（顺序必须与 CATS 完全一致，键盘上下切换按 CATS 顺序走）
+const NAV_GROUPS = [
+  { label: '账户', ids: ['account', 'security'] },
+  { label: '应用', ids: ['general', 'notifications', 'appearance', 'personalize', 'practice', 'overview'] },
+  { label: '数据', ids: ['backup', 'storage', 'data', 'shortcuts'] },
+  { label: '其他', ids: ['help', 'about'] }
+];
+
+function hexToRgba(hex, alpha) {
+  const h = String(hex || '').replace('#', '');
+  const n = h.length === 3 ? h.split('').map((c) => c + c).join('') : h;
+  const v = parseInt(n, 16);
+  if (!Number.isFinite(v) || n.length !== 6) return 'rgba(79,70,229,' + alpha + ')';
+  return 'rgba(' + ((v >> 16) & 255) + ',' + ((v >> 8) & 255) + ',' + (v & 255) + ',' + alpha + ')';
+}
+
+// 设置窗里的实时预览岛（外观与显示 / 个性化与颜色）：所有样式都按当前设置即时重算，改一下就能看见。
+function livePreviewHtml(ctx) {
+  const st = (ctx && ctx.settings) || {};
+  const side = typeof ctx.getSidebarMode === 'function' ? ctx.getSidebarMode() : 'expanded';
+  const customHex = /^#[0-9A-Fa-f]{6}$/.test(String(st.accentCustom || '')) ? String(st.accentCustom).toUpperCase() : '';
+  const accentEntry = ACCENT_OPTIONS.find((a) => a[0] === (st.accentColor || 'indigo'));
+  const accent = st.accentColor === 'custom' && customHex ? customHex : ((accentEntry || ACCENT_OPTIONS[0])[2]);
+  const accentSoft = hexToRgba(accent, 0.15);
+  const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  const goal = Math.max(1, Number(st.dailyGoal) || 10);
+  const done = Math.min(6, goal);
+  const progress = Math.max(6, Math.min(100, Math.round(done / goal * 100)));
+  const corner = st.cornerStyle === 'soft' ? 14 : (st.cornerStyle === 'sharp' ? 4 : 10);
+  const cardCorner = Math.max(2, corner - 2);
+  const pad = st.uiDensity === 'compact' ? 9 : 12;
+  const fs = Math.max(0.9, Math.min(1.3, Number(st.fontScale) || 1));
+  const qFont = (13 * fs).toFixed(2) + 'px';
+  const showBadge = st.showNavBadge !== false;
+  const sideHtml = side === 'hidden' ? '' :
+    '<div class="pv-side' + (side === 'mini' ? ' is-mini' : '') + '">' +
+      '<span class="pv-side-item is-on"><i class="pv-ico"></i>' + (side === 'mini' ? '' : '<em>首页</em>') + '</span>' +
+      '<span class="pv-side-item"><i class="pv-ico"></i>' + (side === 'mini' ? '' : '<em>错题本</em>' + (showBadge ? '<b class="pv-badge">3</b>' : '')) + '</span>' +
+      '<span class="pv-side-item"><i class="pv-ico"></i>' + (side === 'mini' ? '' : '<em>训练</em>') + '</span>' +
+    '</div>';
+  return '<section class="set-preview" data-live-preview aria-hidden="true">' +
+    '<div class="set-preview-head">' +
+      '<div class="set-preview-title"><b>实时预览</b><small>更改立即生效</small></div>' +
+      '<span class="set-preview-tag">' + (theme === 'dark' ? '深色' : '浅色') + '</span>' +
+    '</div>' +
+    '<div class="set-preview-stage' + (theme === 'dark' ? ' is-dark' : '') + '" style="--pv-accent:' + accent + ';--pv-accent-soft:' + accentSoft + ';--pv-corner:' + corner + 'px;--pv-card-corner:' + cardCorner + 'px;--pv-pad:' + pad + 'px;--pv-q:' + qFont + '">' +
+      '<div class="pv-win">' +
+        '<div class="pv-top"><span class="pv-dots"><i></i><i></i><i></i></span><span class="pv-top-title">三把刷</span></div>' +
+        '<div class="pv-body' + (side === 'hidden' ? ' is-hidden-side' : '') + '">' + sideHtml +
+          '<div class="pv-main">' +
+            '<div class="pv-main-head"><b>今日待练</b><span class="pv-goal"><span>今日目标</span> ' + done + ' / ' + goal + '</span></div>' +
+            '<div class="pv-bar"><i style="width:' + progress + '%"></i></div>' +
+            '<div class="pv-quiz"><span>2x + 5 = 11</span></div>' +
+            '<div class="pv-cards">' +
+              '<div class="pv-card"><span>数学错题</span><b>4</b><small>已完成</small></div>' +
+              '<div class="pv-card"><span>阅读错题</span><b>4</b><small>已完成</small></div>' +
+              '<div class="pv-card"><span>错题训练</span><b>2</b><small>已完成</small></div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+  '</section>';
+}
+
+function refreshLivePreview() {
+  if (!sheetLayer || closing) return;
+  const old = sheetLayer.querySelector('[data-live-preview]');
+  if (!old || !sheetCtx) return;
+  const tmp = document.createElement('div');
+  tmp.innerHTML = livePreviewHtml(sheetCtx);
+  const next = tmp.firstElementChild;
+  if (!next) return;
+  old.replaceWith(next);
+  if (getLang() !== 'zh') translateTree(next);
+}
+
 const SHORTCUT_ACTIONS = [
   { id: 'prev', label: '上一题' },
   { id: 'next', label: '下一题' },
@@ -535,7 +612,7 @@ function appearancePane(ctx) {
       rowHtml('侧栏显示', '展开、仅图标或隐藏侧栏',
         choiceSeg('data-sidebar-mode', '', [['expanded', '展开'], ['mini', '仅图标'], ['hidden', '隐藏']], sidebarMode, 'side', '侧栏显示'), 'set-row-side-mode') +
       toggleRow('showNavBadge', '侧栏待复习角标', '显示或隐藏「错题训练」旁的待复习数量', settings.showNavBadge !== false) +
-    '</div></div>';
+    '</div>' + livePreviewHtml(ctx) + '</div>';
 }
 
 function personalizePane(ctx) {
@@ -564,7 +641,7 @@ function personalizePane(ctx) {
         choiceSeg('', 'uiDensity', [['comfortable', '舒适'], ['compact', '紧凑']], settings.uiDensity === 'compact' ? 'compact' : 'comfortable', 'density', '界面密度')) +
       rowHtml('界面字体', '默认无衬线，或切换为衬线（宋体风格）',
         choiceSeg('', 'fontStyle', [['system', '默认'], ['serif', '衬线']], settings.fontStyle === 'serif' ? 'serif' : 'system', 'fontStyle', '界面字体')) +
-    '</div></div>';
+    '</div>' + livePreviewHtml(ctx) + '</div>';
 }
 
 function practicePane(ctx) {
@@ -699,7 +776,7 @@ function dataPane(ctx) {
   return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-data" aria-labelledby="st-set-tab-data">' +
     '<h3 class="st-set-pane-title">数据与备份</h3>' +
     '<div class="data-actions">' +
-      '<button class="btn primary" type="button" data-cloud-upgrade>' + icon('user', 'sm') + '<span>' + cloudLabel + '</span></button>' +
+      '<button class="btn' + (mode === 'cloud' ? '' : ' primary') + '" type="button" data-cloud-upgrade>' + icon('user', 'sm') + '<span>' + cloudLabel + '</span></button>' +
     '</div>' +
     '<div class="data-stats">' +
       '<div class="ds-item"><span>错题卡</span><b>' + (data.cards ? data.cards.length : 0) + '</b><small>' + (data.docs ? data.docs.length : 0) + ' 个文档</small></div>' +
@@ -992,13 +1069,18 @@ function renderSheet(opts) {
   // 重绘分类条会重置滚动位置：保留原位，避免在「快捷键/关于」改一个开关就被弹回最上面
   const prevNavScroll = navEl ? navEl.scrollLeft : 0;
   const prevNavTop = navEl ? navEl.scrollTop : 0;
-  let prevGroup = '';
-  const navHtml = CATS.map((c) => {
-    const sep = prevGroup && prevGroup !== c.group ? '<div class="st-set-nav-sep" role="separator"></div>' : '';
-    prevGroup = c.group;
-    return sep + '<button type="button" class="st-set-tab" role="tab" id="st-set-tab-' + c.id + '" aria-selected="' + (activeCat === c.id ? 'true' : 'false') + '" aria-controls="st-set-panel-' + c.id + '" tabindex="' + (activeCat === c.id ? '0' : '-1') + '" data-set-cat="' + c.id + '" data-focus-key="tab:' + c.id + '" title="' + c.label + '" aria-label="' + c.label + '">' +
-      '<span class="set-ic tone-' + c.tone + '" aria-hidden="true">' + icon(c.icon) + '</span><span>' + c.label + '</span></button>';
-  }).join('');
+  const byId = new Map(CATS.map((c) => [c.id, c]));
+  const groupedIds = new Set(NAV_GROUPS.reduce((all, g) => all.concat(g.ids), []));
+  const groups = NAV_GROUPS.map((g) => ({ label: g.label, cats: g.ids.map((id) => byId.get(id)).filter(Boolean) }));
+  const rest = CATS.filter((c) => !groupedIds.has(c.id));
+  if (rest.length) groups.push({ label: '其他', cats: rest });
+  const navHtml = groups.map((g) =>
+    '<div class="st-set-nav-group">' +
+      '<div class="st-set-nav-label">' + g.label + '</div>' +
+      g.cats.map((c) =>
+        '<button type="button" class="st-set-tab" role="tab" id="st-set-tab-' + c.id + '" aria-selected="' + (activeCat === c.id ? 'true' : 'false') + '" aria-controls="st-set-panel-' + c.id + '" tabindex="' + (activeCat === c.id ? '0' : '-1') + '" data-set-cat="' + c.id + '" data-focus-key="tab:' + c.id + '" title="' + c.label + '" aria-label="' + c.label + '">' +
+          '<span class="set-ic" aria-hidden="true">' + icon(c.icon) + '</span><span>' + c.label + '</span></button>').join('') +
+    '</div>').join('');
   const paneHtml =
     activeCat === 'account' ? accountPaneHtml(ctx) :
     activeCat === 'security' ? securityPaneHtml() :
@@ -1019,9 +1101,8 @@ function renderSheet(opts) {
     navEl.scrollLeft = prevNavScroll;
     navEl.scrollTop = prevNavTop;
   }
-  const curCat = CATS.find((c) => c.id === activeCat);
   const titleEl = layer.querySelector('#stSetTitle');
-  if (titleEl) titleEl.textContent = curCat ? curCat.label : '学习设置';
+  if (titleEl) titleEl.textContent = '学习设置';
   const contentEl = layer.querySelector('[data-set-content]');
   contentEl.innerHTML = paneHtml;
   if (activeCat === 'account') attachAccountPane(contentEl, ctx);
@@ -1075,6 +1156,7 @@ function applyPatchInPlace(patch) {
   if (!sheetCtx) return;
   dirty = true;
   sheetCtx.applySettings(patch);
+  refreshLivePreview();
 }
 
 function syncToggleDom(btn, on) {
@@ -1483,6 +1565,7 @@ function onLayerClick(e) {
     syncSegDom(sideBtn);
     if (typeof ctx.setSidebarMode === 'function') ctx.setSidebarMode(v);
     dirty = true;
+    refreshLivePreview();
     return;
   }
   const choice = t.closest('[data-choice-key]');
@@ -1969,18 +2052,20 @@ export function openSettingsSheet(ctx, opts) {
   layer.innerHTML =
     '<div class="st-set-backdrop" data-set-close></div>' +
     '<div class="st-set-sheet" role="dialog" aria-modal="true" aria-labelledby="stSetTitle" tabindex="-1">' +
-      '<div class="st-set-layout">' +
-        '<aside class="st-set-side">' +
+      '<header class="st-set-head">' +
+        '<div class="st-set-title"><h2 id="stSetTitle">学习设置</h2></div>' +
+        '<button class="icon-btn st-set-close" type="button" data-set-close aria-label="关闭设置" title="关闭设置" data-focus-key="close">' + icon('close') + '</button>' +
+      '</header>' +
+      '<div class="st-set-body">' +
+        '<nav class="st-set-nav" aria-label="设置分类">' +
           '<div class="st-set-profile-slot" data-set-profile-slot></div>' +
-          '<nav class="st-set-nav" role="tablist" aria-label="设置分类" data-set-nav></nav>' +
-        '</aside>' +
-        '<section class="st-set-main">' +
-          '<header class="st-set-pane-head">' +
-            '<h2 class="st-set-pane-title" id="stSetTitle">学习设置</h2>' +
-            '<button class="icon-btn st-set-close" type="button" data-set-close aria-label="关闭设置" title="关闭设置" data-focus-key="close">' + icon('close') + '</button>' +
-          '</header>' +
-          '<div class="st-set-content" data-set-content></div>' +
-        '</section>' +
+          '<div class="st-set-nav-scroll" role="tablist" aria-label="设置分类" data-set-nav></div>' +
+          '<div class="st-set-nav-foot">' +
+            '<span class="st-set-autosave">' + icon('checkCircle') + '<span>更改会自动保存</span></span>' +
+            '<button class="st-set-done" type="button" data-set-close data-focus-key="done">' + icon('checkCircle') + '<span>完成</span></button>' +
+          '</div>' +
+        '</nav>' +
+        '<section class="st-set-main"><div class="st-set-content" data-set-content></div></section>' +
       '</div>' +
     '</div>';
   document.body.appendChild(layer);

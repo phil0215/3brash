@@ -1885,4 +1885,12 @@ export const EN = {
   "热门问题": "Popular questions",
   "查看快捷键": "View shortcuts",
   "空间与缓存": "Space & cache",
+  "应用": "App",
+  "更改会自动保存": "Changes save automatically",
+  "实时预览": "Live preview",
+  "更改立即生效": "Changes apply instantly",
+  "数字键选选项、方向键切题等": "Number keys for answers, arrow keys for questions and more",
+  "按下方间隔自动备份": "Auto-backup at the interval below",
+  "按间隔自动备份完整数据": "Auto-backup full data at the set interval",
+  "本机数据与备份": "Local data & backup",
 };

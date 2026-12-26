@@ -91,6 +91,7 @@ export const DEFAULT_SETTINGS = {
   notebookSolDir: 'col',
   // 个性化：主题色 / 圆角 / 界面密度 / 字体（默认保持原有靛蓝主题不变）
   accentColor: 'indigo',
+  accentCustom: '#4F46E5',
   cornerStyle: 'standard',
   uiDensity: 'comfortable',
   fontStyle: 'system',
@@ -888,7 +889,10 @@ export function sanitizeSettings(raw) {
   out.analyticsRange = enumNumber(src.analyticsRange, [7, 30, 90], DEFAULT_SETTINGS.analyticsRange);
   out.openLastNotebook = src.openLastNotebook === true;
   out.notebookSolDir = src.notebookSolDir === 'row' ? 'row' : 'col';
-  out.accentColor = ['indigo', 'teal', 'rose', 'amber', 'violet', 'slate'].indexOf(src.accentColor) >= 0 ? src.accentColor : DEFAULT_SETTINGS.accentColor;
+  out.accentCustom = /^#[0-9A-Fa-f]{6}$/.test(String(src.accentCustom || '')) ? String(src.accentCustom).toUpperCase() : DEFAULT_SETTINGS.accentCustom;
+  out.accentColor = src.accentColor === 'custom'
+    ? 'custom'
+    : (['indigo', 'teal', 'rose', 'amber', 'violet', 'slate'].indexOf(src.accentColor) >= 0 ? src.accentColor : DEFAULT_SETTINGS.accentColor);
   out.cornerStyle = (src.cornerStyle === 'soft' || src.cornerStyle === 'sharp') ? src.cornerStyle : DEFAULT_SETTINGS.cornerStyle;
   out.uiDensity = src.uiDensity === 'compact' ? 'compact' : DEFAULT_SETTINGS.uiDensity;
   out.fontStyle = src.fontStyle === 'serif' ? 'serif' : DEFAULT_SETTINGS.fontStyle;
@@ -1190,7 +1194,7 @@ function mergeStudyList(localList, incoming, cap, timeOf) {
 }
 const recTime = (r) => toTimestamp(r && (r.finishedAt || r.at));
 
-const SETTINGS_KEYS = ['dailyGoal', 'sessionSize', 'shuffle', 'showTimer', 'autoNext', 'autoNextDelay', 'fontScale', 'keyboard', 'shortcuts', 'openLastNotebook', 'theme', 'reduceMotion', 'showNavBadge', 'showHomeStreak', 'showLastResult', 'analyticsRange', 'notebookSolDir', 'accentColor', 'cornerStyle', 'uiDensity', 'fontStyle', 'backupMode', 'backupInterval', 'notifyBadge', 'notifySystem', 'notifySync', 'notifyStudy', 'notifyBrowser', 'reminderMode', 'reminderTime', 'reminderInterval', 'reminderOnlyDue'];
+const SETTINGS_KEYS = ['dailyGoal', 'sessionSize', 'shuffle', 'showTimer', 'autoNext', 'autoNextDelay', 'fontScale', 'keyboard', 'shortcuts', 'openLastNotebook', 'theme', 'reduceMotion', 'showNavBadge', 'showHomeStreak', 'showLastResult', 'analyticsRange', 'notebookSolDir', 'accentColor', 'accentCustom', 'cornerStyle', 'uiDensity', 'fontStyle', 'backupMode', 'backupInterval', 'notifyBadge', 'notifySystem', 'notifySync', 'notifyStudy', 'notifyBrowser', 'reminderMode', 'reminderTime', 'reminderInterval', 'reminderOnlyDue'];
 
 function isPlainObj(v) {
   return Boolean(v) && typeof v === 'object' && !Array.isArray(v);
