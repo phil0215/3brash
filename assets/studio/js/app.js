@@ -231,7 +231,7 @@ function shellHtml() {
     ] },
     { label: '阅读', items: [
       ['reading', '阅读训练', 'read', 'reading'],
-      ['notebook?mode=read', '阅读错题本', 'read', 'notebook', 'read']
+      ['notebook?mode=read', '阅读错题本', 'wrongBook', 'notebook', 'read']
     ] },
     { label: '数学', items: [
       ['sat', '数学训练', 'sigma', 'sat'],
@@ -259,7 +259,7 @@ function shellHtml() {
     ] },
     { label: '阅读', links: [
       ['reading', '阅读训练', 'read', '略读、语法、专项与阅读训练', 'reading', ''],
-      ['notebook?mode=read', '阅读错题本', 'read', '录入、编辑与整理阅读错题', 'notebook', 'read']
+      ['notebook?mode=read', '阅读错题本', 'wrongBook', '录入、编辑与整理阅读错题', 'notebook', 'read']
     ] },
     { label: '数学', links: [
       ['notebook?mode=math', '数学错题本', 'wrongBook', '录入、编辑与整理数学错题', 'notebook', 'math']
