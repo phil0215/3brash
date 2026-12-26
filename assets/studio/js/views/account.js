@@ -20,12 +20,15 @@ let menuCtx = null;
 let menuTrigger = null;
 let menuView = 'main';
 let menuAnchor = null;
+let subFlyout = null;
+let subKey = null;
+let subRow = null;
+let subHideTimer = null;
 
 const MENU_OPTIONS = {
-  theme: { title: '主题', icon: 'palette', options: [['light', '浅色'], ['dark', '深色'], ['system', '跟随系统']] },
+  theme: { title: '主题', icon: 'palette', options: [['system', '跟随系统', 'monitor'], ['light', '浅色模式', 'sun'], ['dark', '深色模式', 'moon']] },
   lang: { title: '语言', icon: 'globe', options: [] },
-  fontScale: { title: '题目字号', icon: 'type', options: [['0.9', '小'], ['1', '标准'], ['1.15', '大'], ['1.3', '特大']] },
-  sidebar: { title: '侧栏显示', icon: 'panel', options: [['expanded', '展开'], ['mini', '仅图标'], ['hidden', '隐藏']] }
+  fontScale: { title: '题目字号', icon: 'type', options: [['0.9', '小'], ['1', '标准'], ['1.15', '大'], ['1.3', '特大']] }
 };
 
 function L(zh, en) { return getLang() === 'en' ? en : zh; }
@@ -531,10 +534,7 @@ function currentMenuSettings() {
   return {
     theme: s.theme || 'light',
     lang: getLang(),
-    fontScale: Number(s.fontScale) || 1,
-    sidebar: typeof ctx.getSidebarMode === 'function' ? ctx.getSidebarMode() : 'expanded',
-    reduceMotion: s.reduceMotion === true,
-    version: ctx.version || ''
+    fontScale: Number(s.fontScale) || 1
   };
 }
 
@@ -543,7 +543,6 @@ function currentMenuValue(key) {
   if (key === 'theme') return cur.theme;
   if (key === 'lang') return cur.lang;
   if (key === 'fontScale') return cur.fontScale;
-  if (key === 'sidebar') return cur.sidebar;
   return '';
 }
 
@@ -556,8 +555,8 @@ function optionLabelFor(key, current) {
   return opt ? opt[1] : '';
 }
 
-function menuValueRowHtml(view, ic, label, value, extraCls) {
-  return '<button type="button" class="st-acct-item' + (extraCls ? ' ' + extraCls : '') + '" role="menuitem" data-acct-view="' + view + '">' +
+function menuValueRowHtml(view, ic, label, value) {
+  return '<button type="button" class="st-acct-item st-acct-parent" role="menuitem" aria-haspopup="menu" aria-expanded="false" data-acct-view="' + view + '" data-acct-flyout="' + view + '">' +
     icon(ic) + '<span class="st-acct-item-label">' + label + '</span>' +
     '<span class="st-acct-val"' + (view === 'lang' ? ' data-no-i18n' : '') + '>' + value + '</span>' +
     icon('chevronRight', 'st-acct-chev') +
@@ -566,44 +565,40 @@ function menuValueRowHtml(view, ic, label, value, extraCls) {
 
 function menuMainHtml() {
   const cur = currentMenuSettings();
-  const reduceOn = cur.reduceMotion;
   return '<div class="st-acct-view" data-acct-view="main">' +
-    '<button type="button" class="st-acct-item" role="menuitem" data-acct-act="settings">' + icon('settings') + '<span class="st-acct-item-label">设置</span></button>' +
-    '<div class="st-acct-sep" role="separator"></div>' +
     menuValueRowHtml('theme', 'palette', '主题', optionLabelFor('theme', cur.theme)) +
     menuValueRowHtml('lang', 'globe', '语言', getLangMeta(cur.lang).native) +
     menuValueRowHtml('fontScale', 'type', '题目字号', optionLabelFor('fontScale', cur.fontScale)) +
-    menuValueRowHtml('sidebar', 'panel', '侧栏显示', optionLabelFor('sidebar', cur.sidebar), 'st-acct-item-side') +
-    '<button type="button" class="st-acct-item" role="menuitemcheckbox" aria-checked="' + (reduceOn ? 'true' : 'false') + '" data-acct-set="reduceMotion">' +
-      icon('eye') + '<span class="st-acct-item-label">减少动态效果</span>' +
-      '<span class="switch' + (reduceOn ? ' on' : '') + '" aria-hidden="true"><i></i></span>' +
-    '</button>' +
     '<div class="st-acct-sep" role="separator"></div>' +
     '<button type="button" class="st-acct-item" role="menuitem" data-acct-act="data">' + icon('download') + '<span class="st-acct-item-label">数据与备份</span>' + icon('chevronRight', 'st-acct-chev') + '</button>' +
     '<button type="button" class="st-acct-item" role="menuitem" data-acct-act="shortcuts">' + icon('keyboard') + '<span class="st-acct-item-label">快捷键</span>' + icon('chevronRight', 'st-acct-chev') + '</button>' +
     '<button type="button" class="st-acct-item" role="menuitem" data-acct-view="help">' + icon('help') + '<span class="st-acct-item-label">帮助与更多</span>' + icon('chevronRight', 'st-acct-chev') + '</button>' +
-    '<div class="st-acct-sep" role="separator"></div>' +
-    '<button type="button" class="st-acct-item" role="menuitem" data-acct-act="free">' + icon('gift') + '<span class="st-acct-item-label">免费使用三把刷</span></button>' +
-    '<button type="button" class="st-acct-item" role="menuitem" data-acct-act="about">' + icon('spark') + '<span class="st-acct-item-label">当前版本</span>' +
-      '<span class="st-acct-accent">' + escapeHtml(cur.version) + icon('external', 'st-acct-accent-ic') + '</span></button>' +
   '</div>';
+}
+
+function menuOptionsFor(view) {
+  if (view === 'lang') return getLanguages().map((l) => [l.code, l.native]);
+  return (MENU_OPTIONS[view] && MENU_OPTIONS[view].options) || [];
+}
+
+function menuOptionRowsHtml(view) {
+  const cfg = MENU_OPTIONS[view];
+  const cur = currentMenuValue(view);
+  return menuOptionsFor(view).map(([v, label, ic]) => {
+    const on = view === 'fontScale' ? Math.abs(Number(v) - Number(cur)) < 0.001 : String(v) === String(cur);
+    return '<button type="button" class="st-acct-item st-acct-opt' + (on ? ' is-current' : '') + '" role="menuitemradio" aria-checked="' + (on ? 'true' : 'false') + '" data-acct-set="' + view + '" data-acct-val="' + escapeHtml(v) + '"' + (view === 'lang' ? ' data-no-i18n' : '') + '>' +
+      icon(ic || cfg.icon) + '<span class="st-acct-item-label">' + label + '</span>' +
+      (on ? icon('check', 'st-acct-check') : '') +
+    '</button>';
+  }).join('');
 }
 
 function menuSubHtml(view) {
   const cfg = MENU_OPTIONS[view];
   if (!cfg) return menuMainHtml();
-  const cur = currentMenuValue(view);
-  const opts = view === 'lang' ? getLanguages().map((l) => [l.code, l.native]) : cfg.options;
-  const rows = opts.map(([v, label]) => {
-    const on = view === 'fontScale' ? Math.abs(Number(v) - Number(cur)) < 0.001 : String(v) === String(cur);
-    return '<button type="button" class="st-acct-item st-acct-opt' + (on ? ' is-current' : '') + '" role="menuitemradio" aria-checked="' + (on ? 'true' : 'false') + '" data-acct-set="' + view + '" data-acct-val="' + escapeHtml(v) + '"' + (view === 'lang' ? ' data-no-i18n' : '') + '>' +
-      icon(cfg.icon) + '<span class="st-acct-item-label">' + label + '</span>' +
-      (on ? icon('check', 'st-acct-check') : '') +
-    '</button>';
-  }).join('');
   return '<div class="st-acct-view" data-acct-view="' + view + '">' +
     '<button type="button" class="st-acct-item st-acct-subhead" role="menuitem" data-acct-sub="main">' + icon('arrowLeft') + '<span class="st-acct-item-label">' + cfg.title + '</span></button>' +
-    '<div class="st-acct-sep" role="separator"></div>' + rows +
+    '<div class="st-acct-sep" role="separator"></div>' + menuOptionRowsHtml(view) +
   '</div>';
 }
 
@@ -646,19 +641,6 @@ function openGuideModal() {
   if (modal) translateTree(modal);
 }
 
-function openFreeModal() {
-  closeAccountMenuImmediate(false);
-  const body = getLang() === 'en'
-    ? '<div class="acct-help"><p>All study features in Sanbashua are free to use — there is no subscription or paid unlock.</p>' +
-      '<ul class="acct-help-list"><li>Math and reading notebooks, Math Training, focused practice, mistake analytics and review plans are all available.</li>' +
-      '<li>Everything is stored on this device; no online sign-up is required.</li></ul></div>'
-    : '<div class="acct-help"><p>三把刷的全部学习功能免费使用，没有订阅，也没有付费解锁项目。</p>' +
-      '<ul class="acct-help-list"><li>数学与阅读错题本、数学训练、专项训练、错题分析、复习计划都可以直接使用。</li>' +
-      '<li>所有数据保存在这台设备上，不需要联网注册账号。</li></ul></div>';
-  const modal = openModal({ title: L('免费使用三把刷', 'Free to use Sanbashua'), body: body });
-  if (modal) translateTree(modal);
-}
-
 function openSettingsFromMenu(opts) {
   const ctx = menuCtx;
   closeAccountMenuImmediate(true);
@@ -687,22 +669,110 @@ function applyMenuSetting(key, rawVal) {
     closeAccountMenuImmediate(true);
     return;
   }
-  if (key === 'sidebar') {
-    const cur = typeof ctx.getSidebarMode === 'function' ? ctx.getSidebarMode() : 'expanded';
-    if (cur !== rawVal && typeof ctx.setSidebarMode === 'function') ctx.setSidebarMode(rawVal);
-    closeAccountMenuImmediate(true);
-    return;
-  }
-  if (key === 'reduceMotion') {
-    const cur = !!(ctx.settings && ctx.settings.reduceMotion === true);
-    if (typeof ctx.applySettings === 'function') ctx.applySettings({ reduceMotion: !cur });
-    fillMenu('main', { keepScroll: true, focusSet: 'reduceMotion' });
-  }
 }
 
 function menuFocusable() {
   if (!menuPop) return [];
-  return Array.from(menuPop.querySelectorAll('button:not([disabled])')).filter((el) => el.getClientRects().length > 0);
+  return Array.from(menuLayer ? menuLayer.querySelectorAll('.st-acct-pop button:not([disabled]), .st-acct-flyout button:not([disabled])') : menuPop.querySelectorAll('button:not([disabled])')).filter((el) => el.getClientRects().length > 0);
+}
+
+function isFlyoutMode() {
+  const vw = window.innerWidth || document.documentElement.clientWidth || 1024;
+  return vw > 620;
+}
+
+function clearSubHide() {
+  if (subHideTimer) { clearTimeout(subHideTimer); subHideTimer = null; }
+}
+
+function scheduleSubHide() {
+  clearSubHide();
+  subHideTimer = setTimeout(() => { subHideTimer = null; closeSubFlyout(); }, 160);
+}
+
+function positionSubFlyout(row) {
+  if (!subFlyout || !menuPop) return;
+  const vw = window.innerWidth || document.documentElement.clientWidth || 1024;
+  const vh = window.innerHeight || document.documentElement.clientHeight || 768;
+  const edge = 8, gap = 6;
+  const popR = menuPop.getBoundingClientRect();
+  const rowR = (row && row.getBoundingClientRect) ? row.getBoundingClientRect() : popR;
+  const w = Math.min(214, Math.max(184, vw - edge * 2));
+  subFlyout.style.width = w + 'px';
+  subFlyout.style.maxHeight = 'none';
+  const fh = subFlyout.offsetHeight;
+  let left;
+  if (popR.right + gap + w <= vw - edge) left = popR.right + gap;
+  else if (popR.left - gap - w >= edge) left = popR.left - gap - w;
+  else left = Math.max(edge, Math.min(vw - edge - w, popR.left + (popR.width - w) / 2));
+  let top = rowR.top - 5;
+  const maxTop = Math.max(edge, vh - edge - fh);
+  top = Math.max(edge, Math.min(top, maxTop));
+  subFlyout.style.left = Math.round(left) + 'px';
+  subFlyout.style.top = Math.round(top) + 'px';
+}
+
+function closeSubFlyout() {
+  clearSubHide();
+  if (subRow) {
+    subRow.classList.remove('is-sub-open');
+    subRow.setAttribute('aria-expanded', 'false');
+  }
+  if (subFlyout) subFlyout.remove();
+  subFlyout = null;
+  subKey = null;
+  subRow = null;
+}
+
+function openSubFlyout(key, row, opts) {
+  if (!menuPop || !menuLayer || !MENU_OPTIONS[key]) return;
+  clearSubHide();
+  if (subRow && subRow !== row) {
+    subRow.classList.remove('is-sub-open');
+    subRow.setAttribute('aria-expanded', 'false');
+  }
+  if (!subFlyout) {
+    subFlyout = document.createElement('div');
+    subFlyout.className = 'st-acct-flyout';
+    subFlyout.id = 'stAcctFlyout';
+    subFlyout.setAttribute('role', 'menu');
+    subFlyout.style.visibility = 'hidden';
+    menuLayer.appendChild(subFlyout);
+    subFlyout.addEventListener('mouseenter', clearSubHide);
+    subFlyout.addEventListener('mouseleave', scheduleSubHide);
+  }
+  subKey = key;
+  subRow = row || null;
+  if (subRow) {
+    subRow.classList.add('is-sub-open');
+    subRow.setAttribute('aria-expanded', 'true');
+  }
+  subFlyout.innerHTML = menuOptionRowsHtml(key);
+  if (subFlyout.id) subFlyout.setAttribute('aria-label', MENU_OPTIONS[key].title);
+  translateTree(subFlyout);
+  positionSubFlyout(row);
+  subFlyout.style.visibility = '';
+  requestAnimationFrame(() => {
+    if (subFlyout && subKey === key) subFlyout.classList.add('is-open');
+  });
+  if (opts && opts.focus) {
+    const target = subFlyout.querySelector('.is-current') || subFlyout.querySelector('button');
+    if (target) { try { target.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+  }
+}
+
+function onMenuHover(e) {
+  if (!menuPop || !isFlyoutMode()) return;
+  const t = e.target;
+  if (!t || !t.closest) return;
+  const row = t.closest('[data-acct-flyout]');
+  if (row) {
+    const key = row.getAttribute('data-acct-flyout');
+    if (subFlyout && subKey === key) { clearSubHide(); return; }
+    openSubFlyout(key, row);
+    return;
+  }
+  if (subFlyout) scheduleSubHide();
 }
 
 function positionMenu() {
@@ -761,6 +831,7 @@ function positionMenu() {
 function fillMenu(view, opts) {
   if (!menuPop) return;
   const o = opts || {};
+  closeSubFlyout();
   const valid = view === 'main' || view === 'help' || Object.prototype.hasOwnProperty.call(MENU_OPTIONS, view);
   menuView = valid ? view : 'main';
   const prevScroll = o.keepScroll ? menuPop.scrollTop : 0;
@@ -791,17 +862,23 @@ function onMenuClick(e) {
   const setBtn = t.closest('[data-acct-set]');
   if (setBtn) { applyMenuSetting(setBtn.getAttribute('data-acct-set'), setBtn.getAttribute('data-acct-val')); return; }
   const viewBtn = t.closest('button[data-acct-view]');
-  if (viewBtn) { fillMenu(viewBtn.getAttribute('data-acct-view')); return; }
+  if (viewBtn) {
+    const key = viewBtn.getAttribute('data-acct-view');
+    if (isFlyoutMode() && MENU_OPTIONS[key]) {
+      openSubFlyout(key, viewBtn, { focus: e.detail === 0 });
+      return;
+    }
+    fillMenu(key);
+    return;
+  }
   const act = t.closest('[data-acct-act]');
   if (!act) return;
   const a = act.getAttribute('data-acct-act');
-  if (a === 'settings') openSettingsFromMenu({});
-  else if (a === 'data') openSettingsFromMenu({ cat: 'data' });
+  if (a === 'data') openSettingsFromMenu({ cat: 'data' });
   else if (a === 'shortcuts') openSettingsFromMenu({ cat: 'shortcuts' });
   else if (a === 'help') fillMenu('help');
   else if (a === 'guide') openGuideModal();
   else if (a === 'about') openSettingsFromMenu({ cat: 'about' });
-  else if (a === 'free') openFreeModal();
 }
 
 function onDocPointerDown(e) {
@@ -809,6 +886,7 @@ function onDocPointerDown(e) {
   const t = e.target;
   if (!t || !t.closest) return;
   if (t.closest('.st-acct-pop')) return;
+  if (t.closest('.st-acct-flyout')) return;
   if (t.closest('[data-account-open]')) return;
   closeAccountMenuImmediate(false);
 }
@@ -818,6 +896,12 @@ function onMenuKeyDown(e) {
   if (e.key === 'Escape') {
     e.preventDefault();
     e.stopPropagation();
+    if (subFlyout) {
+      const row = subRow;
+      closeSubFlyout();
+      if (row) { try { row.focus({ preventScroll: true }); } catch (err) { /* ignore */ } }
+      return;
+    }
     if (menuView !== 'main') { fillMenu('main'); return; }
     closeAccountMenuImmediate(true);
     return;
@@ -849,6 +933,7 @@ export function isAccountMenuOpen() {
 
 export function closeAccountMenuImmediate(restoreFocus) {
   if (!menuLayer) return;
+  closeSubFlyout();
   document.removeEventListener('pointerdown', onDocPointerDown, true);
   window.removeEventListener('keydown', onMenuKeyDown, true);
   window.removeEventListener('resize', onMenuResize);
@@ -891,6 +976,9 @@ export function openAccountMenu(ctx, trigger) {
   menuPop.style.visibility = '';
   focusFirstMenu();
   wrap.addEventListener('click', onMenuClick);
+  menuPop.addEventListener('mouseover', onMenuHover);
+  menuPop.addEventListener('mouseleave', scheduleSubHide);
+  menuPop.addEventListener('scroll', closeSubFlyout, { passive: true });
   document.addEventListener('pointerdown', onDocPointerDown, true);
   window.addEventListener('keydown', onMenuKeyDown, true);
   window.addEventListener('resize', onMenuResize);
