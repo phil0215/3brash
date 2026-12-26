@@ -13,7 +13,7 @@ const CORE_GROUPS = [5, 6, 7, 8, 9];
 const SAT800_GROUPS = [10, 11, 12, 13, 14, 15, 16, 17];
 const DEFAULT_DATA = {
   stats: {}, xp: 0, totalAnswers: 0, totalCorrect: 0, bestStreak: 0,
-  sound: true, timer: false, roundSize: 10, deck: 'pair', group: 'all',
+  sound: true, timer: false, roundSize: 10, deck: 'pair', group: 'all', mode: 'mixed',
   daily: { date: '', count: 0 }
 };
 const MODE_CONFIG = {
@@ -41,11 +41,13 @@ const MODE_CONFIG = {
 
 let vocabPromise = null;
 let data = loadData();
-let selectedMode = 'mixed';
+let selectedMode = (data.mode && MODE_CONFIG[data.deck].some((c) => c.mode === data.mode)) ? data.mode : 'mixed';
 let session = null;
 let screen = 'home';
 let timerId = null;
 let audioCtx = null;
+let libComposing = false; // 词库浏览搜索正在用输入法拼字：不重绘列表，等 compositionend 再刷新
+let activeCtx = null;
 let libQuery = '';
 let libStatus = 'all';
 let libGroup = 'all';
@@ -77,8 +79,15 @@ function loadData() {
   if (!MODE_CONFIG[merged.deck]) merged.deck = 'pair';
   if (merged.group !== 'all' && activeGroups(merged.deck).indexOf(Number(merged.group)) < 0) merged.group = 'all';
   if (![10, 20, 30].includes(Number(merged.roundSize))) merged.roundSize = 10;
+  if (!MODE_CONFIG[merged.deck].some((c) => c.mode === merged.mode)) merged.mode = 'mixed';
   return merged;
 }
+// 「题目字号」设置：与错题训练 / 阅读训练 / 数学训练共用同一组档位（0.9 / 1 / 1.15 / 1.3）
+function fontScaleOf(settings) {
+  const n = Number(settings && settings.fontScale);
+  return Math.min(1.3, Math.max(0.9, isFinite(n) && n > 0 ? n : 1));
+}
+function activeScale() { return fontScaleOf(activeCtx && activeCtx.settings); }
 function saveData() { saveJSON(KEYS.vocab, data); }
 function normalizeDate() {
   const today = localDate();
@@ -250,7 +259,7 @@ function homeHtml(bank) {
         '<span class="muted">每轮题量</span><div class="vw-seg">' + [10, 20, 30].map((n) =>
           '<button class="vw-seg-btn' + (Number(data.roundSize) === n ? ' selected' : '') + '" type="button" data-vw-length="' + n + '">' + n + ' 题</button>').join('') + '</div>' +
         '<label class="vw-toggle"><input type="checkbox" data-vw-timer' + (data.timer ? ' checked' : '') + '><span>每题 20 秒倒计时</span></label>' +
-        '<label class="vw-toggle"><input type="checkbox" data-vw-sound' + (data.sound ? ' checked' : '') + '><span>答对错音提示</span></label>' +
+        '<label class="vw-toggle"><input type="checkbox" data-vw-sound' + (data.sound ? ' checked' : '') + '><span>答对 / 答错音效提示</span></label>' +
       '</div>' +
     '</div></section>';
 }
@@ -307,7 +316,7 @@ function questionHtml(bank) {
     prompt = '<div class="vw-prompt-label">回忆原词，选择最适合填入空格的一项</div><div class="vw-context">' + cloze + '</div>' +
       '<p class="muted">先根据语境作答，答后查看中文翻译</p>';
   }
-  return '<section class="page vocab-page vw-game-page">' +
+  return '<section class="page vocab-page vw-game-page" style="--vw-scale:' + activeScale() + '">' +
     '<div class="vw-game-head"><button class="btn ghost sm" type="button" data-vw-quit>' + icon('arrowLeft') + '结束本轮</button>' +
       '<span class="muted">第 ' + (session.index + 1) + ' / ' + session.questions.length + ' 题 · 能量 ' + session.score + '</span>' +
       (session.streak >= 2 ? '<span class="chip accent">连击 × ' + session.streak + '</span>' : '<span></span>') + '</div>' +
@@ -316,9 +325,15 @@ function questionHtml(bank) {
       '<div class="vw-q-meta"><span class="chip">' + (TYPE_NAMES[type] || '练习') + '</span>' +
         (data.timer ? '<span class="chip amber" data-vw-timer-text>' + Math.max(0, session.timeLeft) + 's</span>' : '') + '</div>' +
       '<div class="vw-prompt-zone">' + prompt + '</div>' +
-      '<div class="vw-answers">' + session.options.map((opt, i) =>
-        '<button class="vw-answer' + (session.answered ? (opt.correct ? ' correct' : '') : '') + '" type="button" data-vw-answer="' + i + '"' + (session.answered ? ' disabled' : '') + '>' +
-          '<span class="vw-answer-key">' + (i + 1) + '</span><span>' + escapeHtml(opt.label) + '</span></button>').join('') + '</div>' +
+      '<div class="vw-answers">' + session.options.map((opt, i) => {
+        let cls = 'vw-answer';
+        if (session.answered) {
+          if (opt.correct) cls += ' correct';
+          else if (i === session.picked) cls += ' wrong';
+        }
+        return '<button class="' + cls + '" type="button" data-vw-answer="' + i + '"' + (session.answered ? ' disabled' : '') + '>' +
+          '<span class="vw-answer-key">' + (i + 1) + '</span><span>' + escapeHtml(opt.label) + '</span></button>';
+      }).join('') + '</div>' +
       (session.answered ? feedbackHtml(bank, entry, session.results[session.results.length - 1].correct, session.results[session.results.length - 1].timedOut) : '') +
     '</div></section>';
 }
@@ -359,11 +374,13 @@ function filteredVocab(bank) {
     return [item.base, item.advanced, item.baseCn, item.advancedCn, item.definition, item.exampleEn, item.exampleZh, item.cloze, item.gloss, item.fullCn, item.mnemonic].join(' ').toLowerCase().includes(q);
   });
 }
-function libraryHtml(bank) {
+function libCountText(bank) {
   const deckItems = libDeck === 'all' ? bank : deckVocab(bank, libDeck);
   const items = filteredVocab(bank);
-  const groups = libDeck === 'all' ? [] : activeGroups(libDeck);
-  if (groups.length && libGroup !== 'all' && groups.indexOf(Number(libGroup)) < 0) libGroup = 'all';
+  return '显示 ' + items.length + ' / ' + deckItems.length + ' 个词条 · 已掌握 ' + deckItems.filter((it) => isMastered(it.id)).length + ' 个';
+}
+function libListHtml(bank) {
+  const items = filteredVocab(bank);
   const rows = items.map((item) => {
     const st = statusFor(item.id);
     const stText = st === 'mastered' ? '已掌握' : st === 'learning' ? '学习中' : '未练习';
@@ -380,23 +397,36 @@ function libraryHtml(bank) {
       '<span class="chip ' + (st === 'mastered' ? 'green' : st === 'learning' ? 'blue' : '') + '">' + stText + '</span>' +
       '<button class="btn ghost sm" type="button" data-vw-speak="' + escapeHtml(item.advanced) + '" aria-label="朗读 ' + escapeHtml(item.advanced) + '">朗读</button></div>';
   }).join('');
+  return rows || '<p class="muted">没有符合当前筛选的词条。试试清空搜索或切换状态。</p>';
+}
+// 搜索输入时只换列表与计数，不重建输入框：输入法拼字不被打断、光标不会跳
+function refreshLibraryList(root, bank) {
+  const listEl = root.querySelector('[data-vw-lib-list]');
+  const countEl = root.querySelector('[data-vw-lib-count]');
+  if (!listEl || !countEl) { root.innerHTML = libraryHtml(bank); return; }
+  countEl.textContent = libCountText(bank);
+  listEl.innerHTML = libListHtml(bank);
+}
+function libraryHtml(bank) {
+  const groups = libDeck === 'all' ? [] : activeGroups(libDeck);
+  if (groups.length && libGroup !== 'all' && groups.indexOf(Number(libGroup)) < 0) libGroup = 'all';
   return '<section class="page vocab-page">' +
     '<div class="page-head"><div><div class="eyebrow">COMPLETE WORD ARCHIVE</div><h1>词库浏览</h1></div>' +
       '<div class="row"><button class="btn ghost" type="button" data-vw-screen="home">' + icon('arrowLeft') + '返回学习舱</button>' +
       '<button class="btn primary" type="button" data-vw-practice-list>' + icon('play') + '练当前筛选</button></div></div>' +
     '<div class="panel">' +
       '<div class="vw-lib-filter">' +
-        '<input type="search" class="input" data-vw-search placeholder="搜索英文、中文、释义或例句" value="' + escapeHtml(libQuery) + '">' +
+        '<input type="search" class="input" data-vw-search aria-label="搜索词条" placeholder="搜索英文、中文、释义或例句" value="' + escapeHtml(libQuery) + '">' +
         '<select class="input" data-vw-lib-deck aria-label="选择词库"><option value="all"' + (libDeck === 'all' ? ' selected' : '') + '>全部词库</option>' + ['pair', 'core', 'sat800'].map((d) => '<option value="' + d + '"' + (libDeck === d ? ' selected' : '') + '>' + deckName(d) + '</option>').join('') + '</select>' +
         (groups.length
           ? '<select class="input" data-vw-lib-group aria-label="选择分组"><option value="all">全部分组</option>' + groups.map((g) => '<option value="' + g + '"' + (String(libGroup) === String(g) ? ' selected' : '') + '>' + groupLabel(libDeck, g) + '</option>').join('') + '</select>'
           : '<select class="input" data-vw-lib-group aria-label="选择分组" disabled><option value="all">全部分组</option></select>') +
-        '<select class="input" data-vw-lib-status><option value="all">全部状态</option><option value="new"' + (libStatus === 'new' ? ' selected' : '') + '>未练习</option>' +
+        '<select class="input" data-vw-lib-status aria-label="选择状态"><option value="all">全部状态</option><option value="new"' + (libStatus === 'new' ? ' selected' : '') + '>未练习</option>' +
           '<option value="learning"' + (libStatus === 'learning' ? ' selected' : '') + '>学习中</option><option value="mastered"' + (libStatus === 'mastered' ? ' selected' : '') + '>已掌握</option>' +
           '<option value="review"' + (libStatus === 'review' ? ' selected' : '') + '>错词舱</option></select>' +
       '</div>' +
-      '<div class="muted" style="margin:10px 0">显示 ' + items.length + ' / ' + deckItems.length + ' 个词条 · 已掌握 ' + deckItems.filter((it) => isMastered(it.id)).length + ' 个</div>' +
-      '<div class="vw-word-list">' + (items.length ? rows : '<p class="muted">没有符合当前筛选的词条。试试清空搜索或切换状态。</p>') + '</div>' +
+      '<div class="muted" style="margin:10px 0" data-vw-lib-count>' + libCountText(bank) + '</div>' +
+      '<div class="vw-word-list" data-vw-lib-list>' + libListHtml(bank) + '</div>' +
     '</div></section>';
 }
 
@@ -437,7 +467,7 @@ function startGame(root, bank, mode = selectedMode, customPool = null) {
   const pool = customPool || sourcePool(bank, review);
   if (!pool.length) { toast(review ? '当前分组没有待复习错词' : '当前筛选下没有可练习词条'); return; }
   const questions = weightedSample(pool, Math.min(Number(data.roundSize), pool.length)).map((entry, index) => ({ entry, type: questionType(entry, index, mode) }));
-  session = { mode, review, questions, index: 0, score: 0, correct: 0, streak: 0, bestStreak: 0, answered: false, results: [], startedAt: Date.now(), timeLeft: 20, options: [] };
+  session = { mode, review, questions, index: 0, score: 0, correct: 0, streak: 0, bestStreak: 0, answered: false, picked: null, results: [], startedAt: Date.now(), timeLeft: 20, options: [], customIds: customPool ? customPool.map((it) => it.id) : null };
   screen = 'game';
   renderQuestion(root, bank);
 }
@@ -445,6 +475,7 @@ function renderQuestion(root, bank) {
   clearTimer();
   if (!session) return;
   session.answered = false;
+  session.picked = null;
   const { entry, type } = session.questions[session.index];
   session.options = buildOptions(bank, { entry, type });
   root.innerHTML = questionHtml(bank);
@@ -454,6 +485,7 @@ function handleAnswer(root, bank, answerIndex) {
   if (!session || session.answered) return;
   clearTimer();
   session.answered = true;
+  session.picked = answerIndex;
   const { entry, type } = session.questions[session.index];
   const isCorrect = answerIndex !== null && session.options[answerIndex] && session.options[answerIndex].correct;
   const timedOut = answerIndex === null;
@@ -499,7 +531,16 @@ function paint(root, bank) {
 // ---------- 入口 ----------
 export function renderVocab(root, ctx) {
   const token = { dead: false };
+  activeCtx = ctx;
   clearTimer();
+  // 字号设置即时生效：在设置窗里切档位时不用离开本轮，题面/选项/解析立即跟着变
+  ctx.setLiveApply((settings) => {
+    if (token.dead) return;
+    const page = root.querySelector('.vw-game-page');
+    if (!page) return;
+    const sc = String(fontScaleOf(settings));
+    if (page.style.getPropertyValue('--vw-scale') !== sc) page.style.setProperty('--vw-scale', sc);
+  });
   // 全局搜索「单词/刷词」命中后带着 ?q=原词 跳进来：直接进词库浏览，在全部词库里定位该词
   const params = (ctx && ctx.params) || {};
   const q = params.q == null ? '' : String(params.q).trim();
@@ -537,21 +578,22 @@ export function renderVocab(root, ctx) {
     if (b.hasAttribute('data-vw-speak')) { speak(root, b.getAttribute('data-vw-speak')); return; }
     if (b.hasAttribute('data-vw-deck')) {
       data.deck = b.getAttribute('data-vw-deck'); data.group = 'all'; data.roundSize = Number(data.roundSize);
-      selectedMode = 'mixed'; libGroup = 'all'; saveData(); paint(root, bank); return;
+      selectedMode = 'mixed'; data.mode = 'mixed'; libGroup = 'all'; saveData(); paint(root, bank); return;
     }
     if (b.hasAttribute('data-vw-group')) {
       data.group = b.getAttribute('data-vw-group');
-      if (selectedMode === 'review') selectedMode = 'mixed';
+      if (selectedMode === 'review') { selectedMode = 'mixed'; data.mode = 'mixed'; }
       saveData(); paint(root, bank); return;
     }
     if (b.hasAttribute('data-vw-mode')) {
       const mode = b.getAttribute('data-vw-mode');
       if (mode === 'review' && !reviewPool(bank).length) { toast('当前词库的错词舱是空的，先完成一轮训练吧'); return; }
-      selectedMode = mode; paint(root, bank); return;
+      selectedMode = mode; data.mode = mode; saveData(); paint(root, bank); return;
     }
     if (b.hasAttribute('data-vw-length')) { data.roundSize = Number(b.getAttribute('data-vw-length')); saveData(); paint(root, bank); return; }
     if (b.hasAttribute('data-vw-screen')) {
       clearTimer();
+      libComposing = false;
       screen = b.getAttribute('data-vw-screen');
       if (screen === 'library') { libDeck = 'all'; libGroup = 'all'; libStatus = 'all'; libQuery = ''; libDeepLink = false; }
       paint(root, bank);
@@ -567,7 +609,13 @@ export function renderVocab(root, ctx) {
       });
       return;
     }
-    if (b.hasAttribute('data-vw-again')) { startGame(root, bank, session.mode); return; }
+    if (b.hasAttribute('data-vw-again')) {
+      // 上一轮如果是「练当前筛选 / 专练本轮错词」这类限定题池，再来一轮沿用同一批词，不再偷偷换回整库
+      const ids = session && session.customIds;
+      const custom = ids && ids.length ? bank.filter((it) => ids.indexOf(it.id) >= 0) : null;
+      startGame(root, bank, session.mode, custom);
+      return;
+    }
     if (b.hasAttribute('data-vw-round-review')) {
       const ids = new Set(session.results.filter((r) => !r.correct).map((r) => r.id));
       startGame(root, bank, 'review', bank.filter((it) => ids.has(it.id)));
@@ -595,16 +643,34 @@ export function renderVocab(root, ctx) {
     const t = e.target;
     if (!t || !t.hasAttribute('data-vw-search') || !VOCAB_REF.length) return;
     libQuery = t.value;
-    const sel = root.querySelector('[data-vw-search]');
-    const pos = sel ? sel.selectionStart : null;
-    root.innerHTML = libraryHtml(VOCAB_REF);
-    const next = root.querySelector('[data-vw-search]');
-    if (next) { next.focus(); if (pos !== null) { try { next.setSelectionRange(pos, pos); } catch (err) { /* ignore */ } } }
+    // 输入法拼字中（拼音/五笔还没落字）不重绘列表，等 compositionend 再刷新
+    if (libComposing || e.isComposing) return;
+    refreshLibraryList(root, VOCAB_REF);
+  };
+  const onCompStart = (e) => {
+    if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-vw-search')) libComposing = true;
+  };
+  const onCompEnd = (e) => {
+    if (!e.target || !e.target.hasAttribute || !e.target.hasAttribute('data-vw-search')) return;
+    libComposing = false;
+    libQuery = e.target.value;
+    if (VOCAB_REF.length && screen === 'library') refreshLibraryList(root, VOCAB_REF);
   };
 
   const onKey = (e) => {
     if (token.dead || screen !== 'game' || !session || root.offsetParent === null) return;
+    if (e.defaultPrevented || e.isComposing || e.keyCode === 229) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    // 设置里关掉「键盘快捷键」后，刷词答题同样不再响应 1–4 / Enter（与错题训练、阅读训练、数学训练一致）
+    const keyboardOn = ctx.settings ? ctx.settings.keyboard !== false : true;
+    if (!keyboardOn) return;
+    // 设置窗 / 弹窗 / 搜索浮层打开时，键盘事件不能穿透到底下的刷词答题
+    if (document.querySelector('.tool-layer, .st-modal-layer, .st-lightbox, .st-search-layer, .st-set-layer, .st-account-layer, #mobileMoreSheet:not([hidden])')) return;
+    const tgt = e.target;
+    const tag = (tgt && tgt.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
     if (!session.answered && ['1', '2', '3', '4'].includes(e.key)) {
+      if (Number(e.key) > session.options.length) return;
       e.preventDefault(); handleAnswer(root, VOCAB_REF, Number(e.key) - 1);
     } else if (session.answered && e.key === 'Enter') {
       e.preventDefault(); nextQuestion(root, VOCAB_REF);
@@ -613,12 +679,18 @@ export function renderVocab(root, ctx) {
   root.addEventListener('click', onClick);
   root.addEventListener('change', onChange);
   root.addEventListener('input', onInput);
+  root.addEventListener('compositionstart', onCompStart);
+  root.addEventListener('compositionend', onCompEnd);
   document.addEventListener('keydown', onKey);
   ctx.setCleanup(() => {
     token.dead = true; clearTimer();
+    libComposing = false;
+    if (activeCtx === ctx) activeCtx = null;
     root.removeEventListener('click', onClick);
     root.removeEventListener('change', onChange);
     root.removeEventListener('input', onInput);
+    root.removeEventListener('compositionstart', onCompStart);
+    root.removeEventListener('compositionend', onCompEnd);
     document.removeEventListener('keydown', onKey);
   });
 }

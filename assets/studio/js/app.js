@@ -603,7 +603,8 @@ function renderRoute(opts) {
       safeRoute = 'home';
       params = {};
     }
-    if (isSettingsOpen() && safeRoute !== prevKey) closeSettingsSheetImmediate(ctx, { silent: true });
+    // 设置浮层打开时，只要哈希切到了别的路由（含从 #/settings 深链按浏览器后退）就收起设置窗，避免弹层悬在新页面上
+    if (isSettingsOpen()) closeSettingsSheetImmediate(ctx, { silent: true });
     state.route = safeRoute;
     state.params = params;
     ctx.params = params;

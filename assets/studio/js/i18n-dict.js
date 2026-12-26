@@ -1585,6 +1585,7 @@ export const EN = {
   "每轮题量": "Questions per Round",
   "每题 20 秒倒计时": "20-second timer per question",
   "答对错音提示": "Sound on correct / wrong",
+  "答对 / 答错音效提示": "Sound on correct / wrong",
   "搜索英文、中文、释义或例句": "Search English, Chinese, definitions or examples",
   "全部分组": "All Groups",
   "学习中": "Learning",
