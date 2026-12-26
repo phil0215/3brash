@@ -230,27 +230,27 @@ function shellHtml() {
       ['vocab', '刷词', 'book', 'vocab']
     ] },
     { label: '阅读', items: [
-      ['reading', '阅读训练', 'read', 'reading'],
-      ['notebook?mode=read', '阅读错题本', 'wrongBook', 'notebook', 'read']
+      ['reading', '阅读训练', 'navRead', 'reading'],
+      ['notebook?mode=read', '阅读错题本', 'navWrongBook', 'notebook', 'read']
     ] },
     { label: '数学', items: [
       ['sat', '数学训练', 'sigma', 'sat'],
-      ['notebook?mode=math', '数学错题本', 'wrongBook', 'notebook', 'math']
+      ['notebook?mode=math', '数学错题本', 'navWrongBook', 'notebook', 'math']
     ] },
     { label: '训练', items: [
-      ['drill', '错题训练', 'drill', 'drill'],
-      ['special', '专项训练', 'special', 'special']
+      ['drill', '错题训练', 'navDrill', 'drill'],
+      ['special', '专项训练', 'navSpecial', 'special']
     ] },
     { label: '复盘', items: [
       ['analytics', '错题分析', 'chart', 'analytics'],
-      ['plan', '复习计划', 'calendar', 'plan'],
-      ['library', '错题资料库', 'library', 'library']
+      ['plan', '复习计划', 'navPlan', 'plan'],
+      ['library', '错题资料库', 'navLibrary', 'library']
     ] }
   ];
   const navMob = [
     ['home', '首页', 'home', '1'],
-    ['drill', '训练', 'drill', '2'],
-    ['notebook', '错题本', 'wrongBook', '3'],
+    ['drill', '训练', 'navDrill', '2'],
+    ['notebook', '错题本', 'navWrongBook', '3'],
     ['sat', '数学', 'sigma', '4']
   ];
   const moreGroups = [
@@ -258,19 +258,19 @@ function shellHtml() {
       ['vocab', '刷词', 'book', '三套词库 1658 词 · 近义词与释义闯关', 'vocab', '']
     ] },
     { label: '阅读', links: [
-      ['reading', '阅读训练', 'read', '略读、语法、专项与阅读训练', 'reading', ''],
-      ['notebook?mode=read', '阅读错题本', 'wrongBook', '录入、编辑与整理阅读错题', 'notebook', 'read']
+      ['reading', '阅读训练', 'navRead', '略读、语法、专项与阅读训练', 'reading', ''],
+      ['notebook?mode=read', '阅读错题本', 'navWrongBook', '录入、编辑与整理阅读错题', 'notebook', 'read']
     ] },
     { label: '数学', links: [
-      ['notebook?mode=math', '数学错题本', 'wrongBook', '录入、编辑与整理数学错题', 'notebook', 'math']
+      ['notebook?mode=math', '数学错题本', 'navWrongBook', '录入、编辑与整理数学错题', 'notebook', 'math']
     ] },
     { label: '训练', links: [
-      ['special', '专项训练', 'special', '按错因、考点集中练一类题', 'special', '']
+      ['special', '专项训练', 'navSpecial', '按错因、考点集中练一类题', 'special', '']
     ] },
     { label: '复盘', links: [
       ['analytics', '错题分析', 'chart', '掌握度、正确率与错题分布', 'analytics', ''],
-      ['plan', '复习计划', 'calendar', '按间隔复习安排今天该做的题', 'plan', ''],
-      ['library', '错题资料库', 'library', '搜索、筛选与查看全部错题', 'library', '']
+      ['plan', '复习计划', 'navPlan', '按间隔复习安排今天该做的题', 'plan', ''],
+      ['library', '错题资料库', 'navLibrary', '搜索、筛选与查看全部错题', 'library', '']
     ] }
   ];
   const sideHidden = sideHiddenPref();

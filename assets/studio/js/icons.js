@@ -82,6 +82,13 @@ const P = {
   shield: '<path d="M12 2.8 4.5 5.9v5.6c0 4.7 3.1 8.9 7.5 10 4.4-1.1 7.5-5.3 7.5-10V5.9z"/><path d="m9 12.2 2.1 2.1 4-4.2"/>',
   cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9z"/>',
   sliders: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>'
+  ,
+  navRead: '<path d="M12 6.5C9.7 5 7 4.5 4 5v13c3-.3 5.7.2 8 1.7 2.3-1.5 5-2 8-1.7V5c-3-.5-5.7 0-8 1.5z"/><path d="M12 6.5v13.2"/>',
+  navWrongBook: '<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 3v18"/><path d="m12 9.5 4 4m0-4-4 4"/>',
+  navDrill: '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4.5h-4.5"/>',
+  navSpecial: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>',
+  navPlan: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>',
+  navLibrary: '<rect x="3.5" y="4" width="17" height="5" rx="1.5"/><path d="M5.5 9v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V9"/><path d="M10 13h4"/>'
 };
 
 export function icon(name, cls) {

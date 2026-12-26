@@ -857,8 +857,8 @@ html[data-lang="en"] .kpi-label { white-space: normal; line-height: 1.25; overfl
   .st-app.side-mini .st-side-toggle .ic { width: 15px; height: 15px; }
   .st-app.side-mini .st-nav { width: 100%; align-items: stretch; gap: 3px; }
   .st-app.side-mini .st-nav-standalone { margin-top: 6px; padding-top: 8px; }
-  .st-app.side-mini .st-nav-item { padding: 12px 22px; gap: 0; }
-  .st-app.side-mini .st-nav-item .ic { width: 16px; height: 16px; flex-basis: 16px; }
+  .st-app.side-mini .st-nav-item { padding: 12px 0; gap: 0; justify-content: center; }
+  .st-app.side-mini .st-nav-item .ic { width: 18px; height: 18px; flex-basis: 18px; }
   .st-app.side-mini .st-nav-item > span:not(.st-nav-badge) { max-width: 0; opacity: 0; transform: translateX(-8px); }
   .st-app.side-mini .st-nav-badge {
     position: absolute; top: 4px; right: 3px; margin: 0; min-width: 16px; height: 16px;
@@ -1778,7 +1778,7 @@ body.reduce-motion .quota-fill { transition: none !important; }
 /* 1.0.5.30：这两条只给电脑侧栏；修复 1.0.5.27 全局写法压到手机底栏，把手机 Dock 的字号/像素撑大导致标签省略号 */
 @media (min-width: 861px) {
   .st-nav-item { padding: 8px 10px; border-radius: 10px; font-size: 13.5px; gap: 9px; }
-  .st-nav-item .ic { width: 17px; height: 17px; flex-basis: 17px; }
+  .st-nav-item .ic { width: 18px; height: 18px; flex-basis: 18px; }
 }
 .st-side-foot { margin-top: 0; flex: none; padding-top: 10px; }
 .st-account-btn { padding: 5px 6px; border-radius: 11px; gap: 8px; }
@@ -2172,7 +2172,7 @@ body.reduce-motion .st-acct-flyout { transform: none !important; }
   .st-acct-pop, .st-acct-flyout { transform: none !important; }
 }
 
-/* 1.0.5.39.9.9.9.1.1.6：学习设置按豆包设置模板改版——宽屏左栏（头像+彩色图标分组）与右侧居中标题分组列表 */
+/* 1.0.5.39.9.9.9.1.1.7：学习设置按豆包设置模板改版——宽屏左栏（头像+彩色图标分组）与右侧居中标题分组列表 */
 .st-set-layer .st-set-sheet:not(.st-cloud-sheet) {
   width: min(1060px, calc(100vw - 48px));
   max-width: none;
