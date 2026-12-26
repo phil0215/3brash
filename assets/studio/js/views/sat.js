@@ -1465,7 +1465,7 @@ function runSession(root, ctx, bank, session, token, tm) {
     }
     const options = (q.choices || []).map((c) => c.l);
     const pressed = String(e.key || '').toUpperCase();
-    const isOptionKey = options.indexOf(pressed) >= 0;
+    const isOptionKey = !graded && options.indexOf(pressed) >= 0;
     if (!isOptionKey && key && key === sc.mark) { e.preventDefault(); toggleMark(); return; }
     if (!isOptionKey && key && key === sc.calc) { e.preventDefault(); toggleTool('calc'); return; }
     if (!isOptionKey && key && key === sc.scratch) { e.preventDefault(); toggleTool('scratch'); return; }

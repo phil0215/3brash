@@ -204,7 +204,7 @@ function renderNotebookList(root, ctx, curMode) {
         '</div>' +
         '<div class="notebook-actions">' +
           '<span class="notebook-meta" data-nb-meta>' + (list.length ? list.length + ' 本错题本 · 共 ' + totalCards + ' 道' : '0 本错题本') + '</span>' +
-          (isRead ? '' : '<a class="btn sm" href="#/notebook?mode=math&causes=1" title="打开数学错题本的错因库">' + icon('alert', 'sm') + '<span>数学错因库</span></a>') +
+          (isRead ? '' : '<a class="btn sm" href="#/notebook?mode=math&causes=1" title="打开数学错题本的错因库" aria-label="打开数学错题本的错因库">' + icon('alert', 'sm') + '<span>数学错因库</span></a>') +
           '<button class="btn sm primary" type="button" data-nb-new>' + icon('note', 'sm') + '<span>' + newLabel + '</span></button>' +
         '</div>' +
       '</header>' +
@@ -495,9 +495,9 @@ export function renderNotebook(root, ctx) {
           '<a class="nb-tab" href="#/library?mode=' + curMode + '&scope=' + curMode + '" data-nb-library title="' + libTitle + '">' + icon('library', 'sm') + '<span>' + libLabel + '</span></a>' +
         '</div>' +
         '<div class="notebook-actions">' +
-          '<a class="btn ghost sm nb-all-btn" href="' + listHref + '" title="' + listTitle + '">' + icon('grid', 'sm') + '<span>' + listLabel + '</span></a>' +
+          '<a class="btn ghost sm nb-all-btn" href="' + listHref + '" title="' + listTitle + '" aria-label="' + escapeHtml(listTitle) + '">' + icon('grid', 'sm') + '<span>' + listLabel + '</span></a>' +
           '<span class="notebook-meta" data-nb-meta>' + notebookMetaText(ctx.data, curMode) + '</span>' +
-          (isRead ? '' : '<button class="btn sm" type="button" data-nb-causes title="打开数学错题本的错因库">' + icon('alert', 'sm') + '<span>数学错因库</span></button>') +
+          (isRead ? '' : '<button class="btn sm" type="button" data-nb-causes title="打开数学错题本的错因库" aria-label="打开数学错题本的错因库">' + icon('alert', 'sm') + '<span>数学错因库</span></button>') +
           '<button class="btn sm primary" type="button" data-nb-new>' + icon('note', 'sm') + '<span>' + newLabel + '</span></button>' +
         '</div>' +
       '</header>' +

@@ -532,6 +532,7 @@ body.notebook-open { overflow: hidden; }
   flex: none; min-height: 52px; padding: 8px 18px;
   display: grid; grid-template-columns: minmax(46px, 1fr) auto minmax(46px, 1fr); align-items: center; gap: 12px;
   background: var(--surface); border-bottom: 1px solid var(--line);
+  container-type: inline-size; container-name: nb-bar;
 }
 .notebook-tabs { grid-column: 2; justify-self: center; display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 0; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .notebook-tabs::-webkit-scrollbar { display: none; }
@@ -595,6 +596,39 @@ body.notebook-open { overflow: hidden; }
   .notebook-tabs { order: 2; width: 100%; flex: 1 1 100%; justify-content: center; gap: 3px; flex-wrap: wrap; overflow-x: visible; row-gap: 4px; }
   .nb-tab { height: 34px; padding: 0 9px; font-size: 12.5px; }
   .notebook-full { padding-left: 7px; padding-right: 7px; }
+}
+/* 1.0.5.39.9.9.3：三栏等宽让页签锁死在正中，但操作区比两侧列宽时会向左倒挤页签。
+   这里按错题本顶栏的「实际可用宽度」逐级收纳次要信息（数量摘要 → 次要按钮文字），
+   空间足够时自动恢复完整文案；只调布局显隐，不改配色与模板。 */
+@media (min-width: 921px) {
+  @container nb-bar (max-width: 1354px) {
+    .notebook-view[data-nb-view="editor"][data-nb-context="math"] .notebook-meta { display: none; }
+  }
+  @container nb-bar (max-width: 1154px) {
+    .notebook-view[data-nb-view="editor"][data-nb-context="math"] .notebook-actions .btn:not(.primary) span { display: none; }
+  }
+  @container nb-bar (max-width: 1136px) {
+    .notebook-view[data-nb-list="math"] .notebook-meta { display: none; }
+  }
+  @container nb-bar (max-width: 1112px) {
+    .notebook-view[data-nb-view="editor"][data-nb-context="read"] .notebook-meta { display: none; }
+  }
+  @container nb-bar (max-width: 773px) {
+    .notebook-view[data-nb-list="read"] .notebook-meta { display: none; }
+  }
+  @container nb-bar (max-width: 741px) {
+    .notebook-view[data-nb-view="editor"][data-nb-context="read"] .nb-all-btn span,
+    .notebook-view[data-nb-list="math"] .notebook-actions .btn:not(.primary) span { display: none; }
+  }
+  @container nb-bar (max-width: 1154px) {
+    /* 收成图标后保持居中与 36px 可点热区，不出现图标偏左的怪样子 */
+    .notebook-actions .btn:not(.primary) { justify-content: center; min-width: 36px; }
+  }
+  @container nb-bar (max-width: 729px) {
+    /* 极窄三栏（如 921px 宽且侧栏展开 / 触控设备）不再硬挤：页签整行居中，操作区换到下一行靠右 */
+    .notebook-tabs { grid-column: 1 / -1; grid-row: 1; justify-self: center; width: 100%; flex-wrap: wrap; overflow-x: visible; row-gap: 4px; }
+    .notebook-actions { grid-column: 1 / -1; grid-row: 2; justify-self: end; flex-wrap: wrap; justify-content: flex-end; row-gap: 6px; margin-top: 8px; }
+  }
 }
 @media (pointer: coarse) {
   .nb-tab { min-height: 38px; height: auto; }

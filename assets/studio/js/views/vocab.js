@@ -128,6 +128,24 @@ function syncTopDeckButtons() {
     if (on) btn.setAttribute('aria-current', 'page'); else btn.removeAttribute('aria-current');
   });
 }
+// 从别的页面/侧栏重新进入刷词时回到学习舱（词库浏览、上一场结果不残留）。
+// includeGame=true 仅用于已离开刷词页后的重新进入：未完成的本轮没有持久化，时钟也已暂停，直接回学习舱重开；
+// 同页再点侧栏（includeGame=false）不打断正在进行的本轮。
+export function resetVocabHome(includeGame) {
+  if (screen === 'home') return false;
+  if (screen === 'game') {
+    if (includeGame !== true) return false;
+    clearTimer();
+    session = null;
+  }
+  screen = 'home';
+  libQuery = '';
+  libDeck = 'all';
+  libGroup = 'all';
+  libStatus = 'all';
+  libDeepLink = false;
+  return true;
+}
 function getStat(id) { return data.stats[id] || { attempts: 0, correct: 0, wrong: 0, streak: 0, mastery: 0, review: false }; }
 function isMastered(id) { return getStat(id).mastery >= 3; }
 function statusFor(id) { const s = getStat(id); return s.mastery >= 3 ? 'mastered' : s.attempts > 0 ? 'learning' : 'new'; }
@@ -736,11 +754,16 @@ export function renderVocab(root, ctx) {
     const deck = btn.getAttribute('data-vocab-deck');
     if (!MODE_CONFIG[deck] || !VOCAB_REF.length) return;
     if (screen === 'game') { toast('本轮结束后再切换词库'); syncTopDeckButtons(); return; }
-    const samePractice = data.deck === deck;
-    const sameLib = screen !== 'library' || libDeck === deck;
-    if (samePractice && sameLib) { syncTopDeckButtons(); return; }
-    data.deck = deck; data.group = 'all'; selectedMode = 'mixed'; data.mode = 'mixed'; libGroup = 'all';
-    if (screen === 'library') libDeck = deck; else screen = 'home';
+    // 词库浏览里的顶栏只筛选当前浏览列表，不改当前练习词库 / 分组 / 模式（避免翻词库把备好的练习配置冲掉）
+    if (screen === 'library') {
+      if (libDeck === deck) { syncTopDeckButtons(); return; }
+      libDeck = deck; libGroup = 'all';
+      paint(root, VOCAB_REF); syncTopDeckButtons();
+      return;
+    }
+    if (data.deck === deck) { syncTopDeckButtons(); return; }
+    data.deck = deck; data.group = 'all'; selectedMode = 'mixed'; data.mode = 'mixed';
+    if (screen !== 'home') screen = 'home';
     saveData(); paint(root, VOCAB_REF); syncTopDeckButtons();
   };
   root.addEventListener('click', onClick);
