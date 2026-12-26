@@ -438,9 +438,64 @@ export function renderNotebook(root, ctx) {
     frameWrap.appendChild(frameTip);
   }
   const frame = root.querySelector('#notebookFrame');
+  let canvasRO = null;
+  let canvasRaf = 0;
+  let lastCanvasWrapW = 0;
+  function syncCanvasFrame() {
+    if (!frame || !frameWrap || !frame.isConnected || frameWrap.hidden) return;
+    const needScroll = frameWrap.scrollWidth > frameWrap.clientWidth + 1;
+    const wrapW = frameWrap.clientWidth;
+    frameWrap.classList.toggle('is-scrollx', needScroll);
+    if (needScroll) frame.style.height = Math.max(0, frameWrap.clientHeight) + 'px';
+    else frame.style.height = '';
+    try {
+      const fdoc = frame.contentDocument;
+      const docEl = fdoc && fdoc.documentElement;
+      if (docEl) docEl.classList.toggle('cuoti-canvas-narrow', needScroll);
+    } catch (e) { /* ignore */ }
+    if (!needScroll || wrapW !== lastCanvasWrapW) frameWrap.scrollLeft = 0;
+    lastCanvasWrapW = wrapW;
+  }
+  function scheduleCanvasSync() {
+    if (!frame || !frameWrap) return;
+    if (canvasRaf) cancelAnimationFrame(canvasRaf);
+    canvasRaf = requestAnimationFrame(() => {
+      canvasRaf = 0;
+      syncCanvasFrame();
+    });
+  }
+  function adoptZoomBar() {
+    try {
+      const doc = frame.contentDocument;
+      const view = root.querySelector('.notebook-view');
+      if (!doc || !view) return false;
+      const bar = doc.getElementById('pgBar');
+      if (!bar) return false;
+      const existing = view.querySelector(':scope > #pgBar');
+      if (existing && existing !== bar) existing.remove();
+      if (bar.parentNode !== view) view.appendChild(bar);
+      return true;
+    } catch (e) { return false; }
+  }
+  if (frame && frameWrap) {
+    if (window.ResizeObserver) {
+      canvasRO = new ResizeObserver(() => {
+        if (!frameWrap.isConnected) { try { canvasRO.disconnect(); } catch (e) { /* ignore */ } return; }
+        scheduleCanvasSync();
+      });
+      canvasRO.observe(frameWrap);
+    }
+    window.addEventListener('resize', scheduleCanvasSync, { passive: true });
+  }
   if (frame) {
     const clearTip = () => { if (frameTip.isConnected) frameTip.remove(); };
-    frame.addEventListener('load', clearTip);
+    frame.addEventListener('load', () => {
+      clearTip();
+      const bootBar = () => { adoptZoomBar(); scheduleCanvasSync(); };
+      bootBar();
+      setTimeout(bootBar, 120);
+      setTimeout(bootBar, 420);
+    });
     setTimeout(() => {
       if (!frameTip.isConnected) return;
       frameTip.innerHTML = '<span>编辑器加载有点慢</span><button type="button" class="btn sm" data-nb-retry>重新加载</button>';
