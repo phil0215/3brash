@@ -953,6 +953,28 @@ export function sanitizeHistory(raw) {
 export function loadHistory() {
   return sanitizeHistory(loadJSON(KEYS.history, []));
 }
+// 全站做题记录（错题训练 + 数学训练/全真模考 + 阅读训练）：只给「今日目标 / 做题进度环 / 连续打卡」统计用。
+// 数学训练与阅读训练各自写在自己的历史键里，不并入主历史（不改动任何已有列表、分析页与备份口径）。
+export function loadStudyHistory() {
+  const out = loadHistory().slice();
+  const push = (r) => {
+    if (!r || typeof r !== 'object') return;
+    const at = toTimestamp(r.finishedAt || r.at);
+    if (!at) return;
+    out.push({
+      id: typeof r.id === 'string' ? r.id : '', finishedAt: at,
+      total: toNonNegInt(r.total), correct: toNonNegInt(r.correct), wrong: toNonNegInt(r.wrong),
+      blank: toNonNegInt(r.blank), pending: 0
+    });
+  };
+  ['cuoti:sat:history:v1', 'cuoti:reading:history:v1'].forEach((key) => {
+    try {
+      const list = loadJSON(key, []);
+      if (Array.isArray(list)) list.forEach(push);
+    } catch (e) { /* 单个附加历史损坏不影响另外的来源 */ }
+  });
+  return out;
+}
 export function saveHistory(h) {
   return saveJSON(KEYS.history, sanitizeHistory(h).slice(0, 200));
 }
@@ -1015,7 +1037,7 @@ export function studioExport() {
   return out;
 }
 
-const SETTINGS_KEYS = ['dailyGoal', 'sessionSize', 'shuffle', 'showTimer', 'autoNext', 'autoNextDelay', 'fontScale', 'keyboard', 'shortcuts', 'theme', 'reduceMotion', 'showNavBadge', 'showHomeStreak', 'showLastResult', 'analyticsRange'];
+const SETTINGS_KEYS = ['dailyGoal', 'sessionSize', 'shuffle', 'showTimer', 'autoNext', 'autoNextDelay', 'fontScale', 'keyboard', 'shortcuts', 'openLastNotebook', 'theme', 'reduceMotion', 'showNavBadge', 'showHomeStreak', 'showLastResult', 'analyticsRange'];
 
 function isPlainObj(v) {
   return Boolean(v) && typeof v === 'object' && !Array.isArray(v);

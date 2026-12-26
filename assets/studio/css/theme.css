@@ -125,9 +125,6 @@ body {
 .st-brand-text b { font-size: 16.5px; letter-spacing: -.02em; }
 .st-brand-text span { font-size: 10.5px; letter-spacing: .04em; text-transform: none; color: var(--faint); }
 .st-nav { gap: 2px; }
-.st-nav-label { font-size: 11.5px; padding: 8px 11px 2px; letter-spacing: .04em; color: var(--muted); font-weight: 680; line-height: 1.4; }
-.st-nav-label.st-nav-label-first { padding-top: 2px; }
-.st-nav-label:not(.st-nav-label-first) { margin-top: 10px; }
 .st-nav-item {
   padding: 10px 11px;
   border-radius: 11px;
@@ -654,7 +651,6 @@ body.st-sheet-open { overflow: hidden; }
     overflow: visible;
     transform: translateZ(0);
   }
-  .st-nav-label { display: none; }
   .st-nav-item {
     flex: 1 1 0; width: auto; min-width: 0;
     height: 50px; min-height: 50px;
@@ -796,11 +792,6 @@ html[data-lang="en"] .kpi-label { white-space: normal; line-height: 1.25; overfl
     flex-basis .42s cubic-bezier(.22,.75,.22,1);
 }
 .st-side-toggle .ic { transition: width .42s cubic-bezier(.22,.75,.22,1), height .42s cubic-bezier(.22,.75,.22,1); }
-.st-nav-label {
-  max-height: 44px;
-  transition: max-height .42s cubic-bezier(.22,.75,.22,1), opacity .26s ease,
-    padding .42s cubic-bezier(.22,.75,.22,1), margin .42s cubic-bezier(.22,.75,.22,1);
-}
 .st-nav-item {
   transition: background .15s, color .15s, gap .42s cubic-bezier(.22,.75,.22,1),
     margin .42s cubic-bezier(.22,.75,.22,1),
@@ -865,7 +856,6 @@ html[data-lang="en"] .kpi-label { white-space: normal; line-height: 1.25; overfl
   .st-app.side-mini .st-side-toggle { width: 26px; height: 26px; flex-basis: 26px; border-radius: 8px; }
   .st-app.side-mini .st-side-toggle .ic { width: 15px; height: 15px; }
   .st-app.side-mini .st-nav { width: 100%; align-items: stretch; gap: 3px; }
-  .st-app.side-mini .st-nav-label { max-height: 0; opacity: 0; padding-top: 0; padding-bottom: 0; margin-top: 0; overflow: hidden; }
   .st-app.side-mini .st-nav-standalone { margin-top: 6px; padding-top: 8px; }
   .st-app.side-mini .st-nav-item { padding: 12px 22px; gap: 0; }
   .st-app.side-mini .st-nav-item .ic { width: 16px; height: 16px; flex-basis: 16px; }
@@ -1651,19 +1641,15 @@ body.reduce-motion *::after {
 /* 侧栏多分组后的矮屏适配：桌面窗口高度不足时收紧导航内边距，常驻 5 组 + 10 项与底部账户仍能整屏放下、不出现滚动条 */
 @media (min-width: 861px) and (max-height: 780px) {
   .st-nav-item { padding-top: 8px; padding-bottom: 8px; }
-  .st-nav-label { padding-top: 5px; }
-  .st-nav-label.st-nav-label-first { padding-top: 2px; }
 }
 @media (min-width: 861px) and (max-height: 700px) {
   .st-side { gap: 8px; padding-top: 12px; padding-bottom: 12px; }
   .st-nav-item { padding-top: 6px; padding-bottom: 6px; }
-  .st-nav-label { padding-top: 4px; }
   .st-side-foot { gap: 4px; padding-top: 8px; }
 }
 @media (min-width: 861px) and (max-height: 660px) {
   .st-side { gap: 6px; padding-top: 10px; padding-bottom: 10px; }
   .st-nav-item { padding-top: 5px; padding-bottom: 5px; }
-  .st-nav-label:not(.st-nav-label-first) { margin-top: 4px; }
 }
 
 /* 第 66 轮：平板 / 触屏热区 —— 侧栏顶部三个 28px 小按钮的真实点按范围扩到约 40px，
@@ -1774,7 +1760,7 @@ body.reduce-motion .quota-fill { transition: none !important; }
 .sp-streak b { font-size: 14px; color: var(--ink); font-weight: 750; }
 .sp-bar { height: 5px; border-radius: 99px; background: var(--surface-3); overflow: hidden; }
 .sp-bar i { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width .3s ease; }
-.sp-goal { font-size: 11px; color: var(--muted); line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sp-goal { font-size: 11px; color: var(--muted); line-height: 1.25; white-space: normal; overflow-wrap: anywhere; }
 .sp-goal b { color: var(--ink-2); font-weight: 700; }
 .sp-goal b span { color: var(--muted); font-weight: 500; }
 .st-side-sep { height: 0; border-top: 1px dashed var(--line-strong); margin: 2px 4px; flex: none; }
@@ -1783,8 +1769,11 @@ body.reduce-motion .quota-fill { transition: none !important; }
 .st-nav { gap: 2px; }
 .st-nav-sep { height: 0; border-top: 1px solid var(--line); margin: 6px 8px; }
 .st-nav-standalone { margin-top: 2px; padding-top: 6px; border-top: 1px solid var(--line); }
-.st-nav-item { padding: 8px 10px; border-radius: 10px; font-size: 13.5px; gap: 9px; }
-.st-nav-item .ic { width: 17px; height: 17px; flex-basis: 17px; }
+/* 1.0.5.30：这两条只给电脑侧栏；修复 1.0.5.27 全局写法压到手机底栏，把手机 Dock 的字号/像素撑大导致标签省略号 */
+@media (min-width: 861px) {
+  .st-nav-item { padding: 8px 10px; border-radius: 10px; font-size: 13.5px; gap: 9px; }
+  .st-nav-item .ic { width: 17px; height: 17px; flex-basis: 17px; }
+}
 .st-side-foot { margin-top: 0; flex: none; padding-top: 10px; }
 .st-account-btn { padding: 5px 6px; border-radius: 11px; gap: 8px; }
 .st-avatar { width: 32px; height: 32px; flex-basis: 32px; font-size: 13px; }
@@ -1808,6 +1797,9 @@ body.reduce-motion .quota-fill { transition: none !important; }
   .sp-ring { width: 50px; height: 50px; flex-basis: 50px; }
   .sp-streak { font-size: 11px; }
   .sp-goal { font-size: 10.5px; }
+}
+/* 1.0.5.30：只作用于平板/窄侧栏（621–1020px），不再把手机 Dock 的字号与内边距改大 */
+@media (min-width: 621px) and (max-width: 1020px) {
   .st-nav-item { padding: 7px 9px; font-size: 13px; }
 }
 @media (min-width: 861px) {
@@ -1834,9 +1826,12 @@ body.reduce-motion .quota-fill { transition: none !important; }
 }
 
 /* ---------- 1.0.5.28 收起侧栏完全不留空：主区页签居中 + 错题本顶栏页签居中（左上角让给「显示侧栏」按钮） ---------- */
-.st-topbar { display: flex; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
-.st-topbar::-webkit-scrollbar { display: none; }
-.st-topbar-inner { flex: none; margin: 0 auto; overflow: visible; }
+/* 1.0.5.30：只在电脑/平板宽度生效，手机端继续沿用 1.0.5.27 的隐藏顶栏，避免手机端出现两条顶栏 */
+@media (min-width: 621px) {
+  .st-topbar { display: flex; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  .st-topbar::-webkit-scrollbar { display: none; }
+  .st-topbar-inner { flex: none; margin: 0 auto; overflow: visible; }
+}
 @media (min-width: 1181px) {
   .st-app.notebook-mode.side-hidden .notebook-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto max-content; }
   .st-app.notebook-mode.side-hidden .notebook-tabs { grid-column: 2; justify-self: center; }

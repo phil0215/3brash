@@ -49,6 +49,8 @@ let audioCtx = null;
 let libQuery = '';
 let libStatus = 'all';
 let libGroup = 'all';
+let libDeck = 'all'; // 词库浏览的筛选词库：all=全部词库；只影响浏览，不改当前练习词库 data.deck
+let libDeepLink = false; // 刚从全局搜索 ?q= 跳进词库浏览：下次点侧栏「刷词」回到学习舱，不残留旧搜索词
 
 function loadBank() {
   if (!vocabPromise) {
@@ -348,28 +350,30 @@ function resultHtml(bank) {
 function filteredVocab(bank) {
   const q = libQuery.trim().toLowerCase();
   return bank.filter((item) => {
-    if (item.deck !== data.deck) return false;
-    if (libGroup !== 'all' && item.group !== Number(libGroup)) return false;
+    if (libDeck !== 'all' && item.deck !== libDeck) return false;
+    if (libDeck !== 'all' && libGroup !== 'all' && item.group !== Number(libGroup)) return false;
     const st = statusFor(item.id);
     if (libStatus !== 'all' && (libStatus === 'review' ? !getStat(item.id).review : st !== libStatus)) return false;
     if (!q) return true;
-    return [item.base, item.advanced, item.baseCn, item.advancedCn, item.definition, item.exampleEn, item.gloss, item.fullCn, item.mnemonic].join(' ').toLowerCase().includes(q);
+    return [item.base, item.advanced, item.baseCn, item.advancedCn, item.definition, item.exampleEn, item.exampleZh, item.cloze, item.gloss, item.fullCn, item.mnemonic].join(' ').toLowerCase().includes(q);
   });
 }
 function libraryHtml(bank) {
-  const deckItems = deckVocab(bank, data.deck);
+  const deckItems = libDeck === 'all' ? bank : deckVocab(bank, libDeck);
   const items = filteredVocab(bank);
-  const groups = activeGroups(data.deck);
-  if (libGroup !== 'all' && groups.indexOf(Number(libGroup)) < 0) libGroup = 'all';
+  const groups = libDeck === 'all' ? [] : activeGroups(libDeck);
+  if (groups.length && libGroup !== 'all' && groups.indexOf(Number(libGroup)) < 0) libGroup = 'all';
   const rows = items.map((item) => {
     const st = statusFor(item.id);
     const stText = st === 'mastered' ? '已掌握' : st === 'learning' ? '学习中' : '未练习';
     const left = item.deck === 'pair'
       ? '<b>' + escapeHtml(item.base) + '</b><span class="muted">' + escapeHtml(item.baseCn) + '</span>'
       : '<b>' + escapeHtml(item.base) + '</b><span class="muted">' + escapeHtml(item.pos || deckName(item.deck)) + '</span>';
+    const mainCn = item.gloss || item.advancedCn || item.fullCn || '';
+    const subCn = item.fullCn && item.fullCn !== mainCn ? item.fullCn : (item.definition || '中文词义');
     const right = item.deck === 'pair'
       ? '<b>' + escapeHtml(item.advanced) + '</b><span class="muted">' + escapeHtml(item.pos) + ' ' + escapeHtml(item.advancedCn) + '</span>'
-      : '<b>' + escapeHtml(item.gloss || item.advancedCn) + '</b><span class="muted">' + escapeHtml(item.fullCn || item.definition || '中文词义') + '</span>';
+      : '<b>' + escapeHtml(mainCn) + '</b><span class="muted">' + escapeHtml(subCn) + '</span>';
     return '<div class="vw-word-row"><div class="vw-word-pair">' +
       '<div class="vw-word-cell">' + left + '</div><span class="vw-arrow">→</span><div class="vw-word-cell">' + right + '</div></div>' +
       '<span class="chip ' + (st === 'mastered' ? 'green' : st === 'learning' ? 'blue' : '') + '">' + stText + '</span>' +
@@ -382,8 +386,10 @@ function libraryHtml(bank) {
     '<div class="panel">' +
       '<div class="vw-lib-filter">' +
         '<input type="search" class="input" data-vw-search placeholder="搜索英文、中文、释义或例句" value="' + escapeHtml(libQuery) + '">' +
-        '<select class="input" data-vw-lib-deck>' + ['pair', 'core', 'sat800'].map((d) => '<option value="' + d + '"' + (data.deck === d ? ' selected' : '') + '>' + deckName(d) + '</option>').join('') + '</select>' +
-        '<select class="input" data-vw-lib-group><option value="all">全部分组</option>' + groups.map((g) => '<option value="' + g + '"' + (String(libGroup) === String(g) ? ' selected' : '') + '>' + groupLabel(data.deck, g) + '</option>').join('') + '</select>' +
+        '<select class="input" data-vw-lib-deck aria-label="选择词库"><option value="all"' + (libDeck === 'all' ? ' selected' : '') + '>全部词库</option>' + ['pair', 'core', 'sat800'].map((d) => '<option value="' + d + '"' + (libDeck === d ? ' selected' : '') + '>' + deckName(d) + '</option>').join('') + '</select>' +
+        (groups.length
+          ? '<select class="input" data-vw-lib-group aria-label="选择分组"><option value="all">全部分组</option>' + groups.map((g) => '<option value="' + g + '"' + (String(libGroup) === String(g) ? ' selected' : '') + '>' + groupLabel(libDeck, g) + '</option>').join('') + '</select>'
+          : '<select class="input" data-vw-lib-group aria-label="选择分组" disabled><option value="all">全部分组</option></select>') +
         '<select class="input" data-vw-lib-status><option value="all">全部状态</option><option value="new"' + (libStatus === 'new' ? ' selected' : '') + '>未练习</option>' +
           '<option value="learning"' + (libStatus === 'learning' ? ' selected' : '') + '>学习中</option><option value="mastered"' + (libStatus === 'mastered' ? ' selected' : '') + '>已掌握</option>' +
           '<option value="review"' + (libStatus === 'review' ? ' selected' : '') + '>错词舱</option></select>' +
@@ -493,6 +499,24 @@ function paint(root, bank) {
 export function renderVocab(root, ctx) {
   const token = { dead: false };
   clearTimer();
+  // 全局搜索「单词/刷词」命中后带着 ?q=原词 跳进来：直接进词库浏览，在全部词库里定位该词
+  const params = (ctx && ctx.params) || {};
+  const q = params.q == null ? '' : String(params.q).trim();
+  if (q) {
+    screen = 'library';
+    libQuery = q.slice(0, 80);
+    libDeck = 'all';
+    libGroup = 'all';
+    libStatus = 'all';
+    libDeepLink = true;
+  } else if (libDeepLink) {
+    libDeepLink = false;
+    screen = 'home';
+    libQuery = '';
+    libDeck = 'all';
+    libGroup = 'all';
+    libStatus = 'all';
+  }
   root.innerHTML = loadingHtml();
   loadBank().then((bank) => {
     if (token.dead) return;
@@ -525,7 +549,13 @@ export function renderVocab(root, ctx) {
       selectedMode = mode; paint(root, bank); return;
     }
     if (b.hasAttribute('data-vw-length')) { data.roundSize = Number(b.getAttribute('data-vw-length')); saveData(); paint(root, bank); return; }
-    if (b.hasAttribute('data-vw-screen')) { clearTimer(); screen = b.getAttribute('data-vw-screen'); paint(root, bank); return; }
+    if (b.hasAttribute('data-vw-screen')) {
+      clearTimer();
+      screen = b.getAttribute('data-vw-screen');
+      if (screen === 'library') { libDeck = 'all'; libGroup = 'all'; libStatus = 'all'; libQuery = ''; libDeepLink = false; }
+      paint(root, bank);
+      return;
+    }
     if (b.hasAttribute('data-vw-launch')) { startGame(root, bank, selectedMode); return; }
     if (b.hasAttribute('data-vw-answer')) { handleAnswer(root, bank, Number(b.getAttribute('data-vw-answer'))); return; }
     if (b.hasAttribute('data-vw-next')) { nextQuestion(root, bank); return; }
@@ -552,7 +582,7 @@ export function renderVocab(root, ctx) {
     if (!t || !VOCAB_REF.length) return;
     if (t.hasAttribute('data-vw-timer')) { data.timer = !!t.checked; saveData(); }
     else if (t.hasAttribute('data-vw-sound')) { data.sound = !!t.checked; saveData(); }
-    else if (t.hasAttribute('data-vw-lib-deck')) { data.deck = t.value; data.group = 'all'; libGroup = 'all'; saveData(); paint(root, VOCAB_REF); }
+    else if (t.hasAttribute('data-vw-lib-deck')) { libDeck = t.value; libGroup = 'all'; paint(root, VOCAB_REF); }
     else if (t.hasAttribute('data-vw-lib-group')) { libGroup = t.value; paint(root, VOCAB_REF); }
     else if (t.hasAttribute('data-vw-lib-status')) { libStatus = t.value; paint(root, VOCAB_REF); }
   };

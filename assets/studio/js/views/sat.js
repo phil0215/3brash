@@ -311,6 +311,7 @@ function finalize(session) {
   recordWrongItems(session, results);
   saveHistoryRecord(session, results);
   saveDraft(null);
+  try { window.dispatchEvent(new CustomEvent('cuoti:study-record')); } catch (e) { /* ignore */ }
   return results;
 }
 
@@ -321,7 +322,7 @@ function loadingHtml(text) {
 function errorHtml(msg) {
   return '<section class="page"><div class="panel" style="padding:24px"><h2>数学训练没能打开</h2>' +
     '<p class="muted" style="margin:8px 0 16px">' + escapeHtml(msg || '题库数据载入失败') + '</p>' +
-    '<div class="row"><a class="btn primary" href="#/home">返回工作台</a><button class="btn" onclick="location.reload()">重新加载</button></div></div></section>';
+    '<div class="row"><a class="btn primary" href="#/home">返回首页</a><button class="btn" onclick="location.reload()">重新加载</button></div></div></section>';
 }
 function unitLabel(bank, unitId) {
   const u = bank.units.find((x) => x.id === Number(unitId));

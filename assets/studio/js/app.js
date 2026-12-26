@@ -1,7 +1,7 @@
 // 三把刷 · app bootstrap & router
 import {
   loadCuotiData, loadProgress, saveProgress, loadSettings, saveSettings,
-  loadHistory, saveHistory, clearActiveSession, loadActiveSession, saveActiveSession,
+  loadHistory, saveHistory, loadStudyHistory, clearActiveSession, loadActiveSession, saveActiveSession,
   studioImport, studioImportBackup, backupKind, resetStudioProgress, sanitizeSettings, SHORTCUT_IDS,
   deleteCuotiCard as removeCuotiCard, deleteCuotiDoc as removeCuotiDoc, renameCuotiDoc as renameCuotiDocStore,
   dayKey, computeStreak, recordAnswered
@@ -180,7 +180,9 @@ function paintTopTabs(route, params) {
 }
 
 function sideProgressInner() {
-  const history = ctx.history || [];
+  // 今日目标、进度环与连续打卡统计全部做题记录（错题训练 + 数学训练/全真模考 + 阅读训练）
+  let history = [];
+  try { history = loadStudyHistory(); } catch (e) { history = ctx.history || []; }
   const settings = ctx.settings || {};
   const now = Date.now();
   const todayKey = dayKey(now);
@@ -191,7 +193,7 @@ function sideProgressInner() {
   const streak = computeStreak(history, now);
   const C = 138.2; // 2πr, r = 22 (viewBox 56)
   const off = (C * (1 - pct / 100)).toFixed(1);
-  return '<div class="sp-ring" role="img" aria-label="今日做题进度 ' + pct + '%">' +
+  return '<div class="sp-ring" role="img" aria-label="今日做题进度" title="今日做题进度">' +
       '<svg viewBox="0 0 56 56" aria-hidden="true">' +
         '<circle class="sp-ring-bg" cx="28" cy="28" r="22"/>' +
         '<circle class="sp-ring-fg" cx="28" cy="28" r="22" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + off + '"/>' +
@@ -238,10 +240,10 @@ function shellHtml() {
     ] }
   ];
   const navMob = [
-    ['home', '工作台', 'home', '1'],
-    ['drill', '错题训练', 'drill', '2'],
+    ['home', '首页', 'home', '1'],
+    ['drill', '训练', 'drill', '2'],
     ['notebook', '错题本', 'wrongBook', '3'],
-    ['sat', '数学训练', 'sigma', '4']
+    ['sat', '数学', 'sigma', '4']
   ];
   const moreGroups = [
     { label: '词汇', links: [
@@ -270,7 +272,7 @@ function shellHtml() {
     '<button class="st-side-open" type="button" data-side-open aria-controls="stSide" aria-expanded="' + (sideHidden ? 'false' : 'true') + '" aria-label="显示侧栏" title="显示侧栏">' + icon('panelLeftOpen') + '</button>' +
     '<aside class="st-side" id="stSide">' +
       '<div class="st-side-head">' +
-        '<a class="st-brand" href="#/home" aria-label="三把刷 · 回到工作台" title="三把刷 · 回到工作台">' +
+        '<a class="st-brand" href="#/home" aria-label="三把刷 · 回到首页" title="三把刷 · 回到首页">' +
           '<span class="st-brand-text"><b>三把刷</b></span>' +
         '</a>' +
         '<div class="st-side-actions">' +
@@ -630,6 +632,8 @@ function renderRoute(opts) {
     if (appShell) appShell.classList.toggle('notebook-mode', safeRoute === 'notebook');
     document.body.classList.toggle('notebook-open', safeRoute === 'notebook');
     document.title = '三把刷 · ' + (ROUTE_TITLES[safeRoute] || '首页');
+    // 数学/阅读测试交卷后直接写本机历史，不走主框架的 rebuild：切页时重读一次，侧栏进度环与首页当天进度立即生效
+    try { ctx.history = loadHistory(); } catch (e) { /* 读取失败沿用内存里的历史 */ }
     paintTopTabs(safeRoute, params);
     updateNav();
   }
@@ -654,7 +658,7 @@ function renderRoute(opts) {
     rootEl.innerHTML = '<section style="padding:40px 0"><div class="panel" style="padding:24px"><h2>页面出了点问题</h2>' +
       '<p class="muted" style="margin:8px 0 16px">' + String(err && err.message || err) + '</p>' +
       '<div class="row"><button class="btn primary" onclick="location.reload()">重新加载</button>' +
-      '<a class="btn" href="#/home">回到工作台</a></div></div></section>';
+      '<a class="btn" href="#/home">回到首页</a></div></div></section>';
   }
   localizeNow();
   if (!previewOnly) {
@@ -1278,7 +1282,7 @@ function globalHandlers() {
       const cur = ctx.settings || loadSettings();
       const merged = Object.assign({}, cur);
       let changed = false;
-      ['dailyGoal', 'sessionSize', 'shuffle', 'showTimer', 'autoNext', 'autoNextDelay', 'fontScale', 'keyboard', 'shortcuts', 'showNavBadge', 'showHomeStreak', 'showLastResult', 'analyticsRange', 'theme', 'reduceMotion'].forEach((k) => {
+      ['dailyGoal', 'sessionSize', 'shuffle', 'showTimer', 'autoNext', 'autoNextDelay', 'fontScale', 'keyboard', 'shortcuts', 'openLastNotebook', 'showNavBadge', 'showHomeStreak', 'showLastResult', 'analyticsRange', 'theme', 'reduceMotion'].forEach((k) => {
         const same = k === 'shortcuts'
           ? !!next.shortcuts && !!cur.shortcuts && SHORTCUT_IDS.every((id) => next.shortcuts[id] === cur.shortcuts[id])
           : next[k] === cur[k];
@@ -1306,6 +1310,11 @@ function globalHandlers() {
     scheduleTabRefresh(320);
   });
   // 搜索关闭后立即补上被搜索浮层挡住的跨标签设置/数据刷新
+  // 数学训练 / 阅读训练交卷后广播：侧栏做题进度环与连续打卡立即刷新，无需等切页或刷新
+  window.addEventListener('cuoti:study-record', () => {
+    try { ctx.history = loadHistory(); } catch (e) { /* ignore */ }
+    paintSideProgress();
+  });
   window.addEventListener('cuoti:search-closed', () => {
     if (isSettingsOpen() || isSessionRoute(currentRouteKey)) return;
     if (pendingSettingsRefresh && currentRouteKey !== 'notebook' && canSoftRender()) {
