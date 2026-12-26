@@ -94,7 +94,7 @@ function livePreviewHtml(ctx) {
     (showLast ? '<span class="pv-chip"><i class="pv-dot is-blue"></i><span>上次 8/10</span></span>' : '');
   return '<section class="set-preview" data-live-preview aria-hidden="true">' +
     '<div class="set-preview-head">' +
-      '<div class="set-preview-title"><b>实时预览</b><small>更改立即生效</small></div>' +
+      '<div class="set-preview-title"><b>实时预览</b></div>' +
       '<span class="set-preview-tag">' + (theme === 'dark' ? '深色' : '浅色') + '</span>' +
     '</div>' +
     '<div class="set-preview-stage' + (theme === 'dark' ? ' is-dark' : '') + '" style="--pv-accent:' + accent + ';--pv-accent-soft:' + accentSoft + ';--pv-corner:' + corner + 'px;--pv-card-corner:' + cardCorner + 'px;--pv-pad:' + pad + 'px;--pv-q:' + qFont + '">' +
@@ -265,8 +265,8 @@ function themeRowHtml(theme) {
   const cur = opts.find((o) => o[0] === theme) || opts[1];
   const inline = opts.map(([v, zh, en]) => '<button type="button" class="' + (cur[0] === v ? 'on' : '') + '" aria-pressed="' + (cur[0] === v ? 'true' : 'false') + '" data-theme-set="' + v + '" data-focus-key="theme:' + v + '">' + L(zh, en) + '</button>').join('');
   const fly = opts.map(([v, zh, en, ic]) => '<button type="button" class="set-fly-opt' + (cur[0] === v ? ' on' : '') + '" role="menuitemradio" aria-checked="' + (cur[0] === v ? 'true' : 'false') + '" data-theme-set="' + v + '">' + icon(ic) + '<span>' + L(zh, en) + '</span>' + (cur[0] === v ? icon('check', 'set-fly-check') : '') + '</button>').join('');
-  return '<div class="set-row set-row-theme">' + rowIconHtml(L('主题', 'Theme')) +
-    '<div class="set-main"><b>' + L('主题', 'Theme') + '</b><small>' + L('浅色、深色或跟随系统', 'Light, dark, or follow system') + '</small></div>' +
+  return '<div class="set-row set-row-theme" data-search-desc="' + L('浅色、深色或跟随系统 主题模式', 'Light, dark, or follow system theme mode') + '">' + rowIconHtml(L('主题', 'Theme')) +
+    '<div class="set-main"><b>' + L('主题', 'Theme') + '</b></div>' +
     '<div class="seg set-theme-inline" role="group" aria-label="' + L('主题', 'Theme') + '">' + inline + '</div>' +
     '<button type="button" class="set-fly-trigger" data-theme-trigger aria-haspopup="menu" aria-label="' + L('主题', 'Theme') + '"><span data-theme-label>' + L(cur[1], cur[2]) + '</span>' + icon('chevronRight') + '</button>' +
     '<div class="set-flyout" role="menu">' + fly + '</div></div>';
@@ -420,11 +420,12 @@ function buildNavSearchIndex(ctx) {
     } catch (e) { return; }
     box.querySelectorAll('.set-row').forEach((row) => {
       const titleEl = row.querySelector('.set-main b');
-      const descEl = row.querySelector('.set-main small');
       const title = titleEl ? titleEl.textContent.trim() : '';
       if (!title) return;
-      const desc = descEl ? descEl.textContent.trim() : '';
-      items.push({ cat: c.id, kind: 'row', title, desc, catLabel, hay: (title + ' ' + desc + ' ' + catLabel).toLowerCase() });
+      // 062 极简：说明字不再显示；只把原来的关键词藏进 data-search-desc 供搜索命中，结果里也不显示说明
+      const descRaw = row.getAttribute('data-search-desc') || '';
+      const desc = localized && descRaw ? translateText(descRaw) : descRaw;
+      items.push({ cat: c.id, kind: 'row', title, desc: '', catLabel, hay: (title + ' ' + desc + ' ' + catLabel).toLowerCase() });
     });
     box.querySelectorAll('[data-help-q]').forEach((q) => {
       const qt = q.querySelector('.help-q-text');
@@ -665,12 +666,12 @@ function rowTitleHtml(title, infoKey) {
 }
 
 function rowHtml(title, desc, control, cls, infoKey) {
-  return '<div class="set-row' + (cls ? ' ' + cls : '') + '">' + rowIconHtml(title) + '<div class="set-main">' + rowTitleHtml(title, infoKey) + (desc ? '<small>' + desc + '</small>' : '') + '</div>' + control + '</div>';
+  return '<div class="set-row' + (cls ? ' ' + cls : '') + '"' + (desc ? ' data-search-desc="' + escapeHtml(desc) + '"' : '') + '>' + rowIconHtml(title) + '<div class="set-main">' + rowTitleHtml(title, infoKey) + '</div>' + control + '</div>';
 }
 
 function toggleRow(key, title, desc, on, infoKey) {
-  return '<div class="set-row">' + rowIconHtml(title) +
-    '<div class="set-main">' + rowTitleHtml(title, infoKey) + (desc ? '<small>' + desc + '</small>' : '') + '</div>' +
+  return '<div class="set-row"' + (desc ? ' data-search-desc="' + escapeHtml(desc) + '"' : '') + '>' + rowIconHtml(title) +
+    '<div class="set-main">' + rowTitleHtml(title, infoKey) + '</div>' +
     '<button class="switch' + (on ? ' on' : '') + '" type="button" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" aria-label="' + title + '" data-toggle="' + key + '" data-focus-key="tog:' + key + '"><i></i></button></div>';
 }
 
@@ -687,7 +688,7 @@ function choiceSeg(attr, choiceKey, items, current, focusPrefix, ariaLabel, disa
 }
 
 function selectRow(key, title, ariaLabel, options, current, desc, disabled, infoKey) {
-  return '<div class="set-row">' + rowIconHtml(title) + '<div class="set-main">' + rowTitleHtml(title, infoKey) + (desc ? '<small>' + desc + '</small>' : '') + '</div>' +
+  return '<div class="set-row"' + (desc ? ' data-search-desc="' + escapeHtml(desc) + '"' : '') + '>' + rowIconHtml(title) + '<div class="set-main">' + rowTitleHtml(title, infoKey) + '</div>' +
     '<select class="input set-select" data-setting-select="' + key + '" aria-label="' + ariaLabel + '" data-focus-key="sel:' + key + '"' + (disabled ? ' disabled' : '') + '>' +
       options.map(([n, label]) => '<option value="' + n + '"' + (Number(current) === Number(n) ? ' selected' : '') + '>' + label + '</option>').join('') +
     '</select></div>';

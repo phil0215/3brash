@@ -4509,3 +4509,17 @@ html[data-theme="dark"] .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .color-
 /* 061 圆角收尾：数据统计小卡 12 → 10，预览岛侧栏微行 6 → 8（回到 22/18/14/10/8/全圆 阶梯） */
 .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .ds-item { border-radius: 10px; }
 .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .pv-side-item { border-radius: 8px; }
+
+/* ==========================================================================
+   062 · 极简设置行：删掉每行标题下的灰色说明字，只留「图标 + 标题 + 控件」
+   语言行不再为旧说明字预留 7px 顶距，桌面/平板标题与控件重新垂直居中；
+   搜索索引说明同步为空，结果只显示「分类 + 标题」，更安静。
+   ========================================================================== */
+@media (min-width: 421px) {
+  .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .set-row.set-row-lang { align-items: center; }
+  .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .set-row.set-row-lang .set-main { padding-top: 0; }
+}
+@media (max-width: 420px) {
+  .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .set-grid .set-row.set-row-lang { align-items: center; }
+  .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .set-grid .set-row.set-row-lang > .set-main { flex: 1 1 calc(100% - 30px); min-width: 0; padding-top: 0; }
+}
