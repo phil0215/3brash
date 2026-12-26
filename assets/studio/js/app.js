@@ -3,7 +3,8 @@ import {
   loadCuotiData, loadProgress, saveProgress, loadSettings, saveSettings,
   loadHistory, saveHistory, clearActiveSession, loadActiveSession, saveActiveSession,
   studioImport, studioImportBackup, backupKind, resetStudioProgress, sanitizeSettings, SHORTCUT_IDS,
-  deleteCuotiCard as removeCuotiCard, deleteCuotiDoc as removeCuotiDoc
+  deleteCuotiCard as removeCuotiCard, deleteCuotiDoc as removeCuotiDoc,
+  dayKey, computeStreak, recordAnswered
 } from './store.js';
 import { buildBoards } from './boards.js';
 import {
@@ -34,7 +35,7 @@ import { startI18n, syncLangFromStorage, localizeNow, updateLangLabels } from '.
 const BUILD = window.__STUDIO_BUILD || 'studio';
 export const APP_BUILD = BUILD; // 入口页用它识别被旧 Service Worker 混进来的旧模块
 const ROUTE_TITLES = {
-  home: '工作台', vocab: '刷词', reading: '阅读', sat: '数学训练', notebook: '错题本', warehouse: '总仓库', drill: '错题训练', special: '专项训练', analytics: '错题分析',
+  home: '首页', vocab: '刷词', reading: '阅读', sat: '数学训练', notebook: '错题本', warehouse: '总仓库', drill: '错题训练', special: '专项训练', analytics: '错题分析',
   plan: '复习计划', library: '错题资料库', settings: '学习设置',
   'reading/practice': '阅读训练', 'reading/result': '训练结果',
   'sat/practice': '数学训练练习', 'drill/session': '做题', 'drill/check': '检查作答', 'drill/result': '本场结果'
@@ -146,10 +147,74 @@ function closeMobileMore() {
   if (btn) btn.setAttribute('aria-expanded', 'false');
 }
 
+// ---------- 统一模板：主区顶部页签 + 侧栏做题进度/连续打卡 ----------
+const TAB_SETS = {
+  home: [['home', '首页']],
+  vocab: [['vocab', '刷词']],
+  read: [['reading', '阅读训练'], ['notebook?mode=read', '阅读错题本']],
+  math: [['sat', '数学训练'], ['notebook?mode=math', '数学错题本']],
+  train: [['drill', '错题训练'], ['special', '专项训练'], ['analytics', '错题分析'], ['plan', '复习计划'], ['library', '错题资料库'], ['warehouse', '总仓库']]
+};
+
+function tabsForRoute(route, params) {
+  if (route === 'home') return { set: TAB_SETS.home, active: 'home' };
+  if (route === 'vocab') return { set: TAB_SETS.vocab, active: 'vocab' };
+  if (route === 'reading' || route === 'reading/practice' || route === 'reading/result') return { set: TAB_SETS.read, active: 'reading' };
+  if (route === 'notebook') {
+    const mode = notebookModeOf(params || {});
+    if (mode === 'read') return { set: TAB_SETS.read, active: 'notebook?mode=read' };
+    return { set: TAB_SETS.math, active: 'notebook?mode=math' };
+  }
+  if (route === 'sat' || route === 'sat/practice') return { set: TAB_SETS.math, active: 'sat' };
+  if (route === 'warehouse') return { set: TAB_SETS.train, active: 'warehouse' };
+  if (route === 'drill' || route === 'drill/session' || route === 'drill/check' || route === 'drill/result') return { set: TAB_SETS.train, active: 'drill' };
+  if (route === 'special' || route === 'analytics' || route === 'plan' || route === 'library') return { set: TAB_SETS.train, active: route };
+  return { set: TAB_SETS.home, active: 'home' };
+}
+
+function paintTopTabs(route, params) {
+  const box = document.querySelector('[data-top-tabs]');
+  if (!box) return;
+  const { set, active } = tabsForRoute(route, params || {});
+  box.innerHTML = set.map(([r, label]) => '<a class="st-top-tab' + (r === active ? ' is-active' : '') + '" href="#/' + r + '"' + (r === active ? ' aria-current="page"' : '') + '>' + label + '</a>').join('');
+}
+
+function sideProgressInner() {
+  const history = ctx.history || [];
+  const settings = ctx.settings || {};
+  const now = Date.now();
+  const todayKey = dayKey(now);
+  const done = Math.max(0, history.filter((r) => r && dayKey(r.finishedAt) === todayKey).reduce((a, r) => a + recordAnswered(r), 0));
+  const goal = Math.max(1, Number(settings.dailyGoal) || 10);
+  const clamped = Math.min(done, goal);
+  const pct = Math.max(0, Math.min(100, Math.round(clamped / goal * 100)));
+  const streak = computeStreak(history, now);
+  const C = 138.2; // 2πr, r = 22 (viewBox 56)
+  const off = (C * (1 - pct / 100)).toFixed(1);
+  return '<div class="sp-ring" role="img" aria-label="今日做题进度 ' + pct + '%">' +
+      '<svg viewBox="0 0 56 56" aria-hidden="true">' +
+        '<circle class="sp-ring-bg" cx="28" cy="28" r="22"/>' +
+        '<circle class="sp-ring-fg" cx="28" cy="28" r="22" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + off + '"/>' +
+      '</svg>' +
+      '<div class="sp-ring-val"><b>' + pct + '<i>%</i></b></div>' +
+    '</div>' +
+    '<div class="sp-info">' +
+      '<div class="sp-streak" title="连续打卡"><span class="sp-fire">' + icon('fire') + '</span><span class="sp-streak-t">连续打卡</span><b>' + streak + '</b><span class="sp-streak-u">天</span></div>' +
+      '<div class="sp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + goal + '" aria-valuenow="' + clamped + '"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="sp-goal">今日目标 <b>' + done + '<span>/' + goal + '</span></b> 题</div>' +
+    '</div>';
+}
+
+function paintSideProgress() {
+  const el = document.querySelector('[data-side-prog]');
+  if (!el) return;
+  el.innerHTML = sideProgressInner();
+}
+
 function shellHtml() {
   const navDeskGroups = [
     { label: '学习', items: [
-      ['home', '工作台', 'home', 'home']
+      ['home', '首页', 'home', 'home']
     ] },
     { label: '词汇', items: [
       ['vocab', '刷词', 'book', 'vocab']
@@ -214,14 +279,18 @@ function shellHtml() {
           '<button class="st-side-toggle st-side-close" type="button" data-side-close aria-controls="stSide" aria-label="关闭侧栏" title="关闭侧栏">' + icon('close') + '</button>' +
         '</div>' +
       '</div>' +
+      '<div class="st-side-prog" data-side-prog></div>' +
+      '<div class="st-side-sep" aria-hidden="true"></div>' +
+      '<div class="st-nav-wrap">' +
       '<nav class="st-nav" aria-label="主导航">' +
-        navDeskGroups.map((g, gi) => '<div class="st-nav-label' + (gi === 0 ? ' st-nav-label-first' : '') + '">' + g.label + '</div>' +
+        navDeskGroups.map((g, gi) => (gi ? '<div class="st-nav-sep" aria-hidden="true"></div>' : '') +
           g.items.map(([r, label, ic, route, mode]) => '<a class="st-nav-item is-desktop-nav" href="#/' + r + '" data-route="' + route + '"' + (mode ? ' data-nav-mode="' + mode + '"' : '') + ' title="' + label + '" aria-label="' + label + '">' + icon(ic) + '<span>' + label + '</span>' +
             (route === 'drill' ? '<span class="st-nav-badge" data-nav-count="due" hidden>0</span>' : '') + '</a>').join('')).join('') +
         '<div class="st-nav-standalone"><a class="st-nav-item is-desktop-nav" href="#/warehouse" data-route="warehouse" title="总仓库" aria-label="总仓库">' + icon('layers') + '<span>总仓库</span></a></div>' +
         navMob.map(([r, label, ic, order]) => '<a class="st-nav-item is-mobile-only" href="#/' + r + '" data-route="' + r + '" data-mobile-order="' + order + '" title="' + label + '" aria-label="' + label + '">' + icon(ic) + '<span>' + label + '</span></a>').join('') +
         '<button class="st-nav-item st-more-btn" type="button" data-mobile-more aria-expanded="false" aria-controls="mobileMoreSheet" aria-label="更多功能">' + icon('menu') + '<span>更多</span></button>' +
       '</nav>' +
+      '</div>' +
       accountFootHtml() +
       '<div class="st-sheet" id="mobileMoreSheet" hidden>' +
         '<div class="st-sheet-backdrop" data-mobile-more-close></div>' +
@@ -238,7 +307,10 @@ function shellHtml() {
         '</div>' +
       '</div>' +
     '</aside>' +
-    '<main class="st-main"><div class="st-view" id="view"></div></main>' +
+    '<main class="st-main">' +
+      '<div class="st-topbar" role="navigation" aria-label="功能切换"><div class="st-topbar-inner" data-top-tabs></div></div>' +
+      '<div class="st-view" id="view"></div>' +
+    '</main>' +
   '</div>';
 }
 
@@ -421,6 +493,7 @@ function updateNav() {
     badge.textContent = dueCount > 99 ? '99+' : String(dueCount);
     badge.hidden = !dueCount || (ctx.settings && ctx.settings.showNavBadge === false);
   }
+  paintSideProgress();
 }
 
 function activeNavFor(route) {
@@ -556,7 +629,8 @@ function renderRoute(opts) {
     const appShell = document.querySelector('.st-app');
     if (appShell) appShell.classList.toggle('notebook-mode', safeRoute === 'notebook');
     document.body.classList.toggle('notebook-open', safeRoute === 'notebook');
-    document.title = '三把刷 · ' + (ROUTE_TITLES[safeRoute] || '工作台');
+    document.title = '三把刷 · ' + (ROUTE_TITLES[safeRoute] || '首页');
+    paintTopTabs(safeRoute, params);
     updateNav();
   }
 
@@ -1018,7 +1092,7 @@ ctx.onSettingsClosed = function (info) {
     try { history.replaceState(null, '', keep + '#/' + cur); } catch (e) { /* ignore */ }
   }
   paintNav(cur, state.params || {});
-  document.title = '三把刷 · ' + (ROUTE_TITLES[cur] || '工作台');
+  document.title = '三把刷 · ' + (ROUTE_TITLES[cur] || '首页');
   localizeNow();
   // 设置在打开期间若已经把真实改动预览到底层页面，关闭时不再重绘一遍，避免重复入场动画
   if (info && info.dirty && !info.navigate && !settingsPreviewed) ctx.refreshAfterSettings();

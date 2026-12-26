@@ -1527,5 +1527,7 @@ export const EN = {
   "最多添加 5 个本机账号": "You can add up to 5 local accounts",
   "退出登录？": "Log out?",
   "账户与资料": "Account & profile",
-  "本机账号": "Local accounts"
+  "本机账号": "Local accounts",
+  "刷词": "Vocabulary",
+  "三把刷 · 首页": "Sanbashua · Home"
 };

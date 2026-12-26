@@ -4,7 +4,7 @@
    每次发布改 BUILD；activate 时清掉旧缓存。 */
 'use strict';
 
-var BUILD = '1.0.5.26';
+var BUILD = '1.0.5.27';
 var CACHE = 'cuoti-' + BUILD;
 var SHELL = [
   './',
@@ -187,4 +187,4 @@ self.addEventListener('fetch', function (e) {
     });
   }));
 });
-/* build 1.0.5.26 */
+/* build 1.0.5.27 */

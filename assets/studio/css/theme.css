@@ -1755,3 +1755,83 @@ body.reduce-motion .quota-fill { transition: none !important; }
   .st-app.notebook-mode.side-hidden .st-side-open .ic { width: 17px; height: 17px; }
   .st-app.notebook-mode.side-hidden .notebook-bar { padding-left: 54px; }
 }
+
+/* ---------- 1.0.5.27 整体模板：侧栏做题进度环/连续打卡 + 极简导航 + 主区顶部页签 ---------- */
+.st-side { gap: 10px; }
+/* 侧栏顶部：做题进度环 + 连续打卡火苗 + 进度条 */
+.st-side-prog { display: flex; align-items: center; gap: 12px; padding: 12px 10px; border-radius: 16px; background: var(--surface-2); flex: none; }
+.sp-ring { position: relative; width: 56px; height: 56px; flex: 0 0 56px; }
+.sp-ring svg { width: 100%; height: 100%; display: block; transform: rotate(-90deg); }
+.sp-ring circle { fill: none; stroke-width: 5; }
+.sp-ring-bg { stroke: var(--surface-3); }
+.sp-ring-fg { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset .4s ease; }
+.sp-ring-val { position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; font-weight: 750; color: var(--ink); letter-spacing: -.02em; }
+.sp-ring-val b { font-weight: 750; }
+.sp-ring-val i { font-style: normal; font-size: 9px; font-weight: 600; color: var(--muted); margin-left: 1px; }
+.sp-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+.sp-streak { display: flex; align-items: center; gap: 3px; font-size: 11.5px; color: var(--muted); line-height: 1; white-space: nowrap; }
+.sp-streak-t { color: var(--muted); }
+.sp-streak-u { color: var(--muted); margin-left: -2px; }
+.sp-fire { display: inline-flex; color: #F97316; }
+.sp-fire .ic { width: 15px; height: 15px; }
+.sp-streak b { font-size: 14px; color: var(--ink); font-weight: 750; }
+.sp-bar { height: 5px; border-radius: 99px; background: var(--surface-3); overflow: hidden; }
+.sp-bar i { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width .3s ease; }
+.sp-goal { font-size: 11px; color: var(--muted); line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sp-goal b { color: var(--ink-2); font-weight: 700; }
+.sp-goal b span { color: var(--muted); font-weight: 500; }
+.st-side-sep { height: 0; border-top: 1px dashed var(--line-strong); margin: 2px 4px; flex: none; }
+/* 导航滚动区：菜单再长也不把底部账户栏顶出屏幕 */
+.st-nav-wrap { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; margin: 0 -6px; padding: 0 6px; scrollbar-width: thin; }
+.st-nav { gap: 2px; }
+.st-nav-sep { height: 0; border-top: 1px solid var(--line); margin: 6px 8px; }
+.st-nav-standalone { margin-top: 2px; padding-top: 6px; border-top: 1px solid var(--line); }
+.st-nav-item { padding: 8px 10px; border-radius: 10px; font-size: 13.5px; gap: 9px; }
+.st-nav-item .ic { width: 17px; height: 17px; flex-basis: 17px; }
+.st-side-foot { margin-top: 0; flex: none; padding-top: 10px; }
+.st-account-btn { padding: 5px 6px; border-radius: 11px; gap: 8px; }
+.st-avatar { width: 32px; height: 32px; flex-basis: 32px; font-size: 13px; }
+.st-account-name { font-size: 13px; }
+.st-settings-btn { width: 32px; height: 32px; flex-basis: 32px; border-radius: 9px; }
+/* 主区顶部页签栏 */
+.st-topbar { position: sticky; top: 0; z-index: 25; flex: none; padding: 0 34px; background: var(--bg); background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+.st-topbar-inner { display: flex; align-items: stretch; gap: 2px; height: 46px; max-width: 1640px; margin: 0 auto; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.st-topbar-inner::-webkit-scrollbar { display: none; }
+.st-top-tab { position: relative; display: inline-flex; align-items: center; flex: none; padding: 0 14px; color: var(--muted); font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; border-bottom: 2px solid transparent; transition: color .15s, border-color .15s; }
+.st-top-tab:hover { color: var(--ink); }
+.st-top-tab.is-active { color: var(--ink); font-weight: 750; border-bottom-color: var(--accent); }
+.st-view { padding-top: 22px; }
+.st-app.notebook-mode .st-view { height: auto; }
+@media (max-width: 1240px) {
+  .st-topbar { padding: 0 26px; }
+}
+@media (max-width: 1020px) {
+  .st-topbar { padding: 0 22px; }
+  .st-side-prog { gap: 8px; padding: 10px 8px; }
+  .sp-ring { width: 50px; height: 50px; flex-basis: 50px; }
+  .sp-streak { font-size: 11px; }
+  .sp-goal { font-size: 10.5px; }
+  .st-nav-item { padding: 7px 9px; font-size: 13px; }
+}
+@media (min-width: 861px) {
+  .st-side { overflow: hidden; }
+  .st-app.side-mini .st-side-prog, .st-app.side-mini .st-side-sep { display: none; }
+  .st-app.side-mini .st-nav-wrap { margin: 0; padding: 0; }
+  .st-app.side-mini .st-nav-sep { width: 26px; height: 1px; border-top: 0; background: var(--line); margin: 5px auto; }
+}
+@media (min-width: 621px) and (max-width: 860px) {
+  .st-side-prog, .st-side-sep { display: none; }
+  .st-side { overflow-y: auto; overflow-x: hidden; }
+  .st-nav-wrap { flex: 0 0 auto; width: 100%; overflow: visible; margin: 0; padding: 0; }
+  .st-nav-sep { width: 26px; height: 1px; border-top: 0; background: var(--line); margin: 5px auto; }
+  .st-nav-item { width: 56px; height: 46px; min-height: 46px; padding: 0; justify-content: center; gap: 0; border-radius: 13px; }
+  .st-side-foot { margin-top: auto; }
+  .st-topbar { padding: 0 20px; }
+}
+@media (max-width: 620px) {
+  .st-side-prog, .st-side-sep { display: none; }
+  .st-nav-wrap { display: flex; align-items: center; flex: 1 1 auto; width: auto; min-width: 0; min-height: 0; overflow: visible; margin: 0; padding: 0; }
+  .st-nav-sep { display: none; }
+  .st-topbar { display: none; }
+  .st-view { padding-top: 16px; }
+}
