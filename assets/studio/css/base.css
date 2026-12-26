@@ -570,8 +570,18 @@ body.notebook-open { overflow: hidden; }
   .st-side-foot { gap: 4px; padding-top: 6px; }
   .st-side-link { height: 40px; min-height: 40px; }
 }
-@media (min-width: 621px) and (max-width: 1180px) {
-  /* 平板/窄窗口：错题本顶栏改为「标签一行 + 操作一行」，避免标签被横向裁切成半截 */
+@media (min-width: 921px) and (max-width: 1180px) {
+  /* 1.0.5.39.5：把原顶部页签合并进错题本栏后，平板/窄窗口也尽量保持一行，只收紧间距字号 */
+  .notebook-bar { gap: 6px; padding-left: 10px; padding-right: 10px; }
+  .notebook-tabs { gap: 2px; }
+  .nb-tab { padding: 0 7px; font-size: 12px; gap: 0; }
+  .nb-tab .ic { display: none; }
+  .notebook-actions { gap: 5px; }
+  .notebook-actions .btn.sm { padding-left: 8px; padding-right: 8px; gap: 4px; font-size: 12px; }
+  .notebook-actions .btn.sm .ic { width: 14px; height: 14px; }
+}
+@media (min-width: 621px) and (max-width: 920px) {
+  /* 更窄的平板竖屏：放不下才改成「标签一行 + 操作一行」，避免标签被横向裁切成半截 */
   .notebook-bar { flex-wrap: wrap; row-gap: 6px; }
   .notebook-tabs { width: 100%; flex: 1 1 100%; flex-wrap: wrap; overflow-x: visible; row-gap: 4px; }
   .notebook-actions { margin-left: auto; }
