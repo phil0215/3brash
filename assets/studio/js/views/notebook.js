@@ -114,6 +114,8 @@ function forgetLastDoc(mode, id) {
 function startDocRename(btn, doc, ctx) {
   if (!btn || !doc || !btn.isConnected || btn.dataset.renaming === '1') return;
   btn.dataset.renaming = '1';
+  const titleWrap = btn.closest('.nb-doc-title');
+  if (titleWrap) titleWrap.classList.add('is-renaming');
   const old = String(doc.title || '');
   const input = document.createElement('input');
   input.className = 'nb-doc-name-input';
@@ -127,6 +129,7 @@ function startDocRename(btn, doc, ctx) {
   let done = false;
   const restore = () => {
     delete btn.dataset.renaming;
+    if (titleWrap) titleWrap.classList.remove('is-renaming');
     if (input.isConnected) input.replaceWith(btn);
   };
   const finish = async (save) => {
@@ -180,7 +183,7 @@ function renderNotebookList(root, ctx, curMode) {
       '<div class="nb-doc-open" role="button" tabindex="0" data-doc-open="' + escapeHtml(d.id) + '" aria-label="打开错题本：' + escapeHtml(d.title) + '">' +
         '<span class="nb-doc-thumb' + (thumb ? '' : ' no-img') + '">' + (thumb ? '<img src="' + escapeHtml(thumb) + '" alt="" loading="lazy">' : icon(isRead ? 'read' : 'book', 'lg')) + '</span>' +
         '<span class="nb-doc-info">' +
-          '<button class="nb-doc-name" type="button" data-doc-rename="' + escapeHtml(d.id) + '" title="点击改名" aria-label="重命名错题本：' + escapeHtml(d.title) + '">' + escapeHtml(d.title) + '</button>' +
+          '<span class="nb-doc-title"><span class="nb-doc-name">' + escapeHtml(d.title) + '</span><button class="nb-doc-edit" type="button" data-doc-rename="' + escapeHtml(d.id) + '" title="重命名错题本" aria-label="重命名错题本：' + escapeHtml(d.title) + '">' + icon('pen', 'sm') + '</button></span>' +
           '<small>' + (d.cardCount || 0) + ' 道错题 · ' + fmtRelative(d.updatedAt) + '更新' + (folder ? ' · ' + escapeHtml(folder) : '') + '</small>' +
           (preview.length ? '<em>' + escapeHtml(preview.join(' / ')) + '</em>' : '') +
         '</span>' +
@@ -240,7 +243,8 @@ function renderNotebookList(root, ctx, curMode) {
     e.preventDefault(); e.stopPropagation();
     const id = b.getAttribute('data-doc-rename');
     const doc = list.find((d) => d.id === id);
-    if (doc) startDocRename(b, doc, ctx);
+    const titleEl = b.closest('.nb-doc-title') && b.closest('.nb-doc-title').querySelector('.nb-doc-name');
+    if (doc && titleEl) startDocRename(titleEl, doc, ctx);
   }));
   root.querySelectorAll('[data-doc-del]').forEach((b) => b.addEventListener('click', async (e) => {
     e.preventDefault(); e.stopPropagation();
@@ -292,7 +296,7 @@ export function renderWarehouse(root, ctx) {
       '<div class="nb-doc-open" role="button" tabindex="0" data-wh-open="' + escapeHtml(d.id) + '" data-wh-doc-mode="' + (isRead ? 'read' : 'math') + '" aria-label="打开并编辑错题本：' + escapeHtml(d.title) + '" title="查看并编辑">' +
         '<span class="nb-doc-thumb' + (thumb ? '' : ' no-img') + '">' + (thumb ? '<img src="' + escapeHtml(thumb) + '" alt="" loading="lazy">' : icon(isRead ? 'read' : 'book', 'lg')) + '</span>' +
         '<span class="nb-doc-info">' +
-          '<span class="wh-doc-head"><button class="nb-doc-name" type="button" data-wh-rename="' + escapeHtml(d.id) + '" title="点击改名" aria-label="重命名错题本：' + escapeHtml(d.title) + '">' + escapeHtml(d.title) + '</button><span class="chip ' + (isRead ? 'blue' : 'accent') + '">' + (isRead ? '阅读' : '数学') + '</span></span>' +
+          '<span class="wh-doc-head"><span class="nb-doc-title"><span class="nb-doc-name">' + escapeHtml(d.title) + '</span><button class="nb-doc-edit" type="button" data-wh-rename="' + escapeHtml(d.id) + '" title="重命名错题本" aria-label="重命名错题本：' + escapeHtml(d.title) + '">' + icon('pen', 'sm') + '</button></span><span class="chip ' + (isRead ? 'blue' : 'accent') + '">' + (isRead ? '阅读' : '数学') + '</span></span>' +
           '<small>' + (d.cardCount || 0) + ' 道错题 · ' + fmtRelative(d.updatedAt) + '更新' + (folder ? ' · ' + escapeHtml(folder) : '') + '</small>' +
           (preview.length ? '<em>' + escapeHtml(preview.join(' / ')) + '</em>' : '') +
         '</span>' +
@@ -376,7 +380,8 @@ export function renderWarehouse(root, ctx) {
       e.preventDefault(); e.stopPropagation();
       const id = b.getAttribute('data-wh-rename');
       const doc = allDocs.find((d) => d.id === id);
-      if (doc) startDocRename(b, doc, ctx);
+      const titleEl = b.closest('.nb-doc-title') && b.closest('.nb-doc-title').querySelector('.nb-doc-name');
+      if (doc && titleEl) startDocRename(titleEl, doc, ctx);
     }));
     resultsHost.querySelectorAll('[data-wh-del]').forEach((b) => b.addEventListener('click', async (e) => {
       e.preventDefault(); e.stopPropagation();
