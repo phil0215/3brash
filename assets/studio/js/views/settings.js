@@ -144,6 +144,8 @@ function practicePane(ctx) {
     selectRow('dailyGoal', '每日目标', '每日目标', [5, 10, 15, 20, 30, 40, 60].map((n) => [n, n + ' 题 / 天']), settings.dailyGoal) +
     selectRow('sessionSize', '单次题量', '单次题量', [10, 20, 30, 50, 0].map((n) => [n, n ? n + ' 题' : '全部']), settings.sessionSize, '仅错题训练生效') +
     toggleRow('openLastNotebook', '打开错题本时直接进入上次那一本', '关闭则先显示该学科全部错题本列表，再点开具体一本', settings.openLastNotebook === true) +
+    rowHtml('新建错题的解法默认排列', '只影响之后新建的错题；已有错题保持原来的排列',
+      choiceSeg('', 'notebookSolDir', [['col', '上下栏'], ['row', '左右栏']], settings.notebookSolDir === 'row' ? 'row' : 'col', 'solDir', '新建错题的解法默认排列')) +
     toggleRow('shuffle', '打乱题目顺序', '阅读、数学训练专项与错题回顾；试卷保持原序', settings.shuffle === true) +
     toggleRow('showTimer', '显示计时器', '', settings.showTimer !== false) +
     toggleRow('autoNext', '答对自动下一题', '仅自动判对的题', autoNextOn) +
@@ -718,6 +720,11 @@ function onLayerClick(e) {
       syncSegDom(choice);
       applyPatchInPlace({ analyticsRange: v });
     }
+    else if (key === 'notebookSolDir') {
+      syncSegDom(choice);
+      applyPatchInPlace({ notebookSolDir: v === 'row' ? 'row' : 'col' });
+      toast(v === 'row' ? '之后新建的错题默认左右栏' : '之后新建的错题默认上下栏');
+    }
     return;
   }
   const tog = t.closest('[data-toggle]');
@@ -821,7 +828,8 @@ function onLayerClick(e) {
         showNavBadge: DEFAULT_SETTINGS.showNavBadge,
         showHomeStreak: DEFAULT_SETTINGS.showHomeStreak,
         showLastResult: DEFAULT_SETTINGS.showLastResult,
-        analyticsRange: DEFAULT_SETTINGS.analyticsRange
+        analyticsRange: DEFAULT_SETTINGS.analyticsRange,
+        notebookSolDir: DEFAULT_SETTINGS.notebookSolDir
       }, null);
       const finishDefaults = () => {
         if (typeof c.setSidebarMode === 'function') c.setSidebarMode('expanded');

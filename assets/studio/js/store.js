@@ -77,7 +77,8 @@ export const DEFAULT_SETTINGS = {
   showHomeStreak: true,
   showLastResult: true,
   analyticsRange: 30,
-  openLastNotebook: false
+  openLastNotebook: false,
+  notebookSolDir: 'col'
 };
 
 // ---------- localStorage helpers ----------
@@ -858,6 +859,7 @@ export function sanitizeSettings(raw) {
   out.showLastResult = src.showLastResult !== false;
   out.analyticsRange = enumNumber(src.analyticsRange, [7, 30, 90], DEFAULT_SETTINGS.analyticsRange);
   out.openLastNotebook = src.openLastNotebook === true;
+  out.notebookSolDir = src.notebookSolDir === 'row' ? 'row' : 'col';
   return out;
 }
 
@@ -1015,7 +1017,7 @@ export function studioExport() {
   return out;
 }
 
-const SETTINGS_KEYS = ['dailyGoal', 'sessionSize', 'shuffle', 'showTimer', 'autoNext', 'autoNextDelay', 'fontScale', 'keyboard', 'shortcuts', 'theme', 'reduceMotion', 'showNavBadge', 'showHomeStreak', 'showLastResult', 'analyticsRange'];
+const SETTINGS_KEYS = ['dailyGoal', 'sessionSize', 'shuffle', 'showTimer', 'autoNext', 'autoNextDelay', 'fontScale', 'keyboard', 'shortcuts', 'theme', 'reduceMotion', 'showNavBadge', 'showHomeStreak', 'showLastResult', 'analyticsRange', 'notebookSolDir'];
 
 function isPlainObj(v) {
   return Boolean(v) && typeof v === 'object' && !Array.isArray(v);
