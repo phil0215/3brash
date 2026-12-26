@@ -36,7 +36,11 @@ function bindingInfo() {
   const phone = normalizePhone(phoneRaw) || phoneRaw;
   const uid = String(id.cloudUid || (u && (u.id || u.sub)) || '');
   const method = id.loginMethod || (email && !phone ? 'email' : phone && !email ? 'phone' : '');
-  return { email, phone, uid, method, signedIn: Boolean(s) };
+  const signedIn = Boolean(s);
+  // 云账户身份以认证会话或本机身份状态为准：会话临时失效（跨设备登录顶掉、token 过期、
+  // 刷新后异步恢复未完成）时仍应识别为云账户，不再误显示「升级」与「尚未设置密码」。
+  const isCloud = signedIn || id.mode === 'cloud';
+  return { email, phone, uid, method, signedIn, isCloud };
 }
 
 function statusLine(label, value, bound) {
@@ -48,9 +52,9 @@ function statusLine(label, value, bound) {
 function bindingsHtml() {
   const b = bindingInfo();
   const id = readIdentity() || {};
-  const mode = b.signedIn ? 'cloud' : (id.mode || 'local');
+  const mode = b.isCloud ? 'cloud' : (id.mode || 'local');
   const modeLabel = mode === 'cloud' ? '云账户' : mode === 'guest' ? '游客体验' : '本地用户';
-  const methodLabel = b.method === 'email' ? '邮箱' : b.method === 'phone' ? '手机号' : b.signedIn ? '云端授权' : '—';
+  const methodLabel = b.method === 'email' ? '邮箱' : b.method === 'phone' ? '手机号' : b.isCloud ? '云端授权' : '—';
   const rows = [
     statusLine('绑定邮箱', b.email ? maskEmail(b.email) : '还没有绑定邮箱', Boolean(b.email)),
     statusLine('绑定手机', b.phone ? maskPhone(b.phone) : '还没有绑定手机', Boolean(b.phone)),
@@ -60,7 +64,7 @@ function bindingsHtml() {
       '<span class="sec-hero-meta">登录方式：' + methodLabel + '</span>' +
     '</div>' +
     '<div class="sec-bind-list">' + rows +
-      '<div class="sec-bind-row"><span>登录密码</span><b class="sec-bind-val is-bound">' + (b.signedIn ? '已设置 · 认证服务保管' : '尚未设置') + '</b></div>' +
+      '<div class="sec-bind-row"><span>登录密码</span><b class="sec-bind-val' + (b.isCloud ? ' is-bound' : '') + '"' + (b.isCloud ? ' data-no-i18n' : '') + '>' + (b.isCloud ? '已设置 · 认证服务保管' : '尚未设置') + '</b></div>' +
       (b.uid ? '<div class="sec-bind-row"><span>账户标识</span><b class="sec-bind-val mono" data-no-i18n>' + escapeHtml(b.uid.slice(0, 8) + '…' + b.uid.slice(-4)) + '</b></div>' : '') +
     '</div>';
 }
@@ -93,7 +97,15 @@ function headerHtml() {
 function signedActionsHtml() {
   const meta = readMeta();
   const last = meta.lastPushAt ? new Date(meta.lastPushAt).toLocaleString('zh-CN', { hour12: false }) : '尚未同步';
-  return '<section class="sec-section" aria-label="修改密码">' +
+  const sessionOk = Boolean(getSession());
+  const reloginBar = sessionOk ? '' :
+    '<section class="sec-section" aria-label="恢复登录">' +
+      '<h4 class="acct-sec-title">' + L('登录状态已失效', 'Session expired') + '</h4>' +
+      '<p class="sec-hint">' + L('当前会话已过期或已在其他设备重新登录，请用密码重新登录以恢复同步与改密；本机错题与云端备份均未受影响。', 'Your session expired or was signed in on another device. Sign in with your password to restore sync and password changes. Your local and cloud data are untouched.') + '</p>' +
+      '<div class="sec-actions"><button class="btn sm primary" type="button" data-sec-relogin>' + L('重新登录', 'Sign in again') + '</button></div>' +
+    '</section>';
+  return reloginBar +
+    '<section class="sec-section" aria-label="修改密码">' +
       '<h4 class="acct-sec-title">修改密码</h4>' +
       '<div class="sec-form">' +
         pwdInput('当前密码', 'data-sec-old', 'current-password') +
@@ -128,10 +140,10 @@ function unsignedActionsHtml() {
 }
 
 export function securityPaneHtml() {
-  const signedIn = Boolean(getSession());
+  const isCloud = bindingInfo().isCloud;
   return '<div class="st-set-pane st-set-pane-security" role="tabpanel" id="st-set-panel-security" aria-labelledby="st-set-tab-security">' +
     headerHtml() +
-    (signedIn ? signedActionsHtml() : unsignedActionsHtml()) +
+    (isCloud ? signedActionsHtml() : unsignedActionsHtml()) +
     '<div class="banner info set-data-note">' + icon('shield') +
       '<div>密码由云端认证服务保管，前端不保存明文；云端数据按账号隔离，仅本人可见。任何更新或退出登录都不会删除你的本机错题与云端备份。</div></div>' +
   '</div>';
@@ -167,7 +179,16 @@ function secErr(msg) {
 
 export async function hydrateSecurityPane() {
   if (!host || !host.isConnected) return;
+  const beforeSession = Boolean(getSession());
+  const beforeBind = JSON.stringify(bindingInfo());
   try { await syncBindingsFromSession(); } catch (e) { /* 绑定刷新失败不阻断 */ }
+  const afterSession = Boolean(getSession());
+  const afterBind = JSON.stringify(bindingInfo());
+  // 会话恢复或失效时，操作区（改密 / 重新登录 / 升级）也要跟着切换，不能只刷绑定行
+  if (beforeSession !== afterSession || beforeBind !== afterBind) {
+    host.innerHTML = securityPaneHtml();
+    return;
+  }
   paintBindings();
 }
 
@@ -193,6 +214,11 @@ export function securityPaneClick(e, rerender) {
   }
   if (t.closest('[data-sec-upgrade]')) {
     document.dispatchEvent(new CustomEvent('cuoti:open-cloud'));
+    return true;
+  }
+  if (t.closest('[data-sec-relogin]')) {
+    if (typeof window.__studioOpenGate === 'function') window.__studioOpenGate({ tab: 'pwd' });
+    else document.dispatchEvent(new CustomEvent('cuoti:open-cloud'));
     return true;
   }
   if (t.closest('[data-sec-refresh]')) {
