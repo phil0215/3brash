@@ -20,6 +20,12 @@ const COPY = {
     lead: '选择使用方式，开始你的学习。错题与记录默认只保存在这台设备上。',
     hasLocal: '检测到本机已有错题与学习记录：选择「本地用户」即可原样继续，之后可在设置里升级为云端账户，数据不会丢。',
     tabRegister: '注册账户', tabPwd: '密码登录', tabCode: '验证码登录',
+    pagePwd: '登录账户', pageCode: '验证码登录', pageReg: '注册账户',
+    pwdLead: '输入账号与密码，继续你的错题与学习进度。',
+    codeLead: '无需密码，输入注册时的手机号或邮箱，获取验证码即可登录。',
+    regLead: '注册云端账户，错题与进度自动同步，换设备也能接着学。',
+    noAccount: '没有账户？', hasAccount: '已有账户？', backPwd: '返回密码登录',
+    resetPwd: '想重设密码？',
     account: '手机 / 邮箱', accountPh: '手机号或邮箱，二选一',
     code: '验证码', codePh: '请输入验证码',
     password: '设置密码', passwordPh: '含大小写字母与数字，至少 6 位', pwdLogin: '密码', pwdLoginPh: '请输入密码',
@@ -70,6 +76,12 @@ const COPY = {
     lead: 'Choose how to start. Your mistakes and progress stay on this device by default.',
     hasLocal: 'Existing local data found: choose "Local user" to continue unchanged, and upgrade to a cloud account anytime in Settings.',
     tabRegister: 'Sign up', tabPwd: 'Password', tabCode: 'Code',
+    pagePwd: 'Sign in', pageCode: 'Code sign-in', pageReg: 'Create account',
+    pwdLead: 'Enter your account and password to continue where you left off.',
+    codeLead: 'No password needed. Enter the phone or email you signed up with to get a code.',
+    regLead: 'Create a cloud account to sync your mistakes and progress across devices.',
+    noAccount: 'No account?', hasAccount: 'Already have an account?', backPwd: 'Back to password sign-in',
+    resetPwd: 'Reset password instead?',
     account: 'Phone / Email', accountPh: 'Phone number or email, choose one',
     code: 'Code', codePh: 'Verification code',
     password: 'Create password', passwordPh: 'Uppercase, lowercase & number, 6+ chars', pwdLogin: 'Password', pwdLoginPh: 'Enter your password',
@@ -128,7 +140,7 @@ function escapeHtml(s) {
 }
 
 let root = null;
-let currentTab = 'register';
+let currentTab = 'pwd';
 let countdown = 0;
 let countdownTimer = null;
 let passResolve = null;
@@ -191,13 +203,33 @@ function brandHtml() {
   '</div>';
 }
 
-function tabsHtml() {
-  if (currentTab === 'second') return '';
-  return '<div class="st-gate-tabs" role="tablist">' +
-    '<button class="st-gate-tab' + (currentTab === 'register' ? ' is-active' : '') + '" type="button" role="tab" aria-selected="' + (currentTab === 'register') + '" data-gate-tab="register">' + t('tabRegister') + '</button>' +
-    '<button class="st-gate-tab' + (currentTab === 'pwd' ? ' is-active' : '') + '" type="button" role="tab" aria-selected="' + (currentTab === 'pwd') + '" data-gate-tab="pwd">' + t('tabPwd') + '</button>' +
-    '<button class="st-gate-tab' + (currentTab === 'code' ? ' is-active' : '') + '" type="button" role="tab" aria-selected="' + (currentTab === 'code') + '" data-gate-tab="code">' + t('tabCode') + '</button>' +
+// 三个页面各自独立页头（不同图标、标题、引导语），去掉把所有入口挤在一张卡片里的 tab 条
+function pageHeadHtml() {
+  const pages = {
+    pwd: { title: t('pagePwd'), lead: t('pwdLead'), ic: 'shield' },
+    code: { title: t('pageCode'), lead: t('codeLead'), ic: 'spark' },
+    register: { title: t('pageReg'), lead: t('regLead'), ic: 'user' },
+    recover: { title: t('recoverTitle'), lead: t('recoverLead'), ic: 'alert' },
+    second: { title: t('sfTitle'), lead: t('sfLead'), ic: 'shield' },
+  };
+  const p = pages[currentTab] || pages.pwd;
+  const lead = (currentTab === 'pwd' || currentTab === 'code') && forced ? t('forceLead')
+    : (currentTab === 'pwd' || currentTab === 'code') && modalMode ? t('modalLead')
+    : p.lead;
+  return '<div class="st-gate-page" data-gate-page="' + currentTab + '">' +
+    '<span class="st-gate-page-ic" aria-hidden="true">' + icon(p.ic) + '</span>' +
+    '<h2 class="st-gate-page-title">' + p.title + '</h2>' +
+    '<p class="st-gate-page-lead">' + lead + '</p>' +
   '</div>';
+}
+
+// 底部双入口：忘记密码？ / 没有账户？（斜杠分隔，分别进入验证码登录页与注册页）
+function navHtml(items) {
+  if (!items || !items.length) return '';
+  return '<div class="st-gate-nav">' + items.map((it, i) =>
+    (i ? '<span class="st-gate-nav-sep" aria-hidden="true">/</span>' : '') +
+    '<button class="st-gate-nav-link" type="button" data-gate-go="' + it.go + '">' + it.label + '</button>'
+  ).join('') + '</div>';
 }
 
 function accountField() {
@@ -233,6 +265,22 @@ function rulesHtml() {
 
 function formHtml() {
   if (!cloudAvailable()) return '<p class="st-gate-err">' + t('unavailable') + '</p>';
+  if (currentTab === 'pwd') {
+    return '<form class="st-gate-form" data-gate-form novalidate>' + accountField() +
+      pwdField('pwdLogin', 'pwdLoginPh', 'data-gate-pwd', 'current-password') +
+      '<p class="st-gate-err" data-gate-err hidden></p>' +
+      '<button class="btn primary st-gate-submit" type="submit" data-gate-submit>' + t('pwdSubmit') + '</button></form>' +
+      navHtml([{ go: 'code', label: t('forgot') }, { go: 'register', label: t('noAccount') }]) +
+      '<div class="st-gate-divider"></div>' +
+      '<button class="btn st-gate-wechat is-quiet" type="button" data-gate-wechat>' + t('wechat') + '</button>';
+  }
+  if (currentTab === 'code') {
+    return '<form class="st-gate-form" data-gate-form novalidate>' + accountField() + codeField() +
+      '<p class="st-gate-err" data-gate-err hidden></p>' +
+      '<button class="btn primary st-gate-submit" type="submit" data-gate-submit>' + t('codeSubmit') + '</button></form>' +
+      navHtml([{ go: 'pwd', label: t('backPwd') }, { go: 'register', label: t('noAccount') }]) +
+      '<div class="st-gate-row-link"><button class="st-gate-link" type="button" data-gate-recover>' + t('resetPwd') + '</button></div>';
+  }
   if (currentTab === 'register') {
     return '<form class="st-gate-form" data-gate-form novalidate>' + accountField() + codeField() +
       pwdField('password', 'passwordPh', 'data-gate-pwd', 'new-password') +
@@ -240,41 +288,31 @@ function formHtml() {
       '<label class="st-gate-field"><span>' + t('confirm') + '</span><input type="password" autocomplete="new-password" maxlength="64" data-gate-pwd2 placeholder="' + t('confirmPh') + '"></label>' +
       '<p class="st-gate-err" data-gate-err hidden></p>' +
       '<button class="btn primary st-gate-submit" type="submit" data-gate-submit>' + t('regSubmit') + '</button></form>' +
+      navHtml([{ go: 'pwd', label: t('hasAccount') }]) +
       '<div class="st-gate-divider"></div>' +
       '<button class="btn st-gate-wechat" type="button" data-gate-wechat>' + t('wechat') + '</button>';
   }
-  if (currentTab === 'pwd') {
-    return '<form class="st-gate-form" data-gate-form novalidate>' + accountField() +
-      pwdField('pwdLogin', 'pwdLoginPh', 'data-gate-pwd', 'current-password') +
-      '<p class="st-gate-err" data-gate-err hidden></p>' +
-      '<button class="btn primary st-gate-submit" type="submit" data-gate-submit>' + t('pwdSubmit') + '</button></form>' +
-      '<div class="st-gate-row-link"><button class="st-gate-link" type="button" data-gate-recover>' + t('forgot') + '</button></div>';
-  }
   if (currentTab === 'second') {
-    return '<h4 class="st-gate-rules-title">' + t('sfTitle') + '</h4>' +
-      '<form class="st-gate-form" data-gate-form novalidate>' + accountField() + codeField() +
+    return '<form class="st-gate-form" data-gate-form novalidate>' + accountField() + codeField() +
       '<p class="st-gate-err" data-gate-err hidden></p>' +
       '<button class="btn primary st-gate-submit" type="submit" data-gate-submit>' + t('sfSubmit') + '</button></form>' +
       '<div class="st-gate-row-link"><button class="st-gate-link" type="button" data-gate-back>' + t('back') + '</button></div>';
   }
-  if (currentTab === 'recover') {
-    return '<form class="st-gate-form" data-gate-form novalidate>' +
-      '<label class="st-gate-field"><span>' + t('account') + '</span>' +
-        '<input type="email" autocomplete="email" spellcheck="false" maxlength="254" data-gate-account placeholder="' + t('accountPh') + '"></label>' +
-      codeField() +
-      pwdField('newPassword', 'passwordPh', 'data-gate-pwd', 'new-password') +
-      rulesHtml() +
-      '<label class="st-gate-field"><span>' + t('confirm') + '</span><input type="password" autocomplete="new-password" maxlength="64" data-gate-pwd2 placeholder="' + t('confirmPh') + '"></label>' +
-      '<p class="st-gate-err" data-gate-err hidden></p>' +
-      '<button class="btn primary st-gate-submit" type="submit" data-gate-submit>' + t('recoverSubmit') + '</button></form>' +
-      '<div class="st-gate-row-link"><button class="st-gate-link" type="button" data-gate-back>' + t('back') + '</button></div>';
-  }
-  return '<form class="st-gate-form" data-gate-form novalidate>' + accountField() + codeField() +
+  return '<form class="st-gate-form" data-gate-form novalidate>' +
+    '<label class="st-gate-field"><span>' + t('account') + '</span>' +
+      '<input type="email" autocomplete="email" spellcheck="false" maxlength="254" data-gate-account placeholder="' + t('accountPh') + '"></label>' +
+    codeField() +
+    pwdField('newPassword', 'passwordPh', 'data-gate-pwd', 'new-password') +
+    rulesHtml() +
+    '<label class="st-gate-field"><span>' + t('confirm') + '</span><input type="password" autocomplete="new-password" maxlength="64" data-gate-pwd2 placeholder="' + t('confirmPh') + '"></label>' +
     '<p class="st-gate-err" data-gate-err hidden></p>' +
-    '<button class="btn primary st-gate-submit" type="submit" data-gate-submit>' + t('codeSubmit') + '</button></form>';
+    '<button class="btn primary st-gate-submit" type="submit" data-gate-submit>' + t('recoverSubmit') + '</button></form>' +
+    '<div class="st-gate-row-link"><button class="st-gate-link" type="button" data-gate-back>' + t('back') + '</button></div>';
 }
 
 function choicesHtml() {
+  // 本地/游客只在注册页侧栏出现；登录页与验证码登录页保持纯净的单栏登录界面
+  if (currentTab !== 'register' || modalMode) return '';
   // 到期强制注册时隐藏本地/游客入口；但云组件不可用时给本地降级，绝不把用户锁在门外
   if (forced && cloudAvailable()) return '';
   const guestDays = guestDaysLeft();
@@ -296,18 +334,14 @@ function render() {
   const el = ensureRoot();
   el.hidden = false;
   el.classList.toggle('is-modal', modalMode);
-  const lead = currentTab === 'second' ? t('sfLead')
-    : currentTab === 'recover' ? t('recoverLead')
-    : (modalMode ? t('modalLead') : (forced ? t('forceLead') : t('lead')));
-  const side = modalMode ? '' : choicesHtml();
-  el.innerHTML = '<div class="st-gate-card' + (side ? '' : ' is-solo') + '">' +
+  const side = choicesHtml();
+  el.innerHTML = '<div class="st-gate-card' + (side ? '' : ' is-solo') + '" data-gate-page="' + currentTab + '">' +
     '<div class="st-gate-grid">' +
       '<div class="st-gate-main">' +
         '<div class="st-gate-top">' + brandHtml() +
           (modalMode ? '<button class="icon-btn st-set-close st-gate-x" type="button" data-gate-x aria-label="' + t('close') + '" title="' + t('close') + '">' + icon('close') + '</button>' : '') +
         '</div>' +
-        '<p class="st-gate-lead">' + lead + '</p>' +
-        tabsHtml() +
+        pageHeadHtml() +
         formHtml() +
         '<p class="st-gate-note">' + t('manage') + '</p>' +
       '</div>' +
@@ -369,9 +403,9 @@ function bind() {
   if (!root) return;
   const x = root.querySelector('[data-gate-x]');
   if (x) x.addEventListener('click', closeModal);
-  root.querySelectorAll('[data-gate-tab]').forEach((tab) => {
-    tab.addEventListener('click', () => {
-      currentTab = tab.getAttribute('data-gate-tab');
+  root.querySelectorAll('[data-gate-go]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      currentTab = btn.getAttribute('data-gate-go');
       clearInterval(countdownTimer); countdown = 0;
       render();
     });
@@ -511,7 +545,7 @@ function bind() {
 export function openGate(opts) {
   modalMode = Boolean(opts && opts.modal);
   forced = !modalMode && Boolean(opts && opts.force);
-  currentTab = (opts && opts.tab) || 'register';
+  currentTab = (opts && opts.tab) || 'pwd';
   hasLocal = false;
   submitting = false;
   if (modalMode) {
@@ -546,7 +580,7 @@ export async function initGate() {
   // 无身份记录（首次打开）或游客到期或云会话失效 → 门禁
   const expire = guestExpired();
   forced = expire || Boolean(id && id.mode === 'cloud');
-  currentTab = forced ? 'pwd' : 'register';
+  currentTab = 'pwd';
   hasLocal = await hasLocalData();
   render();
   return new Promise((resolve) => {

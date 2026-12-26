@@ -1904,7 +1904,7 @@ button.st-top-tab { border-top: 0; border-left: 0; border-right: 0; background: 
 .sec-switch.is-on > span { transform: translateX(20px); }
 .sec-switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* 1.0.5.39.9.6：侧栏底部账户栏收回一行——头像 + 名字 + 箭头相邻在左，云同步与设置图标在右侧同一行；
+/* 1.0.5.39.9.7：侧栏底部账户栏收回一行——头像 + 名字 + 箭头相邻在左，云同步与设置图标在右侧同一行；
    整体略缩（头像/图标 28px、名字 12px），让 6 个中文字或更长英文数字名尽量完整显示，超长才省略 */
 @media (min-width: 861px) {
   .st-app:not(.side-mini) .st-account-bar { flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: 2px; }

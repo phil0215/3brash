@@ -294,7 +294,7 @@ document.addEventListener('cuoti:open-cloud', () => {
 });
 
 function openUpgradeGate() {
-  if (typeof window.__studioOpenGate === 'function') window.__studioOpenGate({ tab: 'register', modal: true });
+  if (typeof window.__studioOpenGate === 'function') window.__studioOpenGate({ tab: 'pwd', modal: true });
   else toast(t('unavailable'));
 }
 
