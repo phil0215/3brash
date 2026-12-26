@@ -184,6 +184,20 @@ export function normalizeTheme(theme) {
   return 'light';
 }
 
+function hexToRgb(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+  if (!m) return null;
+  const n = parseInt(m[1], 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function mixHex(hex, target, ratio) {
+  const a = hexToRgb(hex), b = hexToRgb(target);
+  if (!a || !b) return hex;
+  const t = Math.max(0, Math.min(1, ratio));
+  const mix = (i) => Math.round(a[i] + (b[i] - a[i]) * t);
+  return '#' + [mix(0), mix(1), mix(2)].map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+
 export function applyTheme(theme, reduceMotion, prefs) {
   const resolved = normalizeTheme(theme);
   const root = document.documentElement;
@@ -194,7 +208,22 @@ export function applyTheme(theme, reduceMotion, prefs) {
   // 个性化设置：只在开启相关偏好时改 CSS 变量/根属性，默认值与旧版视觉完全一致
   if (prefs && typeof prefs === 'object') {
     const accents = ['indigo', 'teal', 'rose', 'amber', 'violet', 'slate'];
-    root.setAttribute('data-accent', accents.indexOf(prefs.accentColor) >= 0 ? prefs.accentColor : 'indigo');
+    const customHex = /^#[0-9A-Fa-f]{6}$/.test(String(prefs.accentCustom || '')) ? String(prefs.accentCustom).toUpperCase() : '';
+    const useCustom = prefs.accentColor === 'custom' && !!customHex;
+    root.setAttribute('data-accent', useCustom ? 'custom' : (accents.indexOf(prefs.accentColor) >= 0 ? prefs.accentColor : 'indigo'));
+    if (useCustom) {
+      // 浅色用原色 + 加深/浅底；深色把主色提亮，避免色盘选深蓝/深红后在暗底上看不清
+      const vars = resolved === 'dark'
+        ? { accent: mixHex(customHex, '#FFFFFF', 0.38), strong: mixHex(customHex, '#FFFFFF', 0.6), soft: mixHex(customHex, '#0D0F14', 0.78) }
+        : { accent: customHex, strong: mixHex(customHex, '#000000', 0.18), soft: mixHex(customHex, '#FFFFFF', 0.88) };
+      root.style.setProperty('--accent', vars.accent);
+      root.style.setProperty('--accent-strong', vars.strong);
+      root.style.setProperty('--accent-soft', vars.soft);
+    } else {
+      root.style.removeProperty('--accent');
+      root.style.removeProperty('--accent-strong');
+      root.style.removeProperty('--accent-soft');
+    }
     root.setAttribute('data-corners', prefs.cornerStyle === 'soft' || prefs.cornerStyle === 'sharp' ? prefs.cornerStyle : 'standard');
     root.setAttribute('data-density', prefs.uiDensity === 'compact' ? 'compact' : 'comfortable');
     root.setAttribute('data-font', prefs.fontStyle === 'serif' ? 'serif' : 'system');
