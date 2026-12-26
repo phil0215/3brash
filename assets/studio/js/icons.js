@@ -88,7 +88,8 @@ const P = {
   navDrill: '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4.5h-4.5"/>',
   navSpecial: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>',
   navPlan: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>',
-  navLibrary: '<rect x="3.5" y="4" width="17" height="5" rx="1.5"/><path d="M5.5 9v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V9"/><path d="M10 13h4"/>'
+  navLibrary: '<rect x="3.5" y="4" width="17" height="5" rx="1.5"/><path d="M5.5 9v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V9"/><path d="M10 13h4"/>',
+  exclaim: '<circle cx="12" cy="12" r="9"/><path d="M12 7.2v6M12 16.6h.01"/>'
 };
 
 export function icon(name, cls) {

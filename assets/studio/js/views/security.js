@@ -141,7 +141,10 @@ function pwdFormHtml() {
 }
 
 function headerHtml() {
+  const infoLabel = L('账户与数据安全说明', 'Account & data security');
   return '<h3 class="st-set-pane-title">账户安全</h3>' +
+    '<div class="set-sec-label set-sec-head"><span>' + L('账户与数据安全', 'Account & data security') + '</span>' +
+      '<button type="button" class="info-dot" data-info-doc="security" aria-label="' + escapeHtml(infoLabel) + '" title="' + escapeHtml(infoLabel) + '">' + icon('exclaim') + '</button></div>' +
     '<div class="sec-pane" data-sec-bindings>' + bindingsHtml() + '</div>';
 }
 
@@ -199,8 +202,6 @@ export function securityPaneHtml() {
   return '<div class="st-set-pane st-set-pane-security" role="tabpanel" id="st-set-panel-security" aria-labelledby="st-set-tab-security">' +
     headerHtml() +
     (isCloud ? signedActionsHtml() : unsignedActionsHtml()) +
-    '<div class="banner info set-data-note">' + icon('shield') +
-      '<div>密码由云端认证服务保管，前端不保存明文；云端数据按账号隔离，仅本人可见。任何更新或退出登录都不会删除你的本机错题与云端备份。</div></div>' +
   '</div>';
 }
 

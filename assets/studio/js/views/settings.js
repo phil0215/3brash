@@ -253,13 +253,144 @@ function filterHelp(q) {
   if (empty) empty.hidden = !norm || shown > 0;
 }
 
-function rowHtml(title, desc, control, cls) {
-  return '<div class="set-row' + (cls ? ' ' + cls : '') + '">' + rowIconHtml(title) + '<div class="set-main"><b>' + title + '</b>' + (desc ? '<small>' + desc + '</small>' : '') + '</div>' + control + '</div>';
+// 说明文档：把长段解释收进「感叹号」小按钮，点开看详细文档，设置页保持干净
+const INFO_DOCS = {
+  quota: {
+    title: ['云空间与备份说明', 'Cloud storage & backup'],
+    paras: [
+      ['每个账户最多 500 MB 云端备份空间，按完整备份的真实体积计算（错题、图片、进度、历史与设置）。进度条按用量变色：100–200 MB 蓝色、200–300 MB 绿色、300–400 MB 黄色、400–500 MB 红色。', 'Each account gets up to 500 MB of cloud backup, measured by the real size of the full backup (mistakes, images, progress, history and settings). The bar changes color: 100–200 MB blue, 200–300 MB green, 300–400 MB yellow, 400–500 MB red.'],
+      ['到 450 MB 会发提醒并建议升级；到 500 MB 直接发警告。最多可临时超出到 550 MB：若 7 天宽限期内不清理、不导出备份也不申请扩容，会先发警告，再清除多余的约 50 MB（仅裁练习历史、回收站与图片附件，错题文字、错因、文件夹与复习进度都会保留）。', 'At 450 MB you get a reminder with an upgrade suggestion; at 500 MB a warning. You may temporarily go up to 550 MB: if you neither clean up, export a full backup nor request more space within the 7-day grace period, you will be warned and about 50 MB will be removed (only old practice history, recycle bin and image attachments — mistake text, causes, folders and review progress are kept).'],
+      ['清理浏览器缓存只删除可再生的静态资源缓存，不会删除任何错题、图片、学习进度或云端备份，也不会减小云端备份体积。', 'Clearing browser cache only removes regenerable static assets. It never deletes mistakes, images, progress or cloud backups, and does not reduce cloud backup size.']
+    ]
+  },
+  cache: {
+    title: ['清理浏览器缓存说明', 'Clear browser cache'],
+    paras: [
+      ['清理缓存只删除浏览器里可再生的静态资源缓存，用来释放本机空间。', 'Clearing cache only removes regenerable static asset cache from this browser to free local space.'],
+      ['不会删除任何错题、图片、学习进度或云端备份，因此不会减少云端备份体积。若要减小云端备份，请在错题本中删除不再需要的错题与图片，或先导出完整备份再整理。', 'No mistakes, images, progress or cloud backups are deleted, so your cloud backup size will not change. To reduce cloud usage, delete unneeded mistakes/images in your notebook or export a full backup first.']
+    ]
+  },
+  deviceStorage: {
+    title: ['本机存储说明', 'Device storage'],
+    paras: [
+      ['错题与图片保存在本机浏览器的 IndexedDB / localStorage 中，换设备前请先登录云账户或导出完整备份。', 'Mistakes and images are stored in this browser (IndexedDB / localStorage). Sign in to a cloud account or export a full backup before switching devices.'],
+      ['浏览器空间紧张时，可能自动清理未受保护站点的数据。在浏览器站点设置里允许本站保存数据，可申请「已受保护」状态，降低被清理的风险。', 'When disk space is low, browsers may clear data from unprotected sites. Allow this site to save data in your browser settings to request protected status and reduce that risk.']
+    ]
+  },
+  dataBackup: {
+    title: ['完整备份与导入说明', 'Full backup & import'],
+    paras: [
+      ['完整备份包含错题本题目与图片、文件夹、错因库、练习进度、历史与设置。', 'A full backup includes mistakes with images, folders, cause library, progress, history and settings.'],
+      ['导入时按 ID 合并：本机已有的错题不覆盖、不删除，只补进本机没有的；也支持旧编辑器导出的错题本备份。', 'Import merges by ID: existing local mistakes are neither overwritten nor deleted, only missing items are added. Older notebook exports are also supported.']
+    ]
+  },
+  backup: {
+    title: ['云端备份策略说明', 'Cloud backup policy'],
+    paras: [
+      ['自动模式下，本机改动先保存在本机，每隔设定间隔自动上传完整快照；点「立即备份到云端」可随时马上备份。', 'In auto mode, changes are saved locally first and a full snapshot uploads at the chosen interval. Click “Back up to cloud now” to upload immediately.'],
+      ['手动模式不会自动上传，改完请点「立即备份到云端」或切回自动备份。', 'Manual mode never uploads automatically; after changes, click “Back up to cloud now” or switch back to auto.'],
+      ['「从云端恢复（合并）」按 ID 合并，本机已有错题不覆盖、不删除。', '“Restore from cloud (merge)” merges by ID and never overwrites or deletes existing local mistakes.']
+    ]
+  },
+  security: {
+    title: ['账户与数据安全说明', 'Account & data security'],
+    paras: [
+      ['密码由云端认证服务保管，前端不保存明文密码。', 'Passwords are kept by the cloud auth service; the frontend never stores plaintext passwords.'],
+      ['云端数据按账号隔离，仅本人可见。', 'Cloud data is isolated per account and visible only to you.'],
+      ['任何更新或退出登录都不会删除你的本机错题与云端备份。', 'No update or sign-out ever deletes your local mistakes or cloud backups.']
+    ]
+  },
+  notifications: {
+    title: ['通知与提醒说明', 'Notifications & reminders'],
+    paras: [
+      ['浏览器通知由本机浏览器弹出，需要授权，也没有服务器后台推送：浏览器关闭后不会提醒；切到其他标签页时，提醒可能延迟到回到三把刷。', 'Browser notifications come from this device (permission required; no server push): nothing fires after the browser closes, and reminders may be delayed while another tab is active.'],
+      ['站内通知中心不受影响，会一直记录版本更新、云同步状态与今日待复习提醒。', 'The in-app notification center is unaffected and keeps version updates, cloud sync status and due-review reminders.'],
+      ['「只在有待复习错题时提醒」关闭后，即使今天没有到期错题，到点也会提醒你自由练习。', 'When “Only remind when mistakes are due” is off, reminders still fire for free practice even if nothing is due.']
+    ]
+  },
+  openLast: {
+    title: ['打开错题本说明', 'Open notebook'],
+    paras: [
+      ['开启后，点进错题本会直接回到上次打开的那一本。', 'When on, opening the notebook returns directly to the last notebook you used.'],
+      ['关闭则先显示该学科全部错题本列表，再点开具体一本。', 'When off, you see all notebooks for the subject first, then pick one.']
+    ]
+  },
+  notebookSol: {
+    title: ['解法默认排列说明', 'Solution layout'],
+    paras: [
+      ['选择新建错题时解法的默认排列方式：上下栏或左右栏。', 'Choose the default layout for solutions in new mistakes: stacked or side by side.'],
+      ['只影响之后新建的错题，已有错题保持原来的排列。', 'Only new mistakes are affected; existing mistakes keep their original layout.']
+    ]
+  },
+  sessionSize: {
+    title: ['单次题量说明', 'Questions per session'],
+    paras: [
+      ['单次题量只对「错题训练」生效，数学训练、阅读训练和刷词使用各自的数量设置。', 'Questions per session applies only to Mistake Practice; Math Training, Reading Practice and Vocabulary use their own settings.']
+    ]
+  }
+};
+
+function infoBtn(docKey) {
+  const doc = INFO_DOCS[docKey];
+  const label = doc ? L(doc.title[0], doc.title[1]) : L('查看说明', 'View details');
+  return '<button type="button" class="info-dot" data-info-doc="' + docKey + '" data-focus-key="info:' + docKey + '" aria-label="' + escapeHtml(label) + '" title="' + escapeHtml(label) + '">' + icon('exclaim') + '</button>';
 }
 
-function toggleRow(key, title, desc, on) {
+let infoDocTrigger = null;
+function closeInfoDoc() {
+  if (!sheetLayer) return;
+  const layer = sheetLayer.querySelector('[data-info-doc-layer]');
+  if (!layer) return;
+  layer.remove();
+  if (infoDocTrigger && infoDocTrigger.isConnected) { try { infoDocTrigger.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+  infoDocTrigger = null;
+}
+
+function infoDocHtml(key) {
+  const doc = INFO_DOCS[key];
+  if (!doc) return '';
+  const title = L(doc.title[0], doc.title[1]);
+  const extra = [];
+  if (key === 'deviceStorage') {
+    if (deviceStorageGuard === true) extra.push(L('当前状态：已受保护，浏览器不会自动清理本站错题与图片。', 'Current status: protected — your browser will not auto-clear mistakes or images from this site.'));
+    else if (deviceStorageGuard === false) extra.push(L('当前状态：未受保护。建议在浏览器站点设置里允许本站保存数据，降低被自动清理的风险。', 'Current status: not protected. Allow this site to save data in your browser settings to reduce the risk of automatic clearing.'));
+    else if (deviceStorageUnsupported) extra.push(L('当前浏览器不支持用量查询，无法判断保护状态。', 'This browser does not support usage queries, so protection status is unknown.'));
+  }
+  if (key === 'security') {
+    extra.push(L('如遇可疑登录或需要退出，可在「云端备份」中管理登录状态。', 'If you notice suspicious sign-ins or need to sign out, manage sessions from Cloud backup.'));
+  }
+  const paras = doc.paras.map((pair) => L(pair[0], pair[1])).concat(extra);
+  return '<div class="info-doc-backdrop" data-info-doc-close></div>' +
+    '<article class="info-doc" role="dialog" aria-modal="true" aria-label="' + escapeHtml(title) + '">' +
+      '<header class="info-doc-head"><span class="info-doc-head-ic" aria-hidden="true">' + icon('exclaim') + '</span><h3>' + escapeHtml(title) + '</h3>' +
+        '<button type="button" class="info-doc-close" data-info-doc-close aria-label="' + L('关闭', 'Close') + '" title="' + L('关闭', 'Close') + '">' + icon('close') + '</button></header>' +
+      '<div class="info-doc-body">' + paras.map((p) => '<p>' + escapeHtml(p) + '</p>').join('') + '</div>' +
+    '</article>';
+}
+
+function openInfoDoc(key, trigger) {
+  if (!sheetLayer || closing || !INFO_DOCS[key]) return;
+  closeInfoDoc();
+  infoDocTrigger = trigger || null;
+  const layer = document.createElement('div');
+  layer.className = 'info-doc-layer';
+  layer.setAttribute('data-info-doc-layer', '');
+  layer.innerHTML = infoDocHtml(key);
+  sheetLayer.appendChild(layer);
+  requestAnimationFrame(() => { layer.classList.add('is-open'); const btn = layer.querySelector('.info-doc-close'); if (btn) { try { btn.focus({ preventScroll: true }); } catch (e) { /* ignore */ } } });
+}
+
+function rowTitleHtml(title, infoKey) {
+  return '<b>' + title + (infoKey ? infoBtn(infoKey) : '') + '</b>';
+}
+
+function rowHtml(title, desc, control, cls, infoKey) {
+  return '<div class="set-row' + (cls ? ' ' + cls : '') + '">' + rowIconHtml(title) + '<div class="set-main">' + rowTitleHtml(title, infoKey) + (desc ? '<small>' + desc + '</small>' : '') + '</div>' + control + '</div>';
+}
+
+function toggleRow(key, title, desc, on, infoKey) {
   return '<div class="set-row">' + rowIconHtml(title) +
-    '<div class="set-main"><b>' + title + '</b>' + (desc ? '<small>' + desc + '</small>' : '') + '</div>' +
+    '<div class="set-main">' + rowTitleHtml(title, infoKey) + (desc ? '<small>' + desc + '</small>' : '') + '</div>' +
     '<button class="switch' + (on ? ' on' : '') + '" type="button" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" aria-label="' + title + '" data-toggle="' + key + '" data-focus-key="tog:' + key + '"><i></i></button></div>';
 }
 
@@ -275,8 +406,8 @@ function choiceSeg(attr, choiceKey, items, current, focusPrefix, ariaLabel, disa
     }).join('') + '</div>';
 }
 
-function selectRow(key, title, ariaLabel, options, current, desc, disabled) {
-  return '<div class="set-row">' + rowIconHtml(title) + '<div class="set-main"><b>' + title + '</b>' + (desc ? '<small>' + desc + '</small>' : '') + '</div>' +
+function selectRow(key, title, ariaLabel, options, current, desc, disabled, infoKey) {
+  return '<div class="set-row">' + rowIconHtml(title) + '<div class="set-main">' + rowTitleHtml(title, infoKey) + (desc ? '<small>' + desc + '</small>' : '') + '</div>' +
     '<select class="input set-select" data-setting-select="' + key + '" aria-label="' + ariaLabel + '" data-focus-key="sel:' + key + '"' + (disabled ? ' disabled' : '') + '>' +
       options.map(([n, label]) => '<option value="' + n + '"' + (Number(current) === Number(n) ? ' selected' : '') + '>' + label + '</option>').join('') +
     '</select></div>';
@@ -313,10 +444,10 @@ function generalPane(ctx) {
     '<div class="set-sec-label">' + L('偏好设置', 'Preferences') + '</div>' +
     '<div class="set-grid">' +
       rowHtml('语言', '切换界面语言，立即生效', langPickerHtml(), 'set-row-lang set-row-wide') +
-      toggleRow('openLastNotebook', '打开错题本时直接进入上次那一本', '关闭则先显示该学科全部错题本列表，再点开具体一本', settings.openLastNotebook === true) +
-      rowHtml('新建错题的解法默认排列', '只影响之后新建的错题；已有错题保持原来的排列',
-        choiceSeg('', 'notebookSolDir', [['col', '上下栏'], ['row', '左右栏']], settings.notebookSolDir === 'row' ? 'row' : 'col', 'solDir', '新建错题的解法默认排列')) +
-      toggleRow('keyboard', '键盘快捷键', '做题时启用数字键选选项、方向键切题等快捷键', settings.keyboard !== false) +
+      toggleRow('openLastNotebook', '打开错题本时直接进入上次那一本', '', settings.openLastNotebook === true, 'openLast') +
+      rowHtml('新建错题的解法默认排列', '',
+        choiceSeg('', 'notebookSolDir', [['col', '上下栏'], ['row', '左右栏']], settings.notebookSolDir === 'row' ? 'row' : 'col', 'solDir', '新建错题的解法默认排列'), '', 'notebookSol') +
+      toggleRow('keyboard', '键盘快捷键', '数字键选选项、方向键切题等', settings.keyboard !== false) +
       toggleRow('reduceMotion', '减少动态效果', '关闭侧栏、面板与页面过渡动画', settings.reduceMotion === true) +
     '</div></div>';
 }
@@ -360,12 +491,12 @@ function notificationsPane(ctx) {
   const intervalOptions = REMINDER_INTERVALS.map(([n, label]) => [n, L(label, label === '每 15 分钟' ? 'Every 15 min' : label === '每 30 分钟' ? 'Every 30 min' : label === '每 1 小时' ? 'Every hour' : label === '每 2 小时' ? 'Every 2 hours' : label === '每 3 小时' ? 'Every 3 hours' : 'Every 6 hours')]);
   return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-notifications" aria-labelledby="st-set-tab-notifications">' +
     '<h3 class="st-set-pane-title">通知与提醒</h3>' +
-    '<div class="notify-sec-label">' + L('站内通知中心', 'In-app notification center') + '</div>' +
+    '<div class="notify-sec-label set-sec-head"><span>' + L('站内通知中心', 'In-app notification center') + '</span>' + infoBtn('notifications') + '</div>' +
     '<div class="set-grid">' +
-      toggleRow('notifyBadge', L('通知入口显示未读角标', 'Show unread badge on the bell'), L('关闭后铃铛仍在，只是不再显示红色数字', 'The bell stays available; only the red number is hidden'), s.notifyBadge !== false) +
-      toggleRow('notifySystem', L('系统与更新通知', 'System & update notices'), L('版本更新、新功能与重要提示', 'Version updates, new features and important info'), s.notifySystem !== false) +
-      toggleRow('notifySync', L('空间与云同步提醒', 'Storage & cloud sync alerts'), L('云空间用量分级提醒、云同步失败与恢复', 'Cloud storage thresholds, sync failures and recovery'), s.notifySync !== false) +
-      toggleRow('notifyStudy', L('今日待复习提醒', 'Due-review reminder'), L('每天首次打开且有待复习错题时，在通知中心留一条提醒', 'Adds one reminder a day in the notification center when mistakes are due'), s.notifyStudy !== false) +
+      toggleRow('notifyBadge', L('通知入口显示未读角标', 'Show unread badge on the bell'), L('关闭后不显示红色数字', 'Hides the red number'), s.notifyBadge !== false) +
+      toggleRow('notifySystem', L('系统与更新通知', 'System & update notices'), L('版本更新与重要提示', 'Version updates and key notices'), s.notifySystem !== false) +
+      toggleRow('notifySync', L('空间与云同步提醒', 'Storage & cloud sync alerts'), L('空间提醒与同步状态', 'Storage alerts and sync status'), s.notifySync !== false) +
+      toggleRow('notifyStudy', L('今日待复习提醒', 'Due-review reminder'), L('有待复习错题时每天提醒一次', 'Once a day when mistakes are due'), s.notifyStudy !== false) +
     '</div>' +
     '<div class="notify-sec-label">' + L('浏览器学习提醒', 'Browser study reminders') + '</div>' +
     '<div class="notify-perm-card">' +
@@ -373,20 +504,18 @@ function notificationsPane(ctx) {
       (perm === 'default' ? '<button class="btn sm" type="button" data-notify-perm-request data-focus-key="notify:perm">' + L('允许通知', 'Allow notifications') + '</button>' : '') +
     '</div>' +
     '<div class="set-grid">' +
-      toggleRow('notifyBrowser', L('开启浏览器学习提醒', 'Enable browser study reminders'), L('到点用浏览器系统通知提醒复习错题；页面关闭后不会后台推送', 'Show a browser system notification at the chosen time; no background push after closing the page'), s.notifyBrowser === true) +
-      rowHtml(L('提醒方式', 'Reminder mode'), L('每天固定时间，或每隔一段时间提醒一次', 'A fixed time each day, or repeated at an interval'),
+      toggleRow('notifyBrowser', L('开启浏览器学习提醒', 'Enable browser study reminders'), '', s.notifyBrowser === true, 'notifications') +
+      rowHtml(L('提醒方式', 'Reminder mode'), L('每天固定时间，或每隔一段时间一次', 'A fixed time each day, or repeated at an interval'),
         choiceSeg('', 'reminderMode', [['daily', L('每天定时', 'Daily')], ['interval', L('间隔提醒', 'Interval')]], mode, 'notifyMode', L('提醒方式', 'Reminder mode'))) +
       (daily
-        ? '<div class="set-row">' + rowIconHtml(L('每天提醒时间', 'Daily reminder time')) + '<div class="set-main"><b>' + L('每天提醒时间', 'Daily reminder time') + '</b><small>' + L('到点会提醒；错过时间会在下次打开页面时补一次', 'Fires at this time; if missed, delivers once the next time the page is open') + '</small></div>' +
+        ? '<div class="set-row">' + rowIconHtml(L('每天提醒时间', 'Daily reminder time')) + '<div class="set-main"><b>' + L('每天提醒时间', 'Daily reminder time') + '</b></div>' +
           '<input class="input set-time" type="time" step="60" value="' + escapeHtml(time) + '" data-notify-time data-focus-key="notify:time" aria-label="' + L('每天提醒时间', 'Daily reminder time') + '"></div>'
         : selectRow('reminderInterval', L('提醒间隔', 'Reminder interval'), L('提醒间隔', 'Reminder interval'), intervalOptions, interval, L('每隔这么久提醒一次，页面打开期间生效', 'Remind at this interval while the page is open'))) +
-      toggleRow('reminderOnlyDue', L('只在有待复习错题时提醒', 'Only remind when mistakes are due'), L('关闭后即使今天没有到期错题，到点也会提醒你自由练习', 'When off, still reminds you to study even if nothing is due'), s.reminderOnlyDue !== false) +
+      toggleRow('reminderOnlyDue', L('只在有待复习错题时提醒', 'Only remind when mistakes are due'), '', s.reminderOnlyDue !== false, 'notifications') +
     '</div>' +
     '<div class="data-actions notify-actions">' +
       '<button class="btn" type="button" data-notify-test data-focus-key="notify:test">' + icon('bell', 'sm') + '<span>' + L('发送测试通知', 'Send test notification') + '</span></button>' +
     '</div>' +
-    '<div class="banner info set-data-note">' + icon('info') +
-      '<div>' + L('浏览器通知由本机浏览器弹出（需要授权，本机也没有服务器推送）：浏览器关闭后不会提醒；切到其他标签页时，提醒可能延迟到回到三把刷。站内通知中心不受影响。', 'Browser notifications come from this device (permission required; there is no server push): nothing fires after the browser closes, and reminders may be delayed while another tab is active. The in-app notification center still works.') + '</div></div>' +
   '</div>';
 }
 
@@ -446,7 +575,7 @@ function practicePane(ctx) {
     '<div class="set-sec-label">' + L('训练与答题', 'Practice & answering') + '</div>' +
     '<div class="set-grid">' +
       selectRow('dailyGoal', '每日目标', '每日目标', [5, 10, 15, 20, 30, 40, 60].map((n) => [n, n + ' 题 / 天']), settings.dailyGoal) +
-      selectRow('sessionSize', '单次题量', '单次题量', [10, 20, 30, 50, 0].map((n) => [n, n ? n + ' 题' : '全部']), settings.sessionSize, '仅错题训练生效') +
+      selectRow('sessionSize', '单次题量', '单次题量', [10, 20, 30, 50, 0].map((n) => [n, n ? n + ' 题' : '全部']), settings.sessionSize, '', false, 'sessionSize') +
       toggleRow('shuffle', '打乱题目顺序', '阅读、数学训练专项与错题回顾；试卷保持原序', settings.shuffle === true) +
       toggleRow('showTimer', '显示计时器', '做题时显示本场用时', settings.showTimer !== false) +
       toggleRow('autoNext', '答对自动下一题', '仅自动判对的题', autoNextOn) +
@@ -504,7 +633,7 @@ function backupStatusInfo(ctx) {
   const last = Number(meta.lastPushAt) || 0;
   const eta = signed && !manual && last ? fmtBackupEta(Math.max(0, last + interval * 60000 - Date.now())) : '';
   let statusDesc;
-  if (!signed) statusDesc = '登录云账户后，换设备登录也能恢复错题、进度与设置；游客数据只在本机';
+  if (!signed) statusDesc = '登录后可跨设备恢复错题、进度与设置';
   else if (manual) statusDesc = '上次备份：' + fmtBackupTime(last) + ' · 手动备份模式' + (pending ? ' · 有本机改动待备份' : '');
   else statusDesc = '上次备份：' + fmtBackupTime(last) + (eta ? ' · 下次自动备份' + eta : ' · 首次自动备份即将进行');
   return { signed, manual, interval, modeLabel, statusDesc, pending };
@@ -513,18 +642,16 @@ function backupStatusInfo(ctx) {
 function backupPane(ctx) {
   const info = backupStatusInfo(ctx);
   const { signed, manual, interval, modeLabel, statusDesc } = info;
-  const intervalDesc = manual
-    ? '手动备份模式下不会自动上传，改完点下方「立即备份到云端」即可'
-    : '每隔这么久，应用会把完整数据（错题、图片、进度、设置）自动备份到云端；本机改动会先保存在本机';
+  const intervalDesc = manual ? '手动模式下不会自动上传' : '按间隔自动备份完整数据';
   return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-backup" aria-labelledby="st-set-tab-backup">' +
     '<h3 class="st-set-pane-title">云端备份</h3>' +
     '<div class="backup-status-card' + (signed ? '' : ' is-offline') + '" data-backup-status>' +
       '<div class="backup-status-main"><span class="backup-dot"></span><div><b>' + modeLabel + '</b><small>' + statusDesc + '</small></div></div>' +
       '<button class="btn sm" type="button" data-cloud-open data-focus-key="backup:cloud">' + icon('cloud', 'sm') + '<span>' + L('云账户与同步', 'Cloud account & sync') + '</span></button>' +
     '</div>' +
-    '<div class="set-sec-label">' + L('备份策略', 'Backup policy') + '</div>' +
+    '<div class="set-sec-label set-sec-head"><span>' + L('备份策略', 'Backup policy') + '</span>' + infoBtn('backup') + '</div>' +
     '<div class="set-grid">' +
-      rowHtml('备份方式', manual ? '只在手动点击时上传，适合流量敏感或想自己掌控时机的场景' : '按下方间隔自动备份到云端，本机改动先保存在本机',
+      rowHtml('备份方式', manual ? '只在手动点击时上传' : '按下方间隔自动备份',
         choiceSeg('', 'backupMode', [['auto', '自动备份'], ['manual', '手动备份']], manual ? 'manual' : 'auto', 'backupMode', '备份方式')) +
       selectRow('backupInterval', '自动备份间隔', '自动备份间隔', BACKUP_INTERVALS, interval, intervalDesc, manual) +
     '</div>' +
@@ -533,8 +660,6 @@ function backupPane(ctx) {
       '<button class="btn" type="button" data-backup-pull data-focus-key="backup:pull">' + icon('download', 'sm') + '<span>从云端恢复（合并）</span></button>' +
       '<button class="btn" type="button" data-export-studio-from-backup data-focus-key="backup:export">' + icon('download', 'sm') + '<span>导出本机备份文件</span></button>' +
     '</div>' +
-    '<div class="banner info set-data-note">' + icon('info') +
-      '<div>自动模式下本机改动会先保存在本机，每隔设定间隔自动上传完整快照；点「立即备份到云端」可随时马上备份。手动模式不会自动上传，改完点「立即备份到云端」或切回自动备份即可；「从云端恢复」按 ID 合并，本机已有错题不覆盖、不删除。</div></div>' +
   '</div>';
 }
 
@@ -588,11 +713,11 @@ function dataPane(ctx) {
       '<div class="quota-bar" role="progressbar" aria-label="' + L('云空间用量', 'Cloud storage') + '" aria-valuemin="0" aria-valuemax="' + QUOTA_MB + '" aria-valuenow="0" data-quota-bar>' +
         '<div class="quota-fill is-safe" data-quota-fill></div>' +
       '</div>' +
-      '<div class="quota-foot"><span data-quota-state data-no-i18n>' + L('空间充足', 'Plenty of space') + '</span>' +
-        '<span data-no-i18n>' + L('上限 500 MB · 100–200 蓝 / 200–300 绿 / 300–400 黄 / 400–500 红', 'Limit 500 MB · 100–200 blue / 200–300 green / 300–400 yellow / 400–500 red') + '</span></div>' +
+      '<div class="quota-foot"><span data-quota-state data-no-i18n>' + L('空间充足', 'Plenty of space') + '</span>' + infoBtn('quota') + '</div>' +
     '</div>' +
     '<div class="quota-notices" data-quota-notices data-no-i18n></div>' +
-    '<div class="data-storage-line"><span class="hint" data-storage-text>' + L('本机存储：检测中…', 'Device storage: checking…') + '</span></div>' +
+    '<div class="data-storage-line"><span class="hint" data-storage-text>' + L('本机存储：检测中…', 'Device storage: checking…') + '</span>' + infoBtn('deviceStorage') + '</div>' +
+    '<div class="set-sec-label set-sec-head"><span>本机数据与备份</span>' + infoBtn('dataBackup') + '</div>' +
     '<div class="data-actions">' +
       '<button class="btn primary" type="button" data-export-studio data-focus-key="act:export">' + icon('download', 'sm') + '<span>导出完整备份（错题 + 图片 + 进度）</span></button>' +
       '<label class="btn" for="importStudioFile">' + icon('upload', 'sm') + '<span>导入备份</span>' +
@@ -602,8 +727,6 @@ function dataPane(ctx) {
       '<button class="btn danger" type="button" data-reset-progress data-focus-key="act:progress">' + icon('trash', 'sm') + '<span>重置全部复习进度</span></button>' +
       '<button class="btn" type="button" data-restore-defaults data-focus-key="act:defaults">' + icon('refresh', 'sm') + '<span>恢复默认设置</span></button>' +
     '</div>' +
-    '<div class="banner info set-data-note">' + icon('info') +
-      '<div>完整备份含错题本题目与图片、文件夹、错因库、练习进度、历史与设置。导入时按 ID 合并：本机已有的错题不覆盖、不删除，只补进本机没有的；也认旧编辑器导出的错题本备份。</div></div>' +
   '</div>';
 }
 
@@ -617,22 +740,19 @@ function fmtStorageBytes(n) {
   return (v / 1024 / 1024 / 1024).toFixed(2) + ' GB';
 }
 
+let deviceStorageGuard = null;
+let deviceStorageUnsupported = false;
 function hydrateStorageInfo(host) {
   const el = host.querySelector('[data-storage-text]');
   if (!el) return;
   const S = (typeof navigator !== 'undefined' && navigator.storage) || null;
-  if (!S || typeof S.estimate !== 'function') { el.textContent = L('本机存储：当前浏览器不支持用量查询', 'Device storage: usage query is not supported by this browser'); return; }
+  if (!S || typeof S.estimate !== 'function') { deviceStorageUnsupported = true; el.textContent = L('本机存储：当前浏览器不支持用量查询', 'Device storage: usage query is not supported by this browser'); return; }
   const setText = (txt) => { if (el.isConnected) el.textContent = txt; };
   let usage = null;
-  let guarded = null;
   const paint = () => {
-    if (usage === null && guarded === null) return;
+    if (usage === null) return;
     // 异步结果晚于 translateTree 到达；按当前界面语言现算，避免英文界面出现中文状态行
-    const bits = [L('本机存储', 'Device storage')];
-    if (usage !== null) bits.push(L('已用', 'Used') + ' ' + usage);
-    if (guarded === true) bits.push(L('已受保护，浏览器不会自动清理错题', 'Protected — your browser will not auto-clear mistakes'));
-    else if (guarded === false) bits.push(L('未受保护，建议在浏览器站点设置里允许保存数据', 'Not protected — allow site data in your browser settings'));
-    setText(bits.join(' · '));
+    setText(L('本机存储', 'Device storage') + ' · ' + L('已用', 'Used') + ' ' + usage);
   };
   S.estimate().then((est) => {
     const used = est && typeof est.usage === 'number' ? est.usage : 0;
@@ -641,7 +761,7 @@ function hydrateStorageInfo(host) {
     paint();
   }).catch(() => { /* ignore */ });
   if (typeof S.persisted === 'function') {
-    S.persisted().then((ok) => { guarded = !!ok; paint(); }).catch(() => { /* ignore */ });
+    S.persisted().then((ok) => { deviceStorageGuard = !!ok; }).catch(() => { /* ignore */ });
   }
 }
 
@@ -728,17 +848,13 @@ function storagePane(ctx) {
     : L('当前额度 500 MB，尚未提交扩容申请', 'Current limit 500 MB, no upgrade request yet');
   return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-storage" aria-labelledby="st-set-tab-storage">' +
     '<h3 class="st-set-pane-title">' + L('空间与缓存', 'Space & cache') + '</h3>' +
-    '<div class="set-sec-label">' + L('云空间额度', 'Cloud storage quota') + '</div>' +
-    '<div class="banner info set-data-note">' + icon('info') +
-      '<div>' + L('每个账户最多 500 MB 云端备份空间，按完整备份的真实体积计算（错题、图片、进度、历史与设置）。进度条按用量变色：100–200 MB 蓝色、200–300 MB 绿色、300–400 MB 黄色、400–500 MB 红色。到 450 MB 会发消息提醒内存不多并推荐升级；到 500 MB 直接发警告；最多可临时超出到 550 MB，若在 7 天宽限期内不清理、不导出备份也不申请扩容，将先发警告再清除多余的约 50 MB（仅裁练习历史、回收站与图片附件，错题文字、错因、文件夹与复习进度均保留）。',
-        'Each account gets up to 500 MB of cloud backup, measured by the real size of the full backup (mistakes, images, progress, history and settings). The bar changes color: 100–200 MB blue, 200–300 MB green, 300–400 MB yellow, 400–500 MB red. At 450 MB you get a message that space is running low with an upgrade suggestion; at 500 MB a warning; you may temporarily go up to 550 MB, and if you neither clean up, export a full backup nor request more space within a 7-day grace period, you will be warned and about 50 MB will be removed (only old practice history, recycle bin and image attachments — mistake text, causes, folders and review progress are kept).') + '</div></div>' +
+    '<div class="set-sec-label set-sec-head"><span>' + L('云空间额度', 'Cloud storage quota') + '</span>' + infoBtn('quota') + '</div>' +
     '<div class="quota-card" data-quota-card>' +
       '<div class="quota-head"><span>' + L('云空间用量', 'Cloud storage') + '</span><b data-quota-text data-no-i18n>' + L('检测中…', 'Checking…') + '</b></div>' +
       '<div class="quota-bar" role="progressbar" aria-label="' + L('云空间用量', 'Cloud storage') + '" aria-valuemin="0" aria-valuemax="' + QUOTA_MB + '" aria-valuenow="0" data-quota-bar>' +
         '<div class="quota-fill is-safe" data-quota-fill></div>' +
       '</div>' +
-      '<div class="quota-foot"><span data-quota-state data-no-i18n>' + L('空间充足', 'Plenty of space') + '</span>' +
-        '<span data-no-i18n>' + L('上限 500 MB · 100–200 蓝 / 200–300 绿 / 300–400 黄 / 400–500 红', 'Limit 500 MB · 100–200 blue / 200–300 green / 300–400 yellow / 400–500 red') + '</span></div>' +
+      '<div class="quota-foot"><span data-quota-state data-no-i18n>' + L('空间充足', 'Plenty of space') + '</span></div>' +
     '</div>' +
     '<div class="quota-notices" data-quota-notices data-no-i18n></div>' +
     '<div class="set-sec-label">' + L('空间不足时', 'When space runs low') + '</div>' +
@@ -749,14 +865,11 @@ function storagePane(ctx) {
         '<button class="btn" type="button" data-quota-upgrade data-focus-key="storage:upgrade">' + icon('cloud', 'sm') + '<span>' + L('申请扩容权限', 'Request quota increase') + '</span></button>' +
       '</div>' +
       '<div class="quota-action-row">' +
-        '<div><b>' + L('清理浏览器缓存', 'Clear browser cache') + '</b>' +
+        '<div><b>' + L('清理浏览器缓存', 'Clear browser cache') + infoBtn('cache') + '</b>' +
           '<small data-cache-info data-no-i18n>' + L('本机缓存检测中…', 'Checking local cache…') + '</small></div>' +
         '<button class="btn" type="button" data-clear-cache data-focus-key="storage:cache">' + icon('trash', 'sm') + '<span>' + L('清理缓存', 'Clear cache') + '</span></button>' +
       '</div>' +
     '</div>' +
-    '<div class="banner info set-data-note">' + icon('info') +
-      '<div>' + L('清理缓存只删除浏览器里可再生的静态资源缓存，释放本机空间，不会删除任何错题、图片、学习进度或云端备份；因此不会减少云端备份体积。若要减小云端备份，请在错题本中删除不再需要的错题与图片，或先导出完整备份再整理。',
-        'Clearing cache only removes regenerable static asset cache from this browser to free device space — it never deletes mistakes, images, progress or cloud backups, so it does not shrink your cloud backup. To reduce cloud usage, delete unneeded mistakes/images in your notebook or export a full backup first.') + '</div></div>' +
     '<div class="data-actions">' +
       '<button class="btn primary" type="button" data-backup-now data-focus-key="storage:backup">' + icon('upload', 'sm') + '<span>' + L('立即备份到云端', 'Back up to cloud now') + '</span></button>' +
       '<button class="btn" type="button" data-export-studio data-focus-key="storage:export">' + icon('download', 'sm') + '<span>' + L('导出完整备份', 'Export full backup') + '</span></button>' +
@@ -772,7 +885,7 @@ async function hydrateStoragePaneInfo(host) {
     if (cacheEl.isConnected) {
       cacheEl.textContent = !info.supported
         ? L('当前浏览器不支持缓存清理', 'Cache clearing is not supported in this browser')
-        : L('本机静态缓存 ' + info.count + ' 项，清理后自动重建，错题与进度不受影响', info.count + ' cached static assets; rebuilt automatically, mistakes and progress stay safe');
+        : L('本机静态缓存 ' + info.count + ' 项，清理后自动重建', info.count + ' cached static assets; rebuilt automatically');
     }
   }
   hydrateQuotaInfo(host);
@@ -1085,6 +1198,10 @@ function onLayerClick(e) {
   if (!t || !t.closest) return;
   const ctx = sheetCtx;
   if (!ctx || closing) return;
+  const infoClose = t.closest('[data-info-doc-close]');
+  if (infoClose) { closeInfoDoc(); return; }
+  const infoOpen = t.closest('[data-info-doc]');
+  if (infoOpen && sheetLayer && sheetLayer.contains(infoOpen)) { openInfoDoc(infoOpen.getAttribute('data-info-doc'), infoOpen); return; }
   const helpChip = t.closest('[data-help-chip]');
   if (helpChip && sheetLayer) {
     const input = sheetLayer.querySelector('[data-help-search]');
@@ -1679,6 +1796,10 @@ function onLayerChange(e) {
 
 function onKeyDown(e) {
   if (!sheetLayer || closing) return;
+  if (sheetLayer.querySelector('[data-info-doc-layer]')) {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeInfoDoc(); }
+    return;
+  }
   // 确认框等模态层打开时，把键盘交给它自己处理
   if (document.querySelector('.st-modal-layer')) return;
   if (recordingShortcut) {
