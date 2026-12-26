@@ -1021,7 +1021,8 @@ html[data-lang="en"] .kpi-label { white-space: normal; line-height: 1.25; overfl
 /* 学习设置 · 多语言下拉选择（在触发框下方展开，滚动列表不溢出窄屏） */
 .st-set-sheet .set-row.set-row-lang { align-items: flex-start; }
 .st-set-sheet .set-row.set-row-lang .set-main { padding-top: 7px; }
-.lang-picker { flex: 0 1 230px; width: 230px; max-width: 100%; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+.lang-picker { position: relative; flex: 0 1 230px; width: 230px; max-width: 100%; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+.lang-picker.is-open { z-index: 30; }
 .lang-trigger {
   display: flex; align-items: center; gap: 8px;
   width: 100%; height: 36px; padding: 0 10px 0 11px;
@@ -1040,7 +1041,8 @@ html[data-lang="en"] .kpi-label { white-space: normal; line-height: 1.25; overfl
 .lang-picker.is-open .lang-chev { transform: rotate(180deg); }
 .lang-picker.is-busy .lang-trigger { opacity: .65; cursor: progress; }
 .lang-menu {
-  width: 100%; max-height: 348px; overflow-y: auto; overscroll-behavior: contain;
+  position: absolute; top: calc(100% + 7px); left: 0; right: 0; z-index: 30;
+  width: 100%; max-height: 208px; overflow-y: auto; overscroll-behavior: contain;
   padding: 5px; border: 1px solid var(--line); border-radius: 12px;
   background: var(--surface); box-shadow: var(--shadow);
   scrollbar-width: thin;
@@ -1124,6 +1126,7 @@ body.reduce-motion .lang-trigger, body.reduce-motion .lang-trigger .lang-chev { 
   .st-set-sheet .seg button { min-height: 38px; padding: 0 12px; }
   .st-set-sheet .set-select { height: 40px; }
   .lang-picker { flex-basis: 240px; width: 240px; }
+  .lang-menu { max-height: 208px; }
   .lang-trigger { height: 40px; font-size: 13.5px; }
   .lang-opt { min-height: 42px; font-size: 13.5px; }
   .st-set-sheet .data-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1158,7 +1161,7 @@ body.reduce-motion .lang-trigger, body.reduce-motion .lang-trigger .lang-chev { 
   .st-set-sheet .set-select { width: 100%; }
   .st-set-sheet .set-row.set-row-lang .set-main { flex: 1 1 100%; padding-top: 0; }
   .lang-picker { flex: 1 1 100%; width: 100%; }
-  .lang-menu { max-height: 300px; }
+  .lang-menu { max-height: 208px; }
   .st-set-sheet .set-row .seg { width: 100%; }
   .st-set-sheet .set-row .seg button { flex: 1 1 auto; }
   .st-set-sheet .data-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }

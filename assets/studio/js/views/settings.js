@@ -646,7 +646,15 @@ function onLayerClick(e) {
     renderSheet({ keepScroll: true });
   }
   if (langOpen && !t.closest('[data-lang-picker]')) {
+    // 语言列表是悬浮层：点到被它遮住的设置项时只收起列表，不误触下层控件
+    const menuEl = sheetLayer && sheetLayer.querySelector('.lang-menu');
+    let covered = false;
+    if (menuEl && !menuEl.hidden && e) {
+      const r = menuEl.getBoundingClientRect();
+      covered = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    }
     langOpen = false;
+    if (covered) { renderSheet({ keepScroll: true }); return; }
     const interactive = t.closest('button, a, input, select, label, [data-set-cat]');
     if (!interactive) { renderSheet({ keepScroll: true }); return; }
   }
