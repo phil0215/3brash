@@ -3,6 +3,7 @@
 // 云端两张用户私有表（RLS owner_id = auth.uid()）：
 //   sync_state —— 本机已验证事务化的完整备份格式（错题本正文/图片 + 进度/历史/设置）
 //   profiles   —— 账户个人信息（昵称、头像、绑定手机号），密码由官方认证服务保管，前端绝不落明文。
+// 身份规范：手机 / 邮箱二选一，前端只做规范化与校验，密钥与密码永不落本地存储。
 import { studioExportFull, studioImportBackup, loadProfile, saveProfile } from './store.js';
 import { utf8Bytes, mbOf, evaluateQuota } from './quota.js';
 
@@ -22,6 +23,8 @@ const NOTICE_TABLE = 'quota_notices';
 const GUEST_MS = 3 * 24 * 3600 * 1000; // 游客体验上限：3 天
 const PASSWORD_MIN = 6;
 const PASSWORD_MAX = 64;
+const OTP_TTL_MS = 10 * 60 * 1000; // 验证码 10 分钟内有效，且必须与当前输入的账号一致
+const EMAIL_RE = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/;
 
 // 注册密码规则：大小写字母与数字必选，符号可选；长度沿用 6–64 位。
 // 仅用于新用户注册，绝不施加到已有账户的登录密码上，避免老用户被锁在门外。
@@ -38,6 +41,54 @@ export function passwordRules(pwd) {
 
 export function passwordValid(pwd) {
   return passwordRules(pwd).every((r) => !r.required || r.ok);
+}
+
+// 手机号 / 邮箱规范化与识别：邮箱统一转小写，避免大小写造成重复账户；手机号容忍 +86、空格与短横线。
+export function normalizePhone(raw) {
+  let s = String(raw == null ? '' : raw).trim().replace(/[\s\-()]/g, '');
+  if (s.startsWith('+86')) s = s.slice(3);
+  else if (s.startsWith('86') && s.length === 13) s = s.slice(2);
+  return /^1\d{10}$/.test(s) ? s : '';
+}
+
+export function normalizeEmail(raw) {
+  const s = String(raw == null ? '' : raw).trim().toLowerCase();
+  return s.length <= 254 && EMAIL_RE.test(s) ? s : '';
+}
+
+export function parseIdentifier(raw) {
+  const s = String(raw == null ? '' : raw).trim();
+  if (!s) return null;
+  if (s.includes('@')) {
+    const e = normalizeEmail(s);
+    return e ? { kind: 'email', value: e } : null;
+  }
+  const p = normalizePhone(s);
+  return p ? { kind: 'phone', value: p } : null;
+}
+
+export function isValidPhone(raw) { return Boolean(normalizePhone(raw)); }
+export function isValidEmail(raw) { return Boolean(normalizeEmail(raw)); }
+
+// 把认证服务的英文内部错误转成不泄露细节的中文提示；服务端中文原文原样保留。
+const ERR_MAP = [
+  [/invalid.*credential|wrong.*password|password.*incorrect|invalid.*login|invalid.*user/i, '账号或密码不正确，请重新输入'],
+  [/rate.?limit|too many|too frequent|频率|频繁/i, '操作过于频繁，请稍后再试'],
+  [/expired|expire|失效|过期/i, '验证码已过期，请重新获取'],
+  [/verification.*code|invalid.*token|code.*invalid|验证码/i, '验证码不正确，请核对后重试'],
+  [/already.*exist|已注册|duplicate|conflict|in use/i, '该账号已注册，请直接登录'],
+  [/network|fetch failed|ENOTFOUND|EAI_AGAIN|timeout|网络/i, '网络连接失败，请检查网络后重试'],
+  [/permission|unauthorized|401|unauthenticated|not.*signed|session.*expired/i, '登录状态已失效，请重新登录（本机数据未受影响）'],
+  [/weak.*password|password.*should|invalid.*password|password.*policy/i, '密码需包含大小写字母与数字，且不少于 6 位'],
+  [/email.*not.*enabled|provider.*not.*configured|smtp/i, '邮箱服务暂未开通，请使用手机号或稍后重试'],
+];
+export function friendlyError(e, fallback) {
+  const raw = String((e && e.message) || e || '').trim();
+  if (!raw) return fallback || '操作失败，请稍后重试';
+  for (const [re, msg] of ERR_MAP) if (re.test(raw)) return msg;
+  // 纯 ASCII 英文多为内部错误码，不直接暴露给用户
+  if (/^[\x20-\x7e]*$/.test(raw)) return fallback || '操作失败，请稍后重试';
+  return raw.slice(0, 120);
 }
 
 export function cloudAvailable() {
@@ -96,6 +147,8 @@ export function readIdentity() {
       mode,
       guestStartedAt: Number(o.guestStartedAt) || 0,
       cloudPhone: typeof o.cloudPhone === 'string' ? o.cloudPhone : '',
+      cloudEmail: typeof o.cloudEmail === 'string' ? o.cloudEmail : '',
+      loginMethod: typeof o.loginMethod === 'string' ? o.loginMethod : '',
       cloudUid: typeof o.cloudUid === 'string' ? o.cloudUid : '',
       upgradedAt: Number(o.upgradedAt) || 0,
     };
@@ -103,7 +156,7 @@ export function readIdentity() {
 }
 
 export function writeIdentity(patch) {
-  const cur = readIdentity() || { mode: 'local', guestStartedAt: 0, cloudPhone: '', cloudUid: '', upgradedAt: 0 };
+  const cur = readIdentity() || { mode: 'local', guestStartedAt: 0, cloudPhone: '', cloudEmail: '', loginMethod: '', cloudUid: '', upgradedAt: 0 };
   const next = Object.assign({}, cur, patch || {});
   try { localStorage.setItem(IDENTITY_KEY, JSON.stringify(next)); } catch (e) { /* 隐私模式忽略 */ }
   emit();
@@ -134,38 +187,79 @@ export function startGuest() {
   return writeIdentity({ mode: 'guest', guestStartedAt: (id && id.guestStartedAt) || Date.now() });
 }
 
-function markCloud(phone) {
+// 以认证服务返回的真实绑定信息为准（getUser 是绑定状态的事实源），只写本机身份缓存，绝不动数据。
+export async function syncBindingsFromSession() {
+  const c = getCloud();
+  if (!c || !currentSession) return readIdentity();
+  try {
+    const { data: user, error } = await c.auth.getUser();
+    if (error || !user) return readIdentity();
+    const patch = {};
+    if (typeof user.email === 'string' && user.email) patch.cloudEmail = user.email.trim().toLowerCase();
+    if (typeof user.phone === 'string' && user.phone) patch.cloudPhone = normalizePhone(user.phone) || user.phone.trim();
+    if (user.email && !user.phone) patch.loginMethod = 'email';
+    else if (user.phone && !user.email) patch.loginMethod = 'phone';
+    document.dispatchEvent(new CustomEvent('cuoti:auth-bindings', { detail: patch }));
+    return writeIdentity(patch);
+  } catch (e) { return readIdentity(); }
+}
+
+async function markCloud(identifier, method) {
   const u = currentSession && currentSession.user;
-  return writeIdentity({
+  const id = parseIdentifier(identifier);
+  const patch = {
     mode: 'cloud',
     guestStartedAt: 0,
-    cloudPhone: String(phone || (u && (u.phone || u.phone_number)) || '').trim(),
     cloudUid: String((u && (u.id || u.sub)) || ''),
     upgradedAt: Date.now(),
-  });
+  };
+  if (id && id.kind === 'phone') patch.cloudPhone = id.value;
+  if (id && id.kind === 'email') patch.cloudEmail = id.value;
+  if (method) patch.loginMethod = method;
+  else if (u && u.email && !u.phone) patch.loginMethod = 'email';
+  else if (u && (u.phone || u.phone_number)) patch.loginMethod = 'phone';
+  const next = writeIdentity(patch);
+  await syncBindingsFromSession();
+  return next;
 }
 
-// ---------- 登录 / 注册（手机验证码 + 密码 + 微信授权） ----------
-let pendingPhoneOtp = null;
+// ---------- 登录 / 注册（手机或邮箱验证码 + 密码 + 微信授权） ----------
+let pendingOtp = null; // { kind, value, verificationId, isExistingUser, at }
+let pendingRecovery = null; // { email, updateUser, at }
 
-export async function sendPhoneCode(phone) {
+export async function sendCode(identifier) {
   const c = getCloud();
   if (!c) throw new Error('cloud-unavailable');
-  if (!/^1\d{10}$/.test(String(phone || '').trim())) throw new Error('bad-phone');
-  const sent = await c.auth.sendOtp({ phone: String(phone).trim() });
+  const id = parseIdentifier(identifier);
+  if (!id) throw new Error('bad-identifier');
+  const sent = id.kind === 'phone'
+    ? await c.auth.sendOtp({ phone: id.value })
+    : await c.auth.sendOtp({ email: id.value });
   if (sent.error) throw new Error(sent.error.message || 'send-failed');
-  pendingPhoneOtp = { phone: String(phone).trim(), ...sent.data };
-  return { isExistingUser: Boolean(pendingPhoneOtp.isExistingUser) };
+  pendingOtp = {
+    kind: id.kind,
+    value: id.value,
+    verificationId: sent.data && sent.data.verificationId,
+    isExistingUser: Boolean(sent.data && sent.data.isExistingUser),
+    at: Date.now(),
+  };
+  return { kind: id.kind, value: id.value, isExistingUser: pendingOtp.isExistingUser };
 }
+
+// 兼容旧调用名
+export const sendPhoneCode = (phone) => sendCode(phone);
 
 // 新用户注册时 password 必填：SDK 的 verifyOtp 会带着 password 调 signUp，密码由官方认证服务在云端保管。
-export async function verifyPhoneCode(phone, code, password) {
+export async function verifyCode(identifier, code, password) {
   const c = getCloud();
   if (!c) throw new Error('cloud-unavailable');
-  const pending = pendingPhoneOtp;
-  if (!pending || pending.phone !== String(phone || '').trim()) throw new Error('need-code');
+  const id = parseIdentifier(identifier);
+  if (!id) throw new Error('bad-identifier');
+  const pending = pendingOtp;
+  if (!pending || pending.kind !== id.kind || pending.value !== id.value) throw new Error('need-code');
+  if (Date.now() - pending.at > OTP_TTL_MS) { pendingOtp = null; throw new Error('code-expired'); }
   const payload = {
-    phone: pending.phone,
+    [id.kind]: id.value,
     verificationId: pending.verificationId,
     isExistingUser: pending.isExistingUser,
     token: String(code || '').trim(),
@@ -177,25 +271,73 @@ export async function verifyPhoneCode(phone, code, password) {
   }
   const done = await c.auth.verifyOtp(payload);
   if (done.error) throw new Error(done.error.message || 'verify-failed');
-  pendingPhoneOtp = null;
+  pendingOtp = null;
   currentSession = done.data;
-  markCloud(pending.phone);
+  await markCloud(id.value, id.kind);
   emit();
   return currentSession;
 }
 
-// 跨设备密码登录：校验手机号 + 密码，随后从云端拉回个人信息与学习数据。
-export async function signInWithPassword(phone, password) {
+export const verifyPhoneCode = verifyCode;
+
+// 跨设备密码登录：手机或邮箱 + 密码，随后从云端拉回个人信息与学习数据。
+export async function signInWithPassword(identifier, password) {
   const c = getCloud();
   if (!c) throw new Error('cloud-unavailable');
-  const p = String(phone || '').trim();
+  const id = parseIdentifier(identifier);
+  if (!id) throw new Error('bad-identifier');
   const pw = String(password || '');
-  if (!/^1\d{10}$/.test(p)) throw new Error('bad-phone');
   if (!pw) throw new Error('need-password');
-  const done = await c.auth.signInWithPassword({ phone: p, password: pw });
+  const done = await c.auth.signInWithPassword({ [id.kind]: id.value, password: pw });
   if (done.error) throw new Error(done.error.message || 'bad-credentials');
   currentSession = done.data;
-  markCloud(p);
+  await markCloud(id.value, id.kind);
+  emit();
+  return currentSession;
+}
+
+// 已登录修改密码：必须先过旧密码 sudo 校验，新密码必须符合强规则且不同于旧密码。
+export async function changePassword(oldPassword, newPassword) {
+  const c = getCloud();
+  if (!c || !currentSession) throw new Error('not-signed-in');
+  const oldPw = String(oldPassword || '');
+  const newPw = String(newPassword || '');
+  if (!oldPw) throw new Error('need-old-password');
+  if (!passwordValid(newPw)) throw new Error('need-password');
+  if (oldPw === newPw) throw new Error('same-password');
+  const done = await c.auth.resetPasswordForOld({ oldPassword: oldPw, newPassword: newPw });
+  if (done.error) throw new Error(done.error.message || 'password-change-failed');
+  currentSession = done.data || currentSession;
+  await syncBindingsFromSession();
+  emit();
+  return true;
+}
+
+// 邮箱找回密码：先发重置验证码，再用验证码 + 新密码完成重置并自动登录。
+export async function sendEmailRecoveryCode(email) {
+  const c = getCloud();
+  if (!c) throw new Error('cloud-unavailable');
+  const e = normalizeEmail(email);
+  if (!e) throw new Error('bad-email');
+  const r = await c.auth.resetPasswordForEmail(e);
+  if (r.error) throw new Error(r.error.message || 'recovery-send-failed');
+  pendingRecovery = { email: e, updateUser: r.data && r.data.updateUser, at: Date.now() };
+  return { email: e };
+}
+
+export async function completeEmailRecovery(code, newPassword) {
+  const c = getCloud();
+  if (!c) throw new Error('cloud-unavailable');
+  const p = pendingRecovery;
+  if (!p || typeof p.updateUser !== 'function') throw new Error('need-recovery-code');
+  if (Date.now() - p.at > OTP_TTL_MS) { pendingRecovery = null; throw new Error('code-expired'); }
+  const pw = String(newPassword || '');
+  if (!passwordValid(pw)) throw new Error('need-password');
+  const done = await p.updateUser({ nonce: String(code || '').trim(), password: pw });
+  if (done.error) throw new Error(done.error.message || 'recovery-failed');
+  pendingRecovery = null;
+  currentSession = done.data || currentSession;
+  await markCloud(p.email, 'email');
   emit();
   return currentSession;
 }
@@ -220,6 +362,8 @@ export async function signOut() {
   const r = await c.auth.signOut();
   if (r && r.error) throw new Error(r.error.message || 'signout-failed');
   currentSession = null;
+  pendingOtp = null;
+  pendingRecovery = null;
   clearTimeout(syncTimer);
   dirty = false;
   // 退出云账户保留本机数据，回到本地模式，不把用户锁在门外
@@ -246,7 +390,7 @@ export async function restoreAuth() {
       } else {
         const { data: session, error } = await handler.call(c.auth);
         if (error) callbackError = error.message || '登录失败';
-        else if (session) { currentSession = session; markCloud(''); }
+        else if (session) { currentSession = session; markCloud('', provider); }
         for (const key of ['code', 'state', 'provider']) url.searchParams.delete(key);
         history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
       }
@@ -259,6 +403,7 @@ export async function restoreAuth() {
       if (currentSession) {
         const id = readIdentity();
         if (id && id.mode === 'cloud' && !id.cloudUid) markCloud('');
+        syncBindingsFromSession().catch(() => {});
       }
     } catch (e) { currentSession = null; }
   }
@@ -270,6 +415,7 @@ export async function restoreAuth() {
         dirty = false;
       } else if (session) {
         currentSession = session;
+        syncBindingsFromSession().catch(() => {});
       }
       emit();
     });
@@ -351,7 +497,7 @@ export async function queueQuotaNotice(info) {
   const { error } = await c.database.from(NOTICE_TABLE).insert({
     level: info.level,
     size_mb: Number((Number(info.mb) || 0).toFixed(1)),
-    phone: String(info.phone || (id && id.cloudPhone) || ''),
+    phone: String(info.phone || (id && (id.cloudPhone || id.cloudEmail)) || ''),
     message: String(info.message || ''),
     sms_status: 'pending_sms',
   });
@@ -388,7 +534,7 @@ export async function syncNow(reason) {
     return { pulled, pushed, reason: reason || 'auto' };
   } catch (e) {
     dirty = true;
-    writeMeta({ lastError: e && e.message ? e.message : 'sync-failed' });
+    writeMeta({ lastError: friendlyError(e, '云同步失败，本机数据未受影响') });
     throw e;
   } finally {
     syncing = false;
@@ -427,7 +573,8 @@ export async function initCloud() {
   try {
     const r = await restoreAuth();
     if (r.session) {
-      // 刷新/恢复会话时先拉云端资料，再合并学习数据，避免空本机资料反向覆盖云端
+      // 刷新/恢复会话时先同步真实绑定信息，再拉云端资料，最后合并学习数据，避免空本机资料反向覆盖云端
+      syncBindingsFromSession().catch(() => {});
       loadProfileFromCloud().catch(() => {}).then(() => syncNow('sign-in')).catch(() => {});
     }
   } catch (e) {

@@ -4,7 +4,7 @@
    每次发布改 BUILD；activate 时清掉旧缓存。 */
 'use strict';
 
-var BUILD = '1.0.5.31';
+var BUILD = '1.0.5.32';
 var CACHE = 'cuoti-' + BUILD;
 var SHELL = [
   './',
@@ -56,6 +56,7 @@ var SHELL = [
   './assets/studio/js/views/notebook.js',
   './assets/studio/js/views/sat.js',
   './assets/studio/js/views/account.js',
+  './assets/studio/js/views/security.js',
   './assets/studio/js/views/search.js',
   './assets/studio/js/mathcauses.js',
   './assets/studio/js/insights.js',
@@ -187,4 +188,4 @@ self.addEventListener('fetch', function (e) {
     });
   }));
 });
-/* build 1.0.5.31 */
+/* build 1.0.5.32 */

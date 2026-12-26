@@ -67,6 +67,26 @@ function maskAccount(user) {
   return s.slice(0, 12);
 }
 
+function maskEmailOnly(raw) {
+  const s = String(raw || '');
+  if (!s.includes('@')) return s;
+  const [a, b] = s.split('@');
+  return a.slice(0, 2) + '***@' + b;
+}
+
+function maskPhoneOnly(raw) {
+  const s = String(raw || '');
+  return /^\+?\d{6,}$/.test(s) ? s.slice(0, 3) + '****' + s.slice(-4) : s;
+}
+
+function bindingsLine() {
+  const id = readIdentity() || {};
+  const parts = [];
+  if (id.cloudEmail) parts.push('邮箱 ' + maskEmailOnly(id.cloudEmail));
+  if (id.cloudPhone) parts.push('手机 ' + maskPhoneOnly(id.cloudPhone));
+  return parts.join(' · ') || '未绑定邮箱或手机';
+}
+
 function fmtTime(ts) {
   if (!ts) return t('never');
   try { return new Date(ts).toLocaleString(lang() === 'en' ? 'en-US' : 'zh-CN', { hour12: false }); }
@@ -140,8 +160,9 @@ function signedHtml(state) {
     modeRow(state) +
     '<p class="st-cloud-lead">' + t('intro') + '</p>' +
     '<div class="st-cloud-meta">' + t('profile') + '：' + escapeHtml(prof.name || '学习者') + '</div>' +
+    '<div class="st-cloud-meta" data-no-i18n>绑定账号：' + escapeHtml(bindingsLine()) + '</div>' +
     '<div class="st-cloud-status' + (meta.lastError ? ' is-error' : '') + '">' + escapeHtml(status) + '</div>' +
-    '<div class="st-cloud-meta">' + t('lastSync') + '：' + fmtTime(meta.lastPushAt) + '</div>' +
+    '<div class="st-cloud-meta" data-cloud-last>' + t('lastSync') + '：' + fmtTime(meta.lastPushAt) + '</div>' +
     (meta.lastError ? '<p class="st-cloud-note is-error">' + escapeHtml(meta.lastError) + '</p>' : '') +
     '<div class="st-cloud-actions">' +
       '<button class="btn primary" type="button" data-cloud-sync' + (state.syncing ? ' disabled' : '') + '>' + t('syncNow') + '</button>' +
@@ -239,7 +260,7 @@ onCloudState((state) => {
       renderBody(state);
     } else if (isSigned) {
       const st = layer.querySelector('.st-cloud-status');
-      const meta = layer.querySelector('.st-cloud-meta:last-of-type');
+      const meta = layer.querySelector('[data-cloud-last]');
       if (st) {
         st.textContent = state.syncing ? t('syncing') : (state.meta && state.meta.lastError ? state.meta.lastError : (state.dirty ? t('dirty') : t('synced')));
         st.classList.toggle('is-error', Boolean(state.meta && state.meta.lastError));

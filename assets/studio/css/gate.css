@@ -98,3 +98,39 @@
 button,a,input,select,textarea,[role="button"],label{touch-action:manipulation}
 input,select,textarea{font-family:inherit}
 body{overscroll-behavior-y:none}
+
+/* 1.0.5.31 并排布局：本地用户与游客体验放到注册表单侧边，缩短首屏高度；配色与模板变量不变 */
+.st-gate-card { width: min(860px, 100%); padding: 22px 24px 20px; gap: 12px; }
+.st-gate-card.is-solo { width: min(460px, 100%); }
+.st-gate-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .85fr); gap: 22px; align-items: start; }
+.st-gate-card.is-solo .st-gate-grid { grid-template-columns: minmax(0, 1fr); }
+.st-gate-main, .st-gate-side { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.st-gate-form { gap: 10px; }
+.st-gate-field input { height: 40px; }
+.st-gate-submit { height: 42px; }
+.st-gate-side { align-self: stretch; justify-content: center; padding-left: 24px; border-left: 1px solid var(--line); }
+.st-gate-side-inner { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.st-gate-side-title { margin: 0; font-size: 12px; font-weight: 680; color: var(--muted); }
+.st-gate-pwd-wrap { position: relative; display: block; }
+.st-gate-pwd-wrap input { padding-right: 54px; }
+.st-gate-eye {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  border: 0; background: transparent; padding: 4px 6px;
+  color: var(--accent); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.st-gate-eye:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 6px; }
+.st-gate-row-link { display: flex; justify-content: flex-end; margin-top: -4px; }
+@media (max-width: 720px) {
+  .st-gate-card, .st-gate-card.is-solo { width: min(540px, 100%); }
+  .st-gate-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .st-gate-side { padding-left: 0; padding-top: 16px; border-left: 0; border-top: 1px solid var(--line); }
+  .st-gate-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .st-gate-choice { flex-direction: column; gap: 6px; padding: 10px; }
+  .st-gate-choice b { font-size: 13px; }
+  .st-gate-choice div span { font-size: 11px; }
+  .st-gate-choice-tag { margin-left: 0; align-self: flex-start; }
+}
+@media (max-width: 360px) {
+  .st-gate-choice { padding: 8px; }
+  .st-gate-choice-tag { display: none; }
+}

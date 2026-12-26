@@ -5,10 +5,12 @@ import { icon } from '../icons.js';
 import { confirmDialog, downloadText, toast } from '../ui.js';
 import { getLang, setLang, translateTree, translateText, getLanguages, getLangMeta, isChineseLang } from '../i18n.js';
 import { accountPaneHtml, attachAccountPane, detachAccountPane, flushAccountPane, accountPaneClick, accountPaneInput, accountPaneFocusOut, accountPaneChange } from './account.js';
+import { securityPaneHtml, attachSecurityPane, detachSecurityPane, hydrateSecurityPane, securityPaneClick, securityPaneInput } from './security.js';
 
 const CATS = [
   { id: 'appearance', label: '外观与显示', icon: 'sun' },
   { id: 'account', label: '账户与资料', icon: 'user' },
+  { id: 'security', label: '账户安全', icon: 'shield' },
   { id: 'practice', label: '训练与答题', icon: 'play' },
   { id: 'overview', label: '首页与统计', icon: 'chart' },
   { id: 'data', label: '数据与备份', icon: 'download' },
@@ -292,7 +294,7 @@ async function hydrateQuotaInfo(host) {
     try { identity = JSON.parse(localStorage.getItem('cuoti:identity:v1') || 'null'); } catch (e) { /* ignore */ }
     const onCloud = Boolean(identity && identity.mode === 'cloud');
     evaluateQuota(mb, {
-      phone: onCloud ? String(identity.cloudPhone || '') : '',
+      phone: onCloud ? String(identity.cloudPhone || identity.cloudEmail || '') : '',
       queueSms: onCloud ? (info) => import('../cloud.js').then((m) => m.queueQuotaNotice(info)) : null,
     });
     paint(mb);
@@ -395,6 +397,7 @@ function renderSheet(opts) {
   const paneHtml =
     activeCat === 'appearance' ? appearancePane(ctx) :
     activeCat === 'account' ? accountPaneHtml(ctx) :
+    activeCat === 'security' ? securityPaneHtml() :
     activeCat === 'practice' ? practicePane(ctx) :
     activeCat === 'overview' ? overviewPane(ctx) :
     activeCat === 'data' ? dataPane(ctx) :
@@ -408,8 +411,11 @@ function renderSheet(opts) {
   contentEl.innerHTML = paneHtml;
   if (activeCat === 'account') attachAccountPane(contentEl, ctx);
   else detachAccountPane();
+  if (activeCat === 'security') attachSecurityPane(contentEl);
+  else detachSecurityPane();
   contentEl.scrollTop = o.resetScroll ? 0 : prevScroll;
   if (activeCat === 'data') { hydrateStorageInfo(contentEl); hydrateQuotaInfo(contentEl); }
+  if (activeCat === 'security') hydrateSecurityPane();
   const focusKey = o.focusKey !== undefined ? o.focusKey : prevFocus;
   const keepLangMenu = o.keepLangMenu === true;
   if (!keepLangMenu) langOpen = false;
@@ -581,6 +587,9 @@ function onLayerClick(e) {
   if (activeCat === 'account' && accountPaneClick(e, ctx, (focusKey, opts) => {
     dirty = true;
     renderSheet(Object.assign({ keepScroll: true, focusKey }, opts || {}));
+  })) return;
+  if (activeCat === 'security' && securityPaneClick(e, () => {
+    renderSheet({ keepScroll: true, focusKey: 'tab:security' });
   })) return;
   const item = t.closest('a[href^="#/"]');
   if (item) {
@@ -827,6 +836,7 @@ function onLayerClick(e) {
 
 function onLayerInput(e) {
   if (activeCat === 'account') accountPaneInput(e);
+  else if (activeCat === 'security') securityPaneInput(e);
 }
 
 function onLayerFocusOut(e) {
@@ -1112,3 +1122,8 @@ export function closeSettingsSheetImmediate(ctx, opts) {
   if (!sheetLayer) return;
   finishClose(ctx || sheetCtx, opts);
 }
+
+// 认证服务返回真实绑定信息后，若账户安全面板正打开则即时刷新状态，不打断表单输入
+document.addEventListener('cuoti:auth-bindings', () => {
+  if (activeCat === 'security') hydrateSecurityPane();
+});
