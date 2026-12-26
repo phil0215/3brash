@@ -594,8 +594,8 @@ export function mountRecorder(host, ctx, opts) {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       if (tool === 'eraser' && !strokes.some((st) => st.tool === 'pen')) return;
       if (e.pointerType === 'touch') {
-        // 防手掌误触：刚用过触控笔，或另一支笔正在写时忽略手指
-        if (currentStroke || Date.now() - lastPenAt < 700) return;
+        // 防手掌误触：只在笔正按着画布（一笔没写完）时忽略手指/手掌；笔一抬起，手指随时能画
+        if (currentStroke) return;
       }
       if (e.pointerType === 'pen') {
         lastPenAt = Date.now();
@@ -620,6 +620,9 @@ export function mountRecorder(host, ctx, opts) {
       syncEmptyOverlay();
       syncToolButtons();
     });
+    // 手指也能画（iOS Safari / 各安卓 WebView 兜底）：画布上的触摸不许被浏览器拿去滚动/缩放/长按
+    canvas.addEventListener('touchstart', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+    canvas.addEventListener('touchmove', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
     canvas.addEventListener('pointermove', onPointerMove, { passive: false });
     canvas.addEventListener('pointerup', endStroke);
     canvas.addEventListener('pointercancel', onPointerCancel);

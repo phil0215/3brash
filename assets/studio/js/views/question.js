@@ -771,6 +771,9 @@ function openScratch(ctx, card, q) {
   canvas.addEventListener('pointerup', endDraw);
   canvas.addEventListener('pointercancel', endDraw);
   canvas.addEventListener('pointerleave', (e) => { if (drawing && e.buttons === 0) endDraw(); });
+  // 手指也能画（iOS Safari / 各安卓 WebView 兜底）：画布上的触摸不许被浏览器拿去滚动/缩放/长按
+  canvas.addEventListener('touchstart', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+  canvas.addEventListener('touchmove', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
 
   if (q.scratch) {
     const img = new Image();

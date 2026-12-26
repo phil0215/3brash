@@ -431,3 +431,6 @@ textarea.answer-input { height: auto; min-height: 84px; padding: 10px 13px; line
 .rf-lbl-a { fill: var(--accent-strong); font-family: "Times New Roman", Georgia, serif; font-size: 17px; font-style: italic; font-weight: 700; }
 [data-theme="dark"] .rf-lbl-a { fill: var(--accent); }
 .rf-word { fill: var(--muted); font-family: var(--font); font-size: 11.5px; font-weight: 600; }
+
+/* 1.0.5.20 手指也能画：studio 三块画布统一禁止触摸选中/长按菜单 */
+#scratchCanvas,.sat-scratch-canvas,.rec-canvas{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}

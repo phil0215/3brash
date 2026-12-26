@@ -2762,3 +2762,6 @@ html[data-theme="dark"] #causePanel .cm-edit .cd-del:hover{background:rgba(201,1
 /* 空图位只保留一个加号，去掉多余说明文字；补一下视觉居中 */
 .slot-empty{font-size:0!important;line-height:0!important;margin:0!important;padding:0!important;gap:0!important}
 .slot-empty:before{margin:0 auto!important}
+
+/* 1.0.5.20 手指也能画：手写画布禁止触摸选中/长按菜单，手势归画布 */
+canvas.ink-layer,canvas.img-ink,#inkBig,canvas{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}

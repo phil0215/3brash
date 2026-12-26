@@ -1014,6 +1014,9 @@ function runSession(root, ctx, bank, session, token, tm) {
         Math.min(1, Math.max(0, (ev.clientY - r.top) / Math.max(1, r.height)))
       ];
     };
+    // 手指也能画（iOS Safari / 各安卓 WebView 兜底）：画布上的触摸不许被浏览器拿去滚动/缩放/长按
+    cv.addEventListener('touchstart', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+    cv.addEventListener('touchmove', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
     cv.addEventListener('pointerdown', (ev) => {
       if (ev.pointerType === 'mouse' && ev.button !== 0) return;
       ev.preventDefault();
