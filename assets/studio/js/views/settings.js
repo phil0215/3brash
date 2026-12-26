@@ -3,7 +3,7 @@ import { escapeHtml, studioExportFull, backupKind, DEFAULT_SETTINGS, DEFAULT_SHO
 import { QUOTA_MB, utf8Bytes, mbOf, bandOf, evaluateQuota, readNotices, quotaLabel } from '../quota.js';
 import { icon } from '../icons.js';
 import { confirmDialog, downloadText, toast } from '../ui.js';
-import { getSession, readMeta, readIdentity, isDirty as isCloudDirty, syncNow as cloudSyncNow, pullAndMerge } from '../cloud.js';
+import { getSession, readMeta, readIdentity, isDirty as isCloudDirty, syncNow as cloudSyncNow, pullAndMerge, friendlyError } from '../cloud.js';
 import { getLang, setLang, translateTree, translateText, getLanguages, getLangMeta, isChineseLang } from '../i18n.js';
 import { accountPaneHtml, attachAccountPane, detachAccountPane, flushAccountPane, accountPaneClick, accountPaneInput, accountPaneFocusOut, accountPaneChange } from './account.js';
 import { securityPaneHtml, attachSecurityPane, detachSecurityPane, hydrateSecurityPane, securityPaneClick, securityPaneInput } from './security.js';
@@ -813,7 +813,7 @@ function onLayerClick(e) {
       toast('已备份到云端');
       if (sheetLayer && !closing && activeCat === 'backup') renderSheet({ keepScroll: true, focusKey: 'backup:now' });
     }).catch((err) => {
-      toast('云端备份失败：' + (err && err.message ? err.message : '网络异常，本机数据未受影响'));
+      toast(translateText('云端备份失败：') + translateText(friendlyError(err, '网络异常，本机数据未受影响')));
     }).then(() => {
       if (!backupNow.isConnected) return;
       backupNow.removeAttribute('data-busy');
@@ -836,7 +836,7 @@ function onLayerClick(e) {
       toast(r && r.pulled ? '已从云端合并恢复；本机已有内容不会被覆盖' : '云端还没有备份，已跳过恢复');
       if (sheetLayer && !closing && activeCat === 'backup') renderSheet({ keepScroll: true, focusKey: 'backup:pull' });
     }).catch((err) => {
-      toast('从云端恢复失败：' + (err && err.message ? err.message : '网络异常，本机数据未受影响'));
+      toast(translateText('从云端恢复失败：') + translateText(friendlyError(err, '网络异常，本机数据未受影响')));
     }).then(() => {
       if (backupPull.isConnected) backupPull.removeAttribute('data-busy');
     });

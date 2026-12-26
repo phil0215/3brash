@@ -2,7 +2,7 @@
 import {
   loadCuotiData, loadProgress, saveProgress, loadSettings, saveSettings,
   loadHistory, saveHistory, loadStudyHistory, clearActiveSession, loadActiveSession, saveActiveSession,
-  studioImport, studioImportBackup, backupKind, resetStudioProgress, clearStudyRecords, clearStudyDrafts, sanitizeSettings, SHORTCUT_IDS,
+  studioImport, studioImportBackup, backupKind, resetStudioProgress, clearStudyRecords, clearStudyDrafts, sanitizeSettings, SHORTCUT_IDS, DEFAULT_SETTINGS,
   deleteCuotiCard as removeCuotiCard, deleteCuotiDoc as removeCuotiDoc, renameCuotiDoc as renameCuotiDocStore,
   dayKey, computeStreak, recordAnswered
 } from './store.js';
@@ -1324,14 +1324,24 @@ function globalHandlers() {
       const cur = ctx.settings || loadSettings();
       const merged = Object.assign({}, cur);
       let changed = false;
-      ['dailyGoal', 'sessionSize', 'shuffle', 'showTimer', 'autoNext', 'autoNextDelay', 'fontScale', 'keyboard', 'shortcuts', 'openLastNotebook', 'notebookSolDir', 'showNavBadge', 'showHomeStreak', 'showLastResult', 'analyticsRange', 'theme', 'reduceMotion', 'accentColor', 'cornerStyle', 'uiDensity', 'fontStyle', 'backupMode', 'backupInterval'].forEach((k) => {
+      let backupChanged = false;
+      // 以默认设置为唯一键清单：以后新增任何设置项都会自动纳入跨标签同步，不再漏掉通知/提醒等后加字段
+      Object.keys(DEFAULT_SETTINGS).forEach((k) => {
         const same = k === 'shortcuts'
           ? !!next.shortcuts && !!cur.shortcuts && SHORTCUT_IDS.every((id) => next.shortcuts[id] === cur.shortcuts[id])
           : next[k] === cur[k];
-        if (!same) { merged[k] = next[k]; changed = true; }
+        if (!same) {
+          merged[k] = next[k];
+          changed = true;
+          if (k === 'backupMode' || k === 'backupInterval') backupChanged = true;
+        }
       });
       if (changed) {
         ctx.applySettings(merged);
+        // 另一个标签页切回自动备份/改了间隔：通知云同步调度立即重估，和本页里改设置一样即时生效
+        if (backupChanged) {
+          try { document.dispatchEvent(new CustomEvent('cuoti:backup-settings-changed')); } catch (e) { /* ignore */ }
+        }
         if (currentRouteKey === 'settings') renderRoute({ keepScroll: true });
         if (isSettingsOpen()) refreshSettingsSheet();
         else refreshAfterExternalSettings();

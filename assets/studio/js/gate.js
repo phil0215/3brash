@@ -11,6 +11,7 @@ import {
   getSecurityBoost, sendSecondFactorCode, verifySecondFactorCode,
 } from './cloud.js';
 import { hasLocalData } from './store.js';
+import { translateToEnglish } from './i18n.js';
 import { toast } from './ui.js';
 import { icon } from './icons.js';
 
@@ -70,6 +71,9 @@ const COPY = {
     guestOk: '已进入游客体验，3 天内数据存本机',
     back: '返回选择',
     manage: '密码由云端认证服务保管，前端不保存明文；个人信息与学习数据仅本人可见。',
+    opFail: '操作失败，请稍后重试',
+    sendCodeFail: '验证码发送失败，请稍后重试',
+    authFail: '登录或注册失败，请稍后重试',
   },
   en: {
     brand: 'Three Brushes', sub: 'Mistake book · Practice · Reports',
@@ -126,12 +130,17 @@ const COPY = {
     guestOk: 'Guest trial started, data stays on this device for 3 days',
     back: 'Back to choices',
     manage: 'Passwords are managed by the cloud auth service and never stored in plain text. Your data is private to you.',
+    opFail: 'Something went wrong. Please try again later.',
+    sendCodeFail: 'Could not send the code. Please try again later.',
+    authFail: 'Sign-in or sign-up failed. Please try again later.',
   },
 };
 
 function lang() {
   try {
-    return localStorage.getItem('cuoti:studio:lang:v1') === 'en' || localStorage.getItem('cuoti:lang') === 'en' ? 'en' : 'zh';
+    const saved = localStorage.getItem('cuoti:studio:lang:v1') || localStorage.getItem('cuoti:lang') || 'zh';
+    // 门禁在 startI18n 之前运行：中文（含繁体）走中文文案，其余语种统一以英文兜底，避免首屏直接露出中文
+    return saved.indexOf('zh') === 0 ? 'zh' : 'en';
   } catch (e) { return 'zh'; }
 }
 function t(key) { return (COPY[lang()] || COPY.zh)[key] || COPY.zh[key]; }
@@ -373,11 +382,19 @@ function err(msg) {
   if (p) { p.textContent = msg || ''; p.hidden = !msg; }
 }
 
+function submitLabel() {
+  if (currentTab === 'register') return t('regSubmit');
+  if (currentTab === 'code') return t('codeSubmit');
+  if (currentTab === 'recover') return t('recoverSubmit');
+  if (currentTab === 'second') return t('sfSubmit');
+  return t('pwdSubmit');
+}
 function submitBusy(busy, label) {
   const b = root && root.querySelector('[data-gate-submit]');
   if (!b) return;
   b.disabled = busy;
-  if (label) b.textContent = label;
+  // 失败/完成后恢复当前页签的提交按钮文案，避免按钮一直停在“正在同步…”
+  b.textContent = busy ? (label || b.textContent) : submitLabel();
 }
 
 function accountOf() {
@@ -396,7 +413,9 @@ function showError(e, fallback) {
     'need-password': currentTab === 'pwd' ? t('needLoginPwd') : t('needPwd'),
     'second-factor-not-bound': t('sfWrong'),
   };
-  err(known[code] || friendlyError(e, fallback || '操作失败，请稍后重试'));
+  if (known[code]) { err(known[code]); return; }
+  const friendly = friendlyError(e, fallback || t('opFail'));
+  err(lang() === 'en' ? translateToEnglish(friendly) : friendly);
 }
 
 function bind() {
@@ -455,7 +474,7 @@ function bind() {
         if (codeEl) codeEl.focus();
       } catch (e) {
         getBtn.disabled = false;
-        showError(e, '验证码发送失败，请稍后重试');
+        showError(e, t('sendCodeFail'));
       }
     });
   }
@@ -506,7 +525,7 @@ function bind() {
       toast(msg);
     } catch (e) {
       submitting = false;
-      showError(e, '登录或注册失败，请稍后重试');
+      showError(e, t('authFail'));
       submitBusy(false);
     }
   });

@@ -456,6 +456,17 @@ function localizeEnglish(text) {
   return out;
 }
 
+// 纯英文基准翻译：不依赖运行时语言状态，供首屏门禁等早于 startI18n 运行的模块兜底翻译中文提示
+export function translateToEnglish(raw) {
+  const str = String(raw == null ? '' : raw);
+  if (!/[\u4e00-\u9fff]/.test(str)) return str;
+  const lead = (str.match(/^\s*/) || [''])[0];
+  const trail = (str.match(/\s*$/) || [''])[0];
+  const core = str.replace(/\s+/g, ' ').trim();
+  if (!core) return str;
+  return lead + translateCore(core) + trail;
+}
+
 export function translateText(raw) {
   if (raw == null || lang === 'zh') return raw;
   const str = String(raw);
@@ -677,12 +688,17 @@ export function updateLangLabels() {
   document.querySelectorAll('[data-lang-short]').forEach((el) => { el.textContent = meta.short; });
 }
 
+function notifyLangChanged() {
+  try { document.dispatchEvent(new CustomEvent('cuoti:lang-changed', { detail: { lang } })); } catch (e) { /* ignore */ }
+}
+
 export async function startI18n() {
   lang = readPref();
   await ensureLocale(lang);
   savePref(lang);
   localizeNow();
   updateLangLabels();
+  notifyLangChanged();
   if (observer) observer.disconnect();
   observer = new MutationObserver(onMutations);
   observer.observe(document.body, {
@@ -702,6 +718,7 @@ export function setLang(next) {
     localizeNow();
     updateLangLabels();
     refreshLegacyFrames(lang);
+    notifyLangChanged();
     return true;
   };
   if (code === 'zh' || code === 'zh-Hant' || code === 'en' || localeCache.has(code)) {
@@ -723,6 +740,7 @@ export async function syncLangFromStorage() {
   localizeNow();
   updateLangLabels();
   refreshLegacyFrames(lang);
+  notifyLangChanged();
   return true;
 }
 
