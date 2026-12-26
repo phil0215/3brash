@@ -2769,3 +2769,57 @@ canvas.ink-layer,canvas.img-ink,#inkBig,canvas{touch-action:none;-webkit-user-se
 button,a,input,select,textarea,[role="button"],label{touch-action:manipulation}
 input,select,textarea{font-family:inherit}
 body{overscroll-behavior-y:none}
+
+
+/* ===== 1.0.5.38：错题/空题/正确解法三处单图模块统一 300px 展示 + 固定纸内层不再做整块缩放 ===== */
+@media screen and (min-width:821px){
+  html[data-page-box="fixed"] body #stage #pages .sheet .cols{
+    --zzfit-s:1!important;
+    transform:none!important;
+    width:100%!important;
+    max-width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+  }
+  html body #stage #pages .sheet .c-draft .slot.has:not(.multi),
+  html body #stage #pages .sheet .c-blank .slot.has:not(.multi),
+  html body #stage #pages .sheet .c-sol .sol-pane .slot.has:not(.multi){
+    height:300px!important;
+    min-height:300px!important;
+    max-height:300px!important;
+    flex:0 0 auto!important;
+    overflow:hidden!important;
+  }
+  html body #stage #pages .sheet .c-sol{
+    height:auto!important;
+    max-height:none!important;
+    min-height:690px!important;
+  }
+  html body #stage #pages .sheet .c-sol .c-b.sol-duo.dir-col{
+    height:auto!important;
+    max-height:none!important;
+    min-height:0!important;
+    overflow:visible!important;
+  }
+  html body #stage #pages .sheet .c-sol .c-b.sol-duo.dir-col > .sol-pane{
+    flex:0 0 auto!important;
+    height:auto!important;
+  }
+  html body #stage #pages .sheet .c-sol .c-b.sol-duo.dir-col > .sol-pane.mode-image .pane-body,
+  html body #stage #pages .sheet .c-sol .c-b.sol-duo:not(.dir-col) > .sol-pane.mode-image .pane-body,
+  html body #stage #pages .sheet .c-sol .sol-pane.mode-image .pane-body{
+    height:300px!important;
+    min-height:300px!important;
+    max-height:300px!important;
+    flex:0 0 auto!important;
+    overflow:hidden!important;
+  }
+  html body #stage #pages .sheet .c-sol .c-b.sol-duo.dir-col > .sol-pane.mode-image .pane-image,
+  html body #stage #pages .sheet .c-sol .c-b.sol-duo:not(.dir-col) > .sol-pane.mode-image .pane-image,
+  html body #stage #pages .sheet .c-sol .sol-pane.mode-image .pane-image{
+    height:300px!important;
+    min-height:300px!important;
+    max-height:300px!important;
+    flex:0 0 auto!important;
+  }
+}
