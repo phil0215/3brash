@@ -43,6 +43,34 @@ export function passwordValid(pwd) {
   return passwordRules(pwd).every((r) => !r.required || r.ok);
 }
 
+// 新账户默认昵称：小夹子 + 10 位数字（首位非 0）。
+// 数字由账户唯一 uid 确定性派生（FNV-1a 双路混合），同一账户跨设备得到同一个名字，
+// 不同账户重名概率约 1/9×10^9；uid 缺失时用密码学随机数兜底，不产生固定同名串。
+const AUTO_NAME_RE = /^小夹子\d{10}$/;
+export function defaultDisplayName(uid) {
+  const key = String(uid == null ? '' : uid).trim();
+  if (!key) {
+    const buf = new Uint32Array(1);
+    if (typeof globalThis !== 'undefined' && globalThis.crypto && globalThis.crypto.getRandomValues) {
+      globalThis.crypto.getRandomValues(buf);
+    } else {
+      buf[0] = Math.floor(Math.random() * 0xffffffff);
+    }
+    return '小夹子' + String(1000000000 + (buf[0] % 900000000));
+  }
+  let h1 = 0x811c9dc5, h2 = 0x01000193;
+  for (let i = 0; i < key.length; i++) {
+    const c = key.charCodeAt(i);
+    h1 ^= c; h1 = Math.imul(h1, 0x01000193) >>> 0;
+    h2 ^= (c + i * 31) & 0xffff; h2 = Math.imul(h2, 0x85ebca6b) >>> 0;
+  }
+  h1 ^= h1 >>> 16; h1 = Math.imul(h1, 0x7feb352d) >>> 0; h1 = (h1 ^ (h1 >>> 15)) >>> 0;
+  h2 ^= h2 >>> 13; h2 = Math.imul(h2, 0xc2b2ae35) >>> 0; h2 = (h2 ^ (h2 >>> 16)) >>> 0;
+  const hi = h1 % 90000;   // 0..89999
+  const lo = h2 % 100000;  // 0..99999
+  return '小夹子' + String(1000000000 + hi * 100000 + lo);
+}
+
 // 手机号 / 邮箱规范化与识别：邮箱统一转小写，避免大小写造成重复账户；手机号容忍 +86、空格与短横线。
 export function normalizePhone(raw) {
   let s = String(raw == null ? '' : raw).trim().replace(/[\s\-()]/g, '');
@@ -220,7 +248,32 @@ async function markCloud(identifier, method) {
   else if (u && (u.phone || u.phone_number)) patch.loginMethod = 'phone';
   const next = writeIdentity(patch);
   await syncBindingsFromSession();
+  ensureDefaultDisplayName();
   return next;
+}
+
+// 首次建立云身份（注册 / 登录 / 升级）时给尚无昵称的本机档案赋专属默认名；
+// 用户自定义昵称一律保留，绝不覆盖；自动名只按 uid 派生，跨设备一致且不与别的账户撞名。
+export function ensureDefaultDisplayName() {
+  const p = loadProfile();
+  const id = readIdentity();
+  const u = currentSession && currentSession.user;
+  const uid = String((u && (u.id || u.sub)) || (id && id.cloudUid) || '');
+  if (p.name && !AUTO_NAME_RE.test(p.name)) return null;
+  const name = defaultDisplayName(uid);
+  if (p.name === name) return name;
+  const saved = saveProfile({ name, avatar: p.avatar });
+  if (!saved) return null;
+  try {
+    const list = JSON.parse(localStorage.getItem('cuoti:studio:accounts:v1') || '[]');
+    const activeId = localStorage.getItem('cuoti:studio:account-active:v1') || 'acct-main';
+    if (Array.isArray(list)) {
+      const cur = list.find((a) => a && a.id === activeId) || list[0];
+      if (cur) { cur.name = name; cur.avatar = saved.avatar; localStorage.setItem('cuoti:studio:accounts:v1', JSON.stringify(list)); }
+    }
+  } catch (e) { /* 多账户列表损坏不影响主资料 */ }
+  try { document.dispatchEvent(new CustomEvent('cuoti:profile-changed', { detail: saved })); } catch (e) { /* ignore */ }
+  return name;
 }
 
 // ---------- 登录 / 注册（手机或邮箱验证码 + 密码 + 微信授权） ----------
@@ -390,7 +443,7 @@ export async function restoreAuth() {
       } else {
         const { data: session, error } = await handler.call(c.auth);
         if (error) callbackError = error.message || '登录失败';
-        else if (session) { currentSession = session; markCloud('', provider); }
+        else if (session) { currentSession = session; await markCloud('', provider); }
         for (const key of ['code', 'state', 'provider']) url.searchParams.delete(key);
         history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
       }
@@ -402,7 +455,7 @@ export async function restoreAuth() {
       currentSession = session || null;
       if (currentSession) {
         const id = readIdentity();
-        if (id && id.mode === 'cloud' && !id.cloudUid) markCloud('');
+        if (id && id.mode === 'cloud' && !id.cloudUid) await markCloud('');
         syncBindingsFromSession().catch(() => {});
       }
     } catch (e) { currentSession = null; }

@@ -1,4 +1,4 @@
-// 1.0.5.31 账户安全内核纯函数回归：手机号/邮箱规范化、身份识别、密码规则、错误脱敏
+// 1.0.5.33 账户安全内核纯函数回归：手机号/邮箱规范化、身份识别、密码规则、错误脱敏、默认昵称唯一性
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
@@ -11,7 +11,7 @@ const code = src.slice(start, end)
   .replace(/export /g, '')
   .replace(/const OTP_TTL_MS/, 'var OTP_TTL_MS')
   .replace(/const EMAIL_RE/, 'var EMAIL_RE');
-const api = new Function(code + '\nreturn { passwordRules, passwordValid, normalizePhone, normalizeEmail, parseIdentifier, isValidPhone, isValidEmail, friendlyError };')();
+const api = new Function(code + '\nreturn { passwordRules, passwordValid, normalizePhone, normalizeEmail, parseIdentifier, isValidPhone, isValidEmail, friendlyError, defaultDisplayName, AUTO_NAME_RE };')();
 
 let pass = 0;
 function check(name, fn) {
@@ -59,6 +59,35 @@ check('认证错误脱敏（英文内部错误不暴露，中文原文保留）'
   assert.equal(api.friendlyError(new Error('need-code')), '操作失败，请稍后重试');
   assert.equal(api.friendlyError(new Error('邮箱服务暂未开通')), '邮箱服务暂未开通');
   assert.equal(api.friendlyError(null), '操作失败，请稍后重试');
+});
+
+check('默认昵称「小夹子+10位数字」格式与长度', () => {
+  const a = api.defaultDisplayName('uid-12345678-abcd');
+  assert.match(a, /^小夹子[1-9]\d{9}$/);
+  assert.ok(a.length <= 20);
+  assert.equal(api.AUTO_NAME_RE.test(a), true);
+  assert.equal(api.AUTO_NAME_RE.test('小夹子'), false);
+  assert.equal(api.AUTO_NAME_RE.test('小夹子123456789'), false);
+  assert.equal(api.AUTO_NAME_RE.test('我自己起的名字'), false);
+});
+
+check('默认昵称按 uid 确定性派生且跨账户不重名', () => {
+  const uid = 'a1b2c3d4-e5f6-7890-abcd-ef1234567890';
+  assert.equal(api.defaultDisplayName(uid), api.defaultDisplayName(uid));
+  const seen = new Set();
+  for (let i = 0; i < 5000; i++) {
+    const n = api.defaultDisplayName('user-' + i + '-' + i * 7919);
+    assert.match(n, /^小夹子[1-9]\d{9}$/);
+    assert.equal(seen.has(n), false, 'duplicate default name for distinct uid: ' + n);
+    seen.add(n);
+  }
+});
+
+check('无 uid 时随机兜底也符合格式', () => {
+  const a = api.defaultDisplayName('');
+  const b = api.defaultDisplayName(null);
+  assert.match(a, /^小夹子[1-9]\d{9}$/);
+  assert.match(b, /^小夹子[1-9]\d{9}$/);
 });
 
 console.log('AUTH TESTS', pass + '/' + pass, 'PASSED');
