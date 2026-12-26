@@ -7,7 +7,7 @@
   padding: 8px 10px; margin-bottom: 10px;
   border-radius: 16px;
   background: color-mix(in srgb, var(--surface) 92%, transparent);
-  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter: blur(14px);
   box-shadow: var(--shadow);
 }
 .sp-title { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; line-height: 1.25; }
@@ -139,7 +139,7 @@ textarea.answer-input { height: auto; min-height: 84px; padding: 10px 13px; line
   margin-top: 16px; padding: 9px 12px;
   border-radius: 16px;
   background: color-mix(in srgb, var(--surface) 93%, transparent);
-  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter: blur(14px);
   box-shadow: 0 -2px 20px rgba(43, 39, 34, .08);
 }
 .sf-center { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; }
@@ -153,7 +153,7 @@ textarea.answer-input { height: auto; min-height: 84px; padding: 10px 13px; line
 
 /* Tool layers */
 .tool-layer { position: fixed; inset: 0; z-index: 160; }
-.tool-backdrop { position: absolute; inset: 0; background: rgba(18, 15, 12, .44); backdrop-filter: blur(3px); animation: fadeIn .12s ease; }
+.tool-backdrop { position: absolute; inset: 0; background: rgba(18, 15, 12, .44); -webkit-backdrop-filter:blur(3px);backdrop-filter: blur(3px); animation: fadeIn .12s ease; }
 .tool-panel { position: absolute; top: 0; right: 0; height: 100%; width: min(780px, 96vw); background: var(--surface); border-left: 1px solid var(--line); box-shadow: -18px 0 50px rgba(0,0,0,.16); display: flex; flex-direction: column; padding: 14px; gap: 10px; animation: fadeIn .12s ease; }
 .tp-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .tp-head > div { display: flex; flex-direction: column; gap: 1px; min-width: 0; }

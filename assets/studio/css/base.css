@@ -31,7 +31,7 @@
   --radius-sm: 12px;
   --radius-xs: 9px;
   --side-w: 248px;
-  --font: -apple-system, BlinkMacSystemFont, "HarmonyOS Sans SC", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font: -apple-system, BlinkMacSystemFont, "HarmonyOS Sans SC", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
   --mono: "SFMono-Regular", ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
 }
 
@@ -211,7 +211,7 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
   font-size: 13.5px; font-weight: 600;
   transition: background .15s, border-color .15s, opacity .15s;
   white-space: nowrap;
-  user-select: none;
+  -webkit-user-select:none;user-select: none;
 }
 .btn:hover { background: var(--surface-2); border-color: var(--ink-2); }
 .btn.primary { background: var(--ink); border-color: var(--ink); color: var(--bg); }
@@ -313,7 +313,7 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
 }
 textarea.input { height: auto; padding: 9px 11px; resize: vertical; line-height: 1.5; }
 .input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-select.input { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 15px) 16px, calc(100% - 10px) 16px; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; padding-right: 28px; }
+select.input { -webkit-appearance:none;appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 15px) 16px, calc(100% - 10px) 16px; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; padding-right: 28px; }
 .search-box { position: relative; }
 .search-box .ic { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
 .search-box .input { padding-left: 34px; }
@@ -376,7 +376,7 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
   display: flex; align-items: center; justify-content: center;
   padding: 20px;
   background: rgba(20, 17, 14, .46);
-  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter:blur(4px);backdrop-filter: blur(4px);
   animation: fadeIn .12s ease;
 }
 .st-modal {

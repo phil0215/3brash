@@ -1081,7 +1081,7 @@ select.input.sort-input, select.input.lib-status, select.input.lib-sort, select.
 }
 .rec-board-wrap.dragging { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
 .rec-view.is-recording .rec-board-wrap { border-color: var(--red); box-shadow: 0 0 0 2px var(--red-soft); }
-.rec-canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; background: #ffffff; touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none; }
+.rec-canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; background: #ffffff; touch-action: none; cursor: crosshair; -webkit-user-select:none;user-select: none; -webkit-user-select: none; }
 .rec-board-empty {
   position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 5px; padding: 20px 24px; text-align: center; pointer-events: none; color: #7c7368;
@@ -1162,7 +1162,7 @@ select.input.sort-input, select.input.lib-status, select.input.lib-sort, select.
 .rec-input::placeholder { color: var(--faint); }
 .rec-input:focus { border-color: var(--accent); }
 .rec-input:disabled { opacity: .55; }
-.rec-mic { display: flex; align-items: center; gap: 7px; margin-bottom: 11px; font-size: 12.5px; color: var(--ink-2); cursor: pointer; user-select: none; }
+.rec-mic { display: flex; align-items: center; gap: 7px; margin-bottom: 11px; font-size: 12.5px; color: var(--ink-2); cursor: pointer; -webkit-user-select:none;user-select: none; }
 .rec-mic input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); flex: none; }
 .rec-mic-ui { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
 .rec-mic-ui .ic { width: 15px; height: 15px; color: var(--muted); flex: none; }
@@ -1986,7 +1986,7 @@ body.st-testing .st-toast-wrap { bottom: calc(82px + env(safe-area-inset-bottom)
 .sat-bdirs {
   display: inline-flex; align-items: center; gap: 3px; padding: 0; border: 0; background: transparent;
   color: var(--ex-muted); font: inherit; font-size: 11.5px; line-height: 1.4; cursor: pointer;
-  list-style: none; user-select: none;
+  list-style: none; -webkit-user-select:none;user-select: none;
 }
 .sat-bdirs::-webkit-details-marker { display: none; }
 .sat-bdirs:hover { color: var(--ex-ink); }
