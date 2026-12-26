@@ -2178,7 +2178,7 @@ body.reduce-motion .st-acct-flyout { transform: none !important; }
   .st-acct-pop, .st-acct-flyout { transform: none !important; }
 }
 
-/* 1.0.5.39.9.9.9.1.1.11：学习设置按豆包设置模板改版——宽屏左栏（头像+彩色图标分组）与右侧居中标题分组列表 */
+/* 1.0.5.39.9.9.9.1.1.12：学习设置按豆包设置模板改版——宽屏左栏（头像+彩色图标分组）与右侧居中标题分组列表 */
 .st-set-layer .st-set-sheet:not(.st-cloud-sheet) {
   width: min(1060px, calc(100vw - 48px));
   max-width: none;
@@ -2454,7 +2454,7 @@ body.reduce-motion .st-acct-flyout { transform: none !important; }
 .st-set-sheet:not(.st-cloud-sheet) .set-data-note { margin: 0 0 10px; }
 .st-set-sheet:not(.st-cloud-sheet) .quota-notices:empty { display: none; }
 
-/* 1.0.5.39.9.9.9.1.1.11：设置页长说明收纳为圆圈感叹号小提示，点开文档弹窗详细解释 */
+/* 1.0.5.39.9.9.9.1.1.12：设置页长说明收纳为圆圈感叹号小提示，点开文档弹窗详细解释 */
 .st-set-sheet:not(.st-cloud-sheet) .set-sec-head,
 .set-sec-head { display: flex; align-items: center; gap: 6px; }
 .st-set-sheet:not(.st-cloud-sheet) .set-main b { display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; }

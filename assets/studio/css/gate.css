@@ -68,6 +68,8 @@
   display: grid; place-items: center; background: var(--accent-soft); color: var(--accent);
 }
 .st-gate-method-ic .ic { width: 18px; height: 18px; }
+.st-gate-method-ic.is-brand { background: transparent; overflow: hidden; }
+.st-gate-method-ic.is-brand .ic { width: 30px; height: 30px; display: block; }
 .st-gate-method-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
 .st-gate-method-txt b { font-size: 14px; font-weight: 700; color: var(--ink); line-height: 1.35; }
 .st-gate-method-txt span { font-size: 12px; line-height: 1.45; color: var(--muted); }
