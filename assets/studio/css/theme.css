@@ -855,10 +855,10 @@ html[data-lang="en"] .kpi-label { white-space: normal; line-height: 1.25; overfl
   .st-app.side-mini .st-side-actions .st-side-close { grid-column: 1 / -1; }
   .st-app.side-mini .st-side-toggle { width: 26px; height: 26px; flex-basis: 26px; border-radius: 8px; }
   .st-app.side-mini .st-side-toggle .ic { width: 15px; height: 15px; }
-  .st-app.side-mini .st-nav { width: 100%; align-items: stretch; gap: 3px; }
-  .st-app.side-mini .st-nav-standalone { margin-top: 6px; padding-top: 8px; }
-  .st-app.side-mini .st-nav-item { padding: 12px 0; gap: 0; justify-content: center; }
-  .st-app.side-mini .st-nav-item .ic { width: 18px; height: 18px; flex-basis: 18px; }
+  .st-app.side-mini .st-nav { width: 100%; align-items: stretch; gap: 2px; }
+  .st-app.side-mini .st-nav-standalone { margin-top: 4px; padding-top: 6px; }
+  .st-app.side-mini .st-nav-item { padding: 10px 0; gap: 0; justify-content: center; }
+  .st-app.side-mini .st-nav-item .ic { width: 24px; height: 24px; flex-basis: 24px; }
   .st-app.side-mini .st-nav-item > span:not(.st-nav-badge) { max-width: 0; opacity: 0; transform: translateX(-8px); }
   .st-app.side-mini .st-nav-badge {
     position: absolute; top: 4px; right: 3px; margin: 0; min-width: 16px; height: 16px;
@@ -2172,7 +2172,7 @@ body.reduce-motion .st-acct-flyout { transform: none !important; }
   .st-acct-pop, .st-acct-flyout { transform: none !important; }
 }
 
-/* 1.0.5.39.9.9.9.1.1.7：学习设置按豆包设置模板改版——宽屏左栏（头像+彩色图标分组）与右侧居中标题分组列表 */
+/* 1.0.5.39.9.9.9.1.1.8：学习设置按豆包设置模板改版——宽屏左栏（头像+彩色图标分组）与右侧居中标题分组列表 */
 .st-set-layer .st-set-sheet:not(.st-cloud-sheet) {
   width: min(1060px, calc(100vw - 48px));
   max-width: none;
