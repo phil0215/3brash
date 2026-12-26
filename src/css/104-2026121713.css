@@ -24,7 +24,7 @@
   .fold-menu .fm-c.on{box-shadow:none !important}
   .fold-menu .fm-c.on::after{content:"";position:absolute;left:7px;top:7px;width:22px;height:22px;border-radius:50%;
     box-sizing:border-box;border:1.5px solid #c4c4c4}
-  html[data-theme="dark"] .fold-menu .fm-c.on::after{border-color:#7a6f5f}
+  html[data-theme="dark"] .fold-menu .fm-c.on::after{border-color:#3A4150}
 
   /* 侧栏行内改名输入框（原来只有 21 高） */
   .side .fname-edit, .fname-edit{height:36px !important;min-height:36px !important;line-height:34px !important;font-size:16px !important;padding:0 2px !important}
@@ -71,25 +71,25 @@
   /* 多页时每张纸右上角的删除：触屏没有 hover，必须常显且够大 */
   .sheet{padding-top:34px !important}
   .sheet .del{opacity:1 !important;width:36px !important;height:36px !important;min-width:36px !important;min-height:36px !important;
-    top:0 !important;right:2px !important;font-size:20px !important;color:#8a8173 !important;
+    top:0 !important;right:2px !important;font-size:20px !important;color:#3A4150 !important;
     display:grid !important;place-items:center !important;border-radius:50% !important}
   .sheet .del:active{background:rgba(120,105,80,.12) !important}
-  html[data-theme="dark"] .sheet .del{color:#c9c0b0 !important}
+  html[data-theme="dark"] .sheet .del{color:#D4DDE1 !important}
 }
 
 /* 错因库分类后的「＋」：原来 16×16、半透明，手指很难点准，浅色/深色都看不清 */
 @media (pointer:coarse), (any-pointer:coarse){
   #causePanel .cm-node .cm-plus{width:36px !important;height:36px !important;min-width:36px !important;min-height:36px !important;
     right:-18px !important;margin-top:-18px !important;background:transparent !important;border:0 !important;
-    opacity:1 !important;font-size:0 !important;color:#4a4237 !important;display:grid !important;place-items:center !important;z-index:4 !important}
-  #causePanel .cm-node .cm-plus::before{content:"＋";width:18px;height:18px;border-radius:50%;background:#fffdf9;
+    opacity:1 !important;font-size:0 !important;color:#3A4150 !important;display:grid !important;place-items:center !important;z-index:4 !important}
+  #causePanel .cm-node .cm-plus::before{content:"＋";width:18px;height:18px;border-radius:50%;background:#F7F9FA;
     border:1px solid rgba(120,105,80,.38);display:grid;place-items:center;font-size:11px !important;line-height:1;
-    color:#4a4237;font-weight:600}
-  html[data-theme="dark"] #causePanel .cm-node .cm-plus{color:#d6ccba !important}
-  html[data-theme="dark"] #causePanel .cm-node .cm-plus::before{background:#2a251e;border-color:rgba(255,255,255,.24);color:#d6ccba}
+    color:#3A4150;font-weight:600}
+  html[data-theme="dark"] #causePanel .cm-node .cm-plus{color:#D4DDE1 !important}
+  html[data-theme="dark"] #causePanel .cm-node .cm-plus::before{background:#3A4150;border-color:rgba(255,255,255,.24);color:#D4DDE1}
 }
-html:not([data-theme="dark"]) #causePanel .cm-node .cm-plus::before{color:#4a4237}
-html[data-theme="dark"] #causePanel .cm-node .cm-plus::before{color:#d6ccba}
+html:not([data-theme="dark"]) #causePanel .cm-node .cm-plus::before{color:#3A4150}
+html[data-theme="dark"] #causePanel .cm-node .cm-plus::before{color:#D4DDE1}
 
 /* 手机上名字列取消粘住（本来就没粘），但必须当删除 × 的定位参照；
    否则所有行的 × 会叠在面板右下角，点一个删错别的 */
@@ -98,12 +98,12 @@ html[data-theme="dark"] #causePanel .cm-node .cm-plus::before{color:#d6ccba}
 }
 
 /* ---------- 错因矩阵：浅色 / 深色对比度 ---------- */
-html:not([data-theme="dark"]) .mt tbody tr[data-mod="M2"] .mt-name{color:#6b6255 !important}
-html[data-theme="dark"] .mt tbody tr[data-mod="M2"] .mt-name{color:#b9ad9a !important}
-html:not([data-theme="dark"]) .czg-tip{color:#6f6659 !important}
-html[data-theme="dark"] .czg-tip{color:#a89d8c !important}
-html[data-theme="dark"] .cz-sum{color:#9c9281 !important}
-html[data-theme="dark"] .cz-tabs button:not(.on){color:#a89d8c !important}
-html[data-theme="dark"] .cz-tabs button.on{color:#1f1f1f !important}
-html:not([data-theme="dark"]) .mt-del{color:#6b6154 !important;opacity:.95 !important}
-html[data-theme="dark"] .mt-del{color:#c9c0b0 !important;opacity:.9 !important}
+html:not([data-theme="dark"]) .mt tbody tr[data-mod="M2"] .mt-name{color:#3A4150 !important}
+html[data-theme="dark"] .mt tbody tr[data-mod="M2"] .mt-name{color:#97A0AE !important}
+html:not([data-theme="dark"]) .czg-tip{color:#3A4150 !important}
+html[data-theme="dark"] .czg-tip{color:#97A0AE !important}
+html[data-theme="dark"] .cz-sum{color:#97A0AE !important}
+html[data-theme="dark"] .cz-tabs button:not(.on){color:#97A0AE !important}
+html[data-theme="dark"] .cz-tabs button.on{color:#14161B !important}
+html:not([data-theme="dark"]) .mt-del{color:#3A4150 !important;opacity:.95 !important}
+html[data-theme="dark"] .mt-del{color:#D4DDE1 !important;opacity:.9 !important}

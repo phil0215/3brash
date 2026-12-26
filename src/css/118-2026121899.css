@@ -18,7 +18,7 @@ html body #stage .sheet .doc-head {
 
 html body #pages .sheet .c .c-h,
 html body #stage .sheet .c .c-h {
-  color: #1f1f1f !important;
+  color: #14161B !important;
 }
 
 html body #pages .sheet .doc-head .doc-sel,
@@ -31,9 +31,9 @@ html body #stage .sheet .doc-head .doc-sel {
 
 html body #pages .sheet .doc-fold-x,
 html body #stage .sheet .doc-fold-x {
-  background: #fbf8f3 !important;
-  border-color: #e8dcc4 !important;
-  color: #6f6a61 !important;
+  background: #F7F9FA !important;
+  border-color: #E6EBEE !important;
+  color: #3A4150 !important;
 }
 
 html body #stage .slot,
@@ -54,49 +54,49 @@ html body #pages .sheet .slot.has:hover {
 
 html body #pages .sheet .doc-f,
 html body #stage .sheet .doc-f {
-  background-color: #fbf8f3 !important;
-  border-color: #e8dcc4 !important;
+  background-color: #F7F9FA !important;
+  border-color: #E6EBEE !important;
   box-shadow: none !important;
 }
 
 html body #pages .sheet .doc-f:focus-within,
 html body #stage .sheet .doc-f:focus-within {
   background-color: #fff !important;
-  border-color: #c9b894 !important;
+  border-color: #D4DDE1 !important;
   box-shadow: none !important;
 }
 
 html body #pages .sheet .mf,
 html body #stage .sheet .mf {
   background-color: #fff !important;
-  border-color: #e3d6bc !important;
+  border-color: #E6EBEE !important;
   color: var(--ink) !important;
   box-shadow: none !important;
 }
 
 html body #pages .sheet .seg,
 html body #stage .sheet .seg {
-  background-color: #f4f0e8 !important;
+  background-color: #F7F9FA !important;
   border-color: transparent !important;
 }
 
 html[data-theme="dark"] body #pages .sheet .doc-f,
 html[data-theme="dark"] body #stage .sheet .doc-f {
   background-color: #1f1c17 !important;
-  border-color: #39332a !important;
+  border-color: #3A4150 !important;
 }
 
 html[data-theme="dark"] body #pages .sheet .doc-f:focus-within,
 html[data-theme="dark"] body #stage .sheet .doc-f:focus-within {
   background-color: #26221d !important;
-  border-color: #514739 !important;
+  border-color: #3A4150 !important;
 }
 
 html[data-theme="dark"] body #pages .sheet .mf,
 html[data-theme="dark"] body #stage .sheet .mf {
   background-color: #1f1c17 !important;
-  border-color: #39332a !important;
-  color: #e9e2d6 !important;
+  border-color: #3A4150 !important;
+  color: #E6EBEE !important;
   box-shadow: none !important;
 }
 
@@ -126,19 +126,19 @@ html[data-theme="dark"] body #pages .sheet .doc-head,
 html[data-theme="dark"] body #stage .sheet .doc-head {
   background-color: #23201c !important;
   background-image: none !important;
-  border-color: #39332a !important;
+  border-color: #3A4150 !important;
   box-shadow: 0 1px 2px rgba(0, 0, 0, .25) !important;
 }
 
 html[data-theme="dark"] body #pages .sheet .c .c-h,
 html[data-theme="dark"] body #stage .sheet .c .c-h {
-  color: #e9e2d6 !important;
+  color: #E6EBEE !important;
 }
 
 html[data-theme="dark"] body #pages .sheet .slot,
 html[data-theme="dark"] body #stage .sheet .slot {
-  background-color: #191612 !important;
+  background-color: #14161B !important;
   background-image: none !important;
-  border-color: #3d352b !important;
+  border-color: #3A4150 !important;
   box-shadow: none !important;
 }

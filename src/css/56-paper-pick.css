@@ -17,17 +17,17 @@
 .pp-btns{display:flex; flex-wrap:wrap; gap:6px; flex:1 1 auto}
 .pp-c{border:1px solid #ececec; background:#fff; border-radius:99px; padding:4px 10px;
   font-size:12.5px; color:#3a3a3a; cursor:pointer; line-height:1.5}
-.pp-c:hover{background:#f5f5f5}
-.pp-c.on{border-color:#1f1f1f; background:#1f1f1f; color:#fff}
+.pp-c:hover{background:#F7F9FA}
+.pp-c.on{border-color:#14161B; background:#14161B; color:#fff}
 .pp-unit{align-items:center; gap:7px}
 .pp-num{width:62px; border:1px solid #e2e2e2; border-radius:8px; padding:4px 8px;
   font:inherit; font-size:12.5px; outline:none}
-.pp-num:focus{border-color:#1f1f1f}
+.pp-num:focus{border-color:#14161B}
 .pp-unit i{font-style:normal; font-size:12px; color:#8d8d8d}
 .pp-foot{display:flex; align-items:center; justify-content:space-between; gap:10px;
   margin-top:8px; padding-top:9px; border-top:1px solid #f0f0f0}
-.pp-foot b{font-size:12.5px; color:#1f1f1f; font-weight:600}
-.pp-ok{border:0; background:#1f1f1f; color:#fff; border-radius:8px;
+.pp-foot b{font-size:12.5px; color:#14161B; font-weight:600}
+.pp-ok{border:0; background:#14161B; color:#fff; border-radius:8px;
   padding:6px 13px; font-size:12.5px; cursor:pointer}
 .pp-ok:hover{background:#000}
 
@@ -40,7 +40,7 @@
 .pp-sel{flex:1 1 0; min-width:0; border:1px solid #ececec; background:#fff; border-radius:8px;
   padding:5px 7px; font:inherit; font-size:12.5px; color:#2f2f2f; outline:none; cursor:pointer}
 .pp-sel:hover{background:#f7f7f7}
-.pp-sel:focus{border-color:#1f1f1f}
+.pp-sel:focus{border-color:#14161B}
 .pp-ok[disabled]{background:#e6e6e6; color:#a8a8a8; cursor:default}
 
 /* ===================================================================
@@ -54,16 +54,16 @@
 .np-doc .pp-row > span{padding-top:5px}
 .np-doc .pp-foot{margin-top:6px; padding-top:7px}
 .np-doc.manual{background:#f7f6f2}
-.np-doc.manual .pp-foot b{color:#8b8172; font-weight:500}
-.pp-clear{border:0; background:none; color:#a29b8d; font:inherit; font-size:12px; cursor:pointer; padding:2px 4px}
-.pp-clear:hover{color:#1f1f1f}
+.np-doc.manual .pp-foot b{color:#687182; font-weight:500}
+.pp-clear{border:0; background:none; color:#97A0AE; font:inherit; font-size:12px; cursor:pointer; padding:2px 4px}
+.pp-clear:hover{color:#14161B}
 html[data-theme="dark"] .np-doc{background:#26231e; border-color:rgba(255,255,255,.1)}
 html[data-theme="dark"] .np-doc.manual{background:#221f1b}
-html[data-theme="dark"] .np-doc .pp-c{background:#2c2822; border-color:rgba(255,255,255,.12); color:#ddd5c7}
-html[data-theme="dark"] .np-doc .pp-c.on{background:#f0e9dd; color:#1f1f1f; border-color:transparent}
-html[data-theme="dark"] .np-doc .pp-sel{background:#2c2822; border-color:rgba(255,255,255,.12); color:#e3dccf}
+html[data-theme="dark"] .np-doc .pp-c{background:#2c2822; border-color:rgba(255,255,255,.12); color:#E6EBEE}
+html[data-theme="dark"] .np-doc .pp-c.on{background:#F7F9FA; color:#14161B; border-color:transparent}
+html[data-theme="dark"] .np-doc .pp-sel{background:#2c2822; border-color:rgba(255,255,255,.12); color:#E6EBEE}
 html[data-theme="dark"] .np-doc .pp-foot{border-top-color:rgba(255,255,255,.08)}
-html[data-theme="dark"] .np-doc .pp-foot b{color:#efe7d9}
+html[data-theme="dark"] .np-doc .pp-foot b{color:#E6EBEE}
 /* 手机上三个下拉挤，改成两行 */
 @media (max-width:520px){
   .np-doc .pp-line{flex-wrap:wrap}

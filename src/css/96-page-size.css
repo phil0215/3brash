@@ -2,14 +2,14 @@
 /* ===== 1689: 页面大小（固定纸张尺寸 / 自定义页面大小） ===== */
 
 /* 设置面板 */
-#pageSizeSec .p-label-sub{display:flex; justify-content:space-between; align-items:baseline; margin-top:14px; margin-bottom:7px; font-size:12px; color:#6f6a61; letter-spacing:.02em}
-html[data-theme="dark"] #pageSizeSec .p-label-sub{color:#a09a8e}
+#pageSizeSec .p-label-sub{display:flex; justify-content:space-between; align-items:baseline; margin-top:14px; margin-bottom:7px; font-size:12px; color:#3A4150; letter-spacing:.02em}
+html[data-theme="dark"] #pageSizeSec .p-label-sub{color:#97A0AE}
 #pageSizeSec .pg-fixed-row{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:2px 0 4px}
 #pageSizeSec .pg-switch{display:inline-flex; align-items:center; gap:8px; cursor:pointer; font-size:13px; font-weight:600; color:var(--ui-fg); user-select:none}
 #pageSizeSec .pg-switch input{position:absolute; opacity:0; width:0; height:0; pointer-events:none}
 #pageSizeSec .pg-switch i{position:relative; width:36px; height:21px; border-radius:999px; background:rgba(120,105,80,.26); transition:background .16s ease; flex:0 0 auto}
 #pageSizeSec .pg-switch i:after{content:""; position:absolute; left:3px; top:3px; width:15px; height:15px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(40,30,15,.22); transition:transform .16s ease}
-#pageSizeSec .pg-switch input:checked + i{background:#b08d58}
+#pageSizeSec .pg-switch input:checked + i{background:#0CA6B8}
 #pageSizeSec .pg-switch input:checked + i:after{transform:translateX(15px)}
 #pageSizeSec .pg-switch input:focus-visible + i{outline:2px solid rgba(176,141,88,.6); outline-offset:2px}
 #pageSizeSec .pg-fixed-hint{font-size:11.5px; line-height:1.45; color:var(--ui-muted)}
@@ -18,13 +18,13 @@ html[data-theme="dark"] #pageSizeSec .p-label-sub{color:#a09a8e}
 #pageSizeSec .pg-num input{width:60px; height:29px; box-sizing:border-box; padding:0 6px; border:1px solid rgba(120,105,80,.24); border-radius:8px; background:rgba(120,105,80,.055); color:var(--ui-fg); font:inherit; font-size:12.5px; outline:none}
 #pageSizeSec .pg-num input:focus{border-color:rgba(176,141,88,.7); background:rgba(120,105,80,.09)}
 #pageSizeSec .pg-auto{display:inline-flex; align-items:center; gap:4px; font-size:12px; color:var(--ui-fg); cursor:pointer; user-select:none}
-#pageSizeSec .pg-auto input{accent-color:#b08d58; margin:0}
+#pageSizeSec .pg-auto input{accent-color:#0CA6B8; margin:0}
 #pageSizeSec .pg-custom-row.is-disabled{opacity:.36}
 #pageSizeSec .pg-custom-row.is-disabled input{cursor:not-allowed}
 #pageSizeSec .p-val#pgCustomVal{font-weight:400}
-html[data-theme="dark"] #pageSizeSec .pg-num input{background:rgba(255,255,255,.055); border-color:rgba(255,255,255,.14); color:#ece5d9}
+html[data-theme="dark"] #pageSizeSec .pg-num input{background:rgba(255,255,255,.055); border-color:rgba(255,255,255,.14); color:#E6EBEE}
 html[data-theme="dark"] #pageSizeSec .pg-switch i{background:rgba(255,255,255,.18)}
-html[data-theme="dark"] #pageSizeSec .pg-switch input:checked + i{background:#c9a672}
+html[data-theme="dark"] #pageSizeSec .pg-switch input:checked + i{background:#D4DDE1}
 
 /* 纸张按钮禁用态：固定大小关闭时 A4/B5/A5 变灰不可点 */
 #paperRow .opt:disabled,

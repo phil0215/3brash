@@ -17,12 +17,12 @@
   #rail .rail-fn{font-size:12px !important; letter-spacing:.02em; height:34px !important}
 
   /* 底栏：左边是"往里加"，右边是"落盘/拿走"，中间那颗危险操作别抢眼 */
-  #rail .bar .btn{color:#4a4336}
+  #rail .bar .btn{color:#3A4150}
   /* 只降权，不搬家：推到最右会让左边空一大块、右边挤成一坨 */
-  #rail .bar #clearBtn{color:#a2988a !important}
+  #rail .bar #clearBtn{color:#97A0AE !important}
   #rail .bar #clearBtn:hover{color:#b4372c !important}
-  html[data-theme="dark"] #rail .bar .btn{color:#dcd4c6}
-  html[data-theme="dark"] #rail .bar #clearBtn{color:#8d8478 !important}
+  html[data-theme="dark"] #rail .bar .btn{color:#E6EBEE}
+  html[data-theme="dark"] #rail .bar #clearBtn{color:#97A0AE !important}
 
   /* 保存和导出挨着放，别被别的东西挤散 */
   #rail .bar .btn.primary{margin-left:8px}
@@ -37,17 +37,17 @@
 .cp-new input{
   flex:1 1 auto; min-width:0; height:34px; padding:0 10px;
   border:1px solid rgba(0,0,0,.28); border-radius:9px;
-  background:#fff; color:#2c2620; font:inherit; font-size:12.5px;
+  background:#fff; color:#1D212A; font:inherit; font-size:12.5px;
 }
-.cp-new input:focus{outline:none; border-color:#b06a4a; box-shadow:0 0 0 2px rgba(176,106,74,.16)}
+.cp-new input:focus{outline:none; border-color:#0CA6B8; box-shadow:0 0 0 2px rgba(176,106,74,.16)}
 .cp-new-ok, .cp-new-x{
   flex:0 0 auto; width:34px; height:34px; border:1px solid rgba(0,0,0,.16);
-  border-radius:9px; background:transparent; color:#3b342b; font-size:14px; cursor:pointer;
+  border-radius:9px; background:transparent; color:#3A4150; font-size:14px; cursor:pointer;
 }
-.cp-new-ok{background:#f4ece0; color:#8f4f30; border-color:#e2d3bf}
-html[data-theme="dark"] .cp-new input{background:#241f18; color:#e9e2d6; border-color:rgba(255,255,255,.24)}
-html[data-theme="dark"] .cp-new-ok{background:rgba(201,138,99,.18); color:#f3d8bf; border-color:rgba(201,138,99,.4)}
-html[data-theme="dark"] .cp-new-ok, html[data-theme="dark"] .cp-new-x{color:#e9e2d6}
+.cp-new-ok{background:#F7F9FA; color:#8f4f30; border-color:#E6EBEE}
+html[data-theme="dark"] .cp-new input{background:#3A4150; color:#E6EBEE; border-color:rgba(255,255,255,.24)}
+html[data-theme="dark"] .cp-new-ok{background:rgba(201,138,99,.18); color:#F7F9FA; border-color:rgba(201,138,99,.4)}
+html[data-theme="dark"] .cp-new-ok, html[data-theme="dark"] .cp-new-x{color:#E6EBEE}
 
 /* 竖栏底部的两颗小图标：回收站、设置。
    top-acts 原本是顶栏横排，搬进 52px 竖栏后得竖着来。 */
@@ -63,12 +63,12 @@ html[data-theme="dark"] #rail .rail-acts{border-top-color:rgba(255,255,255,.1)}
   width:100% !important; height:34px !important;
   display:flex !important; align-items:center; justify-content:center;
   border:1px solid transparent !important; background:transparent !important;
-  border-radius:9px !important; color:#8a7a63;
+  border-radius:9px !important; color:#3A4150;
 }
 #rail .rail-acts .top-act svg{width:17px; height:17px}
-#rail .rail-acts .top-act:hover{background:rgba(0,0,0,.07) !important; color:#3b342b}
-html[data-theme="dark"] #rail .rail-acts .top-act{color:#b6ab99}
-html[data-theme="dark"] #rail .rail-acts .top-act:hover{background:rgba(255,255,255,.07) !important; color:#e9e2d6}
+#rail .rail-acts .top-act:hover{background:rgba(0,0,0,.07) !important; color:#3A4150}
+html[data-theme="dark"] #rail .rail-acts .top-act{color:#97A0AE}
+html[data-theme="dark"] #rail .rail-acts .top-act:hover{background:rgba(255,255,255,.07) !important; color:#E6EBEE}
 
 /* ------------------------------------------------------------------
    手机上竖栏再瘦一轮：外观/排版/操作 三个入口收成一颗。

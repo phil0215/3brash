@@ -16,11 +16,11 @@ body.at-home .m2-empty{transform:none; padding-top:32vh}
 }
 
 /* 错因库里"还没记过错因 / 上面搜「…」这样的卷名"这些说明字太淡
-   （#a19a8d 在白底上大约 2.6:1），手机上基本读不清。压到 4.5 附近。 */
-.cc-empty{color:#7d7466}
-.cc-empty span{color:#8b8172}
-.cause-panel .cc-t{color:#8b8172}
-.cp-item i{color:#7d7466}
+   （#97A0AE 在白底上大约 2.6:1），手机上基本读不清。压到 4.5 附近。 */
+.cc-empty{color:#687182}
+.cc-empty span{color:#687182}
+.cause-panel .cc-t{color:#687182}
+.cp-item i{color:#687182}
 
 /* 导入面板在 390 宽上最后一行"不上传服务器"只露出半个字，差三十来像素；
    给内容底部留一点，滚到底时整句是完整的。 */

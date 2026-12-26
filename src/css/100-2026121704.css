@@ -25,8 +25,8 @@
   .sheet .doc-head .doc-f .doc-sel{height:32px !important}
 }
 
-html[data-theme="light"] .sr-c.sr-v{color:#6a6255 !important}
-html[data-theme="light"] #aboutPanel .fp-back{color:#5b564e !important}
+html[data-theme="light"] .sr-c.sr-v{color:#3A4150 !important}
+html[data-theme="light"] #aboutPanel .fp-back{color:#3A4150 !important}
 .pv-k.pv-k-empty .pv-h{opacity:.55}
 
 @supports (padding: max(0px)){

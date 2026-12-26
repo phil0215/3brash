@@ -31,11 +31,11 @@
 /* 跟随系统（用户没强制选浅色时生效） */
 @media (prefers-color-scheme: dark){
   html:not([data-theme="light"]) .setbtn{background:rgba(32,27,21,.74)}
-  html:not([data-theme="light"]) .setbtn[aria-expanded="true"]{background:#241f18}
+  html:not([data-theme="light"]) .setbtn[aria-expanded="true"]{background:#3A4150}
 }
 /* 用户手动选了深色 */
 html[data-theme="dark"] .setbtn{background:rgba(32,27,21,.74)}
-html[data-theme="dark"] .setbtn[aria-expanded="true"]{background:#241f18}
+html[data-theme="dark"] .setbtn[aria-expanded="true"]{background:#3A4150}
 
 
 
@@ -51,7 +51,7 @@ html[data-theme="dark"] .setbtn[aria-expanded="true"]{background:#241f18}
   overflow-y:auto;
   padding:6px 16px 16px;
   background:#fff;
-  border:1px solid #e8e2d6;
+  border:1px solid #E6EBEE;
   border-radius:14px;
   box-shadow:0 18px 44px rgba(30,25,15,.16), 0 1px 2px rgba(30,25,15,.06);
   color:var(--ui-fg);
@@ -72,24 +72,24 @@ html[data-theme="dark"] .setbtn[aria-expanded="true"]{background:#241f18}
 .p-x{
   width:26px; height:26px;
   border:0; border-radius:8px;
-  background:transparent; color:#8b8172;
+  background:transparent; color:#687182;
   font-size:13px; line-height:1; cursor:pointer;
 }
-.p-x:hover{background:#f4f2ee; color:#4a4336}
+.p-x:hover{background:#f4f2ee; color:#3A4150}
 
-.p-sec{padding:12px 0; border-top:1px solid #f1eee7}
-.p-last{border-top:1px solid #f1eee7}
+.p-sec{padding:12px 0; border-top:1px solid #F7F9FA}
+.p-last{border-top:1px solid #F7F9FA}
 
 .p-label{
   display:flex;
   justify-content:space-between;
   align-items:baseline;
   font-size:12px;
-  color:#6f6a61;
+  color:#3A4150;
   margin-bottom:9px;
   letter-spacing:.02em;
 }
-.p-val{color:#4a4336; font-variant-numeric:tabular-nums}
+.p-val{color:#3A4150; font-variant-numeric:tabular-nums}
 
 .tpl-row{display:grid; grid-template-columns:1fr 1fr; gap:8px}
 
@@ -98,17 +98,17 @@ html[data-theme="dark"] .setbtn[aria-expanded="true"]{background:#241f18}
   align-items:center;
   gap:8px;
   padding:8px 9px;
-  border:1px solid #eae5db;
+  border:1px solid #E6EBEE;
   border-radius:8px;
   background:#fff;
   cursor:pointer;
   font:inherit;
   font-size:13px;
-  color:#1f1f1f;
+  color:#14161B;
   text-align:left;
 }
-.tpl:hover{border-color:#a09a8e}
-.tpl.on{border-color:#b9a276; box-shadow:0 0 0 2px rgba(185,162,118,.16)}
+.tpl:hover{border-color:#97A0AE}
+.tpl.on{border-color:#0CA6B8; box-shadow:0 0 0 2px rgba(185,162,118,.16)}
 .tpl-sw{
   flex:none;
   width:22px; height:22px;
@@ -129,17 +129,17 @@ html[data-theme="dark"] .setbtn[aria-expanded="true"]{background:#241f18}
 
 .opt{
   padding:6px 11px;
-  border:1px solid #eae5db;
+  border:1px solid #E6EBEE;
   border-radius:8px;
   background:#fff;
   font:inherit;
   font-size:13px;
-  color:#1f1f1f;
+  color:#14161B;
   cursor:pointer;
   line-height:1.5;
 }
-.opt:hover{border-color:#a09a8e}
-.opt.on{border-color:#b9a276; background:#fdf8ee; box-shadow:0 0 0 2px rgba(185,162,118,.14)}
+.opt:hover{border-color:#97A0AE}
+.opt.on{border-color:#0CA6B8; background:#F7F9FA; box-shadow:0 0 0 2px rgba(185,162,118,.14)}
 
 .rng{
   width:100%;
@@ -149,18 +149,18 @@ html[data-theme="dark"] .setbtn[aria-expanded="true"]{background:#241f18}
   background:transparent;
   cursor:pointer;
 }
-.rng::-webkit-slider-runnable-track{height:3px; border-radius:6px; background:#e8e2d6}
+.rng::-webkit-slider-runnable-track{height:3px; border-radius:6px; background:#E6EBEE}
 .rng::-webkit-slider-thumb{
   -webkit-appearance:none;
   width:16px; height:16px;
   margin-top:-6.5px;
   border-radius:50%;
   background:#fff;
-  border:1px solid #c3b393;
+  border:1px solid #D4DDE1;
   box-shadow:0 1px 3px rgba(0,0,0,.14);
 }
-.rng::-moz-range-track{height:3px; border-radius:6px; background:#e8e2d6}
-.rng::-moz-range-thumb{width:16px; height:16px; border-radius:50%; background:#fff; border:1px solid #c3b393}
+.rng::-moz-range-track{height:3px; border-radius:6px; background:#E6EBEE}
+.rng::-moz-range-thumb{width:16px; height:16px; border-radius:50%; background:#fff; border:1px solid #D4DDE1}
 
 .ink-row{display:flex; gap:9px}
 
@@ -177,22 +177,22 @@ html[data-theme="dark"] .setbtn[aria-expanded="true"]{background:#241f18}
   position:absolute;
   inset:-4px;
   border-radius:50%;
-  border:1.5px solid #b9a276;
+  border:1.5px solid #0CA6B8;
 }
 
 .p-btn{
   width:100%;
   padding:10px 12px;
-  border:1px solid #e2d6be;
-  background:#fdf8ee;
+  border:1px solid #E6EBEE;
+  background:#F7F9FA;
   border-radius:8px;
   font:inherit;
   font-size:13px;
   color:#8a5a1d;
   cursor:pointer;
 }
-.p-btn:hover{background:#faefdc}
-.p-tip{margin-top:8px; font-size:12px; color:#8b8172; line-height:1.6}
+.p-btn:hover{background:#F7F9FA}
+.p-tip{margin-top:8px; font-size:12px; color:#687182; line-height:1.6}
 
 /* Desmos 全屏层 */
 
@@ -235,11 +235,11 @@ body.splitv .mbar{left:50%}
   flex-direction:column;
   background:#fff;
   overflow:hidden;
-  border-left:1px solid #e6e2d8;
+  border-left:1px solid #E6EBEE;
   box-shadow:-16px 0 34px rgba(40,32,18,.06);
 }
 body.split .dpane{display:flex}
-body.splitv .dpane{display:flex; left:0; right:0; top:var(--split-h); bottom:0; border-left:0; border-top:1px solid #e6e2d8}
+body.splitv .dpane{display:flex; left:0; right:0; top:var(--split-h); bottom:0; border-left:0; border-top:1px solid #E6EBEE}
 
 .splith{
   position:fixed;
@@ -259,7 +259,7 @@ body.splitv .dpane{display:flex; left:0; right:0; top:var(--split-h); bottom:0; 
   width:1px;
   background:transparent;
 }
-.splith:hover::after, .splith.on::after{background:#d8c9a8}
+.splith:hover::after, .splith.on::after{background:#D4DDE1}
 body.split .splith, body.splitv .splith{display:block}
 body.splitv .splith{
   left:0; right:0; top:calc(var(--split-h) - 6px); bottom:auto;
@@ -315,7 +315,7 @@ body.splitv .dragshield.on{cursor:ns-resize}
 .d-acts{display:flex; align-items:center; gap:6px}
 .d-link{
   font-size:12px;
-  color:#4a4336;
+  color:#3A4150;
   text-decoration:none;
   padding:6px 11px;
   border-radius:8px;
@@ -323,7 +323,7 @@ body.splitv .dragshield.on{cursor:ns-resize}
   box-shadow:0 1px 4px rgba(0,0,0,.08);
   backdrop-filter:blur(8px);
 }
-.d-link:hover{color:#1f1f1f; background:#fff}
+.d-link:hover{color:#14161B; background:#fff}
 .d-x{
   border:0;
   background:rgba(26,26,26,.92);

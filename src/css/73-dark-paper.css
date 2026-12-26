@@ -2,7 +2,7 @@
    但纸（.sheet）永远白 —— 于是白纸上的字也是浅的，几乎看不见。
    纸不是界面，纸就是纸：进到纸里把所有颜色变量换回浅色主题那一套。 */
 html[data-theme="dark"] .sheet{
-  --pl-ink:#1f1f1f;
+  --pl-ink:#14161B;
   --pl-ink-2:#4a4a4a;
   --pl-mut:#8c8c8c;
   --pl-mut-2:#a8a8a8;
@@ -11,22 +11,22 @@ html[data-theme="dark"] .sheet{
   --pl-hover:#f6f6f6;
   --pl-on:#f0f0f0;
   --pl-on-ink:#111111;
-  --pl-mark:#1f1f1f;
+  --pl-mark:#14161B;
   --pl-mark-ink:#ffffff;
-  --pl-fill:#f5f5f5;
+  --pl-fill:#F7F9FA;
   --pl-fill-line:#e4e4e4;
   --note:#8c8c8c;
   --card-line:#ececec;
   --slot-line:#e7e7e7;
   --field-line:#e7e7e7;
-  color:#1f1f1f;
+  color:#14161B;
   background:#ffffff;
 }
 html[data-theme="dark"] .sheet input,
 html[data-theme="dark"] .sheet textarea,
 html[data-theme="dark"] .sheet [contenteditable]{
-  color:#1f1f1f;
-  caret-color:#1f1f1f;
+  color:#14161B;
+  caret-color:#14161B;
 }
 html[data-theme="dark"] .sheet input::placeholder,
 html[data-theme="dark"] .sheet textarea::placeholder{
@@ -34,10 +34,10 @@ html[data-theme="dark"] .sheet textarea::placeholder{
   opacity:1;
 }
 
-/* 上一版把纸内卡头统一刷成 #8a8377，白纸上看像褪色。
+/* 上一版把纸内卡头统一刷成 #3A4150，白纸上看像褪色。
    纸里就按浅色主题那套来：标题深、说明中灰、彩色标签各自回自己的颜色。 */
-html[data-theme="dark"] .sheet .c-h i{color:#6f6759}
-html[data-theme="dark"] .sheet .c-h > span[class^="t-"]{color:#1f1f1f}
+html[data-theme="dark"] .sheet .c-h i{color:#3A4150}
+html[data-theme="dark"] .sheet .c-h > span[class^="t-"]{color:#14161B}
 /* 纸永远是白的，纸里的标题就不能跟着主题变色：
    原来这里把六个卡头分别染成橙/红/紫/蓝，白纸上一眼就是"两个主题打架"。
    颜色只留在标题前那颗 6px 的小点上。 */
@@ -45,9 +45,9 @@ html[data-theme="dark"] .sheet .c-h > .t-orange,
 html[data-theme="dark"] .sheet .c-h > .t-red,
 html[data-theme="dark"] .sheet .c-h > .t-purple,
 html[data-theme="dark"] .sheet .c-h > .t-blue,
-html[data-theme="dark"] .sheet .c-h > .t-green{color:#1f1f1f !important}
-html[data-theme="dark"] .sheet .slot-empty{color:#6f6a61}
-html[data-theme="dark"] .sheet .c-h > .t-note{color:#6f6759}
+html[data-theme="dark"] .sheet .c-h > .t-green{color:#14161B !important}
+html[data-theme="dark"] .sheet .slot-empty{color:#3A4150}
+html[data-theme="dark"] .sheet .c-h > .t-note{color:#3A4150}
 
 /* 手机上头部塞了"导出 + 排行 + ×"，挤成一排胶囊；
    导出是全局操作，挪到排行页底下更顺，头部只留排行。 */
@@ -91,5 +91,5 @@ html[data-theme="dark"] .sheet .c-h > .t-note{color:#6f6759}
   #causePanel .co-foot{display:flex; justify-content:center; gap:26px; flex-wrap:wrap}
   /* 之前给"导出"单独上了 margin:auto 居中，现在它和"复制"是一组，别各占一头 */
   #causePanel .co-foot .co-export{margin:0}
-  #causePanel .co-copy{color:#8a7a63}
+  #causePanel .co-copy{color:#3A4150}
 }

@@ -36,14 +36,14 @@
 .home2.folded .side-open{
   border-color:transparent !important;
   background:transparent !important;
-  color:#6a6357;
+  color:#3A4150;
 }
 .home2.folded .side-open:hover{
-  background:rgba(0,0,0,.055) !important; color:#1f1f1f;
+  background:rgba(0,0,0,.055) !important; color:#14161B;
 }
 .home2.folded .side-open:active{background:rgba(0,0,0,.10) !important}
 html[data-theme="dark"] .home2.folded .side-open{
-  background:transparent !important; border-color:transparent !important; color:#cfc6b7;
+  background:transparent !important; border-color:transparent !important; color:#D4DDE1;
 }
 html[data-theme="dark"] .home2.folded .side-open:hover{
   background:rgba(255,255,255,.08) !important; color:#fff;

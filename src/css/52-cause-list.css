@@ -2,19 +2,19 @@
 .cause-papers{display:flex; flex-direction:column}
 .cp-search{padding:0 12px 8px; flex:0 0 auto}
 .cp-search input{width:100%; height:32px; border-radius:8px; border:1px solid rgba(0,0,0,.22);
-  background:rgba(255,255,255,.7); padding:0 10px; font-size:12.5px; color:#3b342b; outline:none}
+  background:rgba(255,255,255,.7); padding:0 10px; font-size:12.5px; color:#3A4150; outline:none}
 .cp-search input:focus{border-color:rgba(0,0,0,.5); background:#fff}
-.cp-year{font-size:11px; color:#b3a48d; letter-spacing:.06em; padding:10px 12px 4px; flex:0 0 auto}
+.cp-year{font-size:11px; color:#97A0AE; letter-spacing:.06em; padding:10px 12px 4px; flex:0 0 auto}
 .cp-item{display:flex; align-items:center; gap:8px; width:100%; text-align:left;
   background:transparent; border:0; border-radius:8px; padding:9px 12px; cursor:pointer}
-.cp-item b{font-size:13px; font-weight:500; color:#3b342b; flex:1 1 auto}
-.cp-item i{font-style:normal; font-size:11px; color:#b06a4a; flex:0 0 auto}
+.cp-item b{font-size:13px; font-weight:500; color:#3A4150; flex:1 1 auto}
+.cp-item i{font-style:normal; font-size:11px; color:#0CA6B8; flex:0 0 auto}
 .cp-item:hover{background:rgba(0,0,0,.07)}
 /* 选中的卷子跟中列错因用同一套语言：浅橙底 + 左边一条橙线，别只糊一层灰 */
-.cp-item.on{background:#f4ece0; box-shadow:inset 2px 0 0 #b06a4a}
+.cp-item.on{background:#F7F9FA; box-shadow:inset 2px 0 0 #0CA6B8}
 .cp-item.on b{color:#8f4f30}
 .cp-add{flex:0 0 auto; margin:8px 12px 12px; height:34px; border-radius:9px;
-  border:1px dashed rgba(0,0,0,.34); background:transparent; color:#8a7a63;
+  border:1px dashed rgba(0,0,0,.34); background:transparent; color:#3A4150;
   font-size:12.5px; cursor:pointer}
 .cp-add:hover{border-color:rgba(0,0,0,.5); color:#8f4f30; background:rgba(0,0,0,.05)}
 

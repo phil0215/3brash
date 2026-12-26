@@ -23,16 +23,16 @@
 .lib-x:hover{background:rgba(150,130,100,.12); color:var(--ui-fg)}
 
 /* 表格：合计那行钉在底部，滚到哪都看得到；导出按钮别再拉成一条 */
-table.mt tfoot th, table.mt tfoot td{position:sticky; bottom:0; z-index:4; background:#f7f2e8; border-top:1px solid rgba(0,0,0,.09)}
+table.mt tfoot th, table.mt tfoot td{position:sticky; bottom:0; z-index:4; background:#F7F9FA; border-top:1px solid rgba(0,0,0,.09)}
 .cz-foot{justify-content:flex-start; padding:10px 18px 14px}
 .cz-foot .p-btn{width:auto; min-width:0; padding:8px 16px; font-size:13px}
 
 /* 统计那行太淡，往上提一档 */
-.cz-sum{font-size:13px; color:#4a4336}
-.cz-sum b{color:#1f1f1f}
-html[data-theme="dark"] .cz-sum{color:#8b8172}
-html[data-theme="dark"] .cz-sum b{color:#e6e1d8}
-html[data-theme="dark"] table.mt tfoot th, html[data-theme="dark"] table.mt tfoot td{background:#26241f}
+.cz-sum{font-size:13px; color:#3A4150}
+.cz-sum b{color:#14161B}
+html[data-theme="dark"] .cz-sum{color:#687182}
+html[data-theme="dark"] .cz-sum b{color:#E6EBEE}
+html[data-theme="dark"] table.mt tfoot th, html[data-theme="dark"] table.mt tfoot td{background:#3A4150}
 
 /* 手机上的多维表格：卷名允许折两行，别全变成「2026年5月 …」 */
 @media screen and (max-width:720px){

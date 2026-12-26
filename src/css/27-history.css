@@ -3,7 +3,7 @@
 .hist-item{
   display:flex; align-items:center; gap:10px;
   padding:9px 11px;
-  border:1px solid var(--card-line,#eadcc3);
+  border:1px solid var(--card-line,#E6EBEE);
   border-radius:8px;
   background:rgba(255,255,255,.5);
 }
@@ -12,15 +12,15 @@
 .hist-go{
   flex:0 0 auto; height:28px; padding:0 12px;
   border:1px solid rgba(184,140,74,.4); border-radius:8px;
-  background:rgba(184,140,74,.1); color:#8a5f28;
+  background:rgba(184,140,74,.1); color:#3A4150;
   font:inherit; font-size:12px; cursor:pointer;
 }
 .hist-go:hover{background:rgba(184,140,74,.18)}
 .hist-empty{font-size:13px; color:var(--ui-muted); padding:10px 0; line-height:1.7}
-html[data-theme="dark"] .hist-item{background:rgba(255,255,255,.04); border-color:#1f1f1f}
+html[data-theme="dark"] .hist-item{background:rgba(255,255,255,.04); border-color:#14161B}
 html[data-theme="dark"] .hist-go{color:#9dc0ea; border-color:rgba(184,140,74,.45); background:rgba(184,140,74,.14)}
 @media (prefers-color-scheme: dark){
-  html:not([data-theme="light"]) .hist-item{background:rgba(255,255,255,.04); border-color:#1f1f1f}
+  html:not([data-theme="light"]) .hist-item{background:rgba(255,255,255,.04); border-color:#14161B}
   html:not([data-theme="light"]) .hist-go{color:#9dc0ea; border-color:rgba(184,140,74,.45); background:rgba(184,140,74,.14)}
 }
 

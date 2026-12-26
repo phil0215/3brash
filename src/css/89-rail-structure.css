@@ -26,11 +26,11 @@ html[data-theme="dark"] #rail .rail-mid{border-top-color:rgba(255,255,255,.08)}
 #rail .rail-fn.on{background:rgba(0,0,0,.06)}
 #rail .rail-fn.on::before{
   content:""; position:absolute; left:0; top:9px; bottom:9px; width:2px;
-  border-radius:2px; background:#b06a4a;
+  border-radius:2px; background:#0CA6B8;
 }
 html[data-theme="dark"] #rail .rail-fn:hover{background:rgba(255,255,255,.07)}
 html[data-theme="dark"] #rail .rail-fn.on{background:rgba(255,255,255,.09)}
-html[data-theme="dark"] #rail .rail-fn.on::before{background:#d08a63}
+html[data-theme="dark"] #rail .rail-fn.on::before{background:#D4DDE1}
 
 /* 回收站 / 设置：两个 32 的小方块并排，别各占一整条 */
 #rail .rail-acts{
@@ -42,11 +42,11 @@ html[data-theme="dark"] #rail .rail-fn.on::before{background:#d08a63}
   width:32px !important; height:30px !important; flex:0 0 auto;
   border-radius:8px !important;
   border:1px solid rgba(0,0,0,.10) !important;
-  background:transparent !important; color:#8a7a63;
+  background:transparent !important; color:#3A4150;
 }
 #rail .rail-acts .top-act svg{width:16px; height:16px}
-#rail .rail-acts .top-act:hover{background:rgba(0,0,0,.06) !important; color:#3b342b}
-html[data-theme="dark"] #rail .rail-acts .top-act{border-color:rgba(255,255,255,.14) !important; color:#b6ab99}
+#rail .rail-acts .top-act:hover{background:rgba(0,0,0,.06) !important; color:#3A4150}
+html[data-theme="dark"] #rail .rail-acts .top-act{border-color:rgba(255,255,255,.14) !important; color:#97A0AE}
 html[data-theme="dark"] #rail .rail-acts .top-act:hover{background:rgba(255,255,255,.08) !important}
 
 /* 数字框那行：+ 添加 | 1 | 张，三样挨着，别让"张"飘到最右边 */
@@ -67,11 +67,11 @@ html[data-theme="dark"] #rail .rail-acts .top-act:hover{background:rgba(255,255,
 .side-search{position:relative}
 .side-search-ico{
   position:absolute; left:23px; top:50%; margin-top:-8px;
-  width:16px; height:16px; color:#a9a094; pointer-events:none;
+  width:16px; height:16px; color:#97A0AE; pointer-events:none;
 }
 .side-search input{padding-left:37px !important}
 .side-search input:focus + .side-search-ico,
-.side-search:focus-within .side-search-ico{color:#6f6a61}
+.side-search:focus-within .side-search-ico{color:#3A4150}
 
 /* 数字框那一组：+ 添加 一行，框和张挤在第二行左边，别一左一右 */
 #rail .bar .addgrp{grid-template-columns:46px 1fr !important; gap:6px !important}
@@ -79,10 +79,10 @@ html[data-theme="dark"] #rail .rail-acts .top-act:hover{background:rgba(255,255,
 #rail .bar .addgrp .countunit{justify-self:start}
 
 /* 收起侧栏那颗「‹」太小太淡，在标题右边像一条装饰线 */
-.side-fold{width:26px; height:26px; color:#8a7a63}
+.side-fold{width:26px; height:26px; color:#3A4150}
 .side-fold svg{width:18px; height:18px}
-.side-fold:hover{background:rgba(0,0,0,.06); color:#3b342b}
-html[data-theme="dark"] .side-fold{color:#b6ab99}
+.side-fold:hover{background:rgba(0,0,0,.06); color:#3A4150}
+html[data-theme="dark"] .side-fold{color:#97A0AE}
 html[data-theme="dark"] .side-fold:hover{background:rgba(255,255,255,.08); color:#fff}
 
 /* 52px 宽的竖栏放不下两个 32 的方块并排（会溢出到纸上），

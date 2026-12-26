@@ -1,7 +1,7 @@
 /* ===================================================================
    深色主题下，纸永远是白的（这条是硬要求）。
    但纸里面的东西——空图位的「＋」、占位提示字、输入框的 placeholder——
-   有一批规则是按"深色背景"配的色：#f0e8d8、#6f6a61 这种。
+   有一批规则是按"深色背景"配的色：#F7F9FA、#3A4150 这种。
    配在深色面上没问题，配在白纸上就是"看不见"和"看不太清"。
 
    所以这条规矩写死：`.sheet` 里的一切都用浅色那套墨色，
@@ -21,17 +21,17 @@ html[data-theme="dark"] .sheet .slot .slot-empty::before{
   background-size:13px 1.5px, 1.5px 13px !important;
   background-repeat:no-repeat !important;
 }
-/* 空图位那三行提示字：深色下被提到 #a09a8e，白纸上只有 2.6:1 */
+/* 空图位那三行提示字：深色下被提到 #97A0AE，白纸上只有 2.6:1 */
 html[data-theme="dark"] .sheet .slot .slot-empty,
 html[data-theme="dark"] .sheet .slot-empty{
-  color:#7d7361 !important;
+  color:#3A4150 !important;
 }
-/* 输入框的灰字：深色下被压到 #6f6a61，纸上比正文还重 */
+/* 输入框的灰字：深色下被压到 #3A4150，纸上比正文还重 */
 html[data-theme="dark"] .sheet textarea::placeholder,
 html[data-theme="dark"] .sheet input::placeholder,
 html[data-theme="dark"] .sheet .val-box textarea::placeholder,
 html[data-theme="dark"] .sheet .val-box input::placeholder{
-  color:#a9a29a !important;
+  color:#97A0AE !important;
 }
 
 /* ------------------------------------------------------------------
@@ -50,5 +50,5 @@ body.panel-open #rail .bar *{pointer-events:none !important}
    浅色墨棕、hover 转暗红，别让它看起来像"重做"那样的普通按钮 */
 #opsClear{color:#8a5a44}
 #opsClear:hover{color:#b4372c; border-color:rgba(180,55,44,.4)}
-html[data-theme="dark"] #opsClear{color:#d99a7d}
-html[data-theme="dark"] #opsClear:hover{color:#f08a72}
+html[data-theme="dark"] #opsClear{color:#D4DDE1}
+html[data-theme="dark"] #opsClear:hover{color:#F7F9FA}

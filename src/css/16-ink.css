@@ -40,7 +40,7 @@
   border:1px solid rgba(128,128,128,.22); border-radius:50%;
   background:#fff;
 }
-.wdot i{display:block; border-radius:50%; background:#8b8377}
+.wdot i{display:block; border-radius:50%; background:#3A4150}
 .wdot.w1 i{width:3px; height:3px}
 .wdot.w2 i{width:6px; height:6px}
 .wdot.w3 i{width:9px; height:9px}
@@ -55,10 +55,10 @@
   width:26px; height:26px;
   display:inline-flex; align-items:center; justify-content:center;
   border:1px solid rgba(128,128,128,.22); border-radius:8px;
-  background:#fff; color:#4a4336; font-size:13px; line-height:1; cursor:pointer;
+  background:#fff; color:#3A4150; font-size:13px; line-height:1; cursor:pointer;
   padding:0;
 }
-.ink-btn:hover{color:#8a5f28; border-color:rgba(170,122,58,.45)}
+.ink-btn:hover{color:#3A4150; border-color:rgba(170,122,58,.45)}
 .ink-btn.ink-clear[hidden]{display:none}
 .ink-done{
   height:26px; padding:0 9px; cursor:pointer;

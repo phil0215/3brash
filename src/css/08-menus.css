@@ -33,7 +33,7 @@
   width:210px;
   padding:6px;
   background:#fff;
-  border:1px solid #e7e0d2;
+  border:1px solid #E6EBEE;
   border-radius:14px;
   box-shadow:0 16px 40px rgba(30,25,15,.16);
   display:flex;
@@ -52,11 +52,11 @@
   padding:9px 10px;
   cursor:pointer;
   font:inherit;
-  color:#1f1f1f;
+  color:#14161B;
 }
-.menu button:hover{background:#f6f1e6}
+.menu button:hover{background:#F7F9FA}
 .menu button b{display:block; font-size:14px; font-weight:600}
-.menu button span{display:block; font-size:12px; color:#6f6a61; margin-top:1px}
+.menu button span{display:block; font-size:12px; color:#3A4150; margin-top:1px}
 
 .toast{
   position:fixed;

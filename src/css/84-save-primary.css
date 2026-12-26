@@ -16,18 +16,18 @@
 /* 竖栏那几份老样式把保存做成"透明/浅色"还带了 !important（51-rail 85、
    61-final 91、75-dark-rail 14），所以这里必须同样 !important 才能翻过来 */
 #rail .bar .btn.save, .bar .btn.save{
-  background:#1d1a16 !important; color:#fff !important; border-color:#1d1a16 !important;
+  background:#14161B !important; color:#fff !important; border-color:#14161B !important;
 }
 #rail .bar .btn.save:hover, .bar .btn.save:hover{
-  background:#332d24 !important; border-color:#332d24 !important; color:#fff !important;
+  background:#3A4150 !important; border-color:#3A4150 !important; color:#fff !important;
 }
 .bar .btn.save:active{background:#0f0d0a !important}
 /* 存过之后的绿边保留，但底还是深的，别一保存就闪成白块 */
 #rail .bar .btn.save.done, .bar .btn.save.done{
-  background:#1d1a16 !important; border-color:rgba(96,160,120,.75) !important; color:#dff0e5 !important;
+  background:#14161B !important; border-color:rgba(96,160,120,.75) !important; color:#dff0e5 !important;
 }
 #rail .bar .expwrap .btn.primary, .bar .expwrap .btn.primary{
-  background:transparent !important; color:#3f382d !important;
+  background:transparent !important; color:#3A4150 !important;
   border:1px solid rgba(0,0,0,.20) !important; min-width:0;
 }
 #rail .bar .expwrap .btn.primary:hover, .bar .expwrap .btn.primary:hover{
@@ -41,24 +41,24 @@
 html[data-theme="dark"] #stage > .rail .bar .btn.save,
 html[data-theme="dark"] #rail .bar .btn.save,
 html[data-theme="dark"] .bar .btn.save{
-  background:#f0e9dd !important; color:#1f1f1f !important; border-color:#f0e9dd !important;
+  background:#F7F9FA !important; color:#14161B !important; border-color:#F7F9FA !important;
 }
 html[data-theme="dark"] #stage > .rail .bar .btn.save:hover,
 html[data-theme="dark"] #rail .bar .btn.save:hover,
 html[data-theme="dark"] .bar .btn.save:hover{
-  background:#fff !important; border-color:#fff !important; color:#1f1f1f !important;
+  background:#fff !important; border-color:#fff !important; color:#14161B !important;
 }
 html[data-theme="dark"] #stage > .rail .bar .btn.save.done,
 html[data-theme="dark"] #rail .bar .btn.save.done,
 html[data-theme="dark"] .bar .btn.save.done{
-  background:#f0e9dd !important; border-color:rgba(96,160,120,.8) !important; color:#204a34 !important;
+  background:#F7F9FA !important; border-color:rgba(96,160,120,.8) !important; color:#204a34 !important;
 }
 /* 导出是"次"，边框要弱到几乎只是给它一个可点的范围，
    不然深色竖栏里它会变成唯一有框的那颗，比实心的保存还像主按钮 */
 html[data-theme="dark"] #stage > .rail .bar .expwrap .btn.primary,
 html[data-theme="dark"] #rail .bar .expwrap .btn.primary,
 html[data-theme="dark"] .bar .expwrap .btn.primary{
-  background:transparent !important; color:#e4dbc9 !important;
+  background:transparent !important; color:#E6EBEE !important;
   border:1px solid rgba(255,255,255,.14) !important;
 }
 html[data-theme="dark"] #stage > .rail .bar .expwrap .btn.primary:hover,
@@ -69,21 +69,21 @@ html[data-theme="dark"] .bar .expwrap .btn.primary:hover{
 
 /* ---------- 二、选中语言 ---------- */
 .opt.on{
-  border-color:#b9a276; background:#fdf8ee; color:#5b4a30;
+  border-color:#0CA6B8; background:#F7F9FA; color:#3A4150;
   box-shadow:0 0 0 2px rgba(185,162,118,.14); font-weight:600;
 }
-.opt.on:hover{border-color:#a98f5f}
+.opt.on:hover{border-color:#0CA6B8}
 html[data-theme="dark"] .opt.on{
-  border-color:#8a7a5c; background:#2c2822; color:#f0e4cf;
+  border-color:#3A4150; background:#2c2822; color:#F7F9FA;
   box-shadow:0 0 0 2px rgba(185,162,118,.10);
 }
-html[data-theme="dark"] .opt.on:hover{border-color:#a08e6c}
+html[data-theme="dark"] .opt.on:hover{border-color:#97A0AE}
 
 /* 字体颜色那五个圆点：选中的那颗要看得出来是选中的，
    原来是五个点一样，靠记忆猜自己点了哪个 */
 .ink-row .ink{position:relative}
-.ink-row .ink.on{box-shadow:0 0 0 2px #fff, 0 0 0 3.5px #b9a276}
-html[data-theme="dark"] .ink-row .ink.on{box-shadow:0 0 0 2px #241f18, 0 0 0 3.5px #a08e6c}
+.ink-row .ink.on{box-shadow:0 0 0 2px #fff, 0 0 0 3.5px #0CA6B8}
+html[data-theme="dark"] .ink-row .ink.on{box-shadow:0 0 0 2px #3A4150, 0 0 0 3.5px #97A0AE}
 
 /* 手机上保存换成深底以后，原来那点 padding（0 2px）就露馅了：
    字贴边、按钮像一条竖着的黑胶带。给它应有的内边距，

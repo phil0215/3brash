@@ -9,7 +9,7 @@
   gap:2px;
   padding:3px;
   background:rgba(255,255,255,.94);
-  border:1px solid #e6e2d8;
+  border:1px solid #E6EBEE;
   border-radius:12px;
   box-shadow:0 2px 8px rgba(0,0,0,.05);
   -webkit-backdrop-filter:blur(10px);
@@ -23,12 +23,12 @@
   line-height:1;
   padding:8px 14px;
   border-radius:8px;
-  color:#4a4336;
+  color:#3A4150;
   cursor:pointer;
   transition:background .15s ease, color .15s ease;
 }
-.modeseg button:hover{color:#1f1f1f}
-.modeseg button.on{background:#1a1a1a; color:#fff}
+.modeseg button:hover{color:#14161B}
+.modeseg button.on{background:#14161B; color:#fff}
 
 /* 阅读模式的卡片竖着排 */
 

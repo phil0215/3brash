@@ -67,7 +67,7 @@
   .slot.has .thumb-del{
     top:10px; left:10px; width:24px; height:24px; border-radius:9px; z-index:4;
     background:rgba(255,255,255,.94); border:1px solid rgba(120,105,80,.18);
-    color:#5c5346; box-shadow:0 2px 8px rgba(40,30,18,.12);
+    color:#3A4150; box-shadow:0 2px 8px rgba(40,30,18,.12);
     opacity:0; transition:opacity .14s ease;
   }
   .slot.has .thumb:hover .thumb-del, .slot.has .thumb-del:focus-visible{opacity:1}

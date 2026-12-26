@@ -28,7 +28,7 @@
   border:0;
   border-radius:50%;
   background:transparent;
-  color:#a09a8e;
+  color:#97A0AE;
   font-size:16px;
   line-height:1;
   cursor:pointer;
@@ -37,5 +37,5 @@
 }
 
 .sheet:hover .del{opacity:1}
-.del:hover{background:#f0ece2; color:#6f6a61}
+.del:hover{background:#F7F9FA; color:#3A4150}
 

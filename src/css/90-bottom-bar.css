@@ -12,8 +12,8 @@
 /* ---------- 竖栏底部 ---------- */
 #rail .bar #clearBtn{color:#8a5a44 !important}
 #rail .bar #clearBtn:hover{color:#b4372c !important; background:rgba(180,55,44,.07) !important}
-html[data-theme="dark"] #rail .bar #clearBtn{color:#c08a72 !important}
-html[data-theme="dark"] #rail .bar #clearBtn:hover{color:#f08a72 !important; background:rgba(240,138,114,.10) !important}
+html[data-theme="dark"] #rail .bar #clearBtn{color:#D4DDE1 !important}
+html[data-theme="dark"] #rail .bar #clearBtn:hover{color:#F7F9FA !important; background:rgba(240,138,114,.10) !important}
 
 /* 保存和上面的"往里加"之间一条线。按钮有 overflow:hidden 会把伪元素裁掉、
    负 spread 的 box-shadow 又会被 .bar 裁，所以插了一个真元素。 */
@@ -23,14 +23,14 @@ html[data-theme="dark"] #rail .bar .bar-sep{background:rgba(255,255,255,.13)}
 
 /* ---------- 列表的「打开 →」 ---------- */
 @media screen and (min-width:821px){
-  .mitem .mopen{color:#b3a894; transition:color .12s ease, background .12s ease}
+  .mitem .mopen{color:#97A0AE; transition:color .12s ease, background .12s ease}
   .mitem:hover .mopen,
-  .mitem:focus-within .mopen{color:#b06a4a}
+  .mitem:focus-within .mopen{color:#0CA6B8}
   .mitem .mopen:hover{background:rgba(0,0,0,.07)}
 }
-html[data-theme="dark"] .mitem .mopen{color:#7d7466}
+html[data-theme="dark"] .mitem .mopen{color:#687182}
 html[data-theme="dark"] .mitem:hover .mopen,
-html[data-theme="dark"] .mitem:focus-within .mopen{color:#d08f6b}
+html[data-theme="dark"] .mitem:focus-within .mopen{color:#D4DDE1}
 
 /* 搜索图标和提示字之间再让开一点（原来只差 3px） */
 .side-search input{padding-left:40px !important}
@@ -62,9 +62,9 @@ html[data-theme="dark"] .mitem:focus-within .mopen{color:#d08f6b}
 }
 #rail .bar .countunit{
   flex:0 0 auto; position:static; transform:none; font-size:11px; line-height:1;
-  color:#a89a86; pointer-events:none;
+  color:#97A0AE; pointer-events:none;
 }
-html[data-theme="dark"] #rail .bar .countunit{color:#8a8172}
+html[data-theme="dark"] #rail .bar .countunit{color:#3A4150}
 
 #rail .bar .bar-tools{display:flex; gap:6px; width:100%}
 #rail .bar .bar-tools .btn{flex:1 1 0; min-width:0; justify-content:center; padding-left:0 !important; padding-right:0 !important; font-size:12px}

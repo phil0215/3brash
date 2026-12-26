@@ -56,9 +56,9 @@
   }
   #stage > .rail .bar .countunit{
     position:absolute; right:6px; bottom:5px;
-    font-size:9.5px; line-height:1; color:#a89a86; pointer-events:none;
+    font-size:9.5px; line-height:1; color:#97A0AE; pointer-events:none;
   }
-  html[data-theme="dark"] #stage > .rail .bar .countunit{color:#8a8172}
+  html[data-theme="dark"] #stage > .rail .bar .countunit{color:#3A4150}
 
   /* 导入 / Desmos 在 73 里并排只剩各 34，改上下两行 */
   #stage > .rail .bar .bar-tools{display:flex !important; flex-direction:column !important; gap:3px !important; width:100% !important}
@@ -70,7 +70,7 @@
   #stage > .rail .bar .expwrap{width:100% !important; margin:0 !important; padding:0 !important}
   #stage > .rail .bar .expwrap .btn{width:100% !important; height:30px !important; min-height:30px !important; border-radius:8px !important; font-size:12px !important; padding:0 !important}
 
-  html[data-theme="dark"] #stage > .rail .bar .count{background:#221e18 !important; border-color:rgba(255,255,255,.14) !important; color:#efe7d8 !important}
+  html[data-theme="dark"] #stage > .rail .bar .count{background:#221e18 !important; border-color:rgba(255,255,255,.14) !important; color:#E6EBEE !important}
 }
 
   /* 阅读本没有 Desmos。06-bar 里那条 body.mode-read .bar-desmos 特异性不够，

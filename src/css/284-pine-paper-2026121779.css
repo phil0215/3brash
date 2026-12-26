@@ -13,7 +13,7 @@
     background-image:
       radial-gradient(940px 560px at 92% -10%, rgba(78, 142, 114, .20), transparent 64%),
       radial-gradient(720px 520px at 0% 106%, rgba(211, 176, 116, .15), transparent 64%),
-      linear-gradient(146deg, #f8fbf6 0%, #edf4ee 48%, #f4f1e8 100%) !important;
+      linear-gradient(146deg, #f8fbf6 0%, #edf4ee 48%, #F7F9FA 100%) !important;
   }
   html body .home2 .main2 { background: transparent !important; }
   html body .home2 .side {
@@ -117,8 +117,8 @@
     border-color: rgba(86, 132, 152, .22);
   }
   html body .home2 .dash-nums .dn:nth-child(3) {
-    background-color: #f4f3e8;
-    background-image: linear-gradient(155deg, #fdfdf8 0%, #f1efe1 100%);
+    background-color: #F7F9FA;
+    background-image: linear-gradient(155deg, #fdfdf8 0%, #F7F9FA 100%);
     border-color: rgba(139, 140, 98, .22);
   }
   html body .home2 .dash-nums .dn:nth-child(4) {
@@ -219,9 +219,9 @@
     box-shadow: 0 1px 2px rgba(22, 48, 36, .04), 0 10px 24px -22px rgba(22, 48, 36, .45);
   }
   html body #pages .sheet .c.c-draft {
-    background-color: #fdfbf5;
-    background-image: linear-gradient(180deg, #fffefb 0%, #fbf7ef 100%);
-    box-shadow: inset 0 2px 0 0 #cf955c, 0 1px 2px rgba(22, 48, 36, .04), 0 10px 24px -22px rgba(22, 48, 36, .45);
+    background-color: #F7F9FA;
+    background-image: linear-gradient(180deg, #fffefb 0%, #F7F9FA 100%);
+    box-shadow: inset 0 2px 0 0 #D4DDE1, 0 1px 2px rgba(22, 48, 36, .04), 0 10px 24px -22px rgba(22, 48, 36, .45);
   }
   html body #pages .sheet .c.c-blank {
     background-color: #f7faf7;
@@ -229,12 +229,12 @@
     box-shadow: inset 0 2px 0 0 #86a894, 0 1px 2px rgba(22, 48, 36, .04), 0 10px 24px -22px rgba(22, 48, 36, .45);
   }
   html body #pages .sheet .c.c-reason {
-    background-color: #fcf7f5;
+    background-color: #F7F9FA;
     background-image: linear-gradient(180deg, #fffdfc 0%, #faf3f1 100%);
-    box-shadow: inset 0 2px 0 0 #c27d6c, 0 1px 2px rgba(22, 48, 36, .04), 0 10px 24px -22px rgba(22, 48, 36, .45);
+    box-shadow: inset 0 2px 0 0 #D4DDE1, 0 1px 2px rgba(22, 48, 36, .04), 0 10px 24px -22px rgba(22, 48, 36, .45);
   }
   html body #pages .sheet .c.c-wrong {
-    background-color: #fbf5f2;
+    background-color: #F7F9FA;
     background-image: linear-gradient(180deg, #fffdfb 0%, #f9f2ee 100%);
     box-shadow: inset 0 2px 0 0 #b36a57, 0 1px 2px rgba(22, 48, 36, .04), 0 10px 24px -22px rgba(22, 48, 36, .45);
   }
@@ -254,9 +254,9 @@
     box-shadow: inset 0 2px 0 0 #756ea3, 0 1px 2px rgba(22, 48, 36, .04), 0 10px 24px -22px rgba(22, 48, 36, .45);
   }
   html body #pages .sheet .c.c-answer {
-    background-color: #faf6ec;
-    background-image: linear-gradient(180deg, #fffefa 0%, #f7f2e7 100%);
-    box-shadow: inset 0 2px 0 0 #a88955, 0 1px 2px rgba(22, 48, 36, .04), 0 10px 24px -22px rgba(22, 48, 36, .45);
+    background-color: #F7F9FA;
+    background-image: linear-gradient(180deg, #fffefa 0%, #F7F9FA 100%);
+    box-shadow: inset 0 2px 0 0 #0CA6B8, 0 1px 2px rgba(22, 48, 36, .04), 0 10px 24px -22px rgba(22, 48, 36, .45);
   }
   html body #stage .slot {
     border-color: rgba(47, 111, 89, .20);
@@ -272,8 +272,8 @@
 
   html body #pages .sheet .seg { background: rgba(47, 111, 89, .07); }
   html:not([data-theme="dark"]) body #pages .sheet .seg button:not(.on) { color: #57534b !important; }
-  html:not([data-theme="dark"]) body #setPanel .sr-t span { color: #625b50 !important; }
-  html:not([data-theme="dark"]) body #setPanel .set-h { color: #5f584d !important; }
+  html:not([data-theme="dark"]) body #setPanel .sr-t span { color: #3A4150 !important; }
+  html:not([data-theme="dark"]) body #setPanel .set-h { color: #3A4150 !important; }
   html body #pages .sheet .seg button.on {
     background-color: #2b634f !important;
     background-image: linear-gradient(135deg, #2f6f59, #22513f) !important;
@@ -633,7 +633,7 @@
   html[data-theme="dark"] body #pages .sheet .c.c-draft {
     background-color: #201f1a !important;
     background-image: linear-gradient(180deg, #22201b 0%, #1b1a16 100%) !important;
-    box-shadow: inset 0 2px 0 0 #c1915f, 0 1px 2px rgba(0, 0, 0, .32), 0 10px 24px -22px rgba(0, 0, 0, .7) !important;
+    box-shadow: inset 0 2px 0 0 #D4DDE1, 0 1px 2px rgba(0, 0, 0, .32), 0 10px 24px -22px rgba(0, 0, 0, .7) !important;
   }
   html[data-theme="dark"] body #pages .sheet .c.c-blank {
     background-color: #1b241f !important;
@@ -643,12 +643,12 @@
   html[data-theme="dark"] body #pages .sheet .c.c-reason {
     background-color: #221b19 !important;
     background-image: linear-gradient(180deg, #241d1b 0%, #1d1816 100%) !important;
-    box-shadow: inset 0 2px 0 0 #c98b7b, 0 1px 2px rgba(0, 0, 0, .32), 0 10px 24px -22px rgba(0, 0, 0, .7) !important;
+    box-shadow: inset 0 2px 0 0 #D4DDE1, 0 1px 2px rgba(0, 0, 0, .32), 0 10px 24px -22px rgba(0, 0, 0, .7) !important;
   }
   html[data-theme="dark"] body #pages .sheet .c.c-wrong {
     background-color: #211917 !important;
     background-image: linear-gradient(180deg, #241b18 0%, #1d1614 100%) !important;
-    box-shadow: inset 0 2px 0 0 #c27b68, 0 1px 2px rgba(0, 0, 0, .32), 0 10px 24px -22px rgba(0, 0, 0, .7) !important;
+    box-shadow: inset 0 2px 0 0 #D4DDE1, 0 1px 2px rgba(0, 0, 0, .32), 0 10px 24px -22px rgba(0, 0, 0, .7) !important;
   }
   html[data-theme="dark"] body #pages .sheet .c.c-improve {
     background-color: #17241e !important;
@@ -668,7 +668,7 @@
   html[data-theme="dark"] body #pages .sheet .c.c-answer {
     background-color: #1d1a15 !important;
     background-image: linear-gradient(180deg, #211e18 0%, #1a1713 100%) !important;
-    box-shadow: inset 0 2px 0 0 #c4a56e, 0 1px 2px rgba(0, 0, 0, .32), 0 10px 24px -22px rgba(0, 0, 0, .7) !important;
+    box-shadow: inset 0 2px 0 0 #D4DDE1, 0 1px 2px rgba(0, 0, 0, .32), 0 10px 24px -22px rgba(0, 0, 0, .7) !important;
   }
   html[data-theme="dark"] body #stage .slot {
     border-color: rgba(130, 176, 154, .22) !important;

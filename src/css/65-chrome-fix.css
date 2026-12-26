@@ -4,15 +4,15 @@
 
 /* 深色下顶栏标题：textarea 用的是浅色墨色，落在深色顶栏上就是"看不见标题" */
 html[data-theme="dark"] #titleInput,
-html[data-theme="dark"] .titleWrap textarea{color:#f0e9dd !important; caret-color:#f0e9dd}
-html[data-theme="dark"] #titleInput::placeholder{color:#8b8172 !important}
-html[data-theme="dark"] .titleWrap .untitled{color:#8b8172 !important}
+html[data-theme="dark"] .titleWrap textarea{color:#F7F9FA !important; caret-color:#F7F9FA}
+html[data-theme="dark"] #titleInput::placeholder{color:#687182 !important}
+html[data-theme="dark"] .titleWrap .untitled{color:#687182 !important}
 
 /* 「移到」里没别的文件夹时的说明，别让菜单只剩一条红线 */
-.fm-none{padding:8px 10px 10px; font-size:12.5px; color:#8b8172; line-height:1.6}
-.fm-none span{font-size:11.5px; color:#a9a294}
-html[data-theme="dark"] .fm-none{color:#a09a8e}
-html[data-theme="dark"] .fm-none span{color:#7d7466}
+.fm-none{padding:8px 10px 10px; font-size:12.5px; color:#687182; line-height:1.6}
+.fm-none span{font-size:11.5px; color:#97A0AE}
+html[data-theme="dark"] .fm-none{color:#97A0AE}
+html[data-theme="dark"] .fm-none span{color:#687182}
 
 /* ============================================================
    整屏面板没盖到边：.panel 的 max-width:calc(100vw - 36px) 没被清掉，

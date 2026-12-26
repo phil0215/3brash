@@ -3,29 +3,29 @@
 .co-row{display:flex; align-items:flex-start; gap:12px; padding:13px 2px;
   border-top:1px solid rgba(0,0,0,.07)}
 .co-row:first-child{border-top:0}
-.co-no{width:18px; flex:0 0 18px; text-align:center; font-size:12px; color:#b6a893;
+.co-no{width:18px; flex:0 0 18px; text-align:center; font-size:12px; color:#97A0AE;
   font-variant-numeric:tabular-nums; padding-top:2px}
 .co-main{flex:1 1 auto; min-width:0}
-.co-main b{display:block; font-size:13.5px; font-weight:600; color:#2b2620; line-height:1.4}
-.co-main i{display:block; margin-top:2px; font-style:normal; font-size:11.5px; color:#a2957f}
+.co-main b{display:block; font-size:13.5px; font-weight:600; color:#3A4150; line-height:1.4}
+.co-main i{display:block; margin-top:2px; font-style:normal; font-size:11.5px; color:#97A0AE}
 .co-bar{margin-top:7px; height:4px; border-radius:2px; background:rgba(0,0,0,.06); overflow:hidden}
-.co-bar span{display:block; height:100%; border-radius:2px; background:#c98a63; opacity:.75}
-.co-n{flex:0 0 auto; font-size:11.5px; color:#a2957f; font-variant-numeric:tabular-nums; padding-top:3px}
+.co-bar span{display:block; height:100%; border-radius:2px; background:#0CA6B8; opacity:.75}
+.co-n{flex:0 0 auto; font-size:11.5px; color:#97A0AE; font-variant-numeric:tabular-nums; padding-top:3px}
 .co-foot{display:flex; justify-content:flex-end; padding-top:14px}
-.co-more{border:0; background:transparent; color:#b06a4a; font-size:12.5px; padding:7px 10px;
+.co-more{border:0; background:transparent; color:#0CA6B8; font-size:12.5px; padding:7px 10px;
   border-radius:8px; cursor:pointer}
 .co-more:hover{background:rgba(0,0,0,.06)}
 .co-steps{margin:14px 0 0; padding:0 0 0 4px; list-style:none; counter-reset:co}
 .co-steps li{counter-increment:co; position:relative; padding:0 0 16px 34px}
 .co-steps li::before{content:counter(co); position:absolute; left:0; top:1px; width:22px; height:22px;
-  border-radius:50%; border:1px solid rgba(0,0,0,.18); color:#8a7c68; font-size:12px;
+  border-radius:50%; border:1px solid rgba(0,0,0,.18); color:#3A4150; font-size:12px;
   display:grid; place-items:center}
-.co-steps li b{display:block; font-size:13.5px; color:#2b2620}
-.co-steps li span{display:block; margin-top:3px; font-size:12px; color:#a2957f; line-height:1.55}
-html[data-theme="dark"] .co-main b{color:#e9e2d6}
+.co-steps li b{display:block; font-size:13.5px; color:#3A4150}
+.co-steps li span{display:block; margin-top:3px; font-size:12px; color:#97A0AE; line-height:1.55}
+html[data-theme="dark"] .co-main b{color:#E6EBEE}
 html[data-theme="dark"] .co-row{border-top-color:var(--dk-line,rgba(255,255,255,.1))}
-html[data-theme="dark"] .co-steps li b{color:#e9e2d6}
-html[data-theme="dark"] .co-steps li::before{border-color:rgba(255,255,255,.2); color:#9c9384}
+html[data-theme="dark"] .co-steps li b{color:#E6EBEE}
+html[data-theme="dark"] .co-steps li::before{border-color:rgba(255,255,255,.2); color:#97A0AE}
 
 /* 卷子清单里的「最近打开」：跟年份分组同一套行样式，只多一条分界线 */
 .cp-sep{height:1px; margin:8px 12px 4px; background:rgba(0,0,0,.07)}

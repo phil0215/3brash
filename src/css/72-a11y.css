@@ -14,7 +14,7 @@
 .co-more:focus-visible,
 .rk-row:focus-visible,
 .cause-export:focus-visible {
-  outline: 2px solid #b06a4a;
+  outline: 2px solid #0CA6B8;
   outline-offset: -2px;
   border-radius: 8px;
 }
@@ -27,7 +27,7 @@ html[data-theme="dark"] .cd-box:focus-visible,
 html[data-theme="dark"] .mmore:focus-visible,
 html[data-theme="dark"] .mopen:focus-visible,
 html[data-theme="dark"] .co-more:focus-visible {
-  outline-color: #d9a279;
+  outline-color: #D4DDE1;
 }
 /* 触摸屏上不需要焦点环，点完留个框反而碍眼 */
 @media (hover: none) {

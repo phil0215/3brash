@@ -9,10 +9,10 @@
 /* 错因分组：组名和删除更整齐，chips 高度对齐 */
 .cz-group{padding:14px 0 12px; border-top:1px solid rgba(150,130,100,.16)}
 .cz-gh{align-items:center; margin-bottom:9px}
-.cz-gh b{font-size:13px; letter-spacing:.05em; color:#1f1f1f}
+.cz-gh b{font-size:13px; letter-spacing:.05em; color:#14161B}
 .cz-delg{
   font:inherit; font-size:12px; padding:3px 9px; border-radius:8px; cursor:pointer;
-  border:1px solid transparent; background:transparent; color:#8b8172;
+  border:1px solid transparent; background:transparent; color:#687182;
 }
 .cz-delg:hover{background:rgba(176,86,74,.08); color:#a8564a; border-color:rgba(176,86,74,.18)}
 .cz-eds{gap:7px}
@@ -23,10 +23,10 @@
 .cz-addgroup{
   width:auto; align-self:flex-start; margin-top:4px; padding:7px 14px;
   border:1px dashed rgba(150,130,100,.45); border-radius:8px;
-  font-size:13px; color:#6f6a61; background:transparent; cursor:pointer;
+  font-size:13px; color:#3A4150; background:transparent; cursor:pointer;
 }
 .cz-addgroup:hover{border-color:rgba(var(--skin-rgb),.6); color:var(--orange); background:rgba(var(--skin-rgb),.05)}
-.cz-tip{font-size:12px; line-height:1.7; color:#8b8172; margin-top:14px}
+.cz-tip{font-size:12px; line-height:1.7; color:#687182; margin-top:14px}
 
 /* 统计页的空状态：别钉在左上角 */
 .cz-empty{
@@ -40,10 +40,10 @@
 .cz-empty .ce-i svg{width:22px; height:22px}
 .cz-empty b{font-size:14px; font-weight:600; color:var(--ui-fg)}
 .cz-empty p{margin:0; max-width:38em; font-size:13px; line-height:1.75; color:var(--ui-muted)}
-html[data-theme="dark"] .cz-gh b{color:#e8e3da}
-html[data-theme="dark"] .cz-delg{color:#6f6a61}
-html[data-theme="dark"] .cz-e{background:#1c1b19; border-color:#1f1f1f; color:#d9d3c8}
-html[data-theme="dark"] .cz-addgroup{border-color:#1f1f1f; color:#6f6a61}
+html[data-theme="dark"] .cz-gh b{color:#E6EBEE}
+html[data-theme="dark"] .cz-delg{color:#3A4150}
+html[data-theme="dark"] .cz-e{background:#1c1b19; border-color:#14161B; color:#D4DDE1}
+html[data-theme="dark"] .cz-addgroup{border-color:#14161B; color:#3A4150}
 
 /* 页签要跟标题左对齐，只有内容居中 */
 .cz-panel[data-cztab="stats"] .cz-body,
@@ -89,12 +89,12 @@ html[data-theme="dark"] .cz-addgroup{border-color:#1f1f1f; color:#6f6a61}
 
 /* 统计页：错因名固定一列，条形才都从同一条竖线起步；条形加粗一点才像图 */
 .czg-n{flex:0 0 auto; width:172px; max-width:none; font-size:13px}
-.czg-bar{height:8px; border-radius:24px; background:#f1ebdf}
-.czg-bar i{border-radius:24px; background:linear-gradient(90deg,#e3b795,#c8875c)}
-.czg-v{width:2.6em; font-weight:650; color:#1f1f1f}
+.czg-bar{height:8px; border-radius:24px; background:#F7F9FA}
+.czg-bar i{border-radius:24px; background:linear-gradient(90deg,#E6EBEE,#D4DDE1)}
+.czg-v{width:2.6em; font-weight:650; color:#14161B}
 .czg-d{padding-left:20px}
 html[data-theme="dark"] .czg-bar{background:#232327}
-html[data-theme="dark"] .czg-bar i{background:linear-gradient(90deg,#a97d5f,#8a6a58)}
+html[data-theme="dark"] .czg-bar i{background:linear-gradient(90deg,#0CA6B8,#3A4150)}
 @media screen and (max-width:560px){
   .czg-n{width:118px; font-size:12px}
   .czg-bar{height:7px}
@@ -106,8 +106,8 @@ html[data-theme="dark"] .czg-bar i{background:linear-gradient(90deg,#a97d5f,#8a6
 @media screen and (max-width:560px){ .cz-et{max-width:132px} }
 
 /* 错因页分组名太浅，和 chip 分不开 */
-.cz-gh b{color:#1f1f1f; letter-spacing:.01em}
-html[data-theme="dark"] .cz-gh b{color:#e2ddd3}
+.cz-gh b{color:#14161B; letter-spacing:.01em}
+html[data-theme="dark"] .cz-gh b{color:#E6EBEE}
 
 /* 设置：居中一张，带页签，内容多了自己滚，别再贴右下角被屏幕切掉半截 */
 .set-panel{
@@ -149,26 +149,26 @@ html[data-theme="dark"] .cz-gh b{color:#e2ddd3}
 /* 深色模式下错题卡那张纸仍然是白的（产品口径），纸里的东西就不能跟着变暗，
    否则死因那种方框会变成一块黑疙瘩、字也灰得看不清 */
 html[data-theme="dark"] .sheet{color-scheme:light}
-html[data-theme="dark"] .sheet .cz2-box{background:#fff; border-color:#a09a8e}
-html[data-theme="dark"] .sheet .cz2-i{color:#1f1f1f}
+html[data-theme="dark"] .sheet .cz2-box{background:#fff; border-color:#97A0AE}
+html[data-theme="dark"] .sheet .cz2-i{color:#14161B}
 html[data-theme="dark"] .sheet .cz2-i.on .cz2-box{border-color:#b0564a}
 html[data-theme="dark"] .sheet .cz2-i.on .cz2-box::after{border-color:#b0564a}
 html[data-theme="dark"] .sheet .cz2-i.on{background:rgba(176,86,74,.07)}
-html[data-theme="dark"] .sheet .opt{background:#fff; border-color:#e7ddca; color:#1f1f1f}
-html[data-theme="dark"] .sheet .opt.on{background:#f6efe0; border-color:#c9a97a; color:#1f1f1f}
+html[data-theme="dark"] .sheet .opt{background:#fff; border-color:#E6EBEE; color:#14161B}
+html[data-theme="dark"] .sheet .opt.on{background:#F7F9FA; border-color:#D4DDE1; color:#14161B}
 html[data-theme="dark"] .sheet .slot-plus,
-html[data-theme="dark"] .sheet .slot-pen{background:rgba(255,255,255,.94); border-color:rgba(0,0,0,.13); color:#6f6a61}
+html[data-theme="dark"] .sheet .slot-pen{background:rgba(255,255,255,.94); border-color:rgba(0,0,0,.13); color:#3A4150}
 html[data-theme="dark"] .sheet .slot-pen.on{background:#c8453c; border-color:#c8453c; color:#fff}
-html[data-theme="dark"] .sheet .ink-btn.ink-eraser{background:#fbf7ee; border-color:#e4dac6; color:#4a4336}
-html[data-theme="dark"] .sheet .ink-btn.ink-eraser.on{background:#f6e7c9; border-color:#cfa666; color:#7a5620}
-html[data-theme="dark"] .sheet .seg button{color:#4a4336}
-html[data-theme="dark"] .sheet .seg button.on{background:#fff; color:#1f1f1f}
+html[data-theme="dark"] .sheet .ink-btn.ink-eraser{background:#F7F9FA; border-color:#E6EBEE; color:#3A4150}
+html[data-theme="dark"] .sheet .ink-btn.ink-eraser.on{background:#F7F9FA; border-color:#D4DDE1; color:#3A4150}
+html[data-theme="dark"] .sheet .seg button{color:#3A4150}
+html[data-theme="dark"] .sheet .seg button.on{background:#fff; color:#14161B}
 
 /* 深色下标题框只换了底，字还是深色，等于看不见 */
-html[data-theme="dark"] .title-input{color:#e9e5dd}
+html[data-theme="dark"] .title-input{color:#E6EBEE}
 html[data-theme="dark"] .title-input::placeholder{color:rgba(233,229,221,.42)}
 @media (prefers-color-scheme:dark){
-  html:not([data-theme="light"]) .title-input{color:#e9e5dd}
+  html:not([data-theme="light"]) .title-input{color:#E6EBEE}
   html:not([data-theme="light"]) .title-input::placeholder{color:rgba(233,229,221,.42)}
 }
 
@@ -176,5 +176,5 @@ html[data-theme="dark"] .title-input::placeholder{color:rgba(233,229,221,.42)}
 .imp-range{flex-wrap:wrap; row-gap:6px}
 .imp-range .ir-t{flex:0 0 auto; white-space:nowrap}
 .imp-range input{flex:0 0 46px; width:46px}
-.imp-range .ir-note{flex:0 0 100%; color:#8b8172; font-size:12px}
+.imp-range .ir-note{flex:0 0 100%; color:#687182; font-size:12px}
 

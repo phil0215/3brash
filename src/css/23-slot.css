@@ -3,14 +3,14 @@
   position:absolute; z-index:5; width:24px; height:24px; border-radius:50%;
   display:grid; place-items:center; padding:0; line-height:1;
   border:1px solid rgba(150,130,100,.32); background:rgba(255,255,255,.94);
-  color:#6f6a61; cursor:pointer;
+  color:#3A4150; cursor:pointer;
   -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
   box-shadow:0 1px 3px rgba(40,32,18,.10);
 }
 .slot-plus{top:8px; right:8px; font-size:16px; font-weight:300}
 .slot-pen{top:8px; right:38px; font-size:13px}
 .slot-pen svg{display:block}
-.slot-plus:hover,.slot-pen:hover{border-color:#b9a276; color:#b07a3c}
+.slot-plus:hover,.slot-pen:hover{border-color:#0CA6B8; color:#0CA6B8}
 .slot-pen.on{background:#c8453c; border-color:#c8453c; color:#fff}
 .slot:not(.has) .slot-plus,.slot:not(.has) .slot-pen{display:none}
 
@@ -24,11 +24,11 @@
 
 /* 跟随系统（用户没强制选浅色时生效） */
 @media (prefers-color-scheme: dark){
-  html:not([data-theme="light"]) .slot-plus, html:not([data-theme="light"]) .slot-pen{background:rgba(26,26,28,.92); border-color:rgba(255,255,255,.14); color:#8b8172}
+  html:not([data-theme="light"]) .slot-plus, html:not([data-theme="light"]) .slot-pen{background:rgba(26,26,28,.92); border-color:rgba(255,255,255,.14); color:#687182}
   html:not([data-theme="light"]) .slot-pen.on{background:#c8453c; border-color:#c8453c; color:#fff}
 }
 /* 用户手动选了深色 */
-html[data-theme="dark"] .slot-plus, html[data-theme="dark"] .slot-pen{background:rgba(26,26,28,.92); border-color:rgba(255,255,255,.14); color:#8b8172}
+html[data-theme="dark"] .slot-plus, html[data-theme="dark"] .slot-pen{background:rgba(26,26,28,.92); border-color:rgba(255,255,255,.14); color:#687182}
 html[data-theme="dark"] .slot-pen.on{background:#c8453c; border-color:#c8453c; color:#fff}
 
 

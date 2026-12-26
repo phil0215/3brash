@@ -6,7 +6,7 @@
   color:#b0b0b0; border-radius:6px; display:flex; align-items:center; justify-content:center;
   cursor:pointer; padding:0;
 }
-.side-fold:hover{background:#ededed; color:#1f1f1f}
+.side-fold:hover{background:#ededed; color:#14161B}
 .side-fold svg{width:17px; height:17px}
 
 .side-search{padding:0 14px 10px}
@@ -27,13 +27,13 @@
   width:34px; height:34px; border-radius:9px; border:1px solid #e8e8e8; background:#fff;
   color:#4a4a4a; align-items:center; justify-content:center; cursor:pointer; padding:0;
 }
-.side-open:hover{background:#f4f4f4; color:#1f1f1f}
+.side-open:hover{background:#f4f4f4; color:#14161B}
 .side-open svg{width:17px; height:17px}
 .home2.folded .side-open{display:flex}
 
 .m2-empty-btn{
   margin-top:16px; border:1px solid #e2e2e2; background:#fff; border-radius:999px;
-  padding:8px 18px; font:inherit; font-size:13px; color:#1f1f1f; cursor:pointer;
+  padding:8px 18px; font:inherit; font-size:13px; color:#14161B; cursor:pointer;
 }
 .m2-empty-btn:hover{background:#f6f6f6}
 

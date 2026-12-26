@@ -48,13 +48,13 @@
     border-color:transparent;
   }
   .topbar .titlewrap .title-input:hover{background:rgba(255,255,255,.58); border-color:rgba(255,255,255,.75)}
-  .topbar .titlewrap .title-input:focus{background:rgba(255,255,255,.95); border-color:#d8c49a}
+  .topbar .titlewrap .title-input:focus{background:rgba(255,255,255,.95); border-color:#D4DDE1}
 
   html[data-theme="dark"] .topbar .backbtn.backbtn,
   html[data-theme="dark"] .topbar .setbtn.setbtn,
   html[data-theme="dark"] .topbar .stdbtn.stdbtn,
   html[data-theme="dark"] .topbar .top-act.top-act{
-    background:transparent; border-color:transparent; box-shadow:none; color:#e6dfd2;
+    background:transparent; border-color:transparent; box-shadow:none; color:#E6EBEE;
   }
   html[data-theme="dark"] .topbar .backbtn.backbtn:hover,
   html[data-theme="dark"] .topbar .setbtn.setbtn:hover,
@@ -62,7 +62,7 @@
   html[data-theme="dark"] .topbar .top-act.top-act:hover{
     background:rgba(255,255,255,.10); border-color:rgba(255,255,255,.12);
   }
-  html[data-theme="dark"] .topbar .titlewrap .title-input{color:#e6dfd2}
+  html[data-theme="dark"] .topbar .titlewrap .title-input{color:#E6EBEE}
 }
 
 /* 标题框在玻璃条里也得是「一块玻璃里的字」。
@@ -73,14 +73,14 @@
     border-color:transparent;
     box-shadow:none;
     font-weight:600;
-    color:#1f1f1f;
+    color:#14161B;
   }
   #topbar #titleInput::placeholder{color:rgba(120,110,95,.55)}
   #topbar #titleInput:hover{background:rgba(255,255,255,.58); border-color:rgba(255,255,255,.75)}
-  #topbar #titleInput:focus{background:rgba(255,255,255,.96); border-color:#d8c49a; box-shadow:0 0 0 3px rgba(201,169,122,.14)}
-  html[data-theme="dark"] #topbar #titleInput{background:transparent; border-color:transparent; color:#eee7da}
+  #topbar #titleInput:focus{background:rgba(255,255,255,.96); border-color:#D4DDE1; box-shadow:0 0 0 3px rgba(201,169,122,.14)}
+  html[data-theme="dark"] #topbar #titleInput{background:transparent; border-color:transparent; color:#E6EBEE}
   html[data-theme="dark"] #topbar #titleInput:hover{background:rgba(255,255,255,.08); border-color:rgba(255,255,255,.12)}
-  html[data-theme="dark"] #topbar #titleInput:focus{background:rgba(255,255,255,.10); border-color:#6d6047}
+  html[data-theme="dark"] #topbar #titleInput:focus{background:rgba(255,255,255,.10); border-color:#3A4150}
 }
 
 /* ============================================================
@@ -94,7 +94,7 @@
 .c-h > .t-purple,
 .c-h > .t-blue,
 .c-h > .t-green{
-  color:#1f1f1f;
+  color:#14161B;
   font-weight:600;
   display:inline-flex;
   align-items:center;
@@ -112,23 +112,23 @@
   margin-right:7px;
   transform:translateY(-.5px);
 }
-.c-h > .t-orange::before{background:#e39b46}
+.c-h > .t-orange::before{background:#E6EBEE}
 .c-h > .t-red::before{background:#d9615a}
 .c-h > .t-purple::before{background:#9a7cc4}
 .c-h > .t-blue::before{background:#5b87c7}
 .c-h > .t-green::before{background:#67a878}
 
 /* 说明文字跟标题拉开一点，别糊成一坨 */
-.c-h > .t-note{color:#8b8172}
+.c-h > .t-note{color:#687182}
 
 /* 答案这一栏本来没带动词，是光秃秃一行字，跟旁边六个不齐 */
 .c-h > .t-ink{
-  color:#1f1f1f; font-weight:600;
+  color:#14161B; font-weight:600;
   display:inline-flex; align-items:center;
 }
 .c-h > .t-ink::before{
   content:""; flex:0 0 auto; width:6px; height:6px; border-radius:6px;
-  margin-right:7px; background:#8d8579; transform:translateY(-.5px);
+  margin-right:7px; background:#97A0AE; transform:translateY(-.5px);
 }
 
 /* ============================================================
@@ -271,43 +271,43 @@ html[data-theme="dark"] .sheet{
   }
   .doc-head .doc-f:hover{
     background:rgba(255,252,244,.85);
-    border-bottom-color:#b99662;
+    border-bottom-color:#0CA6B8;
   }
   .doc-head .doc-f:focus-within{
     background:#fff;
-    border-bottom-color:#a9824d;
+    border-bottom-color:#0CA6B8;
   }
   .doc-head .doc-k{
     font-size:12px;
-    color:#a3967f;
+    color:#97A0AE;
     letter-spacing:.05em;
   }
   .doc-head .doc-sel{
     font-size:14px;
     font-weight:600;
-    color:#1f1f1f;
+    color:#14161B;
     background:transparent;
     padding-right:18px;
   }
   .doc-head .doc-sync{
     border:0; background:transparent;
-    color:#9d9079; font-size:12px;
+    color:#97A0AE; font-size:12px;
     padding:0 2px 5px;
     border-bottom:1px solid transparent;
   }
   .doc-head .doc-sync:hover{
     background:rgba(255,252,244,.85);
-    border-bottom-color:#c9a97a;
-    color:#4a4336;
+    border-bottom-color:#D4DDE1;
+    color:#3A4150;
   }
   html[data-theme="dark"] .sheet .doc-head .doc-f,
   html[data-theme="dark"] .sheet .doc-head .doc-sync{
     background:transparent; border-color:rgba(120,105,80,.26);
   }
   html[data-theme="dark"] .sheet .doc-head .doc-f:hover,
-  html[data-theme="dark"] .sheet .doc-head .doc-f:focus-within{background:rgba(255,255,255,.9); border-bottom-color:#b99662}
-  html[data-theme="dark"] .sheet .doc-head .doc-k{color:#a3967f}
-  html[data-theme="dark"] .sheet .doc-head .doc-sel{color:#1f1f1f}
+  html[data-theme="dark"] .sheet .doc-head .doc-f:focus-within{background:rgba(255,255,255,.9); border-bottom-color:#0CA6B8}
+  html[data-theme="dark"] .sheet .doc-head .doc-k{color:#97A0AE}
+  html[data-theme="dark"] .sheet .doc-head .doc-sel{color:#14161B}
   /* 表头下面那条虚线去掉：字段自己带下划线，再画一条就重了 */
   .sheet .doc-head{border-bottom:0; box-shadow:none}
 }
@@ -358,10 +358,10 @@ html[data-theme="dark"] .sheet{
 .lib-tip{
   margin:-4px 0 14px;
   font-size:12px;
-  color:#9d9079;
+  color:#97A0AE;
   letter-spacing:.02em;
 }
-html[data-theme="dark"] .lib-tip{color:#6f6a61}
+html[data-theme="dark"] .lib-tip{color:#3A4150}
 .lib-panel.is-trash .lib-list{padding-top:2px}
 .lib-panel.is-trash .trash-row:first-child{border-top:1px solid rgba(150,130,100,.14); padding-top:18px}
 
@@ -392,21 +392,21 @@ html[data-theme="dark"] .tile::after{border-top-color:rgba(255,255,255,.12)}
 }
 .tr-all{
   display:inline-flex; align-items:center; gap:7px;
-  font-size:13px; color:#6f6a61;
+  font-size:13px; color:#3A4150;
   cursor:pointer; user-select:none;
 }
 .tr-all input, .tr-ck input{
   width:15px; height:15px; margin:0;
-  accent-color:#1f1f1f; cursor:pointer;
+  accent-color:#14161B; cursor:pointer;
 }
-.tr-num{font-size:12px; color:#a3967f}
+.tr-num{font-size:12px; color:#97A0AE}
 .tr-acts{margin-left:auto; display:flex; gap:8px}
 .tr-a{
   border:1px solid rgba(150,130,100,.26);
   background:#fff;
   border-radius:12px;
   padding:7px 12px;
-  font:inherit; font-size:13px; color:#4a4336;
+  font:inherit; font-size:13px; color:#3A4150;
   cursor:pointer;
   transition:background .16s ease, border-color .16s ease;
 }
@@ -417,11 +417,11 @@ html[data-theme="dark"] .tile::after{border-top-color:rgba(255,255,255,.12)}
 .trash-row{align-items:center}
 .trash-row.sel{background:rgba(120,100,70,.055)}
 html[data-theme="dark"] .tr-bar{border-bottom-color:rgba(255,255,255,.1)}
-html[data-theme="dark"] .tr-all{color:#8b8172}
-html[data-theme="dark"] .tr-num{color:#8b8172}
-html[data-theme="dark"] .tr-a{background:rgba(255,255,255,.06); border-color:rgba(255,255,255,.16); color:#e6dfd2}
+html[data-theme="dark"] .tr-all{color:#687182}
+html[data-theme="dark"] .tr-num{color:#687182}
+html[data-theme="dark"] .tr-a{background:rgba(255,255,255,.06); border-color:rgba(255,255,255,.16); color:#E6EBEE}
 html[data-theme="dark"] .tr-a:hover{background:rgba(255,255,255,.11)}
-html[data-theme="dark"] .tr-a.danger{color:#e58a80; border-color:rgba(229,138,128,.32)}
+html[data-theme="dark"] .tr-a.danger{color:#E6EBEE; border-color:rgba(229,138,128,.32)}
 html[data-theme="dark"] .trash-row.sel{background:rgba(255,255,255,.05)}
 
 /* 回收站的行：加一条极淡的线分开，勾上之后整行是一块，读起来不散 */
@@ -500,14 +500,14 @@ html[data-theme="dark"] .trash-row{border-bottom-color:rgba(255,255,255,.07)}
 .crop-b{
   border:1px solid rgba(255,255,255,.28);
   background:transparent;
-  color:#f0ece4;
+  color:#F7F9FA;
   border-radius:12px;
   padding:9px 16px;
   font:inherit; font-size:14px;
   cursor:pointer;
 }
 .crop-b:hover{background:rgba(255,255,255,.1)}
-.crop-b.on{background:#f3eee4; color:#1f1f1f; border-color:transparent}
+.crop-b.on{background:#F7F9FA; color:#14161B; border-color:transparent}
 .crop-b.on:hover{background:#fff}
 @media screen and (max-width:640px){
   #cropWrap{padding:10px}
@@ -528,7 +528,7 @@ html[data-theme="dark"] .trash-row{border-bottom-color:rgba(255,255,255,.07)}
     padding:5px 8px;
     border:1px solid rgba(120,100,68,.15);
     border-radius:12px;
-    background:#f8f1e0;
+    background:#F7F9FA;
     font-size:16px;
   }
   .doc-f{
@@ -538,7 +538,7 @@ html[data-theme="dark"] .trash-row{border-bottom-color:rgba(255,255,255,.07)}
     border-left:1px solid rgba(120,100,68,.16);
   }
   .doc-f:first-child{border-left:0; padding-left:5px}
-  .doc-k{font-size:12px; font-weight:500; color:#6f6a61; letter-spacing:.02em}
+  .doc-k{font-size:12px; font-weight:500; color:#3A4150; letter-spacing:.02em}
   .doc-head .doc-sel{
     flex:1 1 auto; width:auto; min-width:0;
     border-bottom:0; padding:3px 17px 3px 0;
@@ -546,11 +546,11 @@ html[data-theme="dark"] .trash-row{border-bottom-color:rgba(255,255,255,.07)}
   }
   .doc-head .doc-sync{
     flex:0 0 auto; margin-left:6px; padding:5px 9px;
-    font-size:12px; color:#6f6a61;
+    font-size:12px; color:#3A4150;
   }
   html[data-theme="dark"] .doc-head{background:rgba(255,255,255,.045); border-color:rgba(255,255,255,.1)}
   html[data-theme="dark"] .doc-f{border-left-color:rgba(255,255,255,.08)}
-  html[data-theme="dark"] .doc-k{color:#8b8172}
+  html[data-theme="dark"] .doc-k{color:#687182}
 }
 
 /* 首页右下那三个：以前是三个各自飘着的胶囊，现在收进一个玻璃托盘 */
@@ -559,7 +559,7 @@ html[data-theme="dark"] .trash-row{border-bottom-color:rgba(255,255,255,.07)}
   padding:6px;
   border-radius:20px;
   border:1px solid rgba(150,130,100,.16);
-  background:rgba(255,252,246,.8);
+  background:rgba(247,249,250,.8);
   -webkit-backdrop-filter:blur(20px) saturate(1.6);
   backdrop-filter:blur(20px) saturate(1.6);
   box-shadow:0 10px 30px rgba(60,45,20,.1), inset 0 1px 0 rgba(255,255,255,.9);
@@ -623,26 +623,26 @@ html[data-theme="dark"] .sol-pane[data-pane="2"]::before{color:rgba(230,220,200,
 .set-nav-i i{display:none}
 .set-nav-i.on::before{
   content:""; position:absolute; left:5px; top:9px; bottom:9px;
-  width:2px; border-radius:2px; background:#b98a4a;
+  width:2px; border-radius:2px; background:#0CA6B8;
 }
-html[data-theme="dark"] .set-nav-i.on::before{background:#d0a05e}
+html[data-theme="dark"] .set-nav-i.on::before{background:#D4DDE1}
 .set-main .sr{border-bottom-color:rgba(90,70,40,.09)}
 
 /* 深色：logo 别用纯白块，米白压一档；右上那两张纸片别糊成影子 */
 html[data-theme="dark"] .home-mark{
-  background:linear-gradient(155deg,#463d31,#241e18);
-  color:#f0e8d9;
+  background:linear-gradient(155deg,#3A4150,#3A4150);
+  color:#F7F9FA;
   box-shadow:0 12px 28px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.14);
 }
 html[data-theme="dark"] .tile-art{
-  background:#332c24;
+  background:#3A4150;
   border-color:rgba(255,255,255,.13);
   box-shadow:
     5px 5px 0 -1px #201c17, 5px 5px 0 0 rgba(255,255,255,.1),
     0 14px 30px rgba(0,0,0,.45);
 }
 html[data-theme="dark"] .tile-art.alt{
-  background:#332c24;
+  background:#3A4150;
   border-color:rgba(255,255,255,.13);
   box-shadow:
     -5px 5px 0 -1px #201c17, -5px 5px 0 0 rgba(255,255,255,.1),
@@ -661,11 +661,11 @@ html[data-theme="dark"] .tile-art.alt .ln:first-child{background:rgba(240,232,21
 .c-h > .t-orange,
 .c-h > .t-purple,
 .c-h > .t-blue,
-.c-h > .t-green{color:#1f1f1f}
+.c-h > .t-green{color:#14161B}
 .c-h > .t-orange::before,
 .c-h > .t-purple::before,
 .c-h > .t-blue::before,
-.c-h > .t-green::before{background:#c0b29a}
+.c-h > .t-green::before{background:#D4DDE1}
 .c-h > .t-red{color:#9b3a33}
 .c-h > .t-red::before{background:#c86058}
 
@@ -675,7 +675,7 @@ html[data-theme="dark"] .tile-art.alt .ln:first-child{background:rgba(240,232,21
   background:rgba(255,253,247,.5);
 }
 .slot:hover{border-color:rgba(160,138,100,.5); background:rgba(255,253,247,.85)}
-.slot-empty{color:#8b8172}
+.slot-empty{color:#687182}
 
 /* 输入框的边也压一档 */
 .mf, .mf-line{border-color:rgba(160,138,100,.18)}
@@ -685,7 +685,7 @@ html[data-theme="dark"] .slot{border-color:rgba(255,255,255,.16); background:rgb
 html[data-theme="dark"] .c-h > .t-orange,
 html[data-theme="dark"] .c-h > .t-purple,
 html[data-theme="dark"] .c-h > .t-blue,
-html[data-theme="dark"] .c-h > .t-green{color:#efe9de}
+html[data-theme="dark"] .c-h > .t-green{color:#F1F4F9}
 html[data-theme="dark"] .c-h > .t-orange::before,
 html[data-theme="dark"] .c-h > .t-purple::before,
 html[data-theme="dark"] .c-h > .t-blue::before,

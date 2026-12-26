@@ -57,16 +57,16 @@ html[lang="en"] .sheet .doc-head .doc-fold-x{white-space:nowrap; min-width:0; pa
   html[lang="en"] #stage #rail .bar .btn svg{display:none !important}
 }
 
-/* ---- 深色：设置/外观页签非选中态对比度不足（#8b8172 on ~#1f1d1a ≈ 3.69） ---- */
+/* ---- 深色：设置/外观页签非选中态对比度不足（#687182 on ~#1f1d1a ≈ 3.69） ---- */
 html[data-theme="dark"] .p-tabs button:not(.on),
-html[data-theme="dark"] .set-panel .p-tabs button:not(.on){color:#bbb0a0 !important}
+html[data-theme="dark"] .set-panel .p-tabs button:not(.on){color:#97A0AE !important}
 html[data-theme="dark"] .p-tabs button:not(.on):hover,
-html[data-theme="dark"] .set-panel .p-tabs button:not(.on):hover{color:#ddd2c1 !important}
+html[data-theme="dark"] .set-panel .p-tabs button:not(.on):hover{color:#E6EBEE !important}
 @media (prefers-color-scheme:dark){
   html:not([data-theme="light"]) .p-tabs button:not(.on),
-  html:not([data-theme="light"]) .set-panel .p-tabs button:not(.on){color:#bbb0a0 !important}
+  html:not([data-theme="light"]) .set-panel .p-tabs button:not(.on){color:#97A0AE !important}
   html:not([data-theme="light"]) .p-tabs button:not(.on):hover,
-  html:not([data-theme="light"]) .set-panel .p-tabs button:not(.on):hover{color:#ddd2c1 !important}
+  html:not([data-theme="light"]) .set-panel .p-tabs button:not(.on):hover{color:#E6EBEE !important}
 }
 
 /* ---- 英文手机左栏：44px 宽里放不下 13px/17px 的 Layout/Tools，收紧字号并去掉尾箭头 ----

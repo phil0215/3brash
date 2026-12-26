@@ -5,21 +5,21 @@
       浅色/深色只换变量值，不再靠 !important 互相压。
    =================================================================== */
 :root{
-  --pl-page:#fafafa;
+  --pl-page:#F7F9FA;
   --pl-surf:#ffffff;
   --pl-side:#fbfbfb;
   --pl-line:#ececec;
   --pl-line-soft:#f0f0f0;
-  --pl-ink:#1f1f1f;
+  --pl-ink:#14161B;
   --pl-ink-2:#4a4a4a;
   --pl-mut:#8c8c8c;
   --pl-mut-2:#a8a8a8;
   --pl-hover:#f4f4f4;
   --pl-on:#f0f0f0;
   --pl-on-ink:#111111;
-  --pl-mark:#1f1f1f;
+  --pl-mark:#14161B;
   --pl-mark-ink:#ffffff;
-  --pl-fill:#f5f5f5;
+  --pl-fill:#F7F9FA;
   --pl-fill-line:#e4e4e4;
 
   --ui-bg:var(--pl-page);
@@ -41,17 +41,17 @@ html[data-theme="dark"]{
   --pl-side:#181510;
   --pl-line:rgba(255,255,255,.09);
   --pl-line-soft:rgba(255,255,255,.06);
-  --pl-ink:#e9e2d6;
-  --pl-ink-2:#b5ab98;
-  --pl-mut:#8b8172;
-  --pl-mut-2:#7d7466;
+  --pl-ink:#E6EBEE;
+  --pl-ink-2:#97A0AE;
+  --pl-mut:#687182;
+  --pl-mut-2:#687182;
   --pl-hover:rgba(255,255,255,.06);
   --pl-on:rgba(255,255,255,.07);
-  --pl-on-ink:#f0efe9;
-  --pl-mark:#e9e2d6;
-  --pl-mark-ink:#1a1613;
-  --pl-fill:#221d16;
-  --pl-fill-line:#3a332a;
+  --pl-on-ink:#F7F9FA;
+  --pl-mark:#E6EBEE;
+  --pl-mark-ink:#14161B;
+  --pl-fill:#3A4150;
+  --pl-fill-line:#3A4150;
 
   --ui-bg:var(--pl-page);
   --paper:#ffffff;
@@ -62,7 +62,7 @@ html[data-theme="dark"]{
   --field:#ffffff;
   --field-line:#e7e7e7;
   --bar:rgba(20,18,16,.94);
-  --fabbar:rgba(26,24,21,.96);
+  --fabbar:rgba(22,25,32,.96);
   --fabbar-line:rgba(255,255,255,.12);
 }
 
@@ -108,9 +108,9 @@ html[data-theme="dark"] .sheet{box-shadow:0 1px 2px rgba(0,0,0,.45), 0 12px 34px
 .home-mark{box-shadow:none; background:var(--pl-mark); color:var(--pl-mark-ink)}
 
 /* 编辑页里那几块暖色也压成灰白 */
-.allbtn, .all-btn, .bar .allbtn{background:#f5f5f5; color:#3a3a3a} /* 在纸里，永远浅色 */
+.allbtn, .all-btn, .bar .allbtn{background:#F7F9FA; color:#3a3a3a} /* 在纸里，永远浅色 */
 .sheet{background:#fff}
-.doc-sync{background:#f5f5f5; color:#3a3a3a; border-color:transparent} /* 同上，纸里不跟深色 */
+.doc-sync{background:#F7F9FA; color:#3a3a3a; border-color:transparent} /* 同上，纸里不跟深色 */
 .doc-sync:hover{background:#ececec}
 
 .m2-empty, .m2-empty b{color:var(--pl-mut)}
@@ -123,14 +123,14 @@ html[data-theme="dark"] .sheet{box-shadow:0 1px 2px rgba(0,0,0,.45), 0 12px 34px
 .mmain i{color:var(--pl-mut)}
 .mitem:hover{background:var(--pl-hover)}
 .mitem+.mitem{border-top-color:var(--pl-line)}
-.mopen{color:#b06a4a}
+.mopen{color:#0CA6B8}
 .mdel{color:var(--pl-mut-2)}
 .side-search input{background:var(--pl-surf); border-color:var(--pl-line); color:var(--pl-ink)}
 .side-open{background:var(--pl-surf); border-color:var(--pl-line); color:var(--pl-ink-2)}
 
 /* 深色里那几个小件 */
-html[data-theme="dark"] .mitem mark{background:rgba(232,169,127,.22); color:#f0c9a6}
+html[data-theme="dark"] .mitem mark{background:rgba(232,169,127,.22); color:#F7F9FA}
 html[data-theme="dark"] .fabplus{background:var(--pl-mark); color:var(--pl-mark-ink)}
 html[data-theme="dark"] .fabplus:hover{background:#fff}
-html[data-theme="dark"] .side-search input::placeholder{color:#6f6759}
+html[data-theme="dark"] .side-search input::placeholder{color:#3A4150}
 html[data-theme="dark"] .fold-more:hover{background:rgba(255,255,255,.1); color:var(--pl-ink)}

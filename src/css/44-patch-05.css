@@ -137,7 +137,7 @@ html[data-theme="dark"] body.scrolled .topbar{
 .sheet .col::before{
   display:block;
   font:600 11.5px/1.35 var(--f);
-  color:#8b8172;
+  color:#687182;
   letter-spacing:.22em;
   padding:0 2px 10px;
   border-bottom:1px solid rgba(120,100,60,.14);
@@ -285,11 +285,11 @@ body:not(.mode-read) .c-sol{flex:1 1 auto}
 }
 
 /* ---------- 颜色与控件 ---------- */
-/* 开关的"开"是土黄 #b98a4a，全站主按钮是深墨棕 #33291d，
+/* 开关的"开"是土黄 #0CA6B8，全站主按钮是深墨棕 #3A4150，
    同一个界面里两套强调色，一个像旧版。开关跟主色走。 */
-.sw input:checked + i{background:#33291d}
+.sw input:checked + i{background:#3A4150}
 .sw input:focus-visible + i{box-shadow:0 0 0 3px rgba(51,41,29,.18)}
-html[data-theme="dark"] .sw input:checked + i{background:#e8e0d2}
+html[data-theme="dark"] .sw input:checked + i{background:#E6EBEE}
 
 /* 外观面板里五个字体颜色点被 justify-content:space-between 撑满整行，
    间距 260px，五个孤零零的点横在天上。收到 12px。 */
@@ -301,7 +301,7 @@ html[data-theme="dark"] .bar .count input,
 html[data-theme="dark"] .bar input[type="number"]{
   background:rgba(255,255,255,.10);
   border-color:rgba(255,255,255,.14);
-  color:#f2ece1;
+  color:#F7F9FA;
 }
 
 /* 深色首页两张卡的白描边比周围亮一档，看着像选中态 */
@@ -397,14 +397,14 @@ html[data-theme="dark"] .tile:hover{border-color:rgba(255,255,255,.13)}
 html[data-theme="dark"] .bar input.count{
   background:rgba(255,255,255,.10) !important;
   border-color:rgba(255,255,255,.14) !important;
-  color:#f2ece1 !important;
+  color:#F7F9FA !important;
 }
 html[data-theme="dark"] .bar .btn.save{
   background:rgba(255,255,255,.10);
   border-color:rgba(255,255,255,.14);
-  color:#f0e9dc;
+  color:#F7F9FA;
 }
-html[data-theme="dark"] .bar .countunit{color:#a8a196}
+html[data-theme="dark"] .bar .countunit{color:#97A0AE}
 
 /* ===================================================================
    首页那层是透明的，底色与点阵画在 ::before 上。
@@ -588,10 +588,10 @@ html[data-theme="dark"] .bar .countunit{color:#a8a196}
 
 /* 「撤回上一步」「历史版本」「导出表格」原来是浅黄底棕字，
    在一堆白卡里像警告条。改成跟其他次要按钮一个样，主按钮才用实底。 */
-.p-btn{background:#ffffff !important; border-color:#e6ddcb !important; color:#1f1f1f !important}
-.p-btn:hover{background:#fff !important; border-color:#d6c9ae !important}
-.p-btn.p-quiet{background:transparent !important; color:#8b8172 !important}
-.import-panel #importParse{background:#1c1a16 !important; color:#f7f3ea !important; border-color:#1c1a16 !important}
+.p-btn{background:#ffffff !important; border-color:#E6EBEE !important; color:#14161B !important}
+.p-btn:hover{background:#fff !important; border-color:#D4DDE1 !important}
+.p-btn.p-quiet{background:transparent !important; color:#687182 !important}
+.import-panel #importParse{background:#14161B !important; color:#F7F9FA !important; border-color:#14161B !important}
 
 /* 手机上错因库那张表最小 760 宽，面板只有 366，只能横着滑。
    手指横滑是通的，但右边一刀切下去像是坏了。补上惯性滚动，
@@ -670,22 +670,22 @@ html[data-theme="dark"] .bar .countunit{color:#a8a196}
 .ask-box{
   width:min(420px, calc(100vw - 40px));
   padding:22px 22px 16px;
-  background:#fffdf9;
-  border:1px solid #e8e2d6;
+  background:#F7F9FA;
+  border:1px solid #E6EBEE;
   border-radius:18px;
   box-shadow:0 24px 60px rgba(60,45,20,.18);
 }
-.ask-t{margin:0 0 18px; font-size:14px; line-height:1.75; color:#1f1f1f; white-space:pre-line}
+.ask-t{margin:0 0 18px; font-size:14px; line-height:1.75; color:#14161B; white-space:pre-line}
 .ask-btns{display:flex; gap:8px; justify-content:flex-end}
 .ask-btns button{font:inherit; font-size:13.5px; padding:9px 18px; border-radius:10px; cursor:pointer}
-.ask-no{background:#fff; border:1px solid #e6ddcb; color:#4a4336}
-.ask-no:hover{background:#fdfaf3}
-.ask-yes{background:#1c1a16; border:1px solid #1c1a16; color:#f7f3ea}
+.ask-no{background:#fff; border:1px solid #E6EBEE; color:#3A4150}
+.ask-no:hover{background:#F7F9FA}
+.ask-yes{background:#14161B; border:1px solid #14161B; color:#F7F9FA}
 .ask-yes:hover{background:#000}
-html[data-theme="dark"] .ask-box{background:#1d1c19; border-color:#1f1f1f}
-html[data-theme="dark"] .ask-t{color:#e8e3da}
-html[data-theme="dark"] .ask-no{background:#16161a; border-color:#1f1f1f; color:#d8d4cb}
-html[data-theme="dark"] .ask-yes{background:#f0e8d9; border-color:#f0e8d9; color:#1c1a16}
+html[data-theme="dark"] .ask-box{background:#1d1c19; border-color:#14161B}
+html[data-theme="dark"] .ask-t{color:#E6EBEE}
+html[data-theme="dark"] .ask-no{background:#14161B; border-color:#14161B; color:#D4DDE1}
+html[data-theme="dark"] .ask-yes{background:#F7F9FA; border-color:#F7F9FA; color:#14161B}
 
 /* 设置窗口写死 720 高，深色下右下那块纯黑能空掉 480px，
    像页面没加载完。跟着内容收，上限还在。 */

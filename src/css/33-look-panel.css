@@ -1,12 +1,12 @@
 /* ===== 功能面板：三页签 + 三列模板 ===== */
 #lookPanel{width:360px}
-.p-tabs{display:flex; gap:4px; padding:2px 0 10px; border-bottom:1px solid #efe8da}
+.p-tabs{display:flex; gap:4px; padding:2px 0 10px; border-bottom:1px solid #E6EBEE}
 .p-tabs button{
   flex:1 1 0; height:30px; border:1px solid transparent; border-radius:8px; background:transparent;
-  font:inherit; font-size:13px; color:#6f6a61; cursor:pointer; transition:background .12s ease, color .12s ease;
+  font:inherit; font-size:13px; color:#3A4150; cursor:pointer; transition:background .12s ease, color .12s ease;
 }
-.p-tabs button:hover{background:#faf6ee}
-.p-tabs button.on{background:#f6efe2; border-color:#e6dcc6; color:#1f1f1f; font-weight:600}
+.p-tabs button:hover{background:#F7F9FA}
+.p-tabs button.on{background:#F7F9FA; border-color:#E6EBEE; color:#14161B; font-weight:600}
 #lookPanel .p-sec[data-lktab]{display:none}
 #lookPanel[data-lktab="look"] .p-sec[data-lktab="look"],
 #lookPanel[data-lktab="layout"] .p-sec[data-lktab="layout"],
@@ -21,10 +21,10 @@
   #lookPanel{width:auto}
   .tpl-row{grid-template-columns:1fr 1fr}
 }
-html[data-theme="dark"] .p-tabs{border-color:#1f1f1f}
-html[data-theme="dark"] .p-tabs button{color:#8b8172}
+html[data-theme="dark"] .p-tabs{border-color:#14161B}
+html[data-theme="dark"] .p-tabs button{color:#687182}
 html[data-theme="dark"] .p-tabs button:hover{background:#232220}
-html[data-theme="dark"] .p-tabs button.on{background:#2b2925; border-color:#1f1f1f; color:#f0ece4}
+html[data-theme="dark"] .p-tabs button.on{background:#2b2925; border-color:#14161B; color:#F7F9FA}
 /* 外观页的字体 / 颜色选项：均分一行，别剩一个孤零零换行 */
 #lookPanel .opt-row{gap:5px}
 #lookPanel .opt-row .opt{flex:1 1 0; min-width:0; padding:6px 2px; text-align:center}

@@ -10,20 +10,20 @@
   .doc-head .doc-f{
     display:inline-flex; align-items:center; gap:6px;
     height:34px; padding:0 11px;
-    background:#fbf7ee; border:1px solid #eae0cd; border-radius:8px;
+    background:#F7F9FA; border:1px solid #E6EBEE; border-radius:8px;
     transition:border-color .12s ease, background .12s ease;
   }
-  .doc-head .doc-f:hover{border-color:#d9cbb0; background:#fdfaf3}
-  .doc-head .doc-f:focus-within{border-color:#c9a97a; background:#fff}
-  .doc-head .doc-k{font-size:12px; font-weight:500; color:#8b8172; letter-spacing:.02em}
+  .doc-head .doc-f:hover{border-color:#D4DDE1; background:#F7F9FA}
+  .doc-head .doc-f:focus-within{border-color:#D4DDE1; background:#fff}
+  .doc-head .doc-k{font-size:12px; font-weight:500; color:#687182; letter-spacing:.02em}
   .doc-head .doc-sel{
-    border:0; background-color:transparent; color:#1f1f1f;
+    border:0; background-color:transparent; color:#14161B;
     font-size:14px; font-weight:600; padding:0 15px 0 1px;
     background-position:calc(100% - 6px) 56%, calc(100% - 2px) 56%;
   }
   .doc-head .doc-v{
     border-bottom:0; padding:0; min-width:0;
-    font-size:14px; font-weight:600; color:#1f1f1f;
+    font-size:14px; font-weight:600; color:#14161B;
   }
   html:not([data-page-box="fixed"]) body.split-narrow .doc-head{gap:6px}
 }
@@ -58,7 +58,7 @@ body:has(.panel:not([hidden])) .toast{z-index:120}
    给它们垫一条同底色的整条，滚过去就干净了。 */
 #stage::before{
   content:""; position:fixed; left:0; right:0; top:0; height:66px; z-index:66;
-  background:var(--bg, #faf8f3);
+  background:var(--bg, #F7F9FA);
   border-bottom:1px solid rgba(120,100,60,.07);
   pointer-events:none;
 }

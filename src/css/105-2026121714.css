@@ -39,7 +39,7 @@
     min-height:0 !important;height:auto !important;max-height:none !important;display:flex !important;
     align-items:center !important;justify-content:center !important;box-sizing:border-box !important;
     padding:0 86px 0 8px !important;border:1px solid rgba(120,105,80,.20) !important;border-radius:9px !important;
-    background:#fffdf9 !important;overflow:hidden !important}
+    background:#F7F9FA !important;overflow:hidden !important}
   html[data-page-box] body .sheet .c-draft .slot.has.multi .thumb img,
   html[data-page-box] body .sheet .c-blank .slot.has.multi .thumb img,
   html[data-page-box] body .sheet .c-board .slot.has.multi .thumb img{
@@ -61,7 +61,7 @@
   html[data-page-box] body .sheet .c-board .slot.has.multi .thumb > .thumb-acts > button.thumb-del{
     width:36px !important;height:36px !important;min-width:36px !important;min-height:36px !important;
     border:1px solid rgba(120,105,80,.18) !important;border-radius:9px !important;background:#fff !important;
-    color:#5c5346 !important;box-shadow:0 1px 3px rgba(40,30,18,.10) !important;pointer-events:auto !important;opacity:1 !important}
+    color:#3A4150 !important;box-shadow:0 1px 3px rgba(40,30,18,.10) !important;pointer-events:auto !important;opacity:1 !important}
   html[data-page-box] body .sheet .c-draft .slot.has.multi .thumb > .thumb-acts > button.thumb-del,
   html[data-page-box] body .sheet .c-blank .slot.has.multi .thumb > .thumb-acts > button.thumb-del,
   html[data-page-box] body .sheet .c-board .slot.has.multi .thumb > .thumb-acts > button.thumb-del{color:#9b4638 !important}
@@ -73,7 +73,7 @@
   html[data-page-box] body .sheet .c-board .slot.has.multi .thumb > .thumb-acts > button.thumb-del svg{width:15px !important;height:15px !important}
   html[data-page-box] body .sheet .c-draft .slot.has.multi .thumb > .thumb-acts > button:active,
   html[data-page-box] body .sheet .c-blank .slot.has.multi .thumb > .thumb-acts > button:active,
-  html[data-page-box] body .sheet .c-board .slot.has.multi .thumb > .thumb-acts > button:active{background:#f5ead8 !important}
+  html[data-page-box] body .sheet .c-board .slot.has.multi .thumb > .thumb-acts > button:active{background:#F7F9FA !important}
   html[data-page-box] body .sheet .c-draft .slot.has.multi > .slot-acts,
   html[data-page-box] body .sheet .c-blank .slot.has.multi > .slot-acts,
   html[data-page-box] body .sheet .c-board .slot.has.multi > .slot-acts{top:4px !important;right:8px !important}
@@ -91,7 +91,7 @@
 html[data-theme="dark"][data-page-box] body .sheet .c-draft .slot.has.multi .thumb,
 html[data-theme="dark"][data-page-box] body .sheet .c-blank .slot.has.multi .thumb,
 html[data-theme="dark"][data-page-box] body .sheet .c-board .slot.has.multi .thumb{
-  background:#211c16 !important;border-color:rgba(236,220,194,.20) !important}
+  background:#3A4150 !important;border-color:rgba(236,220,194,.20) !important}
 html[data-theme="dark"][data-page-box] body .sheet .c-draft .slot.has.multi .thumb > .thumb-acts > button.thumb-crop,
 html[data-theme="dark"][data-page-box] body .sheet .c-draft .slot.has.multi .thumb > .thumb-acts > button.thumb-del,
 html[data-theme="dark"][data-page-box] body .sheet .c-blank .slot.has.multi .thumb > .thumb-acts > button.thumb-crop,
@@ -99,13 +99,13 @@ html[data-theme="dark"][data-page-box] body .sheet .c-blank .slot.has.multi .thu
 html[data-theme="dark"][data-page-box] body .sheet .c-board .slot.has.multi .thumb > .thumb-acts > button.thumb-crop,
 html[data-theme="dark"][data-page-box] body .sheet .c-board .slot.has.multi .thumb > .thumb-acts > button.thumb-del{
   background:rgba(58,50,41,.94) !important;border-color:rgba(236,220,194,.24) !important;
-  color:#eadfcd !important;box-shadow:none !important}
+  color:#E6EBEE !important;box-shadow:none !important}
 html[data-theme="dark"][data-page-box] body .sheet .c-draft .slot.has.multi .thumb > .thumb-acts > button.thumb-del,
 html[data-theme="dark"][data-page-box] body .sheet .c-blank .slot.has.multi .thumb > .thumb-acts > button.thumb-del,
-html[data-theme="dark"][data-page-box] body .sheet .c-board .slot.has.multi .thumb > .thumb-acts > button.thumb-del{color:#f0a99b !important}
+html[data-theme="dark"][data-page-box] body .sheet .c-board .slot.has.multi .thumb > .thumb-acts > button.thumb-del{color:#F7F9FA !important}
 html[data-theme="dark"][data-page-box] body .sheet .c-draft .slot.has.multi .thumb > .thumb-acts > button:active,
 html[data-theme="dark"][data-page-box] body .sheet .c-blank .slot.has.multi .thumb > .thumb-acts > button:active,
-html[data-theme="dark"][data-page-box] body .sheet .c-board .slot.has.multi .thumb > .thumb-acts > button:active{background:#4a4035 !important}
+html[data-theme="dark"][data-page-box] body .sheet .c-board .slot.has.multi .thumb > .thumb-acts > button:active{background:#3A4150 !important}
 
 
 /* 宽槽（平板/横屏等槽宽 ≥420px）：三张图横排成卡片，别在 580px 宽的行里只剩 45px 高 */

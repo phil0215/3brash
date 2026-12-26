@@ -1,48 +1,48 @@
 /* ===================================================================
-   错因库 v2 的深色：三栏原来全写死 #fff + #1f1f1f，
+   错因库 v2 的深色：三栏原来全写死 #fff + #14161B，
    一开深色就变成"白左右、黑中间"，右边总览标题直接糊进背景。
    =================================================================== */
-html[data-theme="dark"] #causePanel{background:#141210; color:#e9e2d6}
+html[data-theme="dark"] #causePanel{background:#141210; color:#E6EBEE}
 html[data-theme="dark"] #causePanel .fp-head{
   background:rgba(20,18,16,.92); border-bottom-color:rgba(255,255,255,.08);
 }
-html[data-theme="dark"] #causePanel .fp-head h3{color:#e9e2d6}
+html[data-theme="dark"] #causePanel .fp-head h3{color:#E6EBEE}
 html[data-theme="dark"] #causePanel .cause-col{
   background:#171512; border-right-color:rgba(255,255,255,.08);
 }
-html[data-theme="dark"] #causePanel .cause-col .cc-t{color:#9b9384}
-html[data-theme="dark"] #causePanel .cc-empty{color:#8b8272}
-html[data-theme="dark"] #causePanel .cc-empty span{color:#756d5f}
-html[data-theme="dark"] #causePanel .cp-year{color:#8b8272}
+html[data-theme="dark"] #causePanel .cause-col .cc-t{color:#97A0AE}
+html[data-theme="dark"] #causePanel .cc-empty{color:#3A4150}
+html[data-theme="dark"] #causePanel .cc-empty span{color:#3A4150}
+html[data-theme="dark"] #causePanel .cp-year{color:#3A4150}
 html[data-theme="dark"] #causePanel .cp-search input{
-  background:#141210; border-color:rgba(255,255,255,.14); color:#e9e2d6;
+  background:#141210; border-color:rgba(255,255,255,.14); color:#E6EBEE;
 }
 html[data-theme="dark"] #causePanel .cp-add{
-  color:#b7ab98; border-color:rgba(255,255,255,.18);
+  color:#97A0AE; border-color:rgba(255,255,255,.18);
 }
-html[data-theme="dark"] #causePanel .cp-add:hover{background:rgba(255,255,255,.06); color:#f0c9a6}
+html[data-theme="dark"] #causePanel .cp-add:hover{background:rgba(255,255,255,.06); color:#F7F9FA}
 
-html[data-theme="dark"] #causePanel .cp-item b{color:#e9e2d6}
-html[data-theme="dark"] #causePanel .cp-item i{color:#c3a98a}
+html[data-theme="dark"] #causePanel .cp-item b{color:#E6EBEE}
+html[data-theme="dark"] #causePanel .cp-item i{color:#D4DDE1}
 html[data-theme="dark"] #causePanel .cp-item:hover{background:rgba(255,255,255,.06)}
 html[data-theme="dark"] #causePanel .cp-item.on{
-  background:rgba(201,138,99,.16); box-shadow:inset 2px 0 0 #c98a63;
+  background:rgba(201,138,99,.16); box-shadow:inset 2px 0 0 #0CA6B8;
 }
-html[data-theme="dark"] #causePanel .cp-item.on b{color:#f3d8bf}
+html[data-theme="dark"] #causePanel .cp-item.on b{color:#F7F9FA}
 
-html[data-theme="dark"] #causePanel .cc-item{color:#dcd4c6}
+html[data-theme="dark"] #causePanel .cc-item{color:#E6EBEE}
 html[data-theme="dark"] #causePanel .cc-item:hover{background:rgba(255,255,255,.06)}
 html[data-theme="dark"] #causePanel .cc-item.on{
-  background:rgba(201,138,99,.16); color:#f0c9a6; box-shadow:inset 2px 0 0 #c98a63;
+  background:rgba(201,138,99,.16); color:#F7F9FA; box-shadow:inset 2px 0 0 #0CA6B8;
 }
 html[data-theme="dark"] #causePanel .cc-item b{
-  background:rgba(201,138,99,.2); color:#f0c9a6;
+  background:rgba(201,138,99,.2); color:#F7F9FA;
 }
 
 html[data-theme="dark"] #causePanel .cd-head b,
 html[data-theme="dark"] #causePanel .cd-name,
 html[data-theme="dark"] #causePanel .rk-main b,
-html[data-theme="dark"] #causePanel .co-main b{color:#eee7da}
+html[data-theme="dark"] #causePanel .co-main b{color:#E6EBEE}
 html[data-theme="dark"] #causePanel .cd-head span,
 html[data-theme="dark"] #causePanel .cd-g,
 html[data-theme="dark"] #causePanel .rk-main i,
@@ -50,31 +50,31 @@ html[data-theme="dark"] #causePanel .rk-no,
 html[data-theme="dark"] #causePanel .rk-n,
 html[data-theme="dark"] #causePanel .co-main i,
 html[data-theme="dark"] #causePanel .co-no,
-html[data-theme="dark"] #causePanel .co-n{color:#9b9384}
+html[data-theme="dark"] #causePanel .co-n{color:#97A0AE}
 html[data-theme="dark"] #causePanel .cd-item{
   background:#1a1712; border-color:rgba(255,255,255,.1);
 }
 html[data-theme="dark"] #causePanel .cd-item.on{
-  background:#221d16; border-color:rgba(201,138,99,.4);
+  background:#3A4150; border-color:rgba(201,138,99,.4);
 }
 html[data-theme="dark"] #causePanel .cd-box{
-  background:#141210; border-color:#4a4336; color:#e0b48c;
+  background:#141210; border-color:#3A4150; color:#E6EBEE;
 }
 html[data-theme="dark"] #causePanel .cd-item.on .cd-box{
-  background:#c98a63; border-color:#c98a63; color:#1a1712;
+  background:#0CA6B8; border-color:#0CA6B8; color:#1a1712;
 }
-html[data-theme="dark"] #causePanel .cd-fill label{color:#9b9384}
+html[data-theme="dark"] #causePanel .cd-fill label{color:#97A0AE}
 html[data-theme="dark"] #causePanel .cd-n,
 html[data-theme="dark"] #causePanel .cd-note{
-  background:#141210; border-color:rgba(255,255,255,.14); color:#e9e2d6;
+  background:#141210; border-color:rgba(255,255,255,.14); color:#E6EBEE;
 }
 html[data-theme="dark"] #causePanel .rk-bar,
 html[data-theme="dark"] #causePanel .co-bar{background:rgba(255,255,255,.08)}
 html[data-theme="dark"] #causePanel .co-row{border-top-color:rgba(255,255,255,.08)}
-html[data-theme="dark"] #causePanel .co-more{color:#e0b48c}
-html[data-theme="dark"] #causePanel .co-steps li b{color:#eee7da}
-html[data-theme="dark"] #causePanel .co-steps li span{color:#9b9384}
-html[data-theme="dark"] #causePanel .co-steps li::before{border-color:rgba(255,255,255,.2); color:#9b9384}
+html[data-theme="dark"] #causePanel .co-more{color:#E6EBEE}
+html[data-theme="dark"] #causePanel .co-steps li b{color:#E6EBEE}
+html[data-theme="dark"] #causePanel .co-steps li span{color:#97A0AE}
+html[data-theme="dark"] #causePanel .co-steps li::before{border-color:rgba(255,255,255,.2); color:#97A0AE}
 
 /* 卷名和"3 题"挤成两行、右边还被切掉：一行放，题数不换行 */
 #causePanel .cp-item{flex-direction:row !important; align-items:center !important; gap:8px !important}
@@ -82,9 +82,9 @@ html[data-theme="dark"] #causePanel .co-steps li::before{border-color:rgba(255,2
 #causePanel .cp-item i{flex:0 0 auto; white-space:nowrap}
 
 /* 未选卷子时的灰态大类 */
-#causePanel .cc-item.off{opacity:.42; cursor:default; color:#5f584c}
+#causePanel .cc-item.off{opacity:.42; cursor:default; color:#3A4150}
 #causePanel .cc-item.off:hover{background:transparent}
-html[data-theme="dark"] #causePanel .cc-item.off{color:#a49a89}
+html[data-theme="dark"] #causePanel .cc-item.off{color:#97A0AE}
 
 /* ---------------- 手机：三栏 → 一步一屏 ---------------- */
 @media screen and (max-width:700px){
@@ -124,10 +124,10 @@ html[data-theme="dark"] #causePanel .cc-item.off{color:#a49a89}
 @media screen and (max-width:700px){
   #causePanel .cc-crumb{
     display:block; padding:2px 16px 10px; font-size:12px; line-height:1.4;
-    color:#8a8072; letter-spacing:.2px;
+    color:#3A4150; letter-spacing:.2px;
     overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
   }
-  html[data-theme="dark"] #causePanel .cc-crumb{color:#9a9184}
+  html[data-theme="dark"] #causePanel .cc-crumb{color:#97A0AE}
 }
 
 /* 备注框右下角那个拖拽小柄在手机上像根多出来的竖线，去掉 */

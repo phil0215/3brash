@@ -34,20 +34,20 @@
     display:flex; align-items:center; gap:9px;
     width:100%; height:34px; padding:0 4px 0 2px;
     border:0; background:transparent; cursor:pointer;
-    font:inherit; font-size:13px; color:#4a4336; text-align:left;
+    font:inherit; font-size:13px; color:#3A4150; text-align:left;
   }
   .doc-fold-k{
-    flex:0 0 auto; font-size:11.5px; color:#a2988a; letter-spacing:.04em;
+    flex:0 0 auto; font-size:11.5px; color:#97A0AE; letter-spacing:.04em;
   }
   .doc-fold b{
-    flex:1 1 auto; min-width:0; font-size:13.5px; font-weight:600; color:#1f1f1f;
+    flex:1 1 auto; min-width:0; font-size:13.5px; font-weight:600; color:#14161B;
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
   .doc-fold .doc-chev{
-    flex:0 0 auto; width:15px; height:15px; color:#9b9384;
+    flex:0 0 auto; width:15px; height:15px; color:#97A0AE;
     transition:transform .16s ease;
   }
-  .doc-fold:hover .doc-chev{color:#4a4336}
+  .doc-fold:hover .doc-chev{color:#3A4150}
   .doc-fold:hover b{color:#000}
 
   /* 展开之后右下角那颗「收起」 */
@@ -55,17 +55,17 @@
   .doc-fold-x{
     order:99; margin-left:9px; height:26px; padding:0 9px 0 8px;
     display:inline-flex; align-items:center; gap:5px;
-    border:1px solid rgba(0,0,0,.1); border-radius:7px; background:#fbf8f3;
-    font:inherit; font-size:12px; color:#7d7568; cursor:pointer;
+    border:1px solid rgba(0,0,0,.1); border-radius:7px; background:#F7F9FA;
+    font:inherit; font-size:12px; color:#3A4150; cursor:pointer;
   }
   .doc-fold-x::after{
     content:""; width:0; height:0;
     border-left:3.5px solid transparent; border-right:3.5px solid transparent;
     border-bottom:4.5px solid currentColor; opacity:.55;
   }
-  .doc-fold-x:hover{background:#f4eee3; color:#3f382d; border-color:rgba(0,0,0,.16)}
-  html[data-theme="dark"] .doc-fold-x{background:#2a2722; border-color:rgba(255,255,255,.12); color:#b3a996}
-  html[data-theme="dark"] .doc-fold-x:hover{background:#332f29; color:#e9e2d6}
+  .doc-fold-x:hover{background:#F7F9FA; color:#3A4150; border-color:rgba(0,0,0,.16)}
+  html[data-theme="dark"] .doc-fold-x{background:#2a2722; border-color:rgba(255,255,255,.12); color:#97A0AE}
+  html[data-theme="dark"] .doc-fold-x:hover{background:#332f29; color:#E6EBEE}
 
   /* 手机上摘要那行再紧一点 */
   @media (max-width:640px){
@@ -77,8 +77,8 @@
 }
 
 /* 折叠着也别忘了提醒"还差卷型"，不然摘要看着像填完了 */
-.doc-fold .doc-miss{font-style:normal; font-size:11px; color:#b8804f;
+.doc-fold .doc-miss{font-style:normal; font-size:11px; color:#0CA6B8;
   margin-left:8px; padding:1px 6px; border-radius:5px; background:rgba(201,138,99,.12);
   flex:0 0 auto}
-html[data-theme="dark"] .doc-fold .doc-miss{color:#e0b48c; background:rgba(201,138,99,.18)}
+html[data-theme="dark"] .doc-fold .doc-miss{color:#E6EBEE; background:rgba(201,138,99,.18)}
 @media print{ .doc-fold{display:none !important} .doc-fields{display:flex !important} }
