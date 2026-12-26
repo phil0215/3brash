@@ -1074,6 +1074,7 @@ body.reduce-motion .lang-trigger, body.reduce-motion .lang-trigger .lang-chev { 
 .st-set-sheet .data-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .st-set-sheet .data-stats > :nth-child(5):last-child { grid-column: span 2; }
 .st-set-sheet .data-actions { gap: 8px; margin-top: 16px; }
+.st-set-sheet .data-actions .btn { max-width: 100%; height: auto; min-height: 38px; padding-top: 8px; padding-bottom: 8px; white-space: normal; line-height: 1.35; text-align: left; }
 .st-set-sheet .set-data-note { margin: 14px 0 0; }
 .st-set-sheet .set-about-links { margin-top: 12px; }
 .st-set-sheet .about-box { gap: 10px; }
@@ -1830,6 +1831,13 @@ button.st-top-tab { border-top: 0; border-left: 0; border-right: 0; background: 
   .st-nav-sep { display: none; }
   .st-topbar { display: none; }
   .st-view { padding-top: 16px; }
+}
+
+/* 设置窗口矮屏适配：721px 以上、窗口高度 ≤680 时（1366×768 笔记本扣掉浏览器栏约 650）收紧分类标签，
+   12 个分类仍整屏可见，不再把「快捷键 / 关于三把刷」藏在左侧滚动区底部；手机横向分类条不受影响。 */
+@media (min-width: 721px) and (max-height: 680px) {
+  .st-set-nav { padding-top: 8px; padding-bottom: 8px; gap: 2px; }
+  .st-set-tab { min-height: 36px; padding-top: 6px; padding-bottom: 6px; }
 }
 
 /* 电脑矮屏侧栏适配（放在所有宽度规则之后，避免被后面的 min-width:861 / 621–1020 规则覆盖）：
