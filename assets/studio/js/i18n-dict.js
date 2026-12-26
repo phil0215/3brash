@@ -1895,4 +1895,10 @@ export const EN = {
   "本机数据与备份": "Local data & backup",
   "连续 3 天": "3-day streak",
   "上次 8/10": "Last 8/10",
+  "搜索设置项…": "Search settings…",
+  "搜索设置项": "Search settings",
+  "清除搜索": "Clear search",
+  "搜索结果": "Search results",
+  "没有找到匹配的设置": "No matching settings",
+  "设置分类": "Settings categories",
 };

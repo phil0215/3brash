@@ -79,7 +79,7 @@ function livePreviewHtml(ctx) {
   const cardCorner = Math.max(2, corner - 2);
   const pad = st.uiDensity === 'compact' ? 10 : 12;
   const fs = Math.max(0.9, Math.min(1.3, Number(st.fontScale) || 1));
-  const qFont = (14 * fs).toFixed(2) + 'px';
+  const qFont = (13 * fs).toFixed(2) + 'px';
   const showBadge = st.showNavBadge !== false;
   const showStreak = st.showHomeStreak !== false;
   const showLast = st.showLastResult !== false;
@@ -155,6 +155,8 @@ let dirty = false;
 let deepLinkOpen = false;
 let langOpen = false;
 let langBusy = false;
+let navQuery = '';
+let navSearchIndex = null;
 
 function reducedMotion() {
   return !!(document.body && document.body.classList.contains('reduce-motion'));
@@ -337,6 +339,160 @@ function filterHelp(q) {
   });
   const empty = sheetLayer.querySelector('[data-help-empty]');
   if (empty) empty.hidden = !norm || shown > 0;
+}
+
+function paneHtmlFor(catId, ctx) {
+  return catId === 'account' ? accountPaneHtml(ctx) :
+    catId === 'security' ? securityPaneHtml() :
+    catId === 'general' ? generalPane(ctx) :
+    catId === 'notifications' ? notificationsPane(ctx) :
+    catId === 'appearance' ? appearancePane(ctx) :
+    catId === 'personalize' ? personalizePane(ctx) :
+    catId === 'practice' ? practicePane(ctx) :
+    catId === 'overview' ? overviewPane(ctx) :
+    catId === 'backup' ? backupPane(ctx) :
+    catId === 'storage' ? storagePane(ctx) :
+    catId === 'data' ? dataPane(ctx) :
+    catId === 'shortcuts' ? shortcutsPane(ctx) :
+    catId === 'help' ? helpPane(ctx) :
+    aboutPane(ctx);
+}
+
+// 设置窗全局搜索：把 14 个分类的设置行与常见问题离线建成一份索引，不改变任何设置项 DOM 与业务逻辑
+const SEARCH_ALIASES = {
+  account: ['头像 昵称 名字 账号 个人资料', 'avatar nickname name account profile'],
+  security: ['登录 密码 邮箱 手机 绑定 安全 验证', 'sign in login password email phone security'],
+  shortcuts: ['快捷键 上一题 下一题 提交 标记 草稿板 计算器 录制', 'keyboard shortcut hotkey prev next submit mark scratch calculator'],
+  about: ['关于 版本 更新 工作室 三把刷', 'about version updates studio sanbashua']
+};
+function buildNavSearchIndex(ctx) {
+  if (navSearchIndex) return navSearchIndex;
+  const items = [];
+  const localized = getLang() !== 'zh';
+  const en = getLang() === 'en';
+  CATS.forEach((c) => {
+    const catLabel = localized ? translateText(c.label) : c.label;
+    const catAlias = SEARCH_ALIASES[c.id] ? (en ? SEARCH_ALIASES[c.id][1] : SEARCH_ALIASES[c.id][0]) : '';
+    items.push({ cat: c.id, kind: 'cat', title: catLabel, desc: '', catLabel, hay: (catLabel + ' ' + c.label + ' ' + c.short + ' ' + c.id + ' ' + catAlias).toLowerCase() });
+    let box;
+    try {
+      box = document.createElement('div');
+      box.innerHTML = paneHtmlFor(c.id, ctx);
+      if (localized) translateTree(box);
+    } catch (e) { return; }
+    box.querySelectorAll('.set-row').forEach((row) => {
+      const titleEl = row.querySelector('.set-main b');
+      const descEl = row.querySelector('.set-main small');
+      const title = titleEl ? titleEl.textContent.trim() : '';
+      if (!title) return;
+      const desc = descEl ? descEl.textContent.trim() : '';
+      items.push({ cat: c.id, kind: 'row', title, desc, catLabel, hay: (title + ' ' + desc + ' ' + catLabel).toLowerCase() });
+    });
+    box.querySelectorAll('[data-help-q]').forEach((q) => {
+      const qt = q.querySelector('.help-q-text');
+      const title = qt ? qt.textContent.trim() : '';
+      if (!title) return;
+      items.push({ cat: 'help', kind: 'help', title, desc: catLabel, catLabel, question: title, hay: (title + ' ' + (q.getAttribute('data-help-keywords') || '')).toLowerCase() });
+    });
+  });
+  navSearchIndex = items;
+  return items;
+}
+function searchSettingsItems(q) {
+  const norm = String(q || '').trim().toLowerCase();
+  if (!norm) return [];
+  const terms = norm.split(/\s+/).filter(Boolean);
+  const listed = buildNavSearchIndex(sheetCtx).filter((it) => terms.every((t) => it.hay.indexOf(t) !== -1));
+  const score = (it) => {
+    const t = it.title.toLowerCase();
+    if (it.kind === 'cat') return (t.indexOf(norm) !== -1 ? 60 : 30);
+    return (t.indexOf(norm) === 0 ? 50 : (t.indexOf(norm) !== -1 ? 40 : 10)) + (it.kind === 'help' ? -5 : 0);
+  };
+  return listed.map((it) => ({ it, s: score(it) })).sort((a, b) => b.s - a.s).slice(0, 18).map((x) => x.it);
+}
+function navSearchResultsHtml(q) {
+  const hits = searchSettingsItems(q);
+  if (!hits.length) return '<div class="st-set-search-empty">' + L('没有找到匹配的设置', 'No matching settings') + '</div>';
+  return hits.map((it, i) =>
+    '<button type="button" class="st-set-search-hit" data-search-hit data-idx="' + i + '" data-search-cat="' + escapeHtml(it.cat) + '" data-search-kind="' + escapeHtml(it.kind) + '" data-search-title="' + escapeHtml(it.title) + '" data-focus-key="search:hit:' + i + '">' +
+      '<span class="sr-cat">' + escapeHtml(it.catLabel) + '</span>' +
+      '<span class="sr-title">' + escapeHtml(it.title) + '</span>' +
+      (it.kind === 'row' && it.desc ? '<span class="sr-desc">' + escapeHtml(it.desc) + '</span>' : '') +
+    '</button>').join('');
+}
+function updateSearchClear() {
+  const btn = sheetLayer && sheetLayer.querySelector('[data-set-search-clear]');
+  if (btn) btn.hidden = !navQuery;
+}
+function renderNavInto(navEl, html, keepScroll) {
+  if (!navEl) return;
+  const sl = keepScroll ? navEl.scrollLeft : 0;
+  const st = keepScroll ? navEl.scrollTop : 0;
+  navEl.innerHTML = html;
+  navEl.scrollLeft = sl;
+  navEl.scrollTop = st;
+}
+function setNavSearch(q, refocus) {
+  if (!sheetLayer) return;
+  navQuery = String(q || '').trim();
+  updateSearchClear();
+  const navEl = sheetLayer.querySelector('[data-set-nav]');
+  if (!navEl) return;
+  if (navQuery) {
+    navEl.setAttribute('aria-label', L('搜索结果', 'Search results'));
+    renderNavInto(navEl, navSearchResultsHtml(navQuery), false);
+  } else {
+    navEl.setAttribute('aria-label', '设置分类');
+    renderSheet({ keepScroll: true, keepSearch: true });
+  }
+  if (refocus) {
+    const inp = sheetLayer.querySelector('[data-set-search]');
+    if (inp) { try { inp.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+  }
+}
+function clearNavSearch(refocus) {
+  if (!sheetLayer) return;
+  navQuery = '';
+  const inp = sheetLayer.querySelector('[data-set-search]');
+  if (inp) inp.value = '';
+  updateSearchClear();
+  renderSheet({ keepScroll: true, keepSearch: true });
+  if (refocus) {
+    const n = sheetLayer.querySelector('[data-set-search]');
+    if (n) { try { n.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+  }
+}
+function goSearchItem(item) {
+  if (!sheetLayer || !item) return;
+  navQuery = '';
+  const inp = sheetLayer.querySelector('[data-set-search]');
+  if (inp) inp.value = '';
+  updateSearchClear();
+  const sameCat = activeCat === item.cat;
+  activateCat(item.cat, { resetScroll: true });
+  if (sameCat) renderSheet({ resetScroll: true, focusKey: 'tab:' + item.cat });
+  requestAnimationFrame(() => {
+    if (!sheetLayer || activeCat !== item.cat) return;
+    if (item.kind === 'help') {
+      const h = sheetLayer.querySelector('[data-help-search]');
+      if (h) { h.value = item.question; filterHelp(item.question); }
+      return;
+    }
+    if (item.kind !== 'row') return;
+    const content = sheetLayer.querySelector('[data-set-content]');
+    if (!content) return;
+    const row = Array.from(content.querySelectorAll('.set-row')).find((r) => {
+      const b = r.querySelector('.set-main b');
+      return b && b.textContent.trim() === item.title;
+    });
+    if (!row) return;
+    try { row.scrollIntoView({ block: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' }); } catch (e) { /* ignore */ }
+    row.classList.add('is-search-hit');
+    setTimeout(() => { if (row.isConnected) row.classList.remove('is-search-hit'); }, 2000);
+    const ctl = Array.from(row.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled])'))
+      .find((el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden');
+    if (ctl) { try { ctl.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+  });
 }
 
 // 说明文档：把长段解释收进「感叹号」小按钮，点开看详细文档，设置页保持干净
@@ -1091,25 +1247,19 @@ function renderSheet(opts) {
         '<button type="button" class="st-set-tab" role="tab" id="st-set-tab-' + c.id + '" aria-selected="' + (activeCat === c.id ? 'true' : 'false') + '" aria-controls="st-set-panel-' + c.id + '" tabindex="' + (activeCat === c.id ? '0' : '-1') + '" data-set-cat="' + c.id + '" data-focus-key="tab:' + c.id + '" title="' + c.label + '" aria-label="' + c.label + '">' +
           '<span class="set-ic" aria-hidden="true">' + icon(c.icon) + '</span><span>' + c.label + '</span></button>').join('') +
     '</div>').join('');
-  const paneHtml =
-    activeCat === 'account' ? accountPaneHtml(ctx) :
-    activeCat === 'security' ? securityPaneHtml() :
-    activeCat === 'general' ? generalPane(ctx) :
-    activeCat === 'notifications' ? notificationsPane(ctx) :
-    activeCat === 'appearance' ? appearancePane(ctx) :
-    activeCat === 'personalize' ? personalizePane(ctx) :
-    activeCat === 'practice' ? practicePane(ctx) :
-    activeCat === 'overview' ? overviewPane(ctx) :
-    activeCat === 'backup' ? backupPane(ctx) :
-    activeCat === 'storage' ? storagePane(ctx) :
-    activeCat === 'data' ? dataPane(ctx) :
-    activeCat === 'shortcuts' ? shortcutsPane(ctx) :
-    activeCat === 'help' ? helpPane(ctx) :
-    aboutPane(ctx);
+  const paneHtml = paneHtmlFor(activeCat, ctx);
   if (navEl) {
-    navEl.innerHTML = navHtml;
-    navEl.scrollLeft = prevNavScroll;
-    navEl.scrollTop = prevNavTop;
+    if (navQuery) {
+      navEl.setAttribute('aria-label', L('搜索结果', 'Search results'));
+      navEl.innerHTML = navSearchResultsHtml(navQuery);
+      navEl.scrollLeft = 0;
+      navEl.scrollTop = 0;
+    } else {
+      navEl.setAttribute('aria-label', '设置分类');
+      navEl.innerHTML = navHtml;
+      navEl.scrollLeft = prevNavScroll;
+      navEl.scrollTop = prevNavTop;
+    }
   }
   const titleEl = layer.querySelector('#stSetTitle');
   if (titleEl) titleEl.textContent = '学习设置';
@@ -1142,7 +1292,7 @@ function renderSheet(opts) {
   // 先翻译再量标签几何：英文标签比中文宽，若先滚动后翻译，激活项会被挤出右边缘（390 英文实测）
   if (getLang() !== 'zh') translateTree(layer);
   // 当前激活分类始终滚进可视区：搜索直达「关于/快捷键」、点分类、重绘后都不会藏在屏幕外
-  const revealActive = () => { if (sheetLayer !== layer) return; revealNavTab(navEl, layer.querySelector('.st-set-tab[aria-selected="true"]')); };
+  const revealActive = () => { if (sheetLayer !== layer || navQuery) return; revealNavTab(navEl, layer.querySelector('.st-set-tab[aria-selected="true"]')); };
   revealActive();
   if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => requestAnimationFrame(revealActive));
 }
@@ -1152,6 +1302,7 @@ function renderSheet(opts) {
 export function refreshSettingsSheet() {
   if (!sheetLayer || closing) return;
   dirty = true;
+  navSearchIndex = null;
   renderSheet({ keepScroll: true, focusKey: 'tab:' + activeCat });
 }
 
@@ -1291,6 +1442,15 @@ function onLayerClick(e) {
   if (!t || !t.closest) return;
   const ctx = sheetCtx;
   if (!ctx || closing) return;
+  const searchClear = t.closest('[data-set-search-clear]');
+  if (searchClear) { clearNavSearch(true); return; }
+  const searchHit = t.closest('[data-search-hit]');
+  if (searchHit) {
+    const cat = searchHit.getAttribute('data-search-cat');
+    const title = searchHit.getAttribute('data-search-title') || '';
+    if (cat) goSearchItem({ cat, kind: searchHit.getAttribute('data-search-kind') || 'cat', title, question: title });
+    return;
+  }
   const infoClose = t.closest('[data-info-doc-close]');
   if (infoClose) { closeInfoDoc(); return; }
   const infoOpen = t.closest('[data-info-doc]');
@@ -1808,6 +1968,7 @@ function onLayerClick(e) {
 
 function onLayerInput(e) {
   const t = e.target;
+  if (t && t.matches && t.matches('[data-set-search]')) { setNavSearch(t.value, false); return; }
   if (t && t.matches && t.matches('[data-help-search]')) { filterHelp(t.value); return; }
   if (t && t.matches && t.matches('[data-accent-custom]')) {
     const hex = String(t.value || '');
@@ -1896,6 +2057,22 @@ function onKeyDown(e) {
   }
   // 确认框等模态层打开时，把键盘交给它自己处理
   if (document.querySelector('.st-modal-layer')) return;
+  // 设置搜索框：Esc 先清空搜索（不关闭设置窗），↓/Enter 直达第一条结果
+  const searching = !!(e.target && e.target.matches && e.target.matches('[data-set-search]'));
+  if (searching && e.key === 'Escape' && navQuery) {
+    e.preventDefault(); e.stopPropagation();
+    clearNavSearch(true);
+    return;
+  }
+  if (searching && (e.key === 'ArrowDown' || e.key === 'Enter')) {
+    const first = sheetLayer.querySelector('[data-search-hit]');
+    if (first) {
+      e.preventDefault(); e.stopPropagation();
+      if (e.key === 'Enter') first.click();
+      else { try { first.focus({ preventScroll: false }); } catch (err) { /* ignore */ } }
+      return;
+    }
+  }
   if (recordingShortcut) {
     const id = recordingShortcut;
     if (e.key === 'Tab') {
@@ -1979,6 +2156,11 @@ function onKeyDown(e) {
       renderSheet({ keepScroll: true, focusKey: 'lang-picker' });
       return;
     }
+    if (navQuery) {
+      e.preventDefault(); e.stopPropagation();
+      clearNavSearch(true);
+      return;
+    }
     e.preventDefault();
     e.stopPropagation();
     closeSettingsSheet(sheetCtx);
@@ -2032,6 +2214,13 @@ export function openSettingsSheet(ctx, opts) {
   if (sheetLayer) {
     if (!closing) {
       sheetCtx = ctx;
+      navSearchIndex = null;
+      if (navQuery) {
+        navQuery = '';
+        const sinp = sheetLayer.querySelector('[data-set-search]');
+        if (sinp) sinp.value = '';
+        updateSearchClear();
+      }
       if (hasCat) activeCat = o.cat;
       renderSheet({ keepScroll: !hasFocus, focusKey: hasFocus ? o.focusKey : null, scrollToFocus: hasFocus });
       return;
@@ -2049,6 +2238,8 @@ export function openSettingsSheet(ctx, opts) {
     document.body.classList.remove('st-set-open');
   }
   sheetCtx = ctx;
+  navQuery = '';
+  navSearchIndex = null;
   if (hasCat) activeCat = o.cat;
   deepLinkOpen = !!(opts && opts.deepLink);
   dirty = false;
@@ -2070,6 +2261,11 @@ export function openSettingsSheet(ctx, opts) {
       '<div class="st-set-body">' +
         '<nav class="st-set-nav" aria-label="设置分类">' +
           '<div class="st-set-profile-slot" data-set-profile-slot></div>' +
+          '<div class="st-set-nav-search">' +
+            '<span class="st-set-nav-search-ic" aria-hidden="true">' + icon('search', 'sm') + '</span>' +
+            '<input type="search" class="st-set-search-input" data-set-search data-focus-key="nav:search" autocomplete="off" spellcheck="false" placeholder="搜索设置项…" aria-label="搜索设置项">' +
+            '<button type="button" class="st-set-search-clear" data-set-search-clear data-focus-key="nav:search-clear" aria-label="清除搜索" title="清除搜索" hidden>' + icon('close', 'sm') + '</button>' +
+          '</div>' +
           '<div class="st-set-nav-scroll" role="tablist" aria-label="设置分类" data-set-nav></div>' +
           '<div class="st-set-nav-foot">' +
             '<span class="st-set-autosave">' + icon('checkCircle') + '<span>更改会自动保存</span></span>' +
@@ -2131,6 +2327,8 @@ function finishClose(ctx, opts) {
   recordingShortcut = null;
   langOpen = false;
   langBusy = false;
+  navQuery = '';
+  navSearchIndex = null;
   returnFocus = null;
   layer.remove();
   document.body.classList.remove('st-set-open');

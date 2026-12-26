@@ -4223,3 +4223,226 @@ html[data-theme="dark"] .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .seg bu
     width: 100%; justify-content: center; padding-left: 10px; padding-right: 10px;
   }
 }
+
+/* ==========================================================================
+   060 · Onigiri 严执行：影子两级、描边一支、四档字号 + 导航卡设置搜索
+   1) 影子只留两级：整窗一枚大柔影（浮层复用同一枚），分段选中白胶囊一点微影；
+      预览卡/卡片/Done/开关/品牌标/小圆点一律平面化（预览卡只有 1px 浅边）。
+   2) 图标描边全窗统一 1.55px（Done 白勾与自动保存青勾不再加粗）。
+   3) 字号严格收敛到四档：24 / 16 / 13 / 10（控件 13，说明与标签 10），
+      预览测验题随字号设置缩放除外；去掉 420 宽下的 15 / 20 覆盖。
+   4) 导航卡顶部新增设置搜索（--set-soft 底、无边框、10px 圆角，聚焦白底 + 青描边），
+      桌面/平板显示，手机隐藏；结果点击直达分类并高亮目标行。
+   ========================================================================== */
+.st-set-layer {
+  --set-fs-display: 24px;
+  --set-fs-title: 16px;
+  --set-fs-body: 13px;
+  --set-fs-ctrl: 13px;
+  --set-fs-cap: 10px;
+  --set-fs-label: 10px;
+  --set-shadow-sheet: 0 30px 80px rgba(22, 26, 30, .16), 0 4px 14px rgba(22, 26, 30, .05);
+  --set-shadow-float: 0 30px 80px rgba(22, 26, 30, .16), 0 4px 14px rgba(22, 26, 30, .05);
+  --set-shadow-pill: 0 1px 2px rgba(20, 24, 28, .08);
+}
+html[data-theme="dark"] .st-set-layer {
+  --set-shadow-sheet: 0 30px 80px rgba(0, 0, 0, .5), 0 4px 14px rgba(0, 0, 0, .24);
+  --set-shadow-float: 0 30px 80px rgba(0, 0, 0, .5), 0 4px 14px rgba(0, 0, 0, .24);
+  --set-shadow-pill: 0 1px 2px rgba(0, 0, 0, .26);
+}
+
+/* 1) 影子两级 */
+@media (min-width: 721px) {
+  .st-set-layer .st-set-sheet:not(.st-cloud-sheet) {
+    height: min(820px, calc(var(--dvh) - 32px));
+    max-height: calc(var(--dvh) - 32px);
+  }
+}
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) {
+  box-shadow: var(--set-shadow-sheet);
+}
+html[data-theme="dark"] .st-set-layer .st-set-sheet:not(.st-cloud-sheet) {
+  box-shadow: var(--set-shadow-sheet);
+}
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-nav,
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-main,
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .set-preview,
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .pv-win,
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-brand-mark,
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .acct-avatar-edit,
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .backup-dot,
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .backup-status-card.is-offline .backup-dot,
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-done,
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .switch i,
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .sec-switch > span,
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .pv-dots i,
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .pv-top i {
+  box-shadow: none;
+}
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .set-preview-stage.is-dark .pv-win {
+  box-shadow: none;
+}
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .seg button.on,
+html[data-theme="dark"] .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .seg button.on {
+  box-shadow: var(--set-shadow-pill);
+}
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-done:focus-visible {
+  box-shadow: 0 0 0 3px var(--set-accent-soft);
+}
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .set-flyout,
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .lang-menu,
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .acct-menu {
+  box-shadow: var(--set-shadow-float);
+}
+html[data-theme="dark"] .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .set-flyout,
+html[data-theme="dark"] .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .lang-menu,
+html[data-theme="dark"] .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .acct-menu {
+  box-shadow: var(--set-shadow-float);
+}
+/* 色点 / 头像编辑角标：用 1px 细边代替 inset 阴影，保持平面且边界清楚 */
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .accent-picker-dot,
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .color-seg .color-opt i {
+  box-shadow: none;
+  border: 1px solid rgba(20, 24, 28, .10);
+}
+html[data-theme="dark"] .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .accent-picker-dot,
+html[data-theme="dark"] .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .color-seg .color-opt i {
+  border-color: rgba(255, 255, 255, .16);
+}
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .acct-avatar-edit {
+  border: 1px solid var(--set-line);
+}
+
+/* 2) 图标同一支 1.55px 圆头描边 */
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-done .ic,
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-autosave .ic {
+  stroke-width: 1.55;
+}
+
+/* 3) 字号四档：去掉 420 宽下的 15 / 20 覆盖 */
+@media (max-width: 420px) {
+  .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .pv-card b { font-size: var(--set-fs-title); }
+  .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .acct-stat b { font-size: var(--set-fs-display); }
+}
+
+/* 4) 导航卡搜索框 + 搜索结果 */
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-nav-search {
+  position: relative; flex: none;
+  display: flex; align-items: center;
+  height: 34px; margin: 2px 8px 6px;
+  border-radius: 10px;
+  background: var(--set-soft);
+  border: 1px solid transparent;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-nav-search:focus-within {
+  background: var(--set-card);
+  border-color: var(--set-accent);
+  outline: 2px solid var(--set-accent-soft);
+  outline-offset: 0;
+}
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-nav-search-ic {
+  position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--set-faint); pointer-events: none;
+}
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-nav-search-ic .ic { width: 15px; height: 15px; stroke-width: 1.55; }
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-search-input {
+  width: 100%; height: 100%; margin: 0; padding: 0 34px 0 32px;
+  border: 0; border-radius: 10px; background: transparent;
+  color: var(--set-ink); font-family: inherit;
+  font-size: var(--set-fs-body); font-weight: 400; line-height: 1.2;
+  -webkit-appearance: none; appearance: none; outline: none;
+}
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-search-input::placeholder { color: var(--set-faint); opacity: 1; }
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-search-input::-webkit-search-cancel-button,
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-search-input::-webkit-search-decoration { -webkit-appearance: none; display: none; }
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-search-input:focus-visible { outline: none; box-shadow: none; }
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-search-clear {
+  position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+  width: 26px; height: 26px; padding: 0; border: 0; border-radius: 8px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; color: var(--set-faint); cursor: pointer;
+}
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-search-clear[hidden] { display: none; }
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-search-clear:hover { background: var(--set-soft-2); color: var(--set-ink); }
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-search-clear .ic { width: 14px; height: 14px; stroke-width: 1.55; }
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-search-clear:focus-visible { outline: 2px solid var(--set-accent); outline-offset: -2px; }
+
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-search-hit {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
+  width: 100%; padding: 7px 10px; border: 0; border-radius: 9px;
+  background: transparent; color: var(--set-ink); text-align: left; cursor: pointer;
+  font-family: inherit;
+  transition: background-color .15s ease;
+}
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-search-hit + .st-set-search-hit { margin-top: 1px; }
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-search-hit:hover { background: var(--set-soft); }
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-search-hit:focus-visible { outline: none; background: var(--set-accent-soft); }
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-search-hit .sr-cat {
+  font-size: var(--set-fs-label); font-weight: 600; line-height: 1.3;
+  letter-spacing: .07em; text-transform: uppercase; color: var(--set-faint);
+}
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-search-hit .sr-title {
+  font-size: var(--set-fs-body); font-weight: 600; line-height: 1.35; color: var(--set-ink);
+}
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-search-hit .sr-desc {
+  font-size: var(--set-fs-cap); font-weight: 400; line-height: 1.4; color: var(--set-muted);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-search-empty {
+  padding: 18px 12px; text-align: center;
+  font-size: var(--set-fs-body); color: var(--set-faint);
+}
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-nav-scroll.is-searching { padding-top: 2px; }
+
+/* 搜索直达后的目标行反馈：淡青底 + 标题转青，2 秒后自然消退（不加阴影、不挪布局） */
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .set-row.is-search-hit,
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .set-row.is-search-hit:first-child,
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .set-row.is-search-hit:last-child {
+  background: var(--set-accent-soft);
+  border-radius: 9px;
+  transition: background-color .35s ease;
+}
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .set-row.is-search-hit .set-main b { color: var(--set-accent-strong); }
+
+/* 搜索框加入后的导航压缩：保持 14 分类 + 头像 + 自动保存 + Done 一屏完整可见 */
+@media (min-width: 721px) and (max-height: 800px) {
+  .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-nav-search { height: 30px; margin: 0 8px 4px; }
+  .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-tab { min-height: 26px; padding: 3px 9px; }
+  .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-nav-scroll { padding-bottom: 2px; }
+  .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-nav-foot { padding: 5px 8px 6px; gap: 5px; }
+}
+@media (max-width: 860px) and (min-width: 721px) {
+  .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-nav-search { height: 30px; margin: 0 6px 4px; }
+  .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-nav-label { padding: 4px 9px 1px; }
+  .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-nav-group + .st-set-nav-group { margin-top: 2px; }
+  .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-tab { padding: 4px 8px; }
+  .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-nav-scroll { padding-bottom: 2px; }
+  .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-nav-foot { padding: 6px 8px 7px; }
+}
+/* 手机：搜索框隐藏（横向分类条保持 059 的渐隐与滑动手感） */
+@media (max-width: 720px) {
+  .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-nav-search { display: none; }
+}
+/* 060 字号收尾：残留的 11 / 12 两个档位收进 10px 标签档，桌面与手机只留 24 / 16 / 13 / 10 */
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .sec-bind-tag,
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .sec-hero-meta,
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .help-q-num {
+  font-size: var(--set-fs-label);
+}
+
+/* 060 字体收尾：设置窗内只留一支系统无衬线，快捷键键帽 / 版本号 / 代码片段改用继承字体 + 等宽数字 */
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) kbd,
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) code,
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .mono {
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+}
+/* 060 窄屏收尾：≤360 主题分段三等分一行排开，不再出现「2 + 1」换行 */
+@media (max-width: 360px) {
+  .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .set-row-theme .set-theme-inline {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; gap: 4px;
+  }
+  .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .set-row-theme .set-theme-inline button { padding-left: 4px; padding-right: 4px; }
+}
