@@ -1,1 +1,191 @@
-Lyog5LiJ5oqK5Yi3IFNlcnZpY2UgV29ya2VyIOKAlOKAlCDlj6rlgZrkuKTku7bkuovvvJoKICAgMSkg6IGU572R5pe25rC46L+c5ou/5pyA5paw55qE77yIbmV0d29yay1maXJzdO+8ie+8jOWIq+iuqee8k+WtmOaKiuaWsOeJiOacrOaMoeaOie+8mwogICAyKSDmlq3nvZEv5Zyw6ZOB6YeM5omT5byA5pe277yM55So5LiK5LiA5qyh55qE6aG16Z2i5ZKM6ISa5pys5YWc5bqV77yM6K6p44CM56a757q/5Lmf6IO955So44CN6L+Z5Y+l5om/6K+65oiQ56uL44CCCiAgIOavj+asoeWPkeW4g+aUuSBCVUlMRO+8m2FjdGl2YXRlIOaXtua4heaOieaXp+e8k+WtmOOAgiAqLwondXNlIHN0cmljdCc7Cgp2YXIgQlVJTEQgPSAnMS4wLjUuMzEnOwp2YXIgQ0FDSEUgPSAnY3VvdGktJyArIEJVSUxEOwp2YXIgU0hFTEwgPSBbCiAgJy4vJywKICAnLi9pbmRleC5odG1sJywKICAnLi9tYXRoLycsCiAgJy4vbWF0aC9pbmRleC5odG1sJywKICAnLi9yZWFkaW5nLycsCiAgJy4vcmVhZGluZy9pbmRleC5odG1sJywKICAnLi80MDQuaHRtbCcsCiAgJy4vbWFuaWZlc3Qud2VibWFuaWZlc3QnLAogICcuL3ZlcnNpb24uanNvbicsCiAgJy4vYXNzZXRzL2FwcC5taW4uanM/dj0nICsgQlVJTEQsCiAgJy4vYXNzZXRzL3N0eWxlcy5taW4uY3NzP3Y9JyArIEJVSUxELAogICcuL2Fzc2V0cy9wcmludC5taW4uY3NzP3Y9JyArIEJVSUxELAogICcuL2Fzc2V0cy9jb25maWcucG9pbnRzLm1pbi5qcz92PScgKyBCVUlMRCwKICAnLi9hc3NldHMvY29uZmlnLmZvcm0ubWluLmpzP3Y9JyArIEJVSUxELAogICcuL2Fzc2V0cy9jb25maWcucmVhZC5taW4uanM/dj0nICsgQlVJTEQsCiAgJy4vYXNzZXRzL3BhZ2VzaXplLmpzP3Y9JyArIEJVSUxELAogICcuL2Fzc2V0cy9mb2xkZXJzLmpzP3Y9JyArIEJVSUxELAogICcuL2Fzc2V0cy9wZGYubWluLmpzP3Y9JyArIEJVSUxELAogICcuL2Fzc2V0cy9wZGYud29ya2VyLm1pbi5qcz92PScgKyBCVUlMRCwKICAnLi9hc3NldHMveG1pbmQtaW1wb3J0LmpzP3Y9JyArIEJVSUxELAogICcuL3N0dWRpby8nLAogICcuL3N0dWRpby9pbmRleC5odG1sJywKICAnLi9hc3NldHMvc3R1ZGlvL2Nzcy9iYXNlLmNzcz92PScgKyBCVUlMRCwKICAnLi9hc3NldHMvc3R1ZGlvL2Nzcy92aWV3cy5jc3M/dj0nICsgQlVJTEQsCiAgJy4vYXNzZXRzL3N0dWRpby9jc3Mvc2Vzc2lvbi5jc3M/dj0nICsgQlVJTEQsCiAgJy4vYXNzZXRzL3N0dWRpby9jc3MvdGhlbWUuY3NzP3Y9JyArIEJVSUxELAogICcuL2Fzc2V0cy9zdHVkaW8vanMvYXBwLmpzP3Y9JyArIEJVSUxELAogICcuL2Fzc2V0cy9zdHVkaW8vanMvaTE4bi5qcycsCiAgJy4vYXNzZXRzL3N0dWRpby9qcy9pMThuLWRpY3QuanMnLAogICcuL2Fzc2V0cy9zdHVkaW8vanMvc3RvcmUuanMnLAogICcuL2Fzc2V0cy9zdHVkaW8vanMvcG9pbnRzLmpzJywKICAnLi9hc3NldHMvc3R1ZGlvL2pzL2JvYXJkcy5qcycsCiAgJy4vYXNzZXRzL3N0dWRpby9qcy9zZXNzaW9uLmpzJywKICAnLi9hc3NldHMvc3R1ZGlvL2pzL2ljb25zLmpzJywKICAnLi9hc3NldHMvc3R1ZGlvL2pzL3VpLmpzJywKICAnLi9hc3NldHMvc3R1ZGlvL2pzL2JvYXJkY2FyZC5qcycsCiAgJy4vYXNzZXRzL3N0dWRpby9qcy92aWV3cy9ob21lLmpzJywKICAnLi9hc3NldHMvc3R1ZGlvL2pzL3ZpZXdzL2RyaWxsLmpzJywKICAnLi9hc3NldHMvc3R1ZGlvL2pzL3ZpZXdzL3NwZWNpYWwuanMnLAogICcuL2Fzc2V0cy9zdHVkaW8vanMvdmlld3MvYW5hbHl0aWNzLmpzJywKICAnLi9hc3NldHMvc3R1ZGlvL2pzL3ZpZXdzL3BsYW4uanMnLAogICcuL2Fzc2V0cy9zdHVkaW8vanMvdmlld3MvbGlicmFyeS5qcycsCiAgJy4vYXNzZXRzL3N0dWRpby9qcy92aWV3cy9zZXR0aW5ncy5qcycsCiAgJy4vYXNzZXRzL3N0dWRpby9qcy92aWV3cy9xdWVzdGlvbi5qcycsCiAgJy4vYXNzZXRzL3N0dWRpby9qcy92aWV3cy9yZXZpZXcuanMnLAogICcuL2Fzc2V0cy9zdHVkaW8vanMvdmlld3MvY2FyZG1vZGFsLmpzJywKICAnLi9hc3NldHMvc3R1ZGlvL2pzL3ZpZXdzL25vdGVib29rLmpzJywKICAnLi9hc3NldHMvc3R1ZGlvL2pzL3ZpZXdzL3NhdC5qcycsCiAgJy4vYXNzZXRzL3N0dWRpby9qcy92aWV3cy9hY2NvdW50LmpzJywKICAnLi9hc3NldHMvc3R1ZGlvL2pzL3ZpZXdzL3NlY3VyaXR5LmpzJywKICAnLi9hc3NldHMvc3R1ZGlvL2pzL3ZpZXdzL3NlYXJjaC5qcycsCiAgJy4vYXNzZXRzL3N0dWRpby9qcy9tYXRoY2F1c2VzLmpzJywKICAnLi9hc3NldHMvc3R1ZGlvL2pzL2luc2lnaHRzLmpzJywKICAnLi9hc3NldHMvc3R1ZGlvL2pzL3JlYWRpbmcuanMnLAogICcuL2Fzc2V0cy9zdHVkaW8vanMvcmVhZGluZ0JhbmsuanMnLAogICcuL2Fzc2V0cy9zdHVkaW8vanMvdmlld3MvcmVhZGluZy5qcycsCiAgJy4vYXNzZXRzL3N0dWRpby9qcy92aWV3cy9yZWNvcmRlci5qcycsCiAgJy4vYXNzZXRzL3NhdC9kYXRhLmpzJywKICAnLi9hc3NldHMvcmVhZGluZy9iYW5rLmpzb24nLAogICcuL2ljb24tMTkyLnBuZycsCiAgJy4vaWNvbi01MTIucG5nJywKICAnLi9pY29uLW1hc2thYmxlLnBuZycsCiAgJy4vYXBwbGUtdG91Y2gtaWNvbi5wbmcnCl07CgpmdW5jdGlvbiBkZWxheShtcykgeyByZXR1cm4gbmV3IFByb21pc2UoZnVuY3Rpb24gKHIpIHsgc2V0VGltZW91dChyLCBtcyk7IH0pOyB9CgovKiDljZXkuKrotYTmupDmnIDlpJror5UgMyDmrKHvvJvlhajpg73lpLHotKXml7borqnlronoo4XlpLHotKXvvIjkuI3ot7Pov4fnrYnlvoXvvInvvIzml6fniYjlrozmlbTnvJPlrZjnu6fnu63lhZzlupXvvIwKICAg57ud5LiN5oqK44CM57y65LiA5Y2K5paH5Lu255qE5paw57yT5a2Y44CN5o6o5oiQ5paw54mI5pys44CCICovCmZ1bmN0aW9uIGNhY2hlT25lKGMsIHUsIHRyaWVzKSB7CiAgcmV0dXJuIGMuYWRkKG5ldyBSZXF1ZXN0KHUsIHsgY2FjaGU6ICdyZWxvYWQnIH0pKS5jYXRjaChmdW5jdGlvbiAoZXJyKSB7CiAgICBpZiAodHJpZXMgPD0gMSkgdGhyb3cgZXJyOwogICAgcmV0dXJuIGRlbGF5KDM1MCArIE1hdGgucmFuZG9tKCkgKiAyNTApLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gY2FjaGVPbmUoYywgdSwgdHJpZXMgLSAxKTsgfSk7CiAgfSk7Cn0KCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignaW5zdGFsbCcsIGZ1bmN0aW9uIChlKSB7CiAgZS53YWl0VW50aWwoCiAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoYykgewogICAgICByZXR1cm4gUHJvbWlzZS5hbGwoU0hFTEwubWFwKGZ1bmN0aW9uICh1KSB7IHJldHVybiBjYWNoZU9uZShjLCB1LCAzKTsgfSkpOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLnNraXBXYWl0aW5nKCk7IH0pCiAgKTsKfSk7CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoJ2FjdGl2YXRlJywgZnVuY3Rpb24gKGUpIHsKICBlLndhaXRVbnRpbCgKICAgIGNhY2hlcy5rZXlzKCkudGhlbihmdW5jdGlvbiAoa2V5cykgewogICAgICByZXR1cm4gUHJvbWlzZS5hbGwoa2V5cy5tYXAoZnVuY3Rpb24gKGspIHsKICAgICAgICBpZiAoay5pbmRleE9mKCdjdW90aS0nKSA9PT0gMCAmJiBrICE9PSBDQUNIRSkgcmV0dXJuIGNhY2hlcy5kZWxldGUoayk7CiAgICAgIH0pKTsKICAgIH0pLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5jbGllbnRzLmNsYWltKCk7IH0pCiAgKTsKfSk7CgpmdW5jdGlvbiBwdXQocmVxLCByZXMpIHsKICB0cnkgewogICAgaWYgKCFyZXMgfHwgIXJlcy5vaykgcmV0dXJuOwogICAgLyog5Y+q5pS244CM5Zu65a6a5Zyw5Z2A44CN77ya54mI5pys5ZeF5o6iIHZlcnNpb24uanNvbj90PeaXtumXtOaIs+OAgeW4piA/aWQ9IC8gP19yPSAvID9zaD0g55qE6aG16Z2i5Zyw5Z2ACiAgICAgICDmr4/mrKHpg73kuI3lkIzvvIzmjIkgVVJMIOWGmei/m+e8k+WtmOWPquS8muWPquWinuS4jeWIoO+8m+mhtemdouS4juiEmuacrOacrOi6q+W3suWcqCBTSEVMTCDph4zmlbTku73pooTnvJPlrZjjgIIgKi8KICAgIHZhciB1OwogICAgdHJ5IHsgdSA9IG5ldyBVUkwocmVxLnVybCwgc2VsZi5sb2NhdGlvbi5ocmVmKTsgfSBjYXRjaCAoZXJyKSB7IHUgPSBudWxsOyB9CiAgICBpZiAodSAmJiB1LnNlYXJjaCkgewogICAgICBpZiAoLyhefFs/Jl0pdD0vLnRlc3QodS5zZWFyY2gpKSByZXR1cm47CiAgICAgIGlmIChyZXEubW9kZSA9PT0gJ25hdmlnYXRlJykgcmV0dXJuOwogICAgfQogICAgdmFyIGNvcHkgPSByZXMuY2xvbmUoKTsKICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKGZ1bmN0aW9uIChjKSB7IGMucHV0KHJlcSwgY29weSk7IH0pLmNhdGNoKGZ1bmN0aW9uICgpIHt9KTsKICB9IGNhdGNoIChlKSB7fQp9CgpmdW5jdGlvbiBvZmZsaW5lUGFnZSgpIHsKICByZXR1cm4gY2FjaGVzLm1hdGNoKCcuL2luZGV4Lmh0bWwnKS50aGVuKGZ1bmN0aW9uIChoaXQpIHsKICAgIHJldHVybiBoaXQgfHwgY2FjaGVzLm1hdGNoKCcuLycpOwogIH0pOwp9CgovKiA1MDIvNTAzLzUwNOOAgTUwMOOAgTQwOOOAgTQyOSDnrYnjgIzmmoLml7bmgKflpLHotKXjgI3omb3nhLbog73orqkgZmV0Y2gg5q2j5bi4IHJlc29sdmXvvIzljbTmi7/kuI3liLDlj6/nlKjotYTmupDvvJsKICAg6Iul55u05o6l6L+U5Zue6ZSZ6K+v6aG177yM5Lya5oqK57yT5a2Y6YeM5a6M5YWo5Y+v55So55qE5LiK5LiA54mI5oyh5L2P44CC5Y+q5pyJ5pqC5pe25oCn5aSx6LSl5omN5Zue6YCA57yT5a2Y77yMNDA0IOetieehruWumuaAp+e7k+aenOeFp+W4uOi/lOWbnuOAgiAqLwpmdW5jdGlvbiB0cmFuc2llbnQocmVzKSB7CiAgcmV0dXJuICFyZXMgfHwgcmVzLnN0YXR1cyA9PT0gNDA4IHx8IHJlcy5zdGF0dXMgPT09IDQyOSB8fCByZXMuc3RhdHVzID49IDUwMDsKfQoKZnVuY3Rpb24gb2ZmbGluZVRleHQoKSB7CiAgcmV0dXJuIG5ldyBSZXNwb25zZSgn56a757q/77yM6ICM5LiU6L+Z5Y+w6K6+5aSH6L+Y5rKh57yT5a2Y6L+H6L+Z5LiA6aG144CCIC8gT2ZmbGluZSDigJQgdGhpcyBwYWdlIGlzblwndCBjYWNoZWQgb24gdGhpcyBkZXZpY2UgeWV0LicsIHsKICAgIHN0YXR1czogNTAzLAogICAgaGVhZGVyczogeyAnQ29udGVudC1UeXBlJzogJ3RleHQvcGxhaW47IGNoYXJzZXQ9dXRmLTgnIH0KICB9KTsKfQoKZnVuY3Rpb24gbmF2RmFsbGJhY2socmVxKSB7CiAgcmV0dXJuIGNhY2hlcy5tYXRjaChyZXEsIHsgaWdub3JlU2VhcmNoOiB0cnVlIH0pLnRoZW4oZnVuY3Rpb24gKGhpdCkgewogICAgaWYgKGhpdCkgcmV0dXJuIGhpdDsKICAgIHJldHVybiBvZmZsaW5lUGFnZSgpOwogIH0pLnRoZW4oZnVuY3Rpb24gKGhpdCkgewogICAgcmV0dXJuIGhpdCB8fCBvZmZsaW5lVGV4dCgpOwogIH0pOwp9CgovKiDnvZHnu5zmmoLml7blpLHotKXvvIhHaXRIdWIgUGFnZXMg5YG25Y+RIDUwMyAvIHVwc3RyZWFtIHRpbWVvdXTvvInlhYjoh6rlt7Hph43or5XkuKTmrKHvvIzlho3osIjlm57pgIDnvJPlrZjvvJsKICAg6YG/5YWN5LiA556s5oqW5Yqo5bCx5oqK5pen57yT5a2Y6aG16Z2iL+aXp+aooeWdl+Whnui/m+aWsOeJiOacrOmHjO+8jOaLvOWHuuWPjOWvvOiIquOAgeWPjOWxguWkluWjs+OAgiAqLwpmdW5jdGlvbiBmZXRjaEZyZXNoKHJlcSwgdHJpZXMpIHsKICByZXR1cm4gZmV0Y2gocmVxLCB7IGNhY2hlOiAnbm8tY2FjaGUnIH0pLnRoZW4oZnVuY3Rpb24gKHJlcykgewogICAgaWYgKCF0cmFuc2llbnQocmVzKSB8fCB0cmllcyA8PSAxKSByZXR1cm4gcmVzOwogICAgcmV0dXJuIGRlbGF5KDMwMCArIE1hdGgucmFuZG9tKCkgKiAyNTApLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gZmV0Y2hGcmVzaChyZXEsIHRyaWVzIC0gMSk7IH0pOwogIH0pOwp9CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoJ2ZldGNoJywgZnVuY3Rpb24gKGUpIHsKICB2YXIgcmVxID0gZS5yZXF1ZXN0OwogIGlmICghcmVxIHx8IHJlcS5tZXRob2QgIT09ICdHRVQnKSByZXR1cm47CiAgdmFyIHVybDsKICB0cnkgeyB1cmwgPSBuZXcgVVJMKHJlcS51cmwpOyB9IGNhdGNoIChlcnIpIHsgcmV0dXJuOyB9CiAgaWYgKHVybC5vcmlnaW4gIT09IHNlbGYubG9jYXRpb24ub3JpZ2luKSByZXR1cm47CiAgdmFyIHNjb3BlUGF0aCA9IG5ldyBVUkwoc2VsZi5yZWdpc3RyYXRpb24uc2NvcGUpLnBhdGhuYW1lOwogIGlmICh1cmwucGF0aG5hbWUuaW5kZXhPZihzY29wZVBhdGgpICE9PSAwKSByZXR1cm47CgogIGlmIChyZXEubW9kZSA9PT0gJ25hdmlnYXRlJykgewogICAgZS5yZXNwb25kV2l0aChmZXRjaEZyZXNoKHJlcSwgMykudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgIGlmICghdHJhbnNpZW50KHJlcykpIHsgcHV0KHJlcSwgcmVzKTsgcmV0dXJuIHJlczsgfQogICAgICByZXR1cm4gbmF2RmFsbGJhY2socmVxKS50aGVuKGZ1bmN0aW9uIChoaXQpIHsKICAgICAgICByZXR1cm4gaGl0IHx8IHJlcyB8fCBvZmZsaW5lVGV4dCgpOwogICAgICB9KTsKICAgIH0pLmNhdGNoKGZ1bmN0aW9uICgpIHsKICAgICAgcmV0dXJuIG5hdkZhbGxiYWNrKHJlcSk7CiAgICB9KSk7CiAgICByZXR1cm47CiAgfQoKICAvLyDohJrmnKwvQ1NTIOS5n+W4piBuby1jYWNoZSDlho3pqozor4HvvJpHaXRIdWIgUGFnZXMg6buY6K6kIG1heC1hZ2U9NjAw77yM5Y+q5YaZIG5ldHdvcmstZmlyc3Qg5LuN5Y+v6IO95ou/5YiwIDEwIOWIhumSn+WJjeeahOaXp+aooeWdl++8jAovLyDmlrDml6fmqKHlnZfmt7fnlKjml7YgRVMgTW9kdWxlIOS8muWboOWvvOWHuuWvueS4jeS4iuaVtOmhteeZveWxj++8m+adoeS7tuivt+axguWRveS4rSAzMDQg5pe25LuN6LWwIEhUVFAg57yT5a2Y77yM5LiN5aKe5Yqg5rWB6YeP44CCCiAgZS5yZXNwb25kV2l0aChmZXRjaEZyZXNoKHJlcSwgMykudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICBpZiAoIXRyYW5zaWVudChyZXMpKSB7IHB1dChyZXEsIHJlcyk7IHJldHVybiByZXM7IH0KICAgIHJldHVybiBjYWNoZXMubWF0Y2gocmVxLCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KS50aGVuKGZ1bmN0aW9uIChoaXQpIHsKICAgICAgcmV0dXJuIGhpdCB8fCByZXMgfHwgbmV3IFJlc3BvbnNlKCcnLCB7IHN0YXR1czogNTA0IH0pOwogICAgfSk7CiAgfSkuY2F0Y2goZnVuY3Rpb24gKCkgewogICAgcmV0dXJuIGNhY2hlcy5tYXRjaChyZXEsIHsgaWdub3JlU2VhcmNoOiB0cnVlIH0pLnRoZW4oZnVuY3Rpb24gKGhpdCkgewogICAgICByZXR1cm4gaGl0IHx8IG5ldyBSZXNwb25zZSgnJywgeyBzdGF0dXM6IDUwNCB9KTsKICAgIH0pOwogIH0pKTsKfSk7Ci8qIGJ1aWxkIDEuMC41LjMxICovCg==
+/* 三把刷 Service Worker —— 只做两件事：
+   1) 联网时永远拿最新的（network-first），别让缓存把新版本挡掉；
+   2) 断网/地铁里打开时，用上一次的页面和脚本兜底，让「离线也能用」这句承诺成立。
+   每次发布改 BUILD；activate 时清掉旧缓存。 */
+'use strict';
+
+var BUILD = '1.0.5.31';
+var CACHE = 'cuoti-' + BUILD;
+var SHELL = [
+  './',
+  './index.html',
+  './math/',
+  './math/index.html',
+  './reading/',
+  './reading/index.html',
+  './404.html',
+  './manifest.webmanifest',
+  './version.json',
+  './assets/app.min.js?v=' + BUILD,
+  './assets/styles.min.css?v=' + BUILD,
+  './assets/print.min.css?v=' + BUILD,
+  './assets/config.points.min.js?v=' + BUILD,
+  './assets/config.form.min.js?v=' + BUILD,
+  './assets/config.read.min.js?v=' + BUILD,
+  './assets/pagesize.js?v=' + BUILD,
+  './assets/folders.js?v=' + BUILD,
+  './assets/pdf.min.js?v=' + BUILD,
+  './assets/pdf.worker.min.js?v=' + BUILD,
+  './assets/xmind-import.js?v=' + BUILD,
+  './studio/',
+  './studio/index.html',
+  './assets/studio/css/base.css?v=' + BUILD,
+  './assets/studio/css/views.css?v=' + BUILD,
+  './assets/studio/css/session.css?v=' + BUILD,
+  './assets/studio/css/theme.css?v=' + BUILD,
+  './assets/studio/js/app.js?v=' + BUILD,
+  './assets/studio/js/i18n.js',
+  './assets/studio/js/i18n-dict.js',
+  './assets/studio/js/store.js',
+  './assets/studio/js/points.js',
+  './assets/studio/js/boards.js',
+  './assets/studio/js/session.js',
+  './assets/studio/js/icons.js',
+  './assets/studio/js/ui.js',
+  './assets/studio/js/boardcard.js',
+  './assets/studio/js/views/home.js',
+  './assets/studio/js/views/drill.js',
+  './assets/studio/js/views/special.js',
+  './assets/studio/js/views/analytics.js',
+  './assets/studio/js/views/plan.js',
+  './assets/studio/js/views/library.js',
+  './assets/studio/js/views/settings.js',
+  './assets/studio/js/views/question.js',
+  './assets/studio/js/views/review.js',
+  './assets/studio/js/views/cardmodal.js',
+  './assets/studio/js/views/notebook.js',
+  './assets/studio/js/views/sat.js',
+  './assets/studio/js/views/account.js',
+  './assets/studio/js/views/security.js',
+  './assets/studio/js/views/search.js',
+  './assets/studio/js/mathcauses.js',
+  './assets/studio/js/insights.js',
+  './assets/studio/js/reading.js',
+  './assets/studio/js/readingBank.js',
+  './assets/studio/js/views/reading.js',
+  './assets/studio/js/views/recorder.js',
+  './assets/sat/data.js',
+  './assets/reading/bank.json',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-maskable.png',
+  './apple-touch-icon.png'
+];
+
+function delay(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+/* 单个资源最多试 3 次；全都失败时让安装失败（不跳过等待），旧版完整缓存继续兜底，
+   绝不把「缺一半文件的新缓存」推成新版本。 */
+function cacheOne(c, u, tries) {
+  return c.add(new Request(u, { cache: 'reload' })).catch(function (err) {
+    if (tries <= 1) throw err;
+    return delay(350 + Math.random() * 250).then(function () { return cacheOne(c, u, tries - 1); });
+  });
+}
+
+self.addEventListener('install', function (e) {
+  e.waitUntil(
+    caches.open(CACHE).then(function (c) {
+      return Promise.all(SHELL.map(function (u) { return cacheOne(c, u, 3); }));
+    }).then(function () { return self.skipWaiting(); })
+  );
+});
+
+self.addEventListener('activate', function (e) {
+  e.waitUntil(
+    caches.keys().then(function (keys) {
+      return Promise.all(keys.map(function (k) {
+        if (k.indexOf('cuoti-') === 0 && k !== CACHE) return caches.delete(k);
+      }));
+    }).then(function () { return self.clients.claim(); })
+  );
+});
+
+function put(req, res) {
+  try {
+    if (!res || !res.ok) return;
+    /* 只收「固定地址」：版本嗅探 version.json?t=时间戳、带 ?id= / ?_r= / ?sh= 的页面地址
+       每次都不同，按 URL 写进缓存只会只增不删；页面与脚本本身已在 SHELL 里整份预缓存。 */
+    var u;
+    try { u = new URL(req.url, self.location.href); } catch (err) { u = null; }
+    if (u && u.search) {
+      if (/(^|[?&])t=/.test(u.search)) return;
+      if (req.mode === 'navigate') return;
+    }
+    var copy = res.clone();
+    caches.open(CACHE).then(function (c) { c.put(req, copy); }).catch(function () {});
+  } catch (e) {}
+}
+
+function offlinePage() {
+  return caches.match('./index.html').then(function (hit) {
+    return hit || caches.match('./');
+  });
+}
+
+/* 502/503/504、500、408、429 等「暂时性失败」虽然能让 fetch 正常 resolve，却拿不到可用资源；
+   若直接返回错误页，会把缓存里完全可用的上一版挡住。只有暂时性失败才回退缓存，404 等确定性结果照常返回。 */
+function transient(res) {
+  return !res || res.status === 408 || res.status === 429 || res.status >= 500;
+}
+
+function offlineText() {
+  return new Response('离线，而且这台设备还没缓存过这一页。 / Offline — this page isn\'t cached on this device yet.', {
+    status: 503,
+    headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+  });
+}
+
+function navFallback(req) {
+  return caches.match(req, { ignoreSearch: true }).then(function (hit) {
+    if (hit) return hit;
+    return offlinePage();
+  }).then(function (hit) {
+    return hit || offlineText();
+  });
+}
+
+/* 网络暂时失败（GitHub Pages 偶发 503 / upstream timeout）先自己重试两次，再谈回退缓存；
+   避免一瞬抖动就把旧缓存页面/旧模块塞进新版本里，拼出双导航、双层外壳。 */
+function fetchFresh(req, tries) {
+  return fetch(req, { cache: 'no-cache' }).then(function (res) {
+    if (!transient(res) || tries <= 1) return res;
+    return delay(300 + Math.random() * 250).then(function () { return fetchFresh(req, tries - 1); });
+  });
+}
+
+self.addEventListener('fetch', function (e) {
+  var req = e.request;
+  if (!req || req.method !== 'GET') return;
+  var url;
+  try { url = new URL(req.url); } catch (err) { return; }
+  if (url.origin !== self.location.origin) return;
+  var scopePath = new URL(self.registration.scope).pathname;
+  if (url.pathname.indexOf(scopePath) !== 0) return;
+
+  if (req.mode === 'navigate') {
+    e.respondWith(fetchFresh(req, 3).then(function (res) {
+      if (!transient(res)) { put(req, res); return res; }
+      return navFallback(req).then(function (hit) {
+        return hit || res || offlineText();
+      });
+    }).catch(function () {
+      return navFallback(req);
+    }));
+    return;
+  }
+
+  // 脚本/CSS 也带 no-cache 再验证：GitHub Pages 默认 max-age=600，只写 network-first 仍可能拿到 10 分钟前的旧模块，
+// 新旧模块混用时 ES Module 会因导出对不上整页白屏；条件请求命中 304 时仍走 HTTP 缓存，不增加流量。
+  e.respondWith(fetchFresh(req, 3).then(function (res) {
+    if (!transient(res)) { put(req, res); return res; }
+    return caches.match(req, { ignoreSearch: true }).then(function (hit) {
+      return hit || res || new Response('', { status: 504 });
+    });
+  }).catch(function () {
+    return caches.match(req, { ignoreSearch: true }).then(function (hit) {
+      return hit || new Response('', { status: 504 });
+    });
+  }));
+});
+/* build 1.0.5.31 */

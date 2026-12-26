@@ -1,1 +1,64 @@
-Ly8gMS4wLjUuMzEg6LSm5oi35a6J5YWo5YaF5qC457qv5Ye95pWw5Zue5b2S77ya5omL5py65Y+3L+mCrueuseinhOiMg+WMluOAgei6q+S7veivhuWIq+OAgeWvhueggeinhOWImeOAgemUmeivr+iEseaVjwppbXBvcnQgZnMgZnJvbSAnbm9kZTpmcyc7CmltcG9ydCBwYXRoIGZyb20gJ25vZGU6cGF0aCc7CmltcG9ydCBhc3NlcnQgZnJvbSAnbm9kZTphc3NlcnQvc3RyaWN0JzsKCmNvbnN0IHNyYyA9IGZzLnJlYWRGaWxlU3luYyhwYXRoLnJlc29sdmUoJ2Fzc2V0cy9zdHVkaW8vanMvY2xvdWQuanMnKSwgJ3V0ZjgnKTsKY29uc3Qgc3RhcnQgPSBzcmMuaW5kZXhPZignY29uc3QgUEFTU1dPUkRfTUlOJyk7CmNvbnN0IGVuZCA9IHNyYy5pbmRleE9mKCdleHBvcnQgZnVuY3Rpb24gY2xvdWRBdmFpbGFibGUnKTsKYXNzZXJ0Lm9rKHN0YXJ0ID4gMCAmJiBlbmQgPiBzdGFydCwgJ3B1cmUgc2VjdGlvbiBmb3VuZCcpOwpjb25zdCBjb2RlID0gc3JjLnNsaWNlKHN0YXJ0LCBlbmQpCiAgLnJlcGxhY2UoL2V4cG9ydCAvZywgJycpCiAgLnJlcGxhY2UoL2NvbnN0IE9UUF9UVExfTVMvLCAndmFyIE9UUF9UVExfTVMnKQogIC5yZXBsYWNlKC9jb25zdCBFTUFJTF9SRS8sICd2YXIgRU1BSUxfUkUnKTsKY29uc3QgYXBpID0gbmV3IEZ1bmN0aW9uKGNvZGUgKyAnXG5yZXR1cm4geyBwYXNzd29yZFJ1bGVzLCBwYXNzd29yZFZhbGlkLCBub3JtYWxpemVQaG9uZSwgbm9ybWFsaXplRW1haWwsIHBhcnNlSWRlbnRpZmllciwgaXNWYWxpZFBob25lLCBpc1ZhbGlkRW1haWwsIGZyaWVuZGx5RXJyb3IgfTsnKSgpOwoKbGV0IHBhc3MgPSAwOwpmdW5jdGlvbiBjaGVjayhuYW1lLCBmbikgewogIGZuKCk7CiAgcGFzcysrOwogIGNvbnNvbGUubG9nKCdQQVNTJywgbmFtZSk7Cn0KCmNoZWNrKCfmiYvmnLrlj7fop4TojIPljJbvvIgrODYv56m65qC8L+efreaoque6v++8iScsICgpID0+IHsKICBhc3NlcnQuZXF1YWwoYXBpLm5vcm1hbGl6ZVBob25lKCcxMzggMDAxMyA4MDAwJyksICcxMzgwMDEzODAwMCcpOwogIGFzc2VydC5lcXVhbChhcGkubm9ybWFsaXplUGhvbmUoJys4NiAxMzgtMDAxMy04MDAwJyksICcxMzgwMDEzODAwMCcpOwogIGFzc2VydC5lcXVhbChhcGkubm9ybWFsaXplUGhvbmUoJzg2MTM4MDAxMzgwMDAnKSwgJzEzODAwMTM4MDAwJyk7CiAgYXNzZXJ0LmVxdWFsKGFwaS5ub3JtYWxpemVQaG9uZSgnMTIzNDUnKSwgJycpOwp9KTsKCmNoZWNrKCfpgq7nrrHop4TojIPljJbvvIjljrvnqbrmoLzkuI7ovazlsI/lhpnvvIknLCAoKSA9PiB7CiAgYXNzZXJ0LmVxdWFsKGFwaS5ub3JtYWxpemVFbWFpbCgnICBBbGljZS5FeGFtcGxlQEdtYWlsLkNPTSAnKSwgJ2FsaWNlLmV4YW1wbGVAZ21haWwuY29tJyk7CiAgYXNzZXJ0LmVxdWFsKGFwaS5ub3JtYWxpemVFbWFpbCgnYUBiJyksICcnKTsKICBhc3NlcnQuZXF1YWwoYXBpLm5vcm1hbGl6ZUVtYWlsKCdhQGIuLmNvbScpLCAnJyk7CiAgYXNzZXJ0LmVxdWFsKGFwaS5ub3JtYWxpemVFbWFpbCgnYmFkIEB4LmNvbScpLCAnJyk7Cn0pOwoKY2hlY2soJ+aJi+acui/pgq7nrrHkuozpgInkuIDor4bliKsnLCAoKSA9PiB7CiAgYXNzZXJ0LmRlZXBFcXVhbChhcGkucGFyc2VJZGVudGlmaWVyKCcxMzgwMDEzODAwMCcpLCB7IGtpbmQ6ICdwaG9uZScsIHZhbHVlOiAnMTM4MDAxMzgwMDAnIH0pOwogIGFzc2VydC5kZWVwRXF1YWwoYXBpLnBhcnNlSWRlbnRpZmllcignVVNFUkBFeGFtcGxlLmNvbScpLCB7IGtpbmQ6ICdlbWFpbCcsIHZhbHVlOiAndXNlckBleGFtcGxlLmNvbScgfSk7CiAgYXNzZXJ0LmVxdWFsKGFwaS5wYXJzZUlkZW50aWZpZXIoJycpLCBudWxsKTsKICBhc3NlcnQuZXF1YWwoYXBpLnBhcnNlSWRlbnRpZmllcigndXNlckAnKSwgbnVsbCk7CiAgYXNzZXJ0LmVxdWFsKGFwaS5wYXJzZUlkZW50aWZpZXIoJzEyMzQ1Njc4OTAxQHguY29tJykgIT09IG51bGwsIHRydWUpOwp9KTsKCmNoZWNrKCflr4bnoIHlvLrop4TliJnvvIjlpKflsI/lhpkr5pWw5a2X5b+F6YCJ77yM56ym5Y+35Y+v6YCJ77yJJywgKCkgPT4gewogIGFzc2VydC5lcXVhbChhcGkucGFzc3dvcmRWYWxpZCgnQWJjZGVmMScpLCB0cnVlKTsKICBhc3NlcnQuZXF1YWwoYXBpLnBhc3N3b3JkVmFsaWQoJ0FiY2RlZjEhQCMnKSwgdHJ1ZSk7CiAgYXNzZXJ0LmVxdWFsKGFwaS5wYXNzd29yZFZhbGlkKCdhYmNkZWYxJyksIGZhbHNlKTsKICBhc3NlcnQuZXF1YWwoYXBpLnBhc3N3b3JkVmFsaWQoJ0FCQ0RFRjEnKSwgZmFsc2UpOwogIGFzc2VydC5lcXVhbChhcGkucGFzc3dvcmRWYWxpZCgnQWJjZGVmZycpLCBmYWxzZSk7CiAgYXNzZXJ0LmVxdWFsKGFwaS5wYXNzd29yZFZhbGlkKCdBYjEnKSwgZmFsc2UpOwogIGFzc2VydC5lcXVhbChhcGkucGFzc3dvcmRWYWxpZCgnQWJjZGVmJyArICcxJy5yZXBlYXQoNTApKSwgdHJ1ZSk7CiAgYXNzZXJ0LmVxdWFsKGFwaS5wYXNzd29yZFZhbGlkKCdBYmNkZWYnICsgJzEnLnJlcGVhdCg2MCkpLCBmYWxzZSk7Cn0pOwoKY2hlY2soJ+iupOivgemUmeivr+iEseaVj++8iOiLseaWh+WGhemDqOmUmeivr+S4jeaatOmcsu+8jOS4reaWh+WOn+aWh+S/neeVme+8iScsICgpID0+IHsKICBhc3NlcnQuZXF1YWwoYXBpLmZyaWVuZGx5RXJyb3IobmV3IEVycm9yKCdJbnZhbGlkIGxvZ2luIGNyZWRlbnRpYWxzJykpLCAn6LSm5Y+35oiW5a+G56CB5LiN5q2j56Gu77yM6K+36YeN5paw6L6T5YWlJyk7CiAgYXNzZXJ0LmVxdWFsKGFwaS5mcmllbmRseUVycm9yKG5ldyBFcnJvcigncmF0ZSBsaW1pdCBleGNlZWRlZCcpKSwgJ+aTjeS9nOi/h+S6jumikee5ge+8jOivt+eojeWQjuWGjeivlScpOwogIGFzc2VydC5lcXVhbChhcGkuZnJpZW5kbHlFcnJvcihuZXcgRXJyb3IoJ25lZWQtY29kZScpKSwgJ+aTjeS9nOWksei0pe+8jOivt+eojeWQjumHjeivlScpOwogIGFzc2VydC5lcXVhbChhcGkuZnJpZW5kbHlFcnJvcihuZXcgRXJyb3IoJ+mCrueuseacjeWKoeaaguacquW8gOmAmicpKSwgJ+mCrueuseacjeWKoeaaguacquW8gOmAmicpOwogIGFzc2VydC5lcXVhbChhcGkuZnJpZW5kbHlFcnJvcihudWxsKSwgJ+aTjeS9nOWksei0pe+8jOivt+eojeWQjumHjeivlScpOwp9KTsKCmNvbnNvbGUubG9nKCdBVVRIIFRFU1RTJywgcGFzcyArICcvJyArIHBhc3MsICdQQVNTRUQnKTsK
+// 1.0.5.31 账户安全内核纯函数回归：手机号/邮箱规范化、身份识别、密码规则、错误脱敏
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+
+const src = fs.readFileSync(path.resolve('assets/studio/js/cloud.js'), 'utf8');
+const start = src.indexOf('const PASSWORD_MIN');
+const end = src.indexOf('export function cloudAvailable');
+assert.ok(start > 0 && end > start, 'pure section found');
+const code = src.slice(start, end)
+  .replace(/export /g, '')
+  .replace(/const OTP_TTL_MS/, 'var OTP_TTL_MS')
+  .replace(/const EMAIL_RE/, 'var EMAIL_RE');
+const api = new Function(code + '\nreturn { passwordRules, passwordValid, normalizePhone, normalizeEmail, parseIdentifier, isValidPhone, isValidEmail, friendlyError };')();
+
+let pass = 0;
+function check(name, fn) {
+  fn();
+  pass++;
+  console.log('PASS', name);
+}
+
+check('手机号规范化（+86/空格/短横线）', () => {
+  assert.equal(api.normalizePhone('138 0013 8000'), '13800138000');
+  assert.equal(api.normalizePhone('+86 138-0013-8000'), '13800138000');
+  assert.equal(api.normalizePhone('8613800138000'), '13800138000');
+  assert.equal(api.normalizePhone('12345'), '');
+});
+
+check('邮箱规范化（去空格与转小写）', () => {
+  assert.equal(api.normalizeEmail('  Alice.Example@Gmail.COM '), 'alice.example@gmail.com');
+  assert.equal(api.normalizeEmail('a@b'), '');
+  assert.equal(api.normalizeEmail('a@b..com'), '');
+  assert.equal(api.normalizeEmail('bad @x.com'), '');
+});
+
+check('手机/邮箱二选一识别', () => {
+  assert.deepEqual(api.parseIdentifier('13800138000'), { kind: 'phone', value: '13800138000' });
+  assert.deepEqual(api.parseIdentifier('USER@Example.com'), { kind: 'email', value: 'user@example.com' });
+  assert.equal(api.parseIdentifier(''), null);
+  assert.equal(api.parseIdentifier('user@'), null);
+  assert.equal(api.parseIdentifier('12345678901@x.com') !== null, true);
+});
+
+check('密码强规则（大小写+数字必选，符号可选）', () => {
+  assert.equal(api.passwordValid('Abcdef1'), true);
+  assert.equal(api.passwordValid('Abcdef1!@#'), true);
+  assert.equal(api.passwordValid('abcdef1'), false);
+  assert.equal(api.passwordValid('ABCDEF1'), false);
+  assert.equal(api.passwordValid('Abcdefg'), false);
+  assert.equal(api.passwordValid('Ab1'), false);
+  assert.equal(api.passwordValid('Abcdef' + '1'.repeat(50)), true);
+  assert.equal(api.passwordValid('Abcdef' + '1'.repeat(60)), false);
+});
+
+check('认证错误脱敏（英文内部错误不暴露，中文原文保留）', () => {
+  assert.equal(api.friendlyError(new Error('Invalid login credentials')), '账号或密码不正确，请重新输入');
+  assert.equal(api.friendlyError(new Error('rate limit exceeded')), '操作过于频繁，请稍后再试');
+  assert.equal(api.friendlyError(new Error('need-code')), '操作失败，请稍后重试');
+  assert.equal(api.friendlyError(new Error('邮箱服务暂未开通')), '邮箱服务暂未开通');
+  assert.equal(api.friendlyError(null), '操作失败，请稍后重试');
+});
+
+console.log('AUTH TESTS', pass + '/' + pass, 'PASSED');

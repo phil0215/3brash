@@ -1,1 +1,253 @@
-Ly8g5LiJ5oqK5Yi3IMK3IOiuvue9ruOAjOi0puaIt+WuieWFqOOAje+8mue7keWumumCrueusSAvIOaJi+acuueKtuaAgeOAgeWvhueggeWuieWFqOOAgeeZu+W9leS4jumakOengeS/neaKpAovLyDmsr/nlKjnjrDmnInkuLvpopjlj5jph4/kuI7orr7nva7nqpfpqqjmnrbvvIzkuI3mlrDlop7phY3oibLjgIHkuI3mlLnmqKHmnb/vvJvmiYDmnInmk43kvZzljbPml7bnlJ/mlYjvvIznu53kuI3liKDpmaTmnKzmnLrmiJbkupHnq6/mlbDmja7jgIIKaW1wb3J0IHsKICBjbG91ZEF2YWlsYWJsZSwgZ2V0U2Vzc2lvbiwgcmVhZElkZW50aXR5LCByZWFkTWV0YSwKICBzeW5jQmluZGluZ3NGcm9tU2Vzc2lvbiwgY2hhbmdlUGFzc3dvcmQsIHNpZ25PdXQsIHN5bmNOb3csCiAgcGFzc3dvcmRSdWxlcywgcGFzc3dvcmRWYWxpZCwgZnJpZW5kbHlFcnJvciwgbm9ybWFsaXplUGhvbmUsIG5vcm1hbGl6ZUVtYWlsLAp9IGZyb20gJy4uL2Nsb3VkLmpzJzsKaW1wb3J0IHsgZXNjYXBlSHRtbCB9IGZyb20gJy4uL3N0b3JlLmpzJzsKaW1wb3J0IHsgaWNvbiB9IGZyb20gJy4uL2ljb25zLmpzJzsKaW1wb3J0IHsgdG9hc3QsIGNvbmZpcm1EaWFsb2cgfSBmcm9tICcuLi91aS5qcyc7CgpsZXQgaG9zdCA9IG51bGw7CmxldCBidXN5ID0gZmFsc2U7CgpmdW5jdGlvbiBtYXNrRW1haWwocmF3KSB7CiAgY29uc3QgcyA9IFN0cmluZyhyYXcgfHwgJycpOwogIGlmICghcy5pbmNsdWRlcygnQCcpKSByZXR1cm4gczsKICBjb25zdCBbYSwgYl0gPSBzLnNwbGl0KCdAJyk7CiAgcmV0dXJuIGEuc2xpY2UoMCwgMikgKyAnKioqQCcgKyBiOwp9CgpmdW5jdGlvbiBtYXNrUGhvbmUocmF3KSB7CiAgY29uc3QgcyA9IFN0cmluZyhyYXcgfHwgJycpOwogIHJldHVybiAvXlwrP1xkezYsfSQvLnRlc3QocykgPyBzLnNsaWNlKDAsIDMpICsgJyoqKionICsgcy5zbGljZSgtNCkgOiBzOwp9CgpmdW5jdGlvbiBiaW5kaW5nSW5mbygpIHsKICBjb25zdCBzID0gZ2V0U2Vzc2lvbigpOwogIGNvbnN0IHUgPSBzICYmIHMudXNlcjsKICBjb25zdCBpZCA9IHJlYWRJZGVudGl0eSgpIHx8IHt9OwogIGNvbnN0IGVtYWlsID0gbm9ybWFsaXplRW1haWwoKHUgJiYgdS5lbWFpbCkgfHwgaWQuY2xvdWRFbWFpbCk7CiAgY29uc3QgcGhvbmVSYXcgPSAodSAmJiAodS5waG9uZSB8fCB1LnBob25lX251bWJlcikpIHx8IGlkLmNsb3VkUGhvbmUgfHwgJyc7CiAgY29uc3QgcGhvbmUgPSBub3JtYWxpemVQaG9uZShwaG9uZVJhdykgfHwgcGhvbmVSYXc7CiAgY29uc3QgdWlkID0gU3RyaW5nKGlkLmNsb3VkVWlkIHx8ICh1ICYmICh1LmlkIHx8IHUuc3ViKSkgfHwgJycpOwogIGNvbnN0IG1ldGhvZCA9IGlkLmxvZ2luTWV0aG9kIHx8IChlbWFpbCAmJiAhcGhvbmUgPyAnZW1haWwnIDogcGhvbmUgJiYgIWVtYWlsID8gJ3Bob25lJyA6ICcnKTsKICByZXR1cm4geyBlbWFpbCwgcGhvbmUsIHVpZCwgbWV0aG9kLCBzaWduZWRJbjogQm9vbGVhbihzKSB9Owp9CgpmdW5jdGlvbiBzdGF0dXNMaW5lKGxhYmVsLCB2YWx1ZSwgYm91bmQpIHsKICByZXR1cm4gJzxkaXYgY2xhc3M9InNlYy1iaW5kLXJvdyI+PHNwYW4+JyArIGxhYmVsICsgJzwvc3Bhbj4nICsKICAgICc8YiBjbGFzcz0ic2VjLWJpbmQtdmFsJyArIChib3VuZCA/ICcgaXMtYm91bmQnIDogJycpICsgJyIgZGF0YS1uby1pMThuPicgKyBlc2NhcGVIdG1sKHZhbHVlKSArICc8L2I+JyArCiAgICAnPHNwYW4gY2xhc3M9InNlYy1iaW5kLXRhZycgKyAoYm91bmQgPyAnIGlzLWJvdW5kJyA6ICcnKSArICciPicgKyAoYm91bmQgPyAn5bey57uR5a6aJyA6ICfmnKrnu5HlrponKSArICc8L3NwYW4+PC9kaXY+JzsKfQoKZnVuY3Rpb24gYmluZGluZ3NIdG1sKCkgewogIGNvbnN0IGIgPSBiaW5kaW5nSW5mbygpOwogIGNvbnN0IGlkID0gcmVhZElkZW50aXR5KCkgfHwge307CiAgY29uc3QgbW9kZSA9IGIuc2lnbmVkSW4gPyAnY2xvdWQnIDogKGlkLm1vZGUgfHwgJ2xvY2FsJyk7CiAgY29uc3QgbW9kZUxhYmVsID0gbW9kZSA9PT0gJ2Nsb3VkJyA/ICfkupHotKbmiLcnIDogbW9kZSA9PT0gJ2d1ZXN0JyA/ICfmuLjlrqLkvZPpqownIDogJ+acrOWcsOeUqOaItyc7CiAgY29uc3QgbWV0aG9kTGFiZWwgPSBiLm1ldGhvZCA9PT0gJ2VtYWlsJyA/ICfpgq7nrrEnIDogYi5tZXRob2QgPT09ICdwaG9uZScgPyAn5omL5py65Y+3JyA6IGIuc2lnbmVkSW4gPyAn5LqR56uv5o6I5p2DJyA6ICfigJQnOwogIGNvbnN0IHJvd3MgPSBbCiAgICBzdGF0dXNMaW5lKCfnu5Hlrprpgq7nrrEnLCBiLmVtYWlsID8gbWFza0VtYWlsKGIuZW1haWwpIDogJ+i/mOayoeaciee7keWumumCrueusScsIEJvb2xlYW4oYi5lbWFpbCkpLAogICAgc3RhdHVzTGluZSgn57uR5a6a5omL5py6JywgYi5waG9uZSA/IG1hc2tQaG9uZShiLnBob25lKSA6ICfov5jmsqHmnInnu5HlrprmiYvmnLonLCBCb29sZWFuKGIucGhvbmUpKSwKICBdLmpvaW4oJycpOwogIHJldHVybiAnPGRpdiBjbGFzcz0ic2VjLWhlcm8iPicgKwogICAgICAnPHNwYW4gY2xhc3M9InNlYy1tb2RlLWJhZGdlIj4nICsgbW9kZUxhYmVsICsgJzwvc3Bhbj4nICsKICAgICAgJzxzcGFuIGNsYXNzPSJzZWMtaGVyby1tZXRhIj7nmbvlvZXmlrnlvI/vvJonICsgbWV0aG9kTGFiZWwgKyAnPC9zcGFuPicgKwogICAgJzwvZGl2PicgKwogICAgJzxkaXYgY2xhc3M9InNlYy1iaW5kLWxpc3QiPicgKyByb3dzICsKICAgICAgJzxkaXYgY2xhc3M9InNlYy1iaW5kLXJvdyI+PHNwYW4+55m75b2V5a+G56CBPC9zcGFuPjxiIGNsYXNzPSJzZWMtYmluZC12YWwgaXMtYm91bmQiPicgKyAoYi5zaWduZWRJbiA/ICflt7Lorr7nva4gwrcg6K6k6K+B5pyN5Yqh5L+d566hJyA6ICflsJrmnKrorr7nva4nKSArICc8L2I+PC9kaXY+JyArCiAgICAgIChiLnVpZCA/ICc8ZGl2IGNsYXNzPSJzZWMtYmluZC1yb3ciPjxzcGFuPui0puaIt+agh+ivhjwvc3Bhbj48YiBjbGFzcz0ic2VjLWJpbmQtdmFsIG1vbm8iIGRhdGEtbm8taTE4bj4nICsgZXNjYXBlSHRtbChiLnVpZC5zbGljZSgwLCA4KSArICfigKYnICsgYi51aWQuc2xpY2UoLTQpKSArICc8L2I+PC9kaXY+JyA6ICcnKSArCiAgICAnPC9kaXY+JzsKfQoKZnVuY3Rpb24gcnVsZXNIdG1sKCkgewogIGNvbnN0IGxhYmVscyA9IHsKICAgIGxlbjogJ+iHs+WwkSA2IOS9jScsIHVwcGVyOiAn5aSn5YaZ5a2X5q+NIChB4oCTWiknLCBsb3dlcjogJ+Wwj+WGmeWtl+avjSAoYeKAk3opJywKICAgIGRpZ2l0OiAn5pWw5a2XICgw4oCTOSknLCBzeW1ib2w6ICfnrKblj7fvvIjlj6/pgInvvIknLAogIH07CiAgcmV0dXJuICc8ZGl2IGNsYXNzPSJzdC1nYXRlLXJ1bGVzLXdyYXAiPicgKwogICAgJzxkaXYgY2xhc3M9InN0LWdhdGUtcnVsZXMtdGl0bGUiPuaWsOWvhueggeagh+WHhu+8iOW/hemAie+8muWkp+Wwj+WGmeWtl+avjSArIOaVsOWtl++8m+espuWPt+WPr+mAie+8iTwvZGl2PicgKwogICAgJzxkaXYgY2xhc3M9InN0LWdhdGUtcnVsZXMiIGRhdGEtc2VjLXJ1bGVzIHJvbGU9Imxpc3QiPicgKwogICAgICBwYXNzd29yZFJ1bGVzKCcnKS5tYXAoKHIpID0+CiAgICAgICAgJzxzcGFuIGNsYXNzPSJzdC1nYXRlLXJ1bGUnICsgKHIucmVxdWlyZWQgPyAnJyA6ICcgaXMtb3B0aW9uYWwnKSArICciIGRhdGEtcnVsZT0iJyArIHIua2V5ICsgJyIgcm9sZT0iY2hlY2tib3giIGFyaWEtcmVhZG9ubHk9InRydWUiIGFyaWEtY2hlY2tlZD0iZmFsc2UiPicgKwogICAgICAgICAgJzxpIGNsYXNzPSJzdC1nYXRlLXJ1bGUtbWFyayIgYXJpYS1oaWRkZW49InRydWUiPjwvaT48c3Bhbj4nICsgZXNjYXBlSHRtbChsYWJlbHNbci5rZXldIHx8IHIubGFiZWwpICsgJzwvc3Bhbj48L3NwYW4+Jykuam9pbignJykgKwogICAgJzwvZGl2PjwvZGl2Pic7Cn0KCmZ1bmN0aW9uIHB3ZElucHV0KGxhYmVsLCBhdHRyLCBhdXRvY29tcGxldGUpIHsKICByZXR1cm4gJzxsYWJlbCBjbGFzcz0ic3QtZ2F0ZS1maWVsZCI+PHNwYW4+JyArIGxhYmVsICsgJzwvc3Bhbj4nICsKICAgICc8c3BhbiBjbGFzcz0ic3QtZ2F0ZS1wd2Qtd3JhcCI+PGlucHV0IHR5cGU9InBhc3N3b3JkIiBhdXRvY29tcGxldGU9IicgKyBhdXRvY29tcGxldGUgKyAnIiBtYXhsZW5ndGg9IjY0IiAnICsgYXR0ciArICc+JyArCiAgICAnPGJ1dHRvbiBjbGFzcz0ic3QtZ2F0ZS1leWUiIHR5cGU9ImJ1dHRvbiIgZGF0YS1zZWMtZXllIHRhYmluZGV4PSItMSIgYXJpYS1sYWJlbD0i5pi+56S6Ij4nICsgJ+aYvuekuicgKyAnPC9idXR0b24+PC9zcGFuPjwvbGFiZWw+JzsKfQoKZnVuY3Rpb24gaGVhZGVySHRtbCgpIHsKICByZXR1cm4gJzxoMyBjbGFzcz0ic3Qtc2V0LXBhbmUtdGl0bGUiPui0puaIt+WuieWFqDwvaDM+JyArCiAgICAnPGRpdiBjbGFzcz0ic2VjLXBhbmUiIGRhdGEtc2VjLWJpbmRpbmdzPicgKyBiaW5kaW5nc0h0bWwoKSArICc8L2Rpdj4nOwp9CgpmdW5jdGlvbiBzaWduZWRBY3Rpb25zSHRtbCgpIHsKICBjb25zdCBtZXRhID0gcmVhZE1ldGEoKTsKICBjb25zdCBsYXN0ID0gbWV0YS5sYXN0UHVzaEF0ID8gbmV3IERhdGUobWV0YS5sYXN0UHVzaEF0KS50b0xvY2FsZVN0cmluZygnemgtQ04nLCB7IGhvdXIxMjogZmFsc2UgfSkgOiAn5bCa5pyq5ZCM5q2lJzsKICByZXR1cm4gJzxzZWN0aW9uIGNsYXNzPSJzZWMtc2VjdGlvbiIgYXJpYS1sYWJlbD0i5L+u5pS55a+G56CBIj4nICsKICAgICAgJzxoNCBjbGFzcz0iYWNjdC1zZWMtdGl0bGUiPuS/ruaUueWvhueggTwvaDQ+JyArCiAgICAgICc8ZGl2IGNsYXNzPSJzZWMtZm9ybSI+JyArCiAgICAgICAgcHdkSW5wdXQoJ+W9k+WJjeWvhueggScsICdkYXRhLXNlYy1vbGQnLCAnY3VycmVudC1wYXNzd29yZCcpICsKICAgICAgICBwd2RJbnB1dCgn5paw5a+G56CBJywgJ2RhdGEtc2VjLW5ldycsICduZXctcGFzc3dvcmQnKSArCiAgICAgICAgcnVsZXNIdG1sKCkgKwogICAgICAgIHB3ZElucHV0KCfnoa7orqTmlrDlr4bnoIEnLCAnZGF0YS1zZWMtbmV3MicsICduZXctcGFzc3dvcmQnKSArCiAgICAgICAgJzxwIGNsYXNzPSJzdC1nYXRlLWVyciIgZGF0YS1zZWMtZXJyIGhpZGRlbj48L3A+JyArCiAgICAgICAgJzxidXR0b24gY2xhc3M9ImJ0biBwcmltYXJ5IiB0eXBlPSJidXR0b24iIGRhdGEtc2VjLXB3ZC1zdWJtaXQ+5pu05paw5a+G56CBPC9idXR0b24+JyArCiAgICAgICc8L2Rpdj4nICsKICAgICAgJzxwIGNsYXNzPSJzZWMtaGludCI+5b+Y6K6w5a+G56CB5pe277yM5Y+v5Zyo55m75b2V6aG154K544CM5b+Y6K6w5a+G56CB44CN77yM55So5bey57uR5a6a55qE6YKu566x6I635Y+W6aqM6K+B56CB6YeN572u44CCPC9wPicgKwogICAgJzwvc2VjdGlvbj4nICsKICAgICc8c2VjdGlvbiBjbGFzcz0ic2VjLXNlY3Rpb24iIGFyaWEtbGFiZWw9IuWQjOatpeS4juWuieWFqOaTjeS9nCI+JyArCiAgICAgICc8aDQgY2xhc3M9ImFjY3Qtc2VjLXRpdGxlIj7lkIzmraXkuI7lronlhajmk43kvZw8L2g0PicgKwogICAgICAnPGRpdiBjbGFzcz0ic2VjLW1ldGEiPuS4iuasoeWQjOatpe+8mjxzcGFuIGRhdGEtbm8taTE4bj4nICsgZXNjYXBlSHRtbChsYXN0KSArICc8L3NwYW4+PC9kaXY+JyArCiAgICAgIChtZXRhLmxhc3RFcnJvciA/ICc8ZGl2IGNsYXNzPSJzZWMtbWV0YSBpcy1lcnJvciI+5ZCM5q2l5o+Q56S677yaJyArIGVzY2FwZUh0bWwobWV0YS5sYXN0RXJyb3IpICsgJzwvZGl2PicgOiAnJykgKwogICAgICAnPGRpdiBjbGFzcz0ic2VjLWFjdGlvbnMiPicgKwogICAgICAgICc8YnV0dG9uIGNsYXNzPSJidG4gc20iIHR5cGU9ImJ1dHRvbiIgZGF0YS1zZWMtc3luYz4nICsgaWNvbigncmVmcmVzaCcsICdzbScpICsgJzxzcGFuPueri+WNs+WQjOatpTwvc3Bhbj48L2J1dHRvbj4nICsKICAgICAgICAnPGJ1dHRvbiBjbGFzcz0iYnRuIHNtIiB0eXBlPSJidXR0b24iIGRhdGEtc2VjLXJlZnJlc2g+JyArIGljb24oJ3NoaWVsZCcsICdzbScpICsgJzxzcGFuPuWIt+aWsOe7keWumueKtuaAgTwvc3Bhbj48L2J1dHRvbj4nICsKICAgICAgICAnPGJ1dHRvbiBjbGFzcz0iYnRuIHNtIGRhbmdlciIgdHlwZT0iYnV0dG9uIiBkYXRhLXNlYy1zaWdub3V0PicgKyBpY29uKCdsb2dvdXQnLCAnc20nKSArICc8c3Bhbj7pgIDlh7rkupHotKbmiLc8L3NwYW4+PC9idXR0b24+JyArCiAgICAgICc8L2Rpdj4nICsKICAgICc8L3NlY3Rpb24+JzsKfQoKZnVuY3Rpb24gdW5zaWduZWRBY3Rpb25zSHRtbCgpIHsKICByZXR1cm4gJzxzZWN0aW9uIGNsYXNzPSJzZWMtc2VjdGlvbiIgYXJpYS1sYWJlbD0i5Y2H57qn5Li65LqR56uv6LSm5oi3Ij4nICsKICAgICAgJzxoNCBjbGFzcz0iYWNjdC1zZWMtdGl0bGUiPuWQr+eUqOS6keerr+i0puaItzwvaDQ+JyArCiAgICAgICc8cCBjbGFzcz0ic2VjLWhpbnQiPuazqOWGjOaIlueZu+W9leWQjuWPr+e7keWumuaJi+acuuWPt+aIlumCrueuse+8jOWunueOsOi3qOiuvuWkh+WvhueggeeZu+W9leS4juS6keerr+aVsOaNruWQjOatpeOAguacrOacuuW3suaciemUmemimOS4juiusOW9leS8muWOn+agt+S/neeVmeW5tuWQjOatpeS4iuS6keOAgjwvcD4nICsKICAgICAgJzxkaXYgY2xhc3M9InNlYy1hY3Rpb25zIj4nICsKICAgICAgICAnPGJ1dHRvbiBjbGFzcz0iYnRuIHByaW1hcnkiIHR5cGU9ImJ1dHRvbiIgZGF0YS1zZWMtdXBncmFkZScgKyAoY2xvdWRBdmFpbGFibGUoKSA/ICcnIDogJyBkaXNhYmxlZCcpICsgJz4nICsgaWNvbigndXNlcicsICdzbScpICsgJzxzcGFuPuWNh+e6p+S4uuS6keerr+i0puaItzwvc3Bhbj48L2J1dHRvbj4nICsKICAgICAgJzwvZGl2PicgKwogICAgJzwvc2VjdGlvbj4nOwp9CgpleHBvcnQgZnVuY3Rpb24gc2VjdXJpdHlQYW5lSHRtbCgpIHsKICBjb25zdCBzaWduZWRJbiA9IEJvb2xlYW4oZ2V0U2Vzc2lvbigpKTsKICByZXR1cm4gJzxkaXYgY2xhc3M9InN0LXNldC1wYW5lIHN0LXNldC1wYW5lLXNlY3VyaXR5IiByb2xlPSJ0YWJwYW5lbCIgaWQ9InN0LXNldC1wYW5lbC1zZWN1cml0eSIgYXJpYS1sYWJlbGxlZGJ5PSJzdC1zZXQtdGFiLXNlY3VyaXR5Ij4nICsKICAgIGhlYWRlckh0bWwoKSArCiAgICAoc2lnbmVkSW4gPyBzaWduZWRBY3Rpb25zSHRtbCgpIDogdW5zaWduZWRBY3Rpb25zSHRtbCgpKSArCiAgICAnPGRpdiBjbGFzcz0iYmFubmVyIGluZm8gc2V0LWRhdGEtbm90ZSI+JyArIGljb24oJ3NoaWVsZCcpICsKICAgICAgJzxkaXY+5a+G56CB55Sx5LqR56uv6K6k6K+B5pyN5Yqh5L+d566h77yM5YmN56uv5LiN5L+d5a2Y5piO5paH77yb5LqR56uv5pWw5o2u5oyJ6LSm5Y+36ZqU56a777yM5LuF5pys5Lq65Y+v6KeB44CC5Lu75L2V5pu05paw5oiW6YCA5Ye655m75b2V6YO95LiN5Lya5Yig6Zmk5L2g55qE5pys5py66ZSZ6aKY5LiO5LqR56uv5aSH5Lu944CCPC9kaXY+PC9kaXY+JyArCiAgJzwvZGl2Pic7Cn0KCmV4cG9ydCBmdW5jdGlvbiBhdHRhY2hTZWN1cml0eVBhbmUoZWwpIHsgaG9zdCA9IGVsIHx8IG51bGw7IH0KZXhwb3J0IGZ1bmN0aW9uIGRldGFjaFNlY3VyaXR5UGFuZSgpIHsgaG9zdCA9IG51bGw7IGJ1c3kgPSBmYWxzZTsgfQoKZnVuY3Rpb24gcGFpbnRCaW5kaW5ncygpIHsKICBpZiAoIWhvc3QgfHwgIWhvc3QuaXNDb25uZWN0ZWQpIHJldHVybjsKICBjb25zdCBib3ggPSBob3N0LnF1ZXJ5U2VsZWN0b3IoJ1tkYXRhLXNlYy1iaW5kaW5nc10nKTsKICBpZiAoYm94KSBib3guaW5uZXJIVE1MID0gYmluZGluZ3NIdG1sKCk7Cn0KCmZ1bmN0aW9uIHBhaW50UnVsZXMoKSB7CiAgaWYgKCFob3N0IHx8ICFob3N0LmlzQ29ubmVjdGVkKSByZXR1cm47CiAgY29uc3QgYm94ID0gaG9zdC5xdWVyeVNlbGVjdG9yKCdbZGF0YS1zZWMtcnVsZXNdJyk7CiAgY29uc3QgaW5wdXQgPSBob3N0LnF1ZXJ5U2VsZWN0b3IoJ1tkYXRhLXNlYy1uZXddJyk7CiAgaWYgKCFib3ggfHwgIWlucHV0KSByZXR1cm47CiAgY29uc3QgcnVsZXMgPSBwYXNzd29yZFJ1bGVzKGlucHV0LnZhbHVlKTsKICBib3gucXVlcnlTZWxlY3RvckFsbCgnW2RhdGEtcnVsZV0nKS5mb3JFYWNoKChsaSkgPT4gewogICAgY29uc3QgciA9IHJ1bGVzLmZpbmQoKHgpID0+IHgua2V5ID09PSBsaS5nZXRBdHRyaWJ1dGUoJ2RhdGEtcnVsZScpKTsKICAgIGlmICghcikgcmV0dXJuOwogICAgbGkuY2xhc3NMaXN0LnRvZ2dsZSgnaXMtb2snLCByLm9rKTsKICAgIGxpLnNldEF0dHJpYnV0ZSgnYXJpYS1jaGVja2VkJywgci5vayA/ICd0cnVlJyA6ICdmYWxzZScpOwogIH0pOwp9CgpmdW5jdGlvbiBzZWNFcnIobXNnKSB7CiAgY29uc3QgcCA9IGhvc3QgJiYgaG9zdC5xdWVyeVNlbGVjdG9yKCdbZGF0YS1zZWMtZXJyXScpOwogIGlmIChwKSB7IHAudGV4dENvbnRlbnQgPSBtc2cgfHwgJyc7IHAuaGlkZGVuID0gIW1zZzsgfQp9CgpleHBvcnQgYXN5bmMgZnVuY3Rpb24gaHlkcmF0ZVNlY3VyaXR5UGFuZSgpIHsKICBpZiAoIWhvc3QgfHwgIWhvc3QuaXNDb25uZWN0ZWQpIHJldHVybjsKICB0cnkgeyBhd2FpdCBzeW5jQmluZGluZ3NGcm9tU2Vzc2lvbigpOyB9IGNhdGNoIChlKSB7IC8qIOe7keWumuWIt+aWsOWksei0peS4jemYu+aWrSAqLyB9CiAgcGFpbnRCaW5kaW5ncygpOwp9CgpleHBvcnQgZnVuY3Rpb24gc2VjdXJpdHlQYW5lSW5wdXQoZSkgewogIGNvbnN0IHQgPSBlLnRhcmdldDsKICBpZiAoIXQgfHwgIXQubWF0Y2hlcyB8fCAhdC5tYXRjaGVzKCdbZGF0YS1zZWMtbmV3XScpKSByZXR1cm47CiAgc2VjRXJyKCcnKTsKICBwYWludFJ1bGVzKCk7Cn0KCmV4cG9ydCBmdW5jdGlvbiBzZWN1cml0eVBhbmVDbGljayhlLCByZXJlbmRlcikgewogIGNvbnN0IHQgPSBlLnRhcmdldDsKICBpZiAoIXQgfHwgIXQuY2xvc2VzdCB8fCAhaG9zdCB8fCAhaG9zdC5pc0Nvbm5lY3RlZCkgcmV0dXJuIGZhbHNlOwogIGNvbnN0IGV5ZSA9IHQuY2xvc2VzdCgnW2RhdGEtc2VjLWV5ZV0nKTsKICBpZiAoZXllKSB7CiAgICBjb25zdCBpbnB1dCA9IGV5ZS5wYXJlbnRFbGVtZW50ICYmIGV5ZS5wYXJlbnRFbGVtZW50LnF1ZXJ5U2VsZWN0b3IoJ2lucHV0Jyk7CiAgICBpZiAoIWlucHV0KSByZXR1cm4gdHJ1ZTsKICAgIGNvbnN0IHNob3cgPSBpbnB1dC50eXBlID09PSAncGFzc3dvcmQnOwogICAgaW5wdXQudHlwZSA9IHNob3cgPyAndGV4dCcgOiAncGFzc3dvcmQnOwogICAgZXllLnRleHRDb250ZW50ID0gc2hvdyA/ICfpmpDol48nIDogJ+aYvuekuic7CiAgICBleWUuc2V0QXR0cmlidXRlKCdhcmlhLWxhYmVsJywgc2hvdyA/ICfpmpDol48nIDogJ+aYvuekuicpOwogICAgcmV0dXJuIHRydWU7CiAgfQogIGlmICh0LmNsb3Nlc3QoJ1tkYXRhLXNlYy11cGdyYWRlXScpKSB7CiAgICBkb2N1bWVudC5kaXNwYXRjaEV2ZW50KG5ldyBDdXN0b21FdmVudCgnY3VvdGk6b3Blbi1jbG91ZCcpKTsKICAgIHJldHVybiB0cnVlOwogIH0KICBpZiAodC5jbG9zZXN0KCdbZGF0YS1zZWMtcmVmcmVzaF0nKSkgewogICAgaHlkcmF0ZVNlY3VyaXR5UGFuZSgpLnRoZW4oKCkgPT4gdG9hc3QoJ+e7keWumueKtuaAgeW3suWIt+aWsCcpKTsKICAgIHJldHVybiB0cnVlOwogIH0KICBpZiAodC5jbG9zZXN0KCdbZGF0YS1zZWMtc3luY10nKSkgewogICAgc3luY05vdygnbWFudWFsJykudGhlbigoKSA9PiB7CiAgICAgIHRvYXN0KCflt7LkuI7kupHnq6/lkIzmraUnKTsKICAgICAgaWYgKHR5cGVvZiByZXJlbmRlciA9PT0gJ2Z1bmN0aW9uJykgcmVyZW5kZXIoKTsKICAgIH0pLmNhdGNoKChlcnIpID0+IHRvYXN0KGZyaWVuZGx5RXJyb3IoZXJyLCAn5ZCM5q2l5aSx6LSl77yM5pys5py65pWw5o2u5pyq5Y+X5b2x5ZONJykpKTsKICAgIHJldHVybiB0cnVlOwogIH0KICBpZiAodC5jbG9zZXN0KCdbZGF0YS1zZWMtc2lnbm91dF0nKSkgewogICAgY29uZmlybURpYWxvZyh7CiAgICAgIHRpdGxlOiAn6YCA5Ye65LqR6LSm5oi377yfJywKICAgICAgbWVzc2FnZTogJ+mAgOWHuuWQjuacrOacuumUmemimOOAgeWbvueJh+OAgei/m+W6puS4juWOhuWPsumDveS8muWOn+agt+S/neeVme+8m+S4i+asoeWPr+eUqOaJi+acuuWPt+aIlumCrueuseWvhueggemHjeaWsOeZu+W9le+8jOS6keerr+aVsOaNruS8muiHquWKqOWQjOatpeWbnuadpeOAgicsCiAgICAgIGNvbmZpcm1UZXh0OiAn6YCA5Ye65LqR6LSm5oi3JywKICAgICAgY2FuY2VsVGV4dDogJ+WPlua2iCcsCiAgICB9KS50aGVuKGFzeW5jIChvaykgPT4gewogICAgICBpZiAoIW9rKSByZXR1cm47CiAgICAgIHRyeSB7CiAgICAgICAgYXdhaXQgc2lnbk91dCgpOwogICAgICAgIHRvYXN0KCflt7LpgIDlh7rkupHotKbmiLfvvIzmnKzmnLrmlbDmja7lt7Lkv53nlZknKTsKICAgICAgICBpZiAodHlwZW9mIHJlcmVuZGVyID09PSAnZnVuY3Rpb24nKSByZXJlbmRlcigndGFiOnNlY3VyaXR5Jyk7CiAgICAgIH0gY2F0Y2ggKGVycikgeyB0b2FzdChmcmllbmRseUVycm9yKGVyciwgJ+mAgOWHuuWksei0pe+8jOivt+eojeWQjumHjeivlScpKTsgfQogICAgfSk7CiAgICByZXR1cm4gdHJ1ZTsKICB9CiAgaWYgKHQuY2xvc2VzdCgnW2RhdGEtc2VjLXB3ZC1zdWJtaXRdJykpIHsKICAgIGlmIChidXN5KSByZXR1cm4gdHJ1ZTsKICAgIGNvbnN0IG9sZEVsID0gaG9zdC5xdWVyeVNlbGVjdG9yKCdbZGF0YS1zZWMtb2xkXScpOwogICAgY29uc3QgbmV3RWwgPSBob3N0LnF1ZXJ5U2VsZWN0b3IoJ1tkYXRhLXNlYy1uZXddJyk7CiAgICBjb25zdCBuZXcyRWwgPSBob3N0LnF1ZXJ5U2VsZWN0b3IoJ1tkYXRhLXNlYy1uZXcyXScpOwogICAgY29uc3Qgb2xkUHcgPSBvbGRFbCA/IG9sZEVsLnZhbHVlIDogJyc7CiAgICBjb25zdCBuZXdQdyA9IG5ld0VsID8gbmV3RWwudmFsdWUgOiAnJzsKICAgIGlmICghb2xkUHcpIHsgc2VjRXJyKCfor7fovpPlhaXlvZPliY3lr4bnoIEnKTsgcmV0dXJuIHRydWU7IH0KICAgIGlmICghcGFzc3dvcmRWYWxpZChuZXdQdykpIHsgcGFpbnRSdWxlcygpOyBzZWNFcnIoJ+aWsOWvhueggemcgOWMheWQq+Wkp+WGmeWtl+avjeOAgeWwj+WGmeWtl+avjeS4juaVsOWtl++8jOS4lOS4jeWwkeS6jiA2IOS9jScpOyByZXR1cm4gdHJ1ZTsgfQogICAgaWYgKCFuZXcyRWwgfHwgbmV3MkVsLnZhbHVlICE9PSBuZXdQdykgeyBzZWNFcnIoJ+S4pOasoei+k+WFpeeahOaWsOWvhueggeS4jeS4gOiHtCcpOyByZXR1cm4gdHJ1ZTsgfQogICAgc2VjRXJyKCcnKTsKICAgIGJ1c3kgPSB0cnVlOwogICAgY29uc3QgYnRuID0gdC5jbG9zZXN0KCdbZGF0YS1zZWMtcHdkLXN1Ym1pdF0nKTsKICAgIGlmIChidG4pIGJ0bi5kaXNhYmxlZCA9IHRydWU7CiAgICBjaGFuZ2VQYXNzd29yZChvbGRQdywgbmV3UHcpLnRoZW4oKCkgPT4gewogICAgICBpZiAob2xkRWwpIG9sZEVsLnZhbHVlID0gJyc7CiAgICAgIGlmIChuZXdFbCkgbmV3RWwudmFsdWUgPSAnJzsKICAgICAgaWYgKG5ldzJFbCkgbmV3MkVsLnZhbHVlID0gJyc7CiAgICAgIHBhaW50UnVsZXMoKTsKICAgICAgdG9hc3QoJ+WvhueggeW3suabtOaWsCcpOwogICAgICBpZiAodHlwZW9mIHJlcmVuZGVyID09PSAnZnVuY3Rpb24nKSByZXJlbmRlcigpOwogICAgfSkuY2F0Y2goKGVycikgPT4gewogICAgICBzZWNFcnIoZnJpZW5kbHlFcnJvcihlcnIsICfkv67mlLnlr4bnoIHlpLHotKXvvIzor7fnqI3lkI7ph43or5UnKSk7CiAgICB9KS5maW5hbGx5KCgpID0+IHsKICAgICAgYnVzeSA9IGZhbHNlOwogICAgICBjb25zdCBiID0gaG9zdCAmJiBob3N0LnF1ZXJ5U2VsZWN0b3IoJ1tkYXRhLXNlYy1wd2Qtc3VibWl0XScpOwogICAgICBpZiAoYikgYi5kaXNhYmxlZCA9IGZhbHNlOwogICAgfSk7CiAgICByZXR1cm4gdHJ1ZTsKICB9CiAgcmV0dXJuIGZhbHNlOwp9Cg==
+// 三把刷 · 设置「账户安全」：绑定邮箱 / 手机状态、密码安全、登录与隐私保护
+// 沿用现有主题变量与设置窗骨架，不新增配色、不改模板；所有操作即时生效，绝不删除本机或云端数据。
+import {
+  cloudAvailable, getSession, readIdentity, readMeta,
+  syncBindingsFromSession, changePassword, signOut, syncNow,
+  passwordRules, passwordValid, friendlyError, normalizePhone, normalizeEmail,
+} from '../cloud.js';
+import { escapeHtml } from '../store.js';
+import { icon } from '../icons.js';
+import { toast, confirmDialog } from '../ui.js';
+
+let host = null;
+let busy = false;
+
+function maskEmail(raw) {
+  const s = String(raw || '');
+  if (!s.includes('@')) return s;
+  const [a, b] = s.split('@');
+  return a.slice(0, 2) + '***@' + b;
+}
+
+function maskPhone(raw) {
+  const s = String(raw || '');
+  return /^\+?\d{6,}$/.test(s) ? s.slice(0, 3) + '****' + s.slice(-4) : s;
+}
+
+function bindingInfo() {
+  const s = getSession();
+  const u = s && s.user;
+  const id = readIdentity() || {};
+  const email = normalizeEmail((u && u.email) || id.cloudEmail);
+  const phoneRaw = (u && (u.phone || u.phone_number)) || id.cloudPhone || '';
+  const phone = normalizePhone(phoneRaw) || phoneRaw;
+  const uid = String(id.cloudUid || (u && (u.id || u.sub)) || '');
+  const method = id.loginMethod || (email && !phone ? 'email' : phone && !email ? 'phone' : '');
+  return { email, phone, uid, method, signedIn: Boolean(s) };
+}
+
+function statusLine(label, value, bound) {
+  return '<div class="sec-bind-row"><span>' + label + '</span>' +
+    '<b class="sec-bind-val' + (bound ? ' is-bound' : '') + '" data-no-i18n>' + escapeHtml(value) + '</b>' +
+    '<span class="sec-bind-tag' + (bound ? ' is-bound' : '') + '">' + (bound ? '已绑定' : '未绑定') + '</span></div>';
+}
+
+function bindingsHtml() {
+  const b = bindingInfo();
+  const id = readIdentity() || {};
+  const mode = b.signedIn ? 'cloud' : (id.mode || 'local');
+  const modeLabel = mode === 'cloud' ? '云账户' : mode === 'guest' ? '游客体验' : '本地用户';
+  const methodLabel = b.method === 'email' ? '邮箱' : b.method === 'phone' ? '手机号' : b.signedIn ? '云端授权' : '—';
+  const rows = [
+    statusLine('绑定邮箱', b.email ? maskEmail(b.email) : '还没有绑定邮箱', Boolean(b.email)),
+    statusLine('绑定手机', b.phone ? maskPhone(b.phone) : '还没有绑定手机', Boolean(b.phone)),
+  ].join('');
+  return '<div class="sec-hero">' +
+      '<span class="sec-mode-badge">' + modeLabel + '</span>' +
+      '<span class="sec-hero-meta">登录方式：' + methodLabel + '</span>' +
+    '</div>' +
+    '<div class="sec-bind-list">' + rows +
+      '<div class="sec-bind-row"><span>登录密码</span><b class="sec-bind-val is-bound">' + (b.signedIn ? '已设置 · 认证服务保管' : '尚未设置') + '</b></div>' +
+      (b.uid ? '<div class="sec-bind-row"><span>账户标识</span><b class="sec-bind-val mono" data-no-i18n>' + escapeHtml(b.uid.slice(0, 8) + '…' + b.uid.slice(-4)) + '</b></div>' : '') +
+    '</div>';
+}
+
+function rulesHtml() {
+  const labels = {
+    len: '至少 6 位', upper: '大写字母 (A–Z)', lower: '小写字母 (a–z)',
+    digit: '数字 (0–9)', symbol: '符号（可选）',
+  };
+  return '<div class="st-gate-rules-wrap">' +
+    '<div class="st-gate-rules-title">新密码标准（必选：大小写字母 + 数字；符号可选）</div>' +
+    '<div class="st-gate-rules" data-sec-rules role="list">' +
+      passwordRules('').map((r) =>
+        '<span class="st-gate-rule' + (r.required ? '' : ' is-optional') + '" data-rule="' + r.key + '" role="checkbox" aria-readonly="true" aria-checked="false">' +
+          '<i class="st-gate-rule-mark" aria-hidden="true"></i><span>' + escapeHtml(labels[r.key] || r.label) + '</span></span>').join('') +
+    '</div></div>';
+}
+
+function pwdInput(label, attr, autocomplete) {
+  return '<label class="st-gate-field"><span>' + label + '</span>' +
+    '<span class="st-gate-pwd-wrap"><input type="password" autocomplete="' + autocomplete + '" maxlength="64" ' + attr + '>' +
+    '<button class="st-gate-eye" type="button" data-sec-eye tabindex="-1" aria-label="显示">' + '显示' + '</button></span></label>';
+}
+
+function headerHtml() {
+  return '<h3 class="st-set-pane-title">账户安全</h3>' +
+    '<div class="sec-pane" data-sec-bindings>' + bindingsHtml() + '</div>';
+}
+
+function signedActionsHtml() {
+  const meta = readMeta();
+  const last = meta.lastPushAt ? new Date(meta.lastPushAt).toLocaleString('zh-CN', { hour12: false }) : '尚未同步';
+  return '<section class="sec-section" aria-label="修改密码">' +
+      '<h4 class="acct-sec-title">修改密码</h4>' +
+      '<div class="sec-form">' +
+        pwdInput('当前密码', 'data-sec-old', 'current-password') +
+        pwdInput('新密码', 'data-sec-new', 'new-password') +
+        rulesHtml() +
+        pwdInput('确认新密码', 'data-sec-new2', 'new-password') +
+        '<p class="st-gate-err" data-sec-err hidden></p>' +
+        '<button class="btn primary" type="button" data-sec-pwd-submit>更新密码</button>' +
+      '</div>' +
+      '<p class="sec-hint">忘记密码时，可在登录页点「忘记密码」，用已绑定的邮箱获取验证码重置。</p>' +
+    '</section>' +
+    '<section class="sec-section" aria-label="同步与安全操作">' +
+      '<h4 class="acct-sec-title">同步与安全操作</h4>' +
+      '<div class="sec-meta">上次同步：<span data-no-i18n>' + escapeHtml(last) + '</span></div>' +
+      (meta.lastError ? '<div class="sec-meta is-error">同步提示：' + escapeHtml(meta.lastError) + '</div>' : '') +
+      '<div class="sec-actions">' +
+        '<button class="btn sm" type="button" data-sec-sync>' + icon('refresh', 'sm') + '<span>立即同步</span></button>' +
+        '<button class="btn sm" type="button" data-sec-refresh>' + icon('shield', 'sm') + '<span>刷新绑定状态</span></button>' +
+        '<button class="btn sm danger" type="button" data-sec-signout>' + icon('logout', 'sm') + '<span>退出云账户</span></button>' +
+      '</div>' +
+    '</section>';
+}
+
+function unsignedActionsHtml() {
+  return '<section class="sec-section" aria-label="升级为云端账户">' +
+      '<h4 class="acct-sec-title">启用云端账户</h4>' +
+      '<p class="sec-hint">注册或登录后可绑定手机号或邮箱，实现跨设备密码登录与云端数据同步。本机已有错题与记录会原样保留并同步上云。</p>' +
+      '<div class="sec-actions">' +
+        '<button class="btn primary" type="button" data-sec-upgrade' + (cloudAvailable() ? '' : ' disabled') + '>' + icon('user', 'sm') + '<span>升级为云端账户</span></button>' +
+      '</div>' +
+    '</section>';
+}
+
+export function securityPaneHtml() {
+  const signedIn = Boolean(getSession());
+  return '<div class="st-set-pane st-set-pane-security" role="tabpanel" id="st-set-panel-security" aria-labelledby="st-set-tab-security">' +
+    headerHtml() +
+    (signedIn ? signedActionsHtml() : unsignedActionsHtml()) +
+    '<div class="banner info set-data-note">' + icon('shield') +
+      '<div>密码由云端认证服务保管，前端不保存明文；云端数据按账号隔离，仅本人可见。任何更新或退出登录都不会删除你的本机错题与云端备份。</div></div>' +
+  '</div>';
+}
+
+export function attachSecurityPane(el) { host = el || null; }
+export function detachSecurityPane() { host = null; busy = false; }
+
+function paintBindings() {
+  if (!host || !host.isConnected) return;
+  const box = host.querySelector('[data-sec-bindings]');
+  if (box) box.innerHTML = bindingsHtml();
+}
+
+function paintRules() {
+  if (!host || !host.isConnected) return;
+  const box = host.querySelector('[data-sec-rules]');
+  const input = host.querySelector('[data-sec-new]');
+  if (!box || !input) return;
+  const rules = passwordRules(input.value);
+  box.querySelectorAll('[data-rule]').forEach((li) => {
+    const r = rules.find((x) => x.key === li.getAttribute('data-rule'));
+    if (!r) return;
+    li.classList.toggle('is-ok', r.ok);
+    li.setAttribute('aria-checked', r.ok ? 'true' : 'false');
+  });
+}
+
+function secErr(msg) {
+  const p = host && host.querySelector('[data-sec-err]');
+  if (p) { p.textContent = msg || ''; p.hidden = !msg; }
+}
+
+export async function hydrateSecurityPane() {
+  if (!host || !host.isConnected) return;
+  try { await syncBindingsFromSession(); } catch (e) { /* 绑定刷新失败不阻断 */ }
+  paintBindings();
+}
+
+export function securityPaneInput(e) {
+  const t = e.target;
+  if (!t || !t.matches || !t.matches('[data-sec-new]')) return;
+  secErr('');
+  paintRules();
+}
+
+export function securityPaneClick(e, rerender) {
+  const t = e.target;
+  if (!t || !t.closest || !host || !host.isConnected) return false;
+  const eye = t.closest('[data-sec-eye]');
+  if (eye) {
+    const input = eye.parentElement && eye.parentElement.querySelector('input');
+    if (!input) return true;
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    eye.textContent = show ? '隐藏' : '显示';
+    eye.setAttribute('aria-label', show ? '隐藏' : '显示');
+    return true;
+  }
+  if (t.closest('[data-sec-upgrade]')) {
+    document.dispatchEvent(new CustomEvent('cuoti:open-cloud'));
+    return true;
+  }
+  if (t.closest('[data-sec-refresh]')) {
+    hydrateSecurityPane().then(() => toast('绑定状态已刷新'));
+    return true;
+  }
+  if (t.closest('[data-sec-sync]')) {
+    syncNow('manual').then(() => {
+      toast('已与云端同步');
+      if (typeof rerender === 'function') rerender();
+    }).catch((err) => toast(friendlyError(err, '同步失败，本机数据未受影响')));
+    return true;
+  }
+  if (t.closest('[data-sec-signout]')) {
+    confirmDialog({
+      title: '退出云账户？',
+      message: '退出后本机错题、图片、进度与历史都会原样保留；下次可用手机号或邮箱密码重新登录，云端数据会自动同步回来。',
+      confirmText: '退出云账户',
+      cancelText: '取消',
+    }).then(async (ok) => {
+      if (!ok) return;
+      try {
+        await signOut();
+        toast('已退出云账户，本机数据已保留');
+        if (typeof rerender === 'function') rerender('tab:security');
+      } catch (err) { toast(friendlyError(err, '退出失败，请稍后重试')); }
+    });
+    return true;
+  }
+  if (t.closest('[data-sec-pwd-submit]')) {
+    if (busy) return true;
+    const oldEl = host.querySelector('[data-sec-old]');
+    const newEl = host.querySelector('[data-sec-new]');
+    const new2El = host.querySelector('[data-sec-new2]');
+    const oldPw = oldEl ? oldEl.value : '';
+    const newPw = newEl ? newEl.value : '';
+    if (!oldPw) { secErr('请输入当前密码'); return true; }
+    if (!passwordValid(newPw)) { paintRules(); secErr('新密码需包含大写字母、小写字母与数字，且不少于 6 位'); return true; }
+    if (!new2El || new2El.value !== newPw) { secErr('两次输入的新密码不一致'); return true; }
+    secErr('');
+    busy = true;
+    const btn = t.closest('[data-sec-pwd-submit]');
+    if (btn) btn.disabled = true;
+    changePassword(oldPw, newPw).then(() => {
+      if (oldEl) oldEl.value = '';
+      if (newEl) newEl.value = '';
+      if (new2El) new2El.value = '';
+      paintRules();
+      toast('密码已更新');
+      if (typeof rerender === 'function') rerender();
+    }).catch((err) => {
+      secErr(friendlyError(err, '修改密码失败，请稍后重试'));
+    }).finally(() => {
+      busy = false;
+      const b = host && host.querySelector('[data-sec-pwd-submit]');
+      if (b) b.disabled = false;
+    });
+    return true;
+  }
+  return false;
+}
