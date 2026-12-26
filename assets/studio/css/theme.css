@@ -849,8 +849,8 @@ html[data-lang="en"] .kpi-label { white-space: normal; line-height: 1.25; overfl
   .st-app.side-mini .st-brand { flex: 0 0 auto; width: auto; max-width: 0; max-height: 0; gap: 0; padding: 0; opacity: 0; pointer-events: none; }
   .st-app.side-mini .st-brand-text { max-width: 0; max-height: 0; opacity: 0; transform: translateX(-8px); pointer-events: none; }
   .st-app.side-mini .st-side-actions {
-    display: grid; grid-template-columns: repeat(2, 26px); gap: 2px;
-    justify-content: center; justify-items: center;
+    display: grid; grid-template-columns: repeat(2, 26px); gap: 8px;
+    justify-content: center; justify-items: center; padding: 2px 0 4px;
   }
   .st-app.side-mini .st-side-actions .st-side-close { grid-column: 1 / -1; }
   .st-app.side-mini .st-side-toggle { width: 26px; height: 26px; flex-basis: 26px; border-radius: 8px; }
@@ -2172,7 +2172,7 @@ body.reduce-motion .st-acct-flyout { transform: none !important; }
   .st-acct-pop, .st-acct-flyout { transform: none !important; }
 }
 
-/* 1.0.5.39.9.9.9.1.1.8：学习设置按豆包设置模板改版——宽屏左栏（头像+彩色图标分组）与右侧居中标题分组列表 */
+/* 1.0.5.39.9.9.9.1.1.9：学习设置按豆包设置模板改版——宽屏左栏（头像+彩色图标分组）与右侧居中标题分组列表 */
 .st-set-layer .st-set-sheet:not(.st-cloud-sheet) {
   width: min(1060px, calc(100vw - 48px));
   max-width: none;
