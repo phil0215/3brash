@@ -95,7 +95,7 @@ function rulesHtml() {
 function pwdInput(label, attr, autocomplete) {
   return '<label class="st-gate-field"><span>' + label + '</span>' +
     '<span class="st-gate-pwd-wrap"><input type="password" autocomplete="' + autocomplete + '" maxlength="64" ' + attr + '>' +
-    '<button class="st-gate-eye" type="button" data-sec-eye tabindex="-1" aria-label="显示">' + '显示' + '</button></span></label>';
+    '<button class="st-gate-eye" type="button" data-sec-eye tabindex="-1" aria-label="' + L('显示', 'Show') + '" title="' + L('显示', 'Show') + '">' + icon('eye') + '</button></span></label>';
 }
 
 function secondFactorHtml() {
@@ -266,8 +266,10 @@ export function securityPaneClick(e, rerender) {
     if (!input) return true;
     const show = input.type === 'password';
     input.type = show ? 'text' : 'password';
-    eye.textContent = show ? L('隐藏', 'Hide') : L('显示', 'Show');
-    eye.setAttribute('aria-label', show ? L('隐藏', 'Hide') : L('显示', 'Show'));
+    eye.innerHTML = show ? icon('eyeOff') : icon('eye');
+    const label = show ? L('隐藏', 'Hide') : L('显示', 'Show');
+    eye.setAttribute('aria-label', label);
+    eye.setAttribute('title', label);
     return true;
   }
   if (t.closest('[data-sec-upgrade]')) {

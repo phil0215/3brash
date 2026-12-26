@@ -112,12 +112,15 @@ body{overscroll-behavior-y:none}
 .st-gate-side-inner { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .st-gate-side-title { margin: 0; font-size: 12px; font-weight: 680; color: var(--muted); }
 .st-gate-pwd-wrap { position: relative; display: block; }
-.st-gate-pwd-wrap input { padding-right: 54px; }
+.st-gate-pwd-wrap input { padding-right: 42px; }
 .st-gate-eye {
-  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
-  border: 0; background: transparent; padding: 4px 6px;
-  color: var(--accent); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+  position: absolute; right: 5px; top: 50%; transform: translateY(-50%);
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; padding: 0; border-radius: 6px;
+  border: 0; background: transparent;
+  color: var(--accent); cursor: pointer;
 }
+.st-gate-eye .ic { width: 18px; height: 18px; }
 .st-gate-eye:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 6px; }
 .st-gate-row-link { display: flex; justify-content: flex-end; margin-top: -4px; }
 @media (max-width: 720px) {

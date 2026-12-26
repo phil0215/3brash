@@ -1844,7 +1844,7 @@ button.st-top-tab { border-top: 0; border-left: 0; border-right: 0; background: 
   .st-topbar::-webkit-scrollbar { display: none; }
   .st-topbar-inner { flex: none; margin: 0 auto; overflow: visible; }
 }
-/* 1.0.5.39.9.4：错题本顶栏页签在所有桌面/平板宽度都居中（不再只在 ≥1181 且侧栏收起时生效）；
+/* 1.0.5.39.9.5：错题本顶栏页签在所有桌面/平板宽度都居中（不再只在 ≥1181 且侧栏收起时生效）；
    base.css 的三列等宽网格给左侧「显示侧栏」按钮留出空间，右侧操作区靠右不挤占中间。 */
 @media (min-width: 621px) {
   .st-app.notebook-mode .notebook-tabs { justify-content: center; }

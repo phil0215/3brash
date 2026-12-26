@@ -214,7 +214,7 @@ function codeField() {
 function pwdField(labelKey, phKey, attr, autocomplete) {
   return '<label class="st-gate-field"><span>' + t(labelKey) + '</span>' +
     '<span class="st-gate-pwd-wrap"><input type="password" autocomplete="' + autocomplete + '" maxlength="64" ' + attr + ' placeholder="' + t(phKey) + '">' +
-    '<button class="st-gate-eye" type="button" data-gate-eye tabindex="-1" aria-label="' + t('show') + '">' + t('show') + '</button></span></label>';
+    '<button class="st-gate-eye" type="button" data-gate-eye tabindex="-1" aria-label="' + t('show') + '" title="' + t('show') + '">' + icon('eye') + '</button></span></label>';
 }
 
 function rulesHtml() {
@@ -389,8 +389,9 @@ function bind() {
       if (!input) return;
       const show = input.type === 'password';
       input.type = show ? 'text' : 'password';
-      eye.textContent = show ? t('hide') : t('show');
+      eye.innerHTML = show ? icon('eyeOff') : icon('eye');
       eye.setAttribute('aria-label', show ? t('hide') : t('show'));
+      eye.setAttribute('title', show ? t('hide') : t('show'));
     });
   });
   if (getBtn) {
