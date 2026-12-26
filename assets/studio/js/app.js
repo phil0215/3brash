@@ -2,7 +2,7 @@
 import {
   loadCuotiData, loadProgress, saveProgress, loadSettings, saveSettings,
   loadHistory, saveHistory, loadStudyHistory, clearActiveSession, loadActiveSession, saveActiveSession,
-  studioImport, studioImportBackup, backupKind, resetStudioProgress, sanitizeSettings, SHORTCUT_IDS,
+  studioImport, studioImportBackup, backupKind, resetStudioProgress, clearStudyRecords, sanitizeSettings, SHORTCUT_IDS,
   deleteCuotiCard as removeCuotiCard, deleteCuotiDoc as removeCuotiDoc, renameCuotiDoc as renameCuotiDocStore,
   dayKey, computeStreak, recordAnswered
 } from './store.js';
@@ -1053,11 +1053,11 @@ ctx.importStudio = function (obj) {
 };
 
 ctx.clearHistory = function () {
-  if (!saveHistory([])) {
+  // 一次清掉全部历史记录（错题训练 + 数学训练 + 阅读训练 + 刷词）及上一场结果，保留掌握进度；失败整体回滚
+  if (!clearStudyRecords()) {
     toast('清空练习记录失败：本机存储空间不足');
     return false;
   }
-  try { localStorage.removeItem('cuoti:studio:result:v1'); } catch (e) { /* ignore */ }
   ctx.history = [];
   ctx.lastResult = null;
   rebuild();

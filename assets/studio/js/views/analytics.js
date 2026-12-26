@@ -304,9 +304,9 @@ export function renderAnalytics(root, ctx) {
                     const raText = ra == null ? '未作答' : ra + '%';
                     const isMain = mainIds.has(r.id);
                     const rowTitle = r.boardTitle || r.title || '练习';
-                    const srcLabel = r.src === 'sat' ? '数学训练' : r.src === 'reading' ? '阅读训练' : '';
+                    const srcLabel = r.src === 'sat' ? '数学训练' : r.src === 'reading' ? '阅读训练' : r.src === 'vocab' ? '刷词' : '';
                     const rowSub = r.boardSub || (srcLabel && srcLabel !== rowTitle ? srcLabel : '');
-                    const goRoute = r.src === 'sat' ? 'sat' : 'reading';
+                    const goRoute = r.src === 'sat' ? 'sat' : r.src === 'reading' ? 'reading' : r.src === 'vocab' ? 'vocab' : '';
                     return '<tr><td class="mono small">' + fmtDateTime(r.finishedAt) + '</td>' +
                     '<td><b>' + escapeHtml(rowTitle) + '</b>' + (rowSub ? '<div class="small muted">' + escapeHtml(rowSub) + '</div>' : '') + '</td>' +
                     '<td>' + (r.total || 0) + '</td><td class="num-green">' + (r.correct || 0) + '</td><td class="num-red">' + (r.wrong || 0) + '</td><td>' + (r.pending || 0) + '</td><td>' + (r.blank || 0) + '</td>' +
@@ -314,7 +314,7 @@ export function renderAnalytics(root, ctx) {
                     '<td class="small muted">' + fmtDuration(r.durationMs || 0) + '</td>' +
                     '<td>' + (isMain
                       ? '<button class="btn ghost sm" type="button" data-view-session="' + escapeHtml(r.id) + '">详情</button>'
-                      : (r.src === 'sat' || r.src === 'reading' ? '<button class="btn ghost sm" type="button" data-go="' + goRoute + '">' + (r.src === 'sat' ? '数学训练' : '阅读训练') + '</button>' : '')) + '</td></tr>';
+                      : (goRoute ? '<button class="btn ghost sm" type="button" data-go="' + goRoute + '">' + srcLabel + '</button>' : '')) + '</td></tr>';
                   }).join('') +
                 '</tbody></table></div>'
               : emptyBlock('chart', '所选时间范围内还没有练习记录', '',

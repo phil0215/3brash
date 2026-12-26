@@ -3,7 +3,7 @@
 import { icon } from '../icons.js';
 import {
   escapeHtml, fmtClock, fmtDuration, uid, getCardProgress, cardStatus, statusLabel, fmtRelative,
-  DEFAULT_SHORTCUTS, sanitizeShortcuts, normalizeShortcutKey
+  DEFAULT_SHORTCUTS, sanitizeShortcuts, normalizeShortcutKey, markLocalDirty
 } from '../store.js';
 import { toast, confirmDialog, openModal, closeModal, enterExamFullscreen, exitExamFullscreen } from '../ui.js';
 import { readingTypeLabel } from '../insights.js';
@@ -763,6 +763,7 @@ function finalizeSession(ctx, bank, sess, auto) {
   writeLocal(HISTORY_KEY, history.slice(0, 80));
   writeLocal(LAST_KEY, Object.assign({ v: 1 }, record));
   writeLocal(DRAFT_KEY, null);
+  markLocalDirty();
   try { window.dispatchEvent(new CustomEvent('cuoti:study-record')); } catch (e) { /* ignore */ }
   if (auto) toast('时间到，已自动交卷');
   window.location.hash = '#/reading/result';

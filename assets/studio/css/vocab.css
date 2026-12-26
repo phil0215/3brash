@@ -109,3 +109,8 @@
   .vw-answers { grid-template-columns: 1fr; }
   .vw-lib-filter { grid-template-columns: 1fr; }
 }
+/* 5 张统计卡在窄屏（手机）改为 2 列，最后一张「累计作答」通栏，避免 3 列时右下角空一块 */
+@media (max-width: 560px) {
+  .vw-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vw-stats .vw-stat:nth-child(5):last-child { grid-column: 1 / -1; }
+}

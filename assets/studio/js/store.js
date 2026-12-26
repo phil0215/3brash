@@ -10,8 +10,16 @@ export const KEYS = {
   settings: 'cuoti:studio:settings:v1',
   profile: 'cuoti:studio:profile:v1',
   result: 'cuoti:studio:result:v1',
-  vocab: 'cuoti:vocab:v1'
+  vocab: 'cuoti:vocab:v1',
+  vocabHistory: 'cuoti:vocab:history:v1'
 };
+// 数学训练 / 阅读训练 / 刷词各自的本地键（统一并入学习记录、完整备份、清空与重置）
+const SAT_HISTORY_KEY = 'cuoti:sat:history:v1';
+const SAT_WRONG_KEY = 'cuoti:sat:wrong:v1';
+const READING_HISTORY_KEY = 'cuoti:reading:history:v1';
+const READING_WRONG_KEY = 'cuoti:reading:wrong:v1';
+const READING_LAST_KEY = 'cuoti:reading:last:v1';
+const VOCAB_HISTORY_MAX = 200;
 
 export const INTERVALS = [1, 3, 7, 14, 30, 60, 120];
 export const SOURCE_LABELS = {
@@ -955,12 +963,43 @@ export function sanitizeHistory(raw) {
 export function loadHistory() {
   return sanitizeHistory(loadJSON(KEYS.history, []));
 }
-// 全站做题记录（错题训练 + 数学训练/全真模考 + 阅读训练）：给「今日目标 / 做题进度环 / 连续打卡 / 学习报告」统计用。
-// 数学训练与阅读训练各自写在自己的历史键里，不并入主历史（不改动任何已有列表与备份口径）；
+// 刷词每一轮的记录（答题过程中实时更新同一条，刷新/中途退出都不丢已作答进度）
+function sanitizeVocabRound(r) {
+  if (!isPlainObj(r)) return null;
+  const at = toTimestamp(r.finishedAt || r.at);
+  if (!at) return null;
+  return {
+    id: typeof r.id === 'string' && r.id ? r.id.slice(0, 60) : 'vw-' + at,
+    startedAt: toTimestamp(r.startedAt) || at,
+    finishedAt: at,
+    total: toNonNegInt(r.total),
+    correct: toNonNegInt(r.correct),
+    wrong: toNonNegInt(r.wrong),
+    blank: toNonNegInt(r.blank),
+    durationMs: toNonNegInt(r.durationMs)
+  };
+}
+export function loadVocabHistory() {
+  try {
+    const raw = loadJSON(KEYS.vocabHistory, []);
+    return (Array.isArray(raw) ? raw : []).map(sanitizeVocabRound).filter(Boolean);
+  } catch (e) { return []; }
+}
+export function saveVocabRound(rec) {
+  const clean = sanitizeVocabRound(rec);
+  if (!clean || !(clean.total > 0)) return false;
+  const list = loadVocabHistory().filter((r) => r.id !== clean.id);
+  list.unshift(clean);
+  list.sort((a, b) => b.finishedAt - a.finishedAt);
+  return saveJSON(KEYS.vocabHistory, list.slice(0, VOCAB_HISTORY_MAX));
+}
+
+// 全站做题记录（错题训练 + 数学训练/全真模考 + 阅读训练 + 刷词）：给「今日目标 / 做题进度环 / 连续打卡 / 学习报告」统计用。
+// 数学训练、阅读训练、刷词各自写在自己的历史键里，不并入主历史（不改动任何已有列表）；
 // 返回的是归一化副本（主历史记录原样保留），附加记录补齐时长 / 标题 / 来源，供学习报告展示。
 export function loadStudyHistory() {
   const out = loadHistory().slice();
-  const push = (r, src) => {
+  const push = (r, src, fallbackTitle) => {
     if (!r || typeof r !== 'object') return;
     const at = toTimestamp(r.finishedAt || r.at);
     if (!at) return;
@@ -971,15 +1010,18 @@ export function loadStudyHistory() {
       total: toNonNegInt(r.total), correct: toNonNegInt(r.correct), wrong: toNonNegInt(r.wrong),
       blank: toNonNegInt(r.blank), pending: 0,
       durationMs: toNonNegInt(rawDur),
-      title: title || (src === 'sat' ? '数学训练' : '阅读训练'),
+      title: title || fallbackTitle,
       src
     });
   };
-  ['cuoti:sat:history:v1', 'cuoti:reading:history:v1'].forEach((key) => {
+  [
+    [SAT_HISTORY_KEY, 'sat', '数学训练'],
+    [READING_HISTORY_KEY, 'reading', '阅读训练'],
+    [KEYS.vocabHistory, 'vocab', '刷词']
+  ].forEach(([key, src, fallbackTitle]) => {
     try {
       const list = loadJSON(key, []);
-      const src = key === 'cuoti:sat:history:v1' ? 'sat' : 'reading';
-      if (Array.isArray(list)) list.forEach((r) => push(r, src));
+      if (Array.isArray(list)) list.forEach((r) => push(r, src, fallbackTitle));
     } catch (e) { /* 单个附加历史损坏不影响另外的来源 */ }
   });
   return out;
@@ -1043,8 +1085,48 @@ export function studioExport() {
   // 刷词进度存在才带上，避免老备份格式无谓变化；坏数据绝不伪造成功导入
   const vocab = loadJSON(KEYS.vocab, null);
   if (isPlainObj(vocab)) out.vocab = vocab;
+  // 数学训练 / 阅读训练 / 刷词的历史与掌握状态：存在才带上（老备份无这些字段仍可正常导入）
+  const satHistory = safeStudyList(SAT_HISTORY_KEY, 60);
+  const readingHistory = safeStudyList(READING_HISTORY_KEY, 120);
+  const vocabHistory = safeStudyList(KEYS.vocabHistory, VOCAB_HISTORY_MAX);
+  if (satHistory.length) out.satHistory = satHistory;
+  if (readingHistory.length) out.readingHistory = readingHistory;
+  if (vocabHistory.length) out.vocabHistory = vocabHistory;
+  const satWrong = safePlainMap(SAT_WRONG_KEY);
+  const readingWrong = safePlainMap(READING_WRONG_KEY);
+  if (satWrong && Object.keys(satWrong).length) out.satWrong = satWrong;
+  if (readingWrong && Object.keys(readingWrong).length) out.readingWrong = readingWrong;
   return out;
 }
+
+// 读取附加历史列表（只收结构合法、时间有效的记录；坏数据整段丢弃而不是让整份备份失败）
+function safeStudyList(key, cap) {
+  try {
+    const raw = JSON.parse(localStorage.getItem(key) || '[]');
+    if (!Array.isArray(raw)) return [];
+    return raw.filter((r) => isPlainObj(r) && toTimestamp(r.finishedAt || r.at) > 0).slice(0, cap);
+  } catch (e) { return []; }
+}
+function safePlainMap(key) {
+  try {
+    const raw = JSON.parse(localStorage.getItem(key) || 'null');
+    return isPlainObj(raw) ? raw : null;
+  } catch (e) { return null; }
+}
+// 合并两份按时间倒序的记录：按 id 去重，保留双方全部记录（导入/云端合并绝不丢本机新记录）
+function mergeStudyList(localList, incoming, cap, timeOf) {
+  const seen = new Set();
+  const out = [];
+  localList.concat(incoming).forEach((r) => {
+    if (!isPlainObj(r)) return;
+    const id = typeof r.id === 'string' && r.id ? r.id : '';
+    if (id) { if (seen.has(id)) return; seen.add(id); }
+    out.push(r);
+  });
+  out.sort((a, b) => (timeOf(b) || 0) - (timeOf(a) || 0));
+  return out.slice(0, cap);
+}
+const recTime = (r) => toTimestamp(r && (r.finishedAt || r.at));
 
 const SETTINGS_KEYS = ['dailyGoal', 'sessionSize', 'shuffle', 'showTimer', 'autoNext', 'autoNextDelay', 'fontScale', 'keyboard', 'shortcuts', 'openLastNotebook', 'theme', 'reduceMotion', 'showNavBadge', 'showHomeStreak', 'showLastResult', 'analyticsRange', 'notebookSolDir'];
 
@@ -1078,14 +1160,31 @@ function backupParts(obj) {
   if (own('history') && !isValidBackupHistory(obj.history)) return null;
   if (own('settings') && !isPlainObj(obj.settings)) return null;
   if (own('vocab') && !isPlainObj(obj.vocab)) return null;
+  // 附加学习数据（1.0.5.39.3 起）：出现即须合法，坏数据不能假导入成功
+  const studyLists = ['satHistory', 'readingHistory', 'vocabHistory'];
+  for (const k of studyLists) {
+    if (own(k) && !isValidStudyList(obj[k])) return null;
+  }
+  const studyMaps = ['satWrong', 'readingWrong'];
+  for (const k of studyMaps) {
+    if (own(k) && !isPlainObj(obj[k])) return null;
+  }
   // 旧版备份里可能带 ui 段（已废弃的侧栏折叠/旧主题镜像），只要不是对象就仍判非法；合法时导入阶段直接忽略
   if (own('ui') && !isPlainObj(obj.ui)) return null;
   const hasProgress = own('progress');
   const hasHistory = own('history');
   const hasSettings = own('settings') && SETTINGS_KEYS.some((k) => Object.prototype.hasOwnProperty.call(obj.settings, k));
   const hasVocab = own('vocab');
-  if (!hasProgress && !hasHistory && !hasSettings && !hasVocab) return null;
-  return { progress: hasProgress, history: hasHistory, settings: hasSettings, vocab: hasVocab };
+  const study = {};
+  studyLists.concat(studyMaps).forEach((k) => { study[k] = own(k); });
+  const hasStudy = Object.keys(study).some((k) => study[k]);
+  if (!hasProgress && !hasHistory && !hasSettings && !hasVocab && !hasStudy) return null;
+  return { progress: hasProgress, history: hasHistory, settings: hasSettings, vocab: hasVocab, study };
+}
+
+function isValidStudyList(v) {
+  if (!Array.isArray(v)) return false;
+  return v.every((r) => isPlainObj(r) && toTimestamp(r.finishedAt || r.at) > 0);
 }
 
 export function isStudioBackup(obj) {
@@ -1095,7 +1194,8 @@ export function isStudioBackup(obj) {
 export function studioImport(obj) {
   const parts = backupParts(obj);
   if (!parts) throw new Error('bad-backup');
-  const keys = [KEYS.progress, KEYS.history, KEYS.settings, KEYS.result, KEYS.session, KEYS.vocab];
+  const keys = [KEYS.progress, KEYS.history, KEYS.settings, KEYS.result, KEYS.session, KEYS.vocab,
+    KEYS.vocabHistory, SAT_HISTORY_KEY, READING_HISTORY_KEY, SAT_WRONG_KEY, READING_WRONG_KEY];
   const snapshot = {};
   keys.forEach((k) => { snapshot[k] = readRawStorage(k); });
   const fail = () => {
@@ -1109,6 +1209,27 @@ export function studioImport(obj) {
   }
   if (parts.settings && !saveSettings(obj.settings)) fail();
   if (parts.vocab && !saveJSON(KEYS.vocab, obj.vocab)) fail();
+  const st = parts.study || {};
+  if (st.satHistory) {
+    const merged = mergeStudyList(safeStudyList(SAT_HISTORY_KEY, 200), obj.satHistory, 60, recTime);
+    if (!saveJSON(SAT_HISTORY_KEY, merged)) fail();
+  }
+  if (st.readingHistory) {
+    const merged = mergeStudyList(safeStudyList(READING_HISTORY_KEY, 300), obj.readingHistory, 120, recTime);
+    if (!saveJSON(READING_HISTORY_KEY, merged)) fail();
+  }
+  if (st.vocabHistory) {
+    const merged = mergeStudyList(loadVocabHistory(), obj.vocabHistory, VOCAB_HISTORY_MAX, recTime);
+    if (!saveJSON(KEYS.vocabHistory, merged)) fail();
+  }
+  if (st.satWrong) {
+    const cur = safePlainMap(SAT_WRONG_KEY) || {};
+    if (!saveJSON(SAT_WRONG_KEY, Object.assign({}, obj.satWrong, cur))) fail();
+  }
+  if (st.readingWrong) {
+    const cur = safePlainMap(READING_WRONG_KEY) || {};
+    if (!saveJSON(READING_WRONG_KEY, Object.assign({}, obj.readingWrong, cur))) fail();
+  }
   clearActiveSession();
   return true;
 }
@@ -1294,6 +1415,7 @@ export async function studioImportBackup(obj) {
     : (kind === 'lib' ? (Array.isArray(obj.items) ? obj : obj.lib) : null);
   if (studioObj && !backupParts(studioObj)) throw new Error('bad-backup');
   const lsKeys = [KEYS.progress, KEYS.history, KEYS.settings, KEYS.result, KEYS.session, KEYS.vocab,
+    KEYS.vocabHistory, SAT_HISTORY_KEY, READING_HISTORY_KEY, SAT_WRONG_KEY, READING_WRONG_KEY,
     'cuoti:folders:v1', 'cuoti:causes:v1', 'cuoti:ctree:v2'];
   const snap = {};
   lsKeys.forEach((k) => { snap[k] = readRawStorage(k); });
@@ -1330,17 +1452,67 @@ export async function studioImportBackup(obj) {
   }
 }
 
+// 把刷词「今日已答」归零（保留已掌握/错词舱/XP），用于清空记录与重置进度后与侧栏口径保持一致
+function resetVocabDailyRaw() {
+  try {
+    const raw = localStorage.getItem(KEYS.vocab);
+    if (!raw) return true;
+    const v = JSON.parse(raw);
+    if (!isPlainObj(v)) return true;
+    v.daily = { date: '', count: 0 };
+    localStorage.setItem(KEYS.vocab, JSON.stringify(v));
+    return true;
+  } catch (e) { return false; }
+}
+// 清空全部历史练习记录（错题训练 + 数学训练 + 阅读训练 + 刷词），保留每道题的掌握进度；失败整体回滚
+export function clearStudyRecords() {
+  const keys = [KEYS.history, KEYS.result, KEYS.vocabHistory, SAT_HISTORY_KEY, READING_HISTORY_KEY, READING_LAST_KEY];
+  const snap = {};
+  keys.forEach((k) => { snap[k] = readRawStorage(k); });
+  const vocabSnap = readRawStorage(KEYS.vocab);
+  const fail = () => {
+    keys.forEach((k) => restoreRawStorage(k, snap[k]));
+    restoreRawStorage(KEYS.vocab, vocabSnap);
+    return false;
+  };
+  if (!saveHistory([])) return false;
+  try {
+    localStorage.removeItem(KEYS.result);
+    localStorage.removeItem(KEYS.vocabHistory);
+    localStorage.removeItem(SAT_HISTORY_KEY);
+    localStorage.removeItem(READING_HISTORY_KEY);
+    localStorage.removeItem(READING_LAST_KEY);
+  } catch (e) { return fail(); }
+  if (!resetVocabDailyRaw()) return fail();
+  notifyLocalChange();
+  return true;
+}
+// 重置全部复习进度：错题掌握状态、复习间隔、历史记录、断点与数学/阅读错题回顾、刷词今日计数
 export function resetStudioProgress() {
-  const keys = [KEYS.progress, KEYS.history, KEYS.result, KEYS.session];
+  const keys = [KEYS.progress, KEYS.history, KEYS.result, KEYS.session, KEYS.vocabHistory,
+    SAT_HISTORY_KEY, READING_HISTORY_KEY, READING_LAST_KEY, SAT_WRONG_KEY, READING_WRONG_KEY,
+    'cuoti:sat:draft:v1', 'cuoti:reading:draft:v1'];
   const snapshot = {};
   keys.forEach((k) => { snapshot[k] = readRawStorage(k); });
-  if (!saveProgress({ version: 1, cards: {} }) || !saveHistory([])) {
+  const vocabSnap = readRawStorage(KEYS.vocab);
+  const fail = () => {
     keys.forEach((k) => restoreRawStorage(k, snapshot[k]));
+    restoreRawStorage(KEYS.vocab, vocabSnap);
     return false;
-  }
-  try { localStorage.removeItem(KEYS.result); } catch (e) { /* ignore */ }
+  };
+  if (!saveProgress({ version: 1, cards: {} }) || !saveHistory([])) return fail();
+  try {
+    [KEYS.result, KEYS.vocabHistory, SAT_HISTORY_KEY, READING_HISTORY_KEY, READING_LAST_KEY,
+      SAT_WRONG_KEY, READING_WRONG_KEY, 'cuoti:sat:draft:v1', 'cuoti:reading:draft:v1'].forEach((k) => localStorage.removeItem(k));
+  } catch (e) { return fail(); }
+  if (!resetVocabDailyRaw()) return fail();
+  notifyLocalChange();
   clearActiveSession();
   return true;
+}
+// 给使用独立 localStorage 键的模块（数学训练 / 阅读训练）用：数据落盘后通知云同步打脏标记
+export function markLocalDirty() {
+  notifyLocalChange();
 }
 
 export function parseAnswerLetters(answer) {

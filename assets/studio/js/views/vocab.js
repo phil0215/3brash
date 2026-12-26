@@ -2,10 +2,9 @@
 // 词库在 assets/vocab/data.js，只有进入本页才动态载入，不拖慢工作台首屏。
 // 进度存 KEYS.vocab，随完整备份导出/导入与云同步一起走，导入失败会整体回滚。
 import { icon } from '../icons.js';
-import { escapeHtml, KEYS, loadJSON, saveJSON } from '../store.js';
+import { escapeHtml, KEYS, loadJSON, saveJSON, saveVocabRound } from '../store.js';
 import { toast, confirmDialog } from '../ui.js';
 
-const DAILY_GOAL = 20;
 const TYPE_NAMES = { synonym: '近义词跃迁', meaning: '释义雷达', context: '语境补给', recall: '中文回忆', definition: '英文释义' };
 const LEVELS = ['启航者', '探索者', '领航员', '词汇舰长', '星际学者'];
 const PAIR_GROUPS = [1, 2, 3, 4];
@@ -88,6 +87,13 @@ function fontScaleOf(settings) {
   return Math.min(1.3, Math.max(0.9, isFinite(n) && n > 0 ? n : 1));
 }
 function activeScale() { return fontScaleOf(activeCtx && activeCtx.settings); }
+// 刷词每日目标与设置里的「每日目标」共用同一档位（不再写死 20 题），与侧栏「今日目标 X/10 题」口径一致
+const GOAL_OPTIONS = [5, 10, 15, 20, 30, 40, 60];
+function dailyGoalOf(settings) {
+  const n = Number(settings && settings.dailyGoal);
+  return GOAL_OPTIONS.indexOf(n) >= 0 ? n : 10;
+}
+function dailyGoal() { return dailyGoalOf(activeCtx && activeCtx.settings); }
 function saveData() { saveJSON(KEYS.vocab, data); }
 function normalizeDate() {
   const today = localDate();
@@ -217,6 +223,7 @@ function homeHtml(bank) {
   const seen = deckItems.filter((item) => getStat(item.id).attempts > 0).length;
   const review = reviewPool(bank).length;
   const level = levelInfo();
+  const goal = dailyGoal();
   const groupHtml = '<button class="vw-group-btn' + (data.group === 'all' ? ' selected' : '') + '" type="button" data-vw-group="all">' +
       '<div class="vw-group-top"><span>全部星区</span><span class="muted">' + deckItems.length + ' 词</span></div>' +
       '<div class="muted">' + allMastered + ' / ' + deckItems.length + ' 已掌握</div>' +
@@ -247,8 +254,8 @@ function homeHtml(bank) {
       '<div class="vw-stat"><b>' + data.totalAnswers + '</b><span>累计作答</span></div>' +
     '</div>' +
     '<div class="panel vw-daily-panel">' +
-      '<div class="vw-daily-left"><b>' + (data.daily.count >= DAILY_GOAL ? '今日目标已完成' : '今天，再完成 ' + (DAILY_GOAL - data.daily.count) + ' 题') + '</b>' +
-      '<span class="muted">' + data.daily.count + ' / ' + DAILY_GOAL + ' 题 · 未练过的词与错词会被优先安排</span></div>' +
+      '<div class="vw-daily-left"><b>' + (data.daily.count >= goal ? '今日目标已完成' : '今天，再完成 ' + (goal - data.daily.count) + ' 题') + '</b>' +
+      '<span class="muted">' + data.daily.count + ' / ' + goal + ' 题 · 未练过的词与错词会被优先安排</span></div>' +
       '<div class="vw-daily-right"><span class="chip accent">LV.' + (level.level + 1) + ' ' + level.name + '</span><span class="muted">' + data.xp + ' XP · 距下一级 ' + level.next + ' XP</span></div>' +
     '</div>' +
     '<div class="panel vw-setup">' +
@@ -467,7 +474,10 @@ function startGame(root, bank, mode = selectedMode, customPool = null) {
   const pool = customPool || sourcePool(bank, review);
   if (!pool.length) { toast(review ? '当前分组没有待复习错词' : '当前筛选下没有可练习词条'); return; }
   const questions = weightedSample(pool, Math.min(Number(data.roundSize), pool.length)).map((entry, index) => ({ entry, type: questionType(entry, index, mode) }));
-  session = { mode, review, questions, index: 0, score: 0, correct: 0, streak: 0, bestStreak: 0, answered: false, picked: null, results: [], startedAt: Date.now(), timeLeft: 20, options: [], customIds: customPool ? customPool.map((it) => it.id) : null };
+  const startedAt = Date.now();
+  session = { mode, review, questions, index: 0, score: 0, correct: 0, streak: 0, bestStreak: 0, answered: false, picked: null, results: [], startedAt, timeLeft: 20, options: [], customIds: customPool ? customPool.map((it) => it.id) : null,
+    // 本轮记录：每答一题就原地更新，写入全站学习记录（今日目标 / 连续打卡 / 学习报告 / 备份都认）
+    rec: { id: 'vw-' + startedAt + '-' + Math.floor(Math.random() * 9000 + 1000), startedAt, finishedAt: 0, total: 0, correct: 0, wrong: 0, blank: 0, durationMs: 0 } };
   screen = 'game';
   renderQuestion(root, bank);
 }
@@ -504,6 +514,15 @@ function handleAnswer(root, bank, answerIndex) {
   data.totalAnswers++; data.totalCorrect += isCorrect ? 1 : 0;
   data.bestStreak = Math.max(data.bestStreak, session.streak);
   normalizeDate(); data.daily.count++; saveData();
+  if (session.rec) {
+    const now = Date.now();
+    session.rec.total++;
+    if (isCorrect) session.rec.correct++; else session.rec.wrong++;
+    session.rec.finishedAt = now;
+    session.rec.durationMs = Math.max(0, now - session.rec.startedAt);
+    saveVocabRound(session.rec);
+    try { window.dispatchEvent(new CustomEvent('cuoti:study-record')); } catch (e) { /* ignore */ }
+  }
   session.results.push({ id: entry.id, type, correct: !!isCorrect, timedOut, answer: timedOut ? '超时' : session.options[answerIndex].label });
   tone(isCorrect);
   root.innerHTML = questionHtml(bank);
@@ -534,12 +553,20 @@ export function renderVocab(root, ctx) {
   activeCtx = ctx;
   clearTimer();
   // 字号设置即时生效：在设置窗里切档位时不用离开本轮，题面/选项/解析立即跟着变
+  let lastGoal = dailyGoalOf(ctx.settings);
   ctx.setLiveApply((settings) => {
     if (token.dead) return;
     const page = root.querySelector('.vw-game-page');
-    if (!page) return;
-    const sc = String(fontScaleOf(settings));
-    if (page.style.getPropertyValue('--vw-scale') !== sc) page.style.setProperty('--vw-scale', sc);
+    if (page) {
+      const sc = String(fontScaleOf(settings));
+      if (page.style.getPropertyValue('--vw-scale') !== sc) page.style.setProperty('--vw-scale', sc);
+    }
+    // 设置里改了「每日目标」：刷词学习舱的今日目标文案即时跟着变，不要求离开页面或刷新
+    const g = dailyGoalOf(settings);
+    if (g !== lastGoal) {
+      lastGoal = g;
+      if (screen === 'home' && VOCAB_REF.length) root.innerHTML = homeHtml(VOCAB_REF);
+    }
   });
   // 全局搜索「单词/刷词」命中后带着 ?q=原词 跳进来：直接进词库浏览，在全部词库里定位该词
   const params = (ctx && ctx.params) || {};

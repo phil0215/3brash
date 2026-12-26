@@ -1,7 +1,7 @@
 // 三把刷 · 数学训练（专项训练 / 单元卷 / 全真模考）
 // 题库数据在 assets/sat/data.js（约 2MB），只有进入数学训练时才动态载入，不拖慢工作台首屏。
 import { icon } from '../icons.js';
-import { escapeHtml, fmtDateTime, fmtDuration, fmtClock, uid, sanitizeShortcuts, normalizeShortcutKey } from '../store.js';
+import { escapeHtml, fmtDateTime, fmtDuration, fmtClock, uid, sanitizeShortcuts, normalizeShortcutKey, markLocalDirty } from '../store.js';
 import { toast, confirmDialog, enterExamFullscreen, exitExamFullscreen } from '../ui.js';
 import { getLang, translateText } from '../i18n.js';
 import { REFERENCE_SECTIONS, refCardHtml, calcTransform, fmtCalc, CALC_KEYS, CALC_ARIA } from './question.js';
@@ -290,6 +290,7 @@ function recordWrongItems(session, results) {
     }
   });
   writeLocal(WRONG_KEY, map);
+  markLocalDirty();
 }
 function saveHistoryRecord(session, results) {
   const rec = {
@@ -301,6 +302,7 @@ function saveHistoryRecord(session, results) {
   const list = loadHistory();
   list.unshift(rec);
   writeLocal(HISTORY_KEY, list.slice(0, 40));
+  markLocalDirty();
 }
 function finalize(session) {
   const results = gradeAll(session);
@@ -494,6 +496,7 @@ function drawHub(root, ctx, bank, token) {
     const ok = await confirmDialog({ title: '清空数学训练错题回顾？', message: '只清空数学训练里的错题清单，不影响三把刷错题本和练习记录。', confirmText: '清空', cancelText: '取消' });
     if (!ok) return;
     writeLocal(WRONG_KEY, {});
+    markLocalDirty();
     toast('数学训练错题回顾已清空');
     drawHub(root, ctx, bank, token);
   });

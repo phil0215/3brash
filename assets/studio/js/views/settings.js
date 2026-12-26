@@ -1,5 +1,5 @@
 // 三把刷 · 学习设置（底部滑入的居中设置窗口）
-import { escapeHtml, studioExportFull, backupKind, DEFAULT_SETTINGS, DEFAULT_SHORTCUTS, SHORTCUT_IDS, sanitizeShortcuts, normalizeShortcutKey, shortcutKeyLabel } from '../store.js';
+import { escapeHtml, studioExportFull, backupKind, DEFAULT_SETTINGS, DEFAULT_SHORTCUTS, SHORTCUT_IDS, sanitizeShortcuts, normalizeShortcutKey, shortcutKeyLabel, loadStudyHistory } from '../store.js';
 import { QUOTA_MB, utf8Bytes, mbOf, bandOf, evaluateQuota, readNotices, quotaLabel } from '../quota.js';
 import { icon } from '../icons.js';
 import { confirmDialog, downloadText, toast } from '../ui.js';
@@ -172,7 +172,11 @@ function dataPane(ctx) {
   const active = ctx.peekSession();
   const progCards = Object.keys(progress.cards || {}).length;
   const bytesOf = (key) => { try { return (localStorage.getItem(key) || '').length; } catch (e) { return 0; } };
-  const lsUsage = ['cuoti:studio:progress:v1', 'cuoti:studio:history:v1', 'cuoti:studio:settings:v1', 'cuoti:studio:session:v1', 'cuoti:studio:result:v1'].reduce((a, k) => a + bytesOf(k), 0);
+  const lsUsage = ['cuoti:studio:progress:v1', 'cuoti:studio:history:v1', 'cuoti:studio:settings:v1', 'cuoti:studio:session:v1', 'cuoti:studio:result:v1',
+    'cuoti:sat:history:v1', 'cuoti:reading:history:v1', 'cuoti:vocab:history:v1'].reduce((a, k) => a + bytesOf(k), 0);
+  // 历史场次 = 全站学习记录（错题训练 + 数学训练 + 阅读训练 + 刷词），不再只数主历史
+  let studyCount = history.length;
+  try { studyCount = loadStudyHistory().length; } catch (e) { /* 读取失败沿用主历史 */ }
   let identity = null;
   try { identity = JSON.parse(localStorage.getItem('cuoti:identity:v1') || 'null'); } catch (e) { /* ignore */ }
   const mode = identity && identity.mode;
@@ -187,7 +191,7 @@ function dataPane(ctx) {
     '<div class="data-stats">' +
       '<div class="ds-item"><span>错题卡</span><b>' + (data.cards ? data.cards.length : 0) + '</b><small>' + (data.docs ? data.docs.length : 0) + ' 个文档</small></div>' +
       '<div class="ds-item"><span>已产生进度</span><b>' + progCards + '</b><small>张卡片</small></div>' +
-      '<div class="ds-item"><span>历史场次</span><b>' + history.length + '</b><small>条记录</small></div>' +
+      '<div class="ds-item"><span>历史场次</span><b>' + studyCount + '</b><small>条记录</small></div>' +
       '<div class="ds-item"><span>练习数据体积</span><b>' + (lsUsage > 1024 ? (lsUsage / 1024).toFixed(1) + ' KB' : lsUsage + ' B') + '</b><small>localStorage</small></div>' +
       '<div class="ds-item"><span>断点练习</span><b>' + (active ? active.questionIds.length : 0) + '</b><small>' + (active ? '道待继续' : '没有断点') + '</small></div>' +
     '</div>' +
@@ -793,7 +797,7 @@ function onLayerClick(e) {
   }
   const clearHist = t.closest('[data-clear-history]');
   if (clearHist) {
-    confirmDialog({ title: '清空练习记录？', message: '会删除全部历史练习记录与上一场结果，但保留每道题的掌握进度。', confirmText: '清空记录', danger: true }).then((ok) => {
+    confirmDialog({ title: '清空练习记录？', message: '会删除错题训练、数学训练、阅读训练与刷词的全部历史记录及上一场结果，但保留每道题的掌握进度。', confirmText: '清空记录', danger: true }).then((ok) => {
       if (!ok || !sheetCtx) return;
       if (sheetCtx.clearHistory()) {
         dirty = true;
@@ -805,7 +809,7 @@ function onLayerClick(e) {
   }
   const resetProg = t.closest('[data-reset-progress]');
   if (resetProg) {
-    confirmDialog({ title: '重置全部复习进度？', message: '会清空所有题目的掌握状态、复习间隔、历史记录和断点练习，错题本里的题目本身不受影响。此操作不可恢复。', confirmText: '确认重置', danger: true }).then((ok) => {
+    confirmDialog({ title: '重置全部复习进度？', message: '会清空错题掌握状态、复习间隔、全部历史记录、数学与阅读训练错题回顾和断点练习，错题本里的题目本身不受影响。此操作不可恢复。', confirmText: '确认重置', danger: true }).then((ok) => {
       if (!ok || !sheetCtx) return;
       if (sheetCtx.resetProgress()) {
         dirty = true;
