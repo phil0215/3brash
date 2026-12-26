@@ -3,7 +3,7 @@
 // 进度存 KEYS.vocab，随完整备份导出/导入与云同步一起走，导入失败会整体回滚。
 import { icon } from '../icons.js';
 import { escapeHtml, KEYS, loadJSON, saveJSON } from '../store.js';
-import { toast } from '../ui.js';
+import { toast, confirmDialog } from '../ui.js';
 
 const DAILY_GOAL = 20;
 const TYPE_NAMES = { synonym: '近义词跃迁', meaning: '释义雷达', context: '语境补给', recall: '中文回忆', definition: '英文释义' };
@@ -142,6 +142,7 @@ function questionType(entry, index, mode) {
 function optionValue(entry, type) {
   if (type === 'synonym') return entry.advanced;
   if (type === 'meaning') return entry.advancedCn;
+  if (type === 'definition') return entry.definition;
   return entry.base;
 }
 function buildOptions(vocab, question) {
@@ -560,7 +561,10 @@ export function renderVocab(root, ctx) {
     if (b.hasAttribute('data-vw-answer')) { handleAnswer(root, bank, Number(b.getAttribute('data-vw-answer'))); return; }
     if (b.hasAttribute('data-vw-next')) { nextQuestion(root, bank); return; }
     if (b.hasAttribute('data-vw-quit')) {
-      if (window.confirm('确定结束本轮吗？已经作答的记录会保留。')) { clearTimer(); screen = 'home'; paint(root, bank); }
+      confirmDialog({ title: '结束本轮？', message: '确定结束本轮吗？已经作答的记录会保留。', confirmText: '结束本轮', cancelText: '继续答题' }).then((ok) => {
+        if (!ok || token.dead || screen !== 'game') return;
+        clearTimer(); screen = 'home'; paint(root, bank);
+      });
       return;
     }
     if (b.hasAttribute('data-vw-again')) { startGame(root, bank, session.mode); return; }

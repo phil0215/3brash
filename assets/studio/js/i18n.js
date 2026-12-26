@@ -354,6 +354,30 @@ const PATTERNS = [
   [/^共 (\d+) 道$/, (m) => plural(m[1], 'question')],
   [/^撤销排除选项 ([A-H])$/, (m) => 'Undo elimination for option ' + m[1]],
   [/^模块([一二三四五六]) · 共 (\d+) 题$/, (m) => 'Module ' + ({ '一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6 }[m[1]] || m[1]) + ' · ' + plural(m[2], 'question')],
+  // 刷词 / 词库
+  [/^(\d+) 词$/, (m) => plural(m[1], 'word')],
+  [/^(\d+) 题$/, (m) => plural(m[1], 'question')],
+  [/^第 (\d+) 组$/, (m) => 'Group ' + m[1]],
+  [/^(\d+) \/ (\d+) 已掌握$/, (m) => m[1] + ' / ' + m[2] + ' mastered'],
+  [/^LV\.(\d+) (.+)$/, (m) => 'LV.' + m[1] + ' ' + translateCore(m[2])],
+  [/^(.+) XP · 距下一级 (\d+) XP$/, (m) => m[1] + ' XP · ' + m[2] + ' XP to next level'],
+  [/^今天，再完成 (\d+) 题$/, (m) => 'Do ' + plural(m[1], 'more question') + ' today'],
+  [/^(\d+) \/ (\d+) 题 · 未练过的词与错词会被优先安排$/, (m) => m[1] + ' / ' + m[2] + ' questions · new and missed words come first'],
+  [/^显示 (\d+) \/ (\d+) 个词条 · 已掌握 (\d+) 个$/, (m) => 'Showing ' + m[1] + ' / ' + m[2] + ' words · ' + m[3] + ' mastered'],
+  [/^第 (\d+) \/ (\d+) 题 · 能量 (\d+)$/, (m) => 'Question ' + m[1] + ' / ' + m[2] + ' · Energy ' + m[3]],
+  [/^连击 × (\d+)$/, (m) => 'Streak × ' + m[1]],
+  [/^连接成功，(\d+) 连击$/, (m) => 'Connected — ' + m[1] + ' streak'],
+  [/^(.+) #(\d+) · 掌握度 (\d+)\/5$/, (m) => translateCore(m[1]) + ' #' + m[2] + ' · Mastery ' + m[3] + '/5'],
+  [/^词根助记：(.+)$/, (m) => 'Mnemonic: ' + m[1]],
+  [/^来源：(.+)$/, (m) => 'Source: ' + m[1]],
+  [/^本轮 (\d+) 个联结需要加固。先做一次错词专项，再继续闯关。$/, (m) => plural(m[1], 'link') + ' from this round need reinforcing. Do a Review Drill first, then keep going.'],
+  [/^(蓝色近义词|机经核心|SAT800) 词$/, (m) => translateCore(m[1]) + ' word'],
+  [/^朗读 (.+)$/, (m) => 'Speak ' + m[1]],
+  // 账户安全 / 错题本列表
+  [/^登录方式：(.+)$/, (m) => 'Sign-in method: ' + translateCore(m[1])],
+  [/^上次同步：(.+)$/, (m) => 'Last sync: ' + translateCore(m[1])],
+  [/^同步提示：(.+)$/, (m) => 'Sync note: ' + translateCore(m[1])],
+  [/^(\d+) 本错题本 · 共 (\d+) 道$/, (m) => plural(m[1], 'notebook') + ' · ' + plural(m[2], 'question')],
   [/^(.+) (\d+)$/, (m) => { const base = translateCore(m[1]); return base === m[1] ? m[0] : base + ' ' + m[2]; }]
 ];
 

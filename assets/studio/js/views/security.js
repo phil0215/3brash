@@ -8,6 +8,9 @@ import {
 import { escapeHtml } from '../store.js';
 import { icon } from '../icons.js';
 import { toast, confirmDialog } from '../ui.js';
+import { getLang } from '../i18n.js';
+
+function L(zh, en) { return getLang() === 'en' ? en : zh; }
 
 let host = null;
 let busy = false;
@@ -38,7 +41,7 @@ function bindingInfo() {
 
 function statusLine(label, value, bound) {
   return '<div class="sec-bind-row"><span>' + label + '</span>' +
-    '<b class="sec-bind-val' + (bound ? ' is-bound' : '') + '" data-no-i18n>' + escapeHtml(value) + '</b>' +
+    '<b class="sec-bind-val' + (bound ? ' is-bound' : '') + '"' + (bound ? ' data-no-i18n' : '') + '>' + escapeHtml(value) + '</b>' +
     '<span class="sec-bind-tag' + (bound ? ' is-bound' : '') + '">' + (bound ? '已绑定' : '未绑定') + '</span></div>';
 }
 
@@ -184,8 +187,8 @@ export function securityPaneClick(e, rerender) {
     if (!input) return true;
     const show = input.type === 'password';
     input.type = show ? 'text' : 'password';
-    eye.textContent = show ? '隐藏' : '显示';
-    eye.setAttribute('aria-label', show ? '隐藏' : '显示');
+    eye.textContent = show ? L('隐藏', 'Hide') : L('显示', 'Show');
+    eye.setAttribute('aria-label', show ? L('隐藏', 'Hide') : L('显示', 'Show'));
     return true;
   }
   if (t.closest('[data-sec-upgrade]')) {

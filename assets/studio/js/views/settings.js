@@ -182,7 +182,7 @@ function dataPane(ctx) {
   return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-data" aria-labelledby="st-set-tab-data">' +
     '<h3 class="st-set-pane-title">数据与备份</h3>' +
     '<div class="data-actions">' +
-      '<button class="btn primary" type="button" data-cloud-upgrade data-no-i18n>' + icon('user', 'sm') + '<span>' + cloudLabel + '</span></button>' +
+      '<button class="btn primary" type="button" data-cloud-upgrade>' + icon('user', 'sm') + '<span>' + cloudLabel + '</span></button>' +
     '</div>' +
     '<div class="data-stats">' +
       '<div class="ds-item"><span>错题卡</span><b>' + (data.cards ? data.cards.length : 0) + '</b><small>' + (data.docs ? data.docs.length : 0) + ' 个文档</small></div>' +
@@ -837,6 +837,7 @@ function onLayerClick(e) {
         showHomeStreak: DEFAULT_SETTINGS.showHomeStreak,
         showLastResult: DEFAULT_SETTINGS.showLastResult,
         analyticsRange: DEFAULT_SETTINGS.analyticsRange,
+        openLastNotebook: DEFAULT_SETTINGS.openLastNotebook,
         notebookSolDir: DEFAULT_SETTINGS.notebookSolDir
       }, null);
       const finishDefaults = () => {

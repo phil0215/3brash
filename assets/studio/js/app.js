@@ -1282,7 +1282,7 @@ function globalHandlers() {
       const cur = ctx.settings || loadSettings();
       const merged = Object.assign({}, cur);
       let changed = false;
-      ['dailyGoal', 'sessionSize', 'shuffle', 'showTimer', 'autoNext', 'autoNextDelay', 'fontScale', 'keyboard', 'shortcuts', 'openLastNotebook', 'showNavBadge', 'showHomeStreak', 'showLastResult', 'analyticsRange', 'theme', 'reduceMotion'].forEach((k) => {
+      ['dailyGoal', 'sessionSize', 'shuffle', 'showTimer', 'autoNext', 'autoNextDelay', 'fontScale', 'keyboard', 'shortcuts', 'openLastNotebook', 'notebookSolDir', 'showNavBadge', 'showHomeStreak', 'showLastResult', 'analyticsRange', 'theme', 'reduceMotion'].forEach((k) => {
         const same = k === 'shortcuts'
           ? !!next.shortcuts && !!cur.shortcuts && SHORTCUT_IDS.every((id) => next.shortcuts[id] === cur.shortcuts[id])
           : next[k] === cur[k];
