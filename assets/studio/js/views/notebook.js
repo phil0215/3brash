@@ -110,6 +110,49 @@ function forgetLastDoc(mode, id) {
   } catch (e) { /* ignore */ }
 }
 
+// 点击错题本名字原地改名：回车/失焦保存，Esc 取消；空白名不保存。
+function startDocRename(btn, doc, ctx) {
+  if (!btn || !doc || !btn.isConnected || btn.dataset.renaming === '1') return;
+  btn.dataset.renaming = '1';
+  const old = String(doc.title || '');
+  const input = document.createElement('input');
+  input.className = 'nb-doc-name-input';
+  input.type = 'text';
+  input.maxLength = 60;
+  input.value = old;
+  input.setAttribute('aria-label', '错题本名字');
+  input.setAttribute('autocomplete', 'off');
+  input.setAttribute('enterkeyhint', 'done');
+  btn.replaceWith(input);
+  let done = false;
+  const restore = () => {
+    delete btn.dataset.renaming;
+    if (input.isConnected) input.replaceWith(btn);
+  };
+  const finish = async (save) => {
+    if (done) return;
+    done = true;
+    const val = input.value.replace(/\s+/g, ' ').trim().slice(0, 60).trim();
+    if (!save || !val || val === old) { restore(); return; }
+    input.disabled = true;
+    if (ctx && typeof ctx.renameCuotiDoc === 'function') {
+      const res = await ctx.renameCuotiDoc(doc.id, val);
+      if (res && res.ok) { if (res.title && res.title !== val) toast('已改名为《' + res.title + '》'); else toast('已改名为《' + val + '》'); return; }
+    }
+    input.disabled = false;
+    restore();
+    toast('改名失败，请再试一次');
+  };
+  input.addEventListener('click', (e) => e.stopPropagation());
+  input.addEventListener('keydown', (e) => {
+    e.stopPropagation();
+    if (e.key === 'Enter') { e.preventDefault(); finish(true); }
+    else if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+  });
+  input.addEventListener('blur', () => { finish(true); });
+  try { input.focus({ preventScroll: true }); input.select(); } catch (e) { input.focus(); }
+}
+
 // 错题本列表（仓库）：从侧栏点「数学错题本 / 阅读错题本」先看到该学科的全部分本，
 // 点某一本再进入它在旧编辑器里的文件；设置里可开启「直接打开上次的错题」跳过这个列表。
 function renderNotebookList(root, ctx, curMode) {
@@ -134,15 +177,15 @@ function renderNotebookList(root, ctx, curMode) {
     const folder = d.folderName && d.folderName !== defaultFolder ? d.folderName : '';
     const preview = cards.slice(0, 3).map((c) => c.point || c.title || c.wrong || '').filter(Boolean);
     return '<article class="nb-doc-card" data-nb-doc="' + escapeHtml(d.id) + '">' +
-      '<button class="nb-doc-open" type="button" data-doc-open="' + escapeHtml(d.id) + '" aria-label="打开错题本：' + escapeHtml(d.title) + '">' +
+      '<div class="nb-doc-open" role="button" tabindex="0" data-doc-open="' + escapeHtml(d.id) + '" aria-label="打开错题本：' + escapeHtml(d.title) + '">' +
         '<span class="nb-doc-thumb' + (thumb ? '' : ' no-img') + '">' + (thumb ? '<img src="' + escapeHtml(thumb) + '" alt="" loading="lazy">' : icon(isRead ? 'read' : 'book', 'lg')) + '</span>' +
         '<span class="nb-doc-info">' +
-          '<b>' + escapeHtml(d.title) + '</b>' +
+          '<button class="nb-doc-name" type="button" data-doc-rename="' + escapeHtml(d.id) + '" title="点击改名" aria-label="重命名错题本：' + escapeHtml(d.title) + '">' + escapeHtml(d.title) + '</button>' +
           '<small>' + (d.cardCount || 0) + ' 道错题 · ' + fmtRelative(d.updatedAt) + '更新' + (folder ? ' · ' + escapeHtml(folder) : '') + '</small>' +
           (preview.length ? '<em>' + escapeHtml(preview.join(' / ')) + '</em>' : '') +
         '</span>' +
         icon('chevronRight', 'nb-doc-go') +
-      '</button>' +
+      '</div>' +
       '<button class="nb-doc-del" type="button" data-doc-del="' + escapeHtml(d.id) + '" title="删除这本错题本" aria-label="删除错题本：' + escapeHtml(d.title) + '">' + icon('trash', 'sm') + '</button>' +
     '</article>';
   };
@@ -178,9 +221,25 @@ function renderNotebookList(root, ctx, curMode) {
   root.querySelectorAll('[data-nb-new]').forEach((b) => b.addEventListener('click', () => {
     window.location.hash = '#/notebook?mode=' + curMode + '&new=1';
   }));
-  root.querySelectorAll('[data-doc-open]').forEach((b) => b.addEventListener('click', () => {
-    const id = b.getAttribute('data-doc-open');
-    if (id) window.location.hash = '#/notebook?mode=' + curMode + '&id=' + encodeURIComponent(id);
+  root.querySelectorAll('[data-doc-open]').forEach((b) => {
+    const open = () => {
+      const id = b.getAttribute('data-doc-open');
+      if (id) window.location.hash = '#/notebook?mode=' + curMode + '&id=' + encodeURIComponent(id);
+    };
+    b.addEventListener('click', (e) => {
+      if (e.target && e.target.closest && e.target.closest('[data-doc-rename]')) return;
+      open();
+    });
+    b.addEventListener('keydown', (e) => {
+      if (e.target !== b || (e.key !== 'Enter' && e.key !== ' ')) return;
+      e.preventDefault(); open();
+    });
+  });
+  root.querySelectorAll('[data-doc-rename]').forEach((b) => b.addEventListener('click', (e) => {
+    e.preventDefault(); e.stopPropagation();
+    const id = b.getAttribute('data-doc-rename');
+    const doc = list.find((d) => d.id === id);
+    if (doc) startDocRename(b, doc, ctx);
   }));
   root.querySelectorAll('[data-doc-del]').forEach((b) => b.addEventListener('click', async (e) => {
     e.preventDefault(); e.stopPropagation();
@@ -229,15 +288,15 @@ export function renderWarehouse(root, ctx) {
     const folder = d.folderName && d.folderName !== defaultFolder ? d.folderName : '';
     const preview = cards.slice(0, 3).map((c) => c.point || c.title || c.wrong || '').filter(Boolean);
     return '<article class="nb-doc-card wh-doc-card" data-wh-doc="' + escapeHtml(d.id) + '">' +
-      '<button class="nb-doc-open" type="button" data-wh-open="' + escapeHtml(d.id) + '" data-wh-doc-mode="' + (isRead ? 'read' : 'math') + '" aria-label="打开并编辑错题本：' + escapeHtml(d.title) + '" title="查看并编辑">' +
+      '<div class="nb-doc-open" role="button" tabindex="0" data-wh-open="' + escapeHtml(d.id) + '" data-wh-doc-mode="' + (isRead ? 'read' : 'math') + '" aria-label="打开并编辑错题本：' + escapeHtml(d.title) + '" title="查看并编辑">' +
         '<span class="nb-doc-thumb' + (thumb ? '' : ' no-img') + '">' + (thumb ? '<img src="' + escapeHtml(thumb) + '" alt="" loading="lazy">' : icon(isRead ? 'read' : 'book', 'lg')) + '</span>' +
         '<span class="nb-doc-info">' +
-          '<span class="wh-doc-head"><b>' + escapeHtml(d.title) + '</b><span class="chip ' + (isRead ? 'blue' : 'accent') + '">' + (isRead ? '阅读' : '数学') + '</span></span>' +
+          '<span class="wh-doc-head"><button class="nb-doc-name" type="button" data-wh-rename="' + escapeHtml(d.id) + '" title="点击改名" aria-label="重命名错题本：' + escapeHtml(d.title) + '">' + escapeHtml(d.title) + '</button><span class="chip ' + (isRead ? 'blue' : 'accent') + '">' + (isRead ? '阅读' : '数学') + '</span></span>' +
           '<small>' + (d.cardCount || 0) + ' 道错题 · ' + fmtRelative(d.updatedAt) + '更新' + (folder ? ' · ' + escapeHtml(folder) : '') + '</small>' +
           (preview.length ? '<em>' + escapeHtml(preview.join(' / ')) + '</em>' : '') +
         '</span>' +
         icon('chevronRight', 'nb-doc-go') +
-      '</button>' +
+      '</div>' +
       '<button class="nb-doc-del" type="button" data-wh-del="' + escapeHtml(d.id) + '" title="删除这本错题本" aria-label="删除错题本：' + escapeHtml(d.title) + '">' + icon('trash', 'sm') + '</button>' +
     '</article>';
   };
@@ -296,11 +355,27 @@ export function renderWarehouse(root, ctx) {
   };
 
   const bindResults = () => {
-    resultsHost.querySelectorAll('[data-wh-open]').forEach((b) => b.addEventListener('click', () => {
-      const id = b.getAttribute('data-wh-open');
+    resultsHost.querySelectorAll('[data-wh-open]').forEach((b) => {
+      const open = () => {
+        const id = b.getAttribute('data-wh-open');
+        const doc = allDocs.find((d) => d.id === id);
+        if (!doc) return;
+        window.location.hash = openHref(doc);
+      };
+      b.addEventListener('click', (e) => {
+        if (e.target && e.target.closest && e.target.closest('[data-wh-rename]')) return;
+        open();
+      });
+      b.addEventListener('keydown', (e) => {
+        if (e.target !== b || (e.key !== 'Enter' && e.key !== ' ')) return;
+        e.preventDefault(); open();
+      });
+    });
+    resultsHost.querySelectorAll('[data-wh-rename]').forEach((b) => b.addEventListener('click', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      const id = b.getAttribute('data-wh-rename');
       const doc = allDocs.find((d) => d.id === id);
-      if (!doc) return;
-      window.location.hash = openHref(doc);
+      if (doc) startDocRename(b, doc, ctx);
     }));
     resultsHost.querySelectorAll('[data-wh-del]').forEach((b) => b.addEventListener('click', async (e) => {
       e.preventDefault(); e.stopPropagation();

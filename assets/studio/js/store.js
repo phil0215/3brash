@@ -669,6 +669,37 @@ export async function deleteCuotiDoc(docId) {
   }
 }
 
+// 重命名错题本：只改所有 idx/lib 索引里的 title，不碰正文与纸张元数据（paper 是卷子标签，不是本名）。
+// 旧编辑器与 Studio 都从 idx:<账户> 的 items[].title 读名字，改完双端同步生效。
+export async function renameCuotiDoc(docId, title) {
+  const id = String(docId || '').trim();
+  const name = cleanText(title).replace(/\s+/g, ' ').slice(0, 60).trim();
+  if (!id) return { ok: false, reason: 'missing-doc' };
+  if (!name) return { ok: false, reason: 'empty-title' };
+  try {
+    const db = await openCuotiDB();
+    const data = await readDocDataForDelete(db, id);
+    if (!data) return { ok: false, reason: 'missing-doc' };
+    let touched = 0;
+    const keys = await idbKeys(db);
+    for (const key of keys) {
+      if (typeof key !== 'string') continue;
+      if (key.indexOf('idx:') !== 0 && key.indexOf('lib:') !== 0) continue;
+      let v = null;
+      try { v = await readKV(db, key); } catch (e) { continue; }
+      if (!v || !Array.isArray(v.items)) continue;
+      const it = v.items.find((x) => x && String(x.id) === String(id));
+      if (!it) continue;
+      it.title = name;
+      try { await idbPut(db, key, v); touched++; } catch (e) { return { ok: false, reason: 'storage-error' }; }
+    }
+    if (!touched) return { ok: false, reason: 'missing-doc' };
+    return { ok: true, docId: id, title: name };
+  } catch (e) {
+    return { ok: false, reason: 'storage-error' };
+  }
+}
+
 // ---------- Progress & scheduler ----------
 function toNonNegInt(v, max) {
   const n = Number(v);

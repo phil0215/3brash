@@ -3,7 +3,7 @@ import {
   loadCuotiData, loadProgress, saveProgress, loadSettings, saveSettings,
   loadHistory, saveHistory, clearActiveSession, loadActiveSession, saveActiveSession,
   studioImport, studioImportBackup, backupKind, resetStudioProgress, sanitizeSettings, SHORTCUT_IDS,
-  deleteCuotiCard as removeCuotiCard, deleteCuotiDoc as removeCuotiDoc,
+  deleteCuotiCard as removeCuotiCard, deleteCuotiDoc as removeCuotiDoc, renameCuotiDoc as renameCuotiDocStore,
   dayKey, computeStreak, recordAnswered
 } from './store.js';
 import { buildBoards } from './boards.js';
@@ -1006,6 +1006,12 @@ ctx.deleteCuotiDoc = async function (docId) {
   }
   if (state.libDoc === id) state.libDoc = 'all';
   await refreshCuotiAfterDelete();
+  return res;
+};
+
+ctx.renameCuotiDoc = async function (docId, title) {
+  const res = await renameCuotiDocStore(docId, title);
+  if (res && res.ok) await refreshCuotiAfterDelete();
   return res;
 };
 
