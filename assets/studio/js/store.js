@@ -9,7 +9,8 @@ export const KEYS = {
   session: 'cuoti:studio:session:v1',
   settings: 'cuoti:studio:settings:v1',
   profile: 'cuoti:studio:profile:v1',
-  result: 'cuoti:studio:result:v1'
+  result: 'cuoti:studio:result:v1',
+  vocab: 'cuoti:vocab:v1'
 };
 
 export const INTERVALS = [1, 3, 7, 14, 30, 60, 120];
@@ -971,12 +972,16 @@ export function summarizeCards(cards, progress, now) {
 }
 
 export function studioExport() {
-  return {
+  const out = {
     app: 'cuoti-studio', version: 1, exportedAt: Date.now(),
     progress: loadProgress(),
     history: loadHistory(),
     settings: loadSettings()
   };
+  // 刷词进度存在才带上，避免老备份格式无谓变化；坏数据绝不伪造成功导入
+  const vocab = loadJSON(KEYS.vocab, null);
+  if (isPlainObj(vocab)) out.vocab = vocab;
+  return out;
 }
 
 const SETTINGS_KEYS = ['dailyGoal', 'sessionSize', 'shuffle', 'showTimer', 'autoNext', 'autoNextDelay', 'fontScale', 'keyboard', 'shortcuts', 'theme', 'reduceMotion', 'showNavBadge', 'showHomeStreak', 'showLastResult', 'analyticsRange'];
@@ -1010,13 +1015,15 @@ function backupParts(obj) {
   if (own('progress') && !isValidBackupProgress(obj.progress)) return null;
   if (own('history') && !isValidBackupHistory(obj.history)) return null;
   if (own('settings') && !isPlainObj(obj.settings)) return null;
+  if (own('vocab') && !isPlainObj(obj.vocab)) return null;
   // 旧版备份里可能带 ui 段（已废弃的侧栏折叠/旧主题镜像），只要不是对象就仍判非法；合法时导入阶段直接忽略
   if (own('ui') && !isPlainObj(obj.ui)) return null;
   const hasProgress = own('progress');
   const hasHistory = own('history');
   const hasSettings = own('settings') && SETTINGS_KEYS.some((k) => Object.prototype.hasOwnProperty.call(obj.settings, k));
-  if (!hasProgress && !hasHistory && !hasSettings) return null;
-  return { progress: hasProgress, history: hasHistory, settings: hasSettings };
+  const hasVocab = own('vocab');
+  if (!hasProgress && !hasHistory && !hasSettings && !hasVocab) return null;
+  return { progress: hasProgress, history: hasHistory, settings: hasSettings, vocab: hasVocab };
 }
 
 export function isStudioBackup(obj) {
@@ -1026,7 +1033,7 @@ export function isStudioBackup(obj) {
 export function studioImport(obj) {
   const parts = backupParts(obj);
   if (!parts) throw new Error('bad-backup');
-  const keys = [KEYS.progress, KEYS.history, KEYS.settings, KEYS.result, KEYS.session];
+  const keys = [KEYS.progress, KEYS.history, KEYS.settings, KEYS.result, KEYS.session, KEYS.vocab];
   const snapshot = {};
   keys.forEach((k) => { snapshot[k] = readRawStorage(k); });
   const fail = () => {
@@ -1039,6 +1046,7 @@ export function studioImport(obj) {
     try { localStorage.removeItem(KEYS.result); } catch (e) { /* ignore */ }
   }
   if (parts.settings && !saveSettings(obj.settings)) fail();
+  if (parts.vocab && !saveJSON(KEYS.vocab, obj.vocab)) fail();
   clearActiveSession();
   return true;
 }
@@ -1223,7 +1231,7 @@ export async function studioImportBackup(obj) {
   const libObj = kind === 'full' && isPlainObj(obj.lib) ? obj.lib
     : (kind === 'lib' ? (Array.isArray(obj.items) ? obj : obj.lib) : null);
   if (studioObj && !backupParts(studioObj)) throw new Error('bad-backup');
-  const lsKeys = [KEYS.progress, KEYS.history, KEYS.settings, KEYS.result, KEYS.session,
+  const lsKeys = [KEYS.progress, KEYS.history, KEYS.settings, KEYS.result, KEYS.session, KEYS.vocab,
     'cuoti:folders:v1', 'cuoti:causes:v1', 'cuoti:ctree:v2'];
   const snap = {};
   lsKeys.forEach((k) => { snap[k] = readRawStorage(k); });
