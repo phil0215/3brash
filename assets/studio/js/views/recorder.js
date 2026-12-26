@@ -1237,7 +1237,7 @@ export function mountRecorder(host, ctx, opts) {
 
   // 顶层浮层打开时，录题页的全局粘贴 / Ctrl+Z 不能穿透到被遮住的画布
   function overlayOpen() {
-    return !!document.querySelector('.st-modal-layer, .st-search-layer, .st-set-layer, .st-account-layer, #mobileMoreSheet:not([hidden])');
+    return !!document.querySelector('.st-modal-layer, .st-search-layer, .st-set-layer, .st-account-layer, #mobileMoreSheet:not([hidden]), #identityGate.is-modal:not([hidden])');
   }
 
   // 粘贴题目截图（只在录题视图可见且焦点不在输入框时生效）

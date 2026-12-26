@@ -719,7 +719,7 @@ export function renderVocab(root, ctx) {
     const keyboardOn = ctx.settings ? ctx.settings.keyboard !== false : true;
     if (!keyboardOn) return;
     // 设置窗 / 弹窗 / 搜索浮层打开时，键盘事件不能穿透到底下的刷词答题
-    if (document.querySelector('.tool-layer, .st-modal-layer, .st-lightbox, .st-search-layer, .st-set-layer, .st-account-layer, #mobileMoreSheet:not([hidden])')) return;
+    if (document.querySelector('.tool-layer, .st-modal-layer, .st-lightbox, .st-search-layer, .st-set-layer, .st-account-layer, #mobileMoreSheet:not([hidden]), #identityGate.is-modal:not([hidden])')) return;
     const tgt = e.target;
     const tag = (tgt && tgt.tagName) || '';
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;

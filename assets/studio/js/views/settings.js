@@ -1152,3 +1152,8 @@ export function closeSettingsSheetImmediate(ctx, opts) {
 document.addEventListener('cuoti:auth-bindings', () => {
   if (activeCat === 'security') hydrateSecurityPane();
 });
+
+// 途中升级/重新登录小窗口唤起时，先同步关掉设置窗口，避免设置界面挡住注册/登录窗口
+document.addEventListener('cuoti:close-settings', () => {
+  if (sheetLayer) closeSettingsSheetImmediate(sheetCtx, { silent: true });
+});

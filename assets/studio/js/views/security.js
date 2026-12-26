@@ -219,7 +219,7 @@ export function securityPaneClick(e, rerender) {
     return true;
   }
   if (t.closest('[data-sec-relogin]')) {
-    if (typeof window.__studioOpenGate === 'function') window.__studioOpenGate({ tab: 'pwd' });
+    if (typeof window.__studioOpenGate === 'function') window.__studioOpenGate({ tab: 'pwd', modal: true });
     else document.dispatchEvent(new CustomEvent('cuoti:open-cloud'));
     return true;
   }

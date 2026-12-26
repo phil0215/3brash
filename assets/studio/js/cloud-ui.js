@@ -192,7 +192,7 @@ function renderBody(state) {
 
 function openCloudSheet() {
   if (layer) { closeCloudSheet(); return; }
-  // 未登录直接唤起首屏门禁，复用同一套注册/登录表单
+  // 未登录直接唤起「设置同款小窗口」，复用同一套注册/登录表单，不整屏包住学习主界面
   if (!getSession()) {
     if (!cloudAvailable()) { toast(t('unavailable')); return; }
     openUpgradeGate();
@@ -294,7 +294,7 @@ document.addEventListener('cuoti:open-cloud', () => {
 });
 
 function openUpgradeGate() {
-  if (typeof window.__studioOpenGate === 'function') window.__studioOpenGate({ tab: 'register' });
+  if (typeof window.__studioOpenGate === 'function') window.__studioOpenGate({ tab: 'register', modal: true });
   else toast(t('unavailable'));
 }
 

@@ -11,6 +11,7 @@ import {
 } from './cloud.js';
 import { hasLocalData } from './store.js';
 import { toast } from './ui.js';
+import { icon } from './icons.js';
 
 const COPY = {
   zh: {
@@ -32,6 +33,8 @@ const COPY = {
     recoverLead: '输入注册时使用的邮箱，获取验证码后设置新密码。',
     wechat: '微信登录',
     wechatFail: '微信登录暂不可用，请改用手机或邮箱验证码登录',
+    close: '关闭',
+    modalLead: '注册或登录后，本机错题与进度会自动同步上云，不会丢失。',
     forgot: '忘记密码？',
     show: '显示', hide: '隐藏',
     wrongAccount: '请输入正确的 11 位手机号或邮箱地址',
@@ -76,6 +79,8 @@ const COPY = {
     recoverLead: 'Enter the email you signed up with, then verify with a code and set a new password.',
     wechat: 'Sign in with WeChat',
     wechatFail: 'WeChat sign-in is unavailable right now. Please use phone or email code instead.',
+    close: 'Close',
+    modalLead: 'Sign up or sign in to sync your local mistakes and progress to the cloud — nothing is lost.',
     forgot: 'Forgot password?',
     show: 'Show', hide: 'Hide',
     wrongAccount: 'Enter a valid 11-digit phone number or email address',
@@ -121,6 +126,7 @@ let passResolve = null;
 let forced = false;
 let hasLocal = false;
 let submitting = false;
+let modalMode = false; // 途中升级/重新登录时以「设置同款小窗口」呈现，不整屏包住学习主界面
 
 function ensureRoot() {
   if (root && root.isConnected) return root;
@@ -130,6 +136,9 @@ function ensureRoot() {
     root.className = 'st-gate';
     root.id = 'identityGate';
     root.setAttribute('data-no-i18n', '');
+    root.addEventListener('click', (ev) => {
+      if (modalMode && ev.target === root) closeModal();
+    });
     document.body.appendChild(root);
   }
   return root;
@@ -140,13 +149,31 @@ function pass() {
   clearInterval(countdownTimer);
   countdown = 0;
   submitting = false;
-  if (root) { root.hidden = true; }
+  modalMode = false;
+  if (root) { root.hidden = true; root.classList.remove('is-modal'); }
   // 软件外壳在门禁之后才挂载，通知云朵按钮补注入
   document.dispatchEvent(new CustomEvent('cuoti:gate-passed'));
   const r = passResolve;
   passResolve = null;
   if (r) r();
 }
+
+// 小窗口模式下主动关闭：不改变本机身份、不删任何数据，回到学习主界面
+function closeModal() {
+  if (!modalMode) return;
+  clearInterval(countdownTimer);
+  countdown = 0;
+  submitting = false;
+  modalMode = false;
+  if (root) { root.hidden = true; root.classList.remove('is-modal'); }
+  const r = passResolve;
+  passResolve = null;
+  if (r) r();
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && modalMode && root && !root.hidden) closeModal();
+});
 
 function brandHtml() {
   return '<div class="st-gate-brand">' +
@@ -251,12 +278,16 @@ function choicesHtml() {
 function render() {
   const el = ensureRoot();
   el.hidden = false;
-  const lead = currentTab === 'recover' ? t('recoverLead') : (forced ? t('forceLead') : t('lead'));
-  const side = choicesHtml();
+  el.classList.toggle('is-modal', modalMode);
+  const lead = currentTab === 'recover' ? t('recoverLead')
+    : (modalMode ? t('modalLead') : (forced ? t('forceLead') : t('lead')));
+  const side = modalMode ? '' : choicesHtml();
   el.innerHTML = '<div class="st-gate-card' + (side ? '' : ' is-solo') + '">' +
     '<div class="st-gate-grid">' +
       '<div class="st-gate-main">' +
-        brandHtml() +
+        '<div class="st-gate-top">' + brandHtml() +
+          (modalMode ? '<button class="icon-btn st-set-close st-gate-x" type="button" data-gate-x aria-label="' + t('close') + '" title="' + t('close') + '">' + icon('close') + '</button>' : '') +
+        '</div>' +
         '<p class="st-gate-lead">' + lead + '</p>' +
         tabsHtml() +
         formHtml() +
@@ -317,6 +348,8 @@ function showError(e, fallback) {
 
 function bind() {
   if (!root) return;
+  const x = root.querySelector('[data-gate-x]');
+  if (x) x.addEventListener('click', closeModal);
   root.querySelectorAll('[data-gate-tab]').forEach((tab) => {
     tab.addEventListener('click', () => {
       currentTab = tab.getAttribute('data-gate-tab');
@@ -439,11 +472,16 @@ function bind() {
 }
 
 // 供设置页「升级为云端账户」与游客到期时主动唤起
+// opts.modal = true：途中升级用「设置同款小窗口」，先同步关掉设置窗口，再浮在学习主界面前
 export function openGate(opts) {
-  forced = Boolean(opts && opts.force);
+  modalMode = Boolean(opts && opts.modal);
+  forced = !modalMode && Boolean(opts && opts.force);
   currentTab = (opts && opts.tab) || 'register';
   hasLocal = false;
   submitting = false;
+  if (modalMode) {
+    try { document.dispatchEvent(new CustomEvent('cuoti:close-settings')); } catch (e) { /* ignore */ }
+  }
   hasLocalData().then((v) => { hasLocal = Boolean(v); if (root && !root.hidden) render(); });
   render();
   return new Promise((resolve) => {
@@ -456,6 +494,7 @@ window.__studioOpenGate = openGate;
 
 // app 启动前调用：决定是否需要门禁；返回 true 表示可以直接进入软件
 export async function initGate() {
+  modalMode = false;
   window.__GATE_ACTIVE__ = true;
   try { await initCloud(); } catch (e) { /* 云组件不可用不阻断 */ }
   const id = readIdentity();

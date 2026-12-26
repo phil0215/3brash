@@ -134,3 +134,20 @@ body{overscroll-behavior-y:none}
   .st-gate-choice { padding: 8px; }
   .st-gate-choice-tag { display: none; }
 }
+
+/* 1.0.5.39.9.2 途中升级/重新登录：与设置同款小窗口浮在主界面前，不整屏包住学习主界面 */
+.st-gate.is-modal { z-index: 140; background: rgba(8, 11, 20, .44); }
+.st-gate.is-modal .st-gate-card {
+  width: min(540px, 100%);
+  max-height: calc(var(--dvh) - 48px);
+  overflow-y: auto;
+  border-radius: 28px;
+  box-shadow: var(--shadow-lg);
+}
+.st-gate.is-modal .st-gate-grid { grid-template-columns: minmax(0, 1fr); }
+.st-gate-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.st-gate-top .st-gate-brand { flex: 1 1 auto; min-width: 0; }
+.st-gate-x { flex: 0 0 auto; }
+@media (max-width: 420px) {
+  .st-gate.is-modal .st-gate-card { padding: 20px 18px 18px; border-radius: 22px; }
+}
