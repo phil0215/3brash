@@ -1,5 +1,5 @@
 // 三把刷 · 学习设置（底部滑入的居中设置窗口）
-import { escapeHtml, studioExportFull, backupKind, DEFAULT_SETTINGS, DEFAULT_SHORTCUTS, SHORTCUT_IDS, sanitizeShortcuts, normalizeShortcutKey, shortcutKeyLabel, loadStudyHistory } from '../store.js';
+import { escapeHtml, studioExportFull, backupKind, DEFAULT_SETTINGS, DEFAULT_SHORTCUTS, SHORTCUT_IDS, sanitizeShortcuts, normalizeShortcutKey, shortcutKeyLabel, loadStudyHistory, countStudyDrafts } from '../store.js';
 import { QUOTA_MB, utf8Bytes, mbOf, bandOf, evaluateQuota, readNotices, quotaLabel } from '../quota.js';
 import { icon } from '../icons.js';
 import { confirmDialog, downloadText, toast } from '../ui.js';
@@ -173,7 +173,11 @@ function dataPane(ctx) {
   const progCards = Object.keys(progress.cards || {}).length;
   const bytesOf = (key) => { try { return (localStorage.getItem(key) || '').length; } catch (e) { return 0; } };
   const lsUsage = ['cuoti:studio:progress:v1', 'cuoti:studio:history:v1', 'cuoti:studio:settings:v1', 'cuoti:studio:session:v1', 'cuoti:studio:result:v1',
-    'cuoti:sat:history:v1', 'cuoti:reading:history:v1', 'cuoti:vocab:history:v1'].reduce((a, k) => a + bytesOf(k), 0);
+    'cuoti:vocab:v1', 'cuoti:sat:history:v1', 'cuoti:reading:history:v1', 'cuoti:vocab:history:v1',
+    'cuoti:sat:wrong:v1', 'cuoti:reading:wrong:v1', 'cuoti:reading:last:v1', 'cuoti:sat:draft:v1', 'cuoti:reading:draft:v1'].reduce((a, k) => a + bytesOf(k), 0);
+  // 断点练习 = 错题训练主断点 + 数学训练断点 + 阅读训练断点（三处都算，按钮据此启用与清除）
+  const extraDrafts = countStudyDrafts();
+  const draftTotal = (active ? active.questionIds.length : 0) + extraDrafts.sat + extraDrafts.reading;
   // 历史场次 = 全站学习记录（错题训练 + 数学训练 + 阅读训练 + 刷词），不再只数主历史
   let studyCount = history.length;
   try { studyCount = loadStudyHistory().length; } catch (e) { /* 读取失败沿用主历史 */ }
@@ -193,7 +197,7 @@ function dataPane(ctx) {
       '<div class="ds-item"><span>已产生进度</span><b>' + progCards + '</b><small>张卡片</small></div>' +
       '<div class="ds-item"><span>历史场次</span><b>' + studyCount + '</b><small>条记录</small></div>' +
       '<div class="ds-item"><span>练习数据体积</span><b>' + (lsUsage > 1024 ? (lsUsage / 1024).toFixed(1) + ' KB' : lsUsage + ' B') + '</b><small>localStorage</small></div>' +
-      '<div class="ds-item"><span>断点练习</span><b>' + (active ? active.questionIds.length : 0) + '</b><small>' + (active ? '道待继续' : '没有断点') + '</small></div>' +
+      '<div class="ds-item"><span>断点练习</span><b>' + draftTotal + '</b><small>' + (draftTotal ? '道待继续' : '没有断点') + '</small></div>' +
     '</div>' +
     '<div class="quota-card" data-quota-card>' +
       '<div class="quota-head"><span>' + L('云空间用量', 'Cloud storage') + '</span><b data-quota-text data-no-i18n>' + L('检测中…', 'Checking…') + '</b></div>' +
@@ -209,7 +213,7 @@ function dataPane(ctx) {
       '<button class="btn primary" type="button" data-export-studio data-focus-key="act:export">' + icon('download', 'sm') + '<span>导出完整备份（错题 + 图片 + 进度）</span></button>' +
       '<label class="btn" for="importStudioFile">' + icon('upload', 'sm') + '<span>导入备份</span>' +
         '<input id="importStudioFile" type="file" accept="application/json,.json,.gz" hidden></label>' +
-      '<button class="btn" type="button" data-reset-session data-focus-key="act:session"' + (active ? '' : ' disabled') + '>' + icon('refresh', 'sm') + '<span>清除断点练习</span></button>' +
+      '<button class="btn" type="button" data-reset-session data-focus-key="act:session"' + (draftTotal ? '' : ' disabled') + '>' + icon('refresh', 'sm') + '<span>清除断点练习</span></button>' +
       '<button class="btn danger" type="button" data-clear-history data-focus-key="act:history">' + icon('trash', 'sm') + '<span>清空练习记录</span></button>' +
       '<button class="btn danger" type="button" data-reset-progress data-focus-key="act:progress">' + icon('trash', 'sm') + '<span>重置全部复习进度</span></button>' +
       '<button class="btn" type="button" data-restore-defaults data-focus-key="act:defaults">' + icon('refresh', 'sm') + '<span>恢复默认设置</span></button>' +
@@ -786,9 +790,9 @@ function onLayerClick(e) {
   }
   const clearSess = t.closest('[data-reset-session]');
   if (clearSess) {
-    confirmDialog({ title: '清除断点练习？', message: '未提交的这次练习会被丢弃，已经完成的练习记录不受影响。', confirmText: '清除断点', danger: true }).then((ok) => {
+    confirmDialog({ title: '清除断点练习？', message: '未提交的错题训练、数学训练与阅读训练断点会被丢弃，已经完成的练习记录不受影响。', confirmText: '清除断点', danger: true }).then((ok) => {
       if (!ok || !sheetCtx) return;
-      sheetCtx.dropActiveSession();
+      if (!sheetCtx.dropStudyDrafts()) { toast('清除断点练习失败：本机存储空间不足'); return; }
       dirty = true;
       renderSheet({ keepScroll: true, focusKey: 'act:session' });
       toast('断点练习已清除');

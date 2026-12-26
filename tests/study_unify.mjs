@@ -11,6 +11,7 @@ const K = {
   result: 'cuoti:studio:result:v1',
   progress: 'cuoti:studio:progress:v1',
   session: 'cuoti:studio:session:v1',
+  settings: 'cuoti:studio:settings:v1',
   vocab: 'cuoti:vocab:v1',
   vh: 'cuoti:vocab:history:v1',
   sat: 'cuoti:sat:history:v1',
@@ -184,9 +185,111 @@ async function run() {
     const before = env.dirtyCalls;
     S.markLocalDirty();
     assert.equal(env.dirtyCalls, before + 1);
-    console.log('[7/7] markLocalDirty 触发云同步脏标记 OK');
+    console.log('[7/10] markLocalDirty 触发云同步脏标记 OK');
   }
-  console.log('全站学习数据统一回归：7/7 全绿');
+
+  // 8) 断点练习统计与清除：数学训练 / 阅读训练断点一并计入、一并清掉，且不动历史
+  {
+    const S = await loadStore();
+    env.ls.clear();
+    put(K.main, [{ id: 'keep', finishedAt: NOW, total: 1, correct: 1, wrong: 0, pending: 0, blank: 0, results: [] }]);
+    put(K.vocabHistory, [{ id: 'vw-keep', finishedAt: NOW, total: 1, correct: 1, wrong: 0, blank: 0, durationMs: 1000 }]);
+    put(K.session, { questionIds: ['q1', 'q2'], idx: 0, answers: {} });
+    put('cuoti:sat:draft:v1', { kind: 'topic', qids: ['a', 'b', 'c'], idx: 0, answers: {} });
+    put('cuoti:reading:draft:v1', { kind: 'set', qids: ['r1'], idx: 0, answers: {} });
+    assert.deepEqual(S.countStudyDrafts(), { sat: 3, reading: 1 });
+    const beforeDirty = env.dirtyCalls;
+    assert.equal(S.clearStudyDrafts(), true);
+    assert.equal(env.ls.has(K.session), false);
+    assert.equal(env.ls.has('cuoti:sat:draft:v1'), false);
+    assert.equal(env.ls.has('cuoti:reading:draft:v1'), false);
+    assert.equal(get(K.main).length, 1);
+    assert.equal(get(K.vocabHistory).length, 1);
+    assert.deepEqual(S.countStudyDrafts(), { sat: 0, reading: 0 });
+    assert.equal(env.dirtyCalls, beforeDirty + 1);
+    console.log('[8/10] 断点练习统计与清除覆盖错题/数学/阅读，不动历史 OK');
+  }
+
+  // 9) 云端拉取合并：两端进度/历史/刷词都不丢，本机自定义设置、偏好与未完成断点不被云端旧数据顶掉
+  {
+    const S = await loadStore();
+    env.ls.clear();
+    put(K.progress, { version: 1, cards: { a: { lastAt: 100, attempts: 1, reps: 1, status: 'correct' }, b: { lastAt: 300, attempts: 2, reps: 2, status: 'correct' } } });
+    put(K.main, [{ id: 'h-local', finishedAt: NOW, total: 1, correct: 1, wrong: 0, pending: 0, blank: 0, results: [] }]);
+    put(K.settings, { dailyGoal: 30 });
+    put(K.vocab, { xp: 200, totalAnswers: 10, totalCorrect: 6, bestStreak: 3, deck: 'sat800', group: 'all', mode: 'mixed', roundSize: 10, sound: true, timer: false,
+      stats: { '1': { attempts: 3, correct: 2, wrong: 1, streak: 1, mastery: 2, review: false }, '9': { attempts: 1, correct: 1, wrong: 0, streak: 1, mastery: 1, review: false } },
+      daily: { date: '2026-12-26', count: 2 } });
+    put(K.session, { questionIds: ['q1'], idx: 0, answers: {} });
+    put(K.result, { id: 'h-local', finishedAt: NOW, total: 1, correct: 1, wrong: 0, blank: 0, pending: 0, results: [] });
+    put(K.sat, [{ id: 'sat-local', at: NOW, total: 3, correct: 2, wrong: 1, blank: 0, durationMs: 5000 }]);
+    const cloud = {
+      app: 'cuoti-studio', version: 1,
+      progress: { version: 1, cards: { a: { lastAt: 500, attempts: 3, reps: 3, status: 'correct' }, c: { lastAt: 200, attempts: 1, reps: 1, status: 'wrong' } } },
+      history: [
+        { id: 'h-local', finishedAt: NOW, total: 1, correct: 1, wrong: 0, pending: 0, blank: 0, results: [] },
+        { id: 'h-cloud', finishedAt: NOW + 1000, total: 2, correct: 2, wrong: 0, pending: 0, blank: 0, results: [] }
+      ],
+      settings: { dailyGoal: 40 },
+      vocab: { xp: 350, totalAnswers: 15, totalCorrect: 9, bestStreak: 4, deck: 'pair', group: 'all', mode: 'mixed', roundSize: 20, sound: false, timer: true,
+        stats: { '1': { attempts: 2, correct: 1, wrong: 1, streak: 0, mastery: 3, review: true }, '2': { attempts: 1, correct: 1, wrong: 0, streak: 1, mastery: 1, review: false } },
+        daily: { date: '2026-12-26', count: 5 } },
+      satHistory: [{ id: 'sat-cloud', at: NOW + 2000, total: 5, correct: 4, wrong: 1, blank: 0, durationMs: 8000 }]
+    };
+    await S.studioImportBackup(cloud, { merge: true });
+    const p = get(K.progress);
+    assert.equal(p.cards.a.reps, 3); assert.equal(p.cards.a.lastAt, 500);
+    assert.equal(p.cards.b.reps, 2); assert.equal(p.cards.c.reps, 1);
+    const main = get(K.main);
+    assert.deepEqual(main.map((r) => r.id), ['h-cloud', 'h-local']);
+    assert.equal(get(K.settings).dailyGoal, 30); // 本机自定义设置不被云端旧值覆盖
+    const v = get(K.vocab);
+    assert.equal(v.xp, 350); assert.equal(v.totalAnswers, 15); assert.equal(v.deck, 'sat800'); assert.equal(v.roundSize, 10);
+    assert.equal(v.stats['1'].attempts, 3); assert.equal(v.stats['1'].mastery, 2); // 取作答次数更多的本机记录
+    assert.equal(v.stats['9'].mastery, 1); assert.equal(v.stats['2'].mastery, 1); // 两端独有的词都保留
+    assert.equal(v.daily.count, 5); // 同一天取较大计数
+    assert.equal(get(K.session).questionIds[0], 'q1'); // 未完成断点不因同步被打断
+    assert.equal(get(K.result).id, 'h-local'); // 上一场成绩保留
+    assert.deepEqual(get(K.sat).map((r) => r.id), ['sat-cloud', 'sat-local']);
+    // 全新默认设置设备：接受云端设置（新设备恢复）
+    env.ls.delete(K.settings);
+    await S.studioImportBackup({ app: 'cuoti-studio', settings: { dailyGoal: 40 } }, { merge: true });
+    assert.equal(get(K.settings).dailyGoal, 40);
+    console.log('[9/10] 云拉取合并保留两端进度/历史/刷词/断点，默认设置设备可恢复云端设置 OK');
+  }
+
+  // 10) 手动导入（不带 merge）仍按备份恢复，且写盘失败整体回滚；合并模式失败也整体回滚
+  {
+    const S = await loadStore();
+    env.ls.clear();
+    put(K.progress, { version: 1, cards: { keep: { reps: 1 } } });
+    put(K.main, [{ id: 'h-local', finishedAt: NOW, total: 1, correct: 1, wrong: 0, pending: 0, blank: 0, results: [] }]);
+    put(K.settings, { dailyGoal: 30 });
+    put(K.session, { questionIds: ['q1'], idx: 0, answers: {} });
+    S.studioImport({ app: 'cuoti-studio', history: [{ id: 'h-backup', finishedAt: NOW + 5, total: 2, correct: 2, wrong: 0, pending: 0, blank: 0, results: [] }], settings: { dailyGoal: 10 } });
+    assert.equal(get(K.settings).dailyGoal, 10);
+    assert.deepEqual(get(K.main).map((r) => r.id), ['h-backup']);
+    assert.equal(env.ls.has(K.session), false);
+    // 合并模式写盘失败 → 前面已写的进度 / 历史 / 设置 / 刷词全部回滚
+    put(K.progress, { version: 1, cards: { keep: { lastAt: 1, reps: 1 } } });
+    put(K.settings, { dailyGoal: 30 });
+    put(K.main, [{ id: 'h-local', finishedAt: NOW, total: 1, correct: 1, wrong: 0, pending: 0, blank: 0, results: [] }]);
+    put(K.vocab, { xp: 100, stats: {}, daily: { date: '', count: 0 } });
+    const snapMain = env.ls.get(K.main);
+    env.failKey = K.sat;
+    assert.throws(() => S.studioImport({
+      app: 'cuoti-studio', progress: { version: 1, cards: { x: { lastAt: 9, reps: 9 } } },
+      settings: { dailyGoal: 60 }, vocab: { xp: 999, stats: {}, daily: { date: '', count: 0 } },
+      satHistory: [{ id: 'sat-x', at: NOW, total: 1, correct: 1, wrong: 0, blank: 0, durationMs: 100 }]
+    }, { merge: true }), /storage-full/);
+    env.failKey = null;
+    assert.equal(get(K.progress).cards.x, undefined);
+    assert.equal(get(K.settings).dailyGoal, 30);
+    assert.equal(env.ls.get(K.main), snapMain);
+    assert.equal(get(K.vocab).xp, 100);
+    console.log('[10/10] 手动导入仍为恢复语义，合并/覆盖写盘失败整体回滚 OK');
+  }
+  console.log('全站学习数据统一回归：10/10 全绿');
 }
 
 run().catch((e) => { console.error(e); process.exit(1); });

@@ -2,7 +2,7 @@
 import {
   loadCuotiData, loadProgress, saveProgress, loadSettings, saveSettings,
   loadHistory, saveHistory, loadStudyHistory, clearActiveSession, loadActiveSession, saveActiveSession,
-  studioImport, studioImportBackup, backupKind, resetStudioProgress, clearStudyRecords, sanitizeSettings, SHORTCUT_IDS,
+  studioImport, studioImportBackup, backupKind, resetStudioProgress, clearStudyRecords, clearStudyDrafts, sanitizeSettings, SHORTCUT_IDS,
   deleteCuotiCard as removeCuotiCard, deleteCuotiDoc as removeCuotiDoc, renameCuotiDoc as renameCuotiDocStore,
   dayKey, computeStreak, recordAnswered
 } from './store.js';
@@ -65,6 +65,8 @@ let tabRefreshTimer = null;
 let pendingTabRender = false;
 let pendingSettingsRefresh = false;
 let settingsPreviewed = false;
+// 设置窗打开期间做过「清空 / 重置 / 清除断点」这类数据变更：关闭时数学训练 / 阅读 / 刷词等非软预览页面也要重绘，避免底层还挂着旧数据
+let dataMutatedInSettings = false;
 let ctreeRefreshTimer = null;
 
 const ctx = {
@@ -850,6 +852,16 @@ ctx.dropActiveSession = function () {
   previewSettingsView();
 };
 
+// 设置 → 数据与备份「清除断点练习」：一次性清掉错题训练、数学训练、阅读训练三处未提交断点并标记底层页面需要重绘
+ctx.dropStudyDrafts = function () {
+  if (!clearStudyDrafts()) return false;
+  ctx.session = null;
+  dataMutatedInSettings = true;
+  updateNav();
+  previewSettingsView();
+  return true;
+};
+
 ctx.finishSession = function () {
   if (!ctx.session) { toast('当前没有进行中的练习'); return; }
   let res;
@@ -1035,7 +1047,7 @@ ctx.reloadAll = function (opts) {
 // 导入完整备份（错题本 + 图片 + 文件夹 + 进度）：错题只合并不覆盖，导入后重新从 IndexedDB 读一遍数据
 ctx.importBackup = async function (obj) {
   const res = await studioImportBackup(obj);
-  clearActiveSession();
+  clearStudyDrafts();
   ctx.session = null;
   try {
     ctx.data = await loadCuotiData();
@@ -1046,8 +1058,8 @@ ctx.importBackup = async function (obj) {
 
 ctx.importStudio = function (obj) {
   studioImport(obj);
-  // 导入成功后再清一次内存断点：即使备份只含设置/历史，也不能留下旧断点继续弹出
-  clearActiveSession();
+  // 导入成功后再清掉全部未提交断点（错题训练 + 数学训练 + 阅读训练）：即使备份只含设置/历史，也不能留下旧断点继续弹出
+  clearStudyDrafts();
   ctx.session = null;
   ctx.reloadAll({ preview: true });
 };
@@ -1060,6 +1072,7 @@ ctx.clearHistory = function () {
   }
   ctx.history = [];
   ctx.lastResult = null;
+  dataMutatedInSettings = true;
   rebuild();
   previewSettingsView();
   return true;
@@ -1075,6 +1088,7 @@ ctx.resetProgress = function () {
   ctx.session = null;
   ctx.lastResult = null;
   state.resultFilter = 'all';
+  dataMutatedInSettings = true;
   rebuild();
   previewSettingsView();
   return true;
@@ -1089,6 +1103,11 @@ ctx.refreshAfterSettings = function () {
   }
   if (cur === 'drill/result' && !ctx.lastResult) {
     window.location.hash = '#/drill';
+    return;
+  }
+  // 数学训练 / 阅读 / 刷词不走软预览：清空、重置或清除断点后关闭设置窗时必须重绘，页面统计与侧栏口径保持一致
+  if (cur === 'sat' || cur === 'reading' || cur === 'vocab') {
+    if (dataMutatedInSettings) renderRoute({ keepScroll: true });
     return;
   }
   if (SOFT_RENDER_ROUTES.indexOf(cur) >= 0 || isSessionRoute(cur) || cur === 'drill/result') {
@@ -1108,6 +1127,7 @@ ctx.onSettingsClosed = function (info) {
   // 设置在打开期间若已经把真实改动预览到底层页面，关闭时不再重绘一遍，避免重复入场动画
   if (info && info.dirty && !info.navigate && !settingsPreviewed) ctx.refreshAfterSettings();
   settingsPreviewed = false;
+  dataMutatedInSettings = false;
 };
 
 // ---------- global listeners ----------

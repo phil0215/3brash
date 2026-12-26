@@ -16,9 +16,11 @@ export const KEYS = {
 // 数学训练 / 阅读训练 / 刷词各自的本地键（统一并入学习记录、完整备份、清空与重置）
 const SAT_HISTORY_KEY = 'cuoti:sat:history:v1';
 const SAT_WRONG_KEY = 'cuoti:sat:wrong:v1';
+const SAT_DRAFT_KEY = 'cuoti:sat:draft:v1';
 const READING_HISTORY_KEY = 'cuoti:reading:history:v1';
 const READING_WRONG_KEY = 'cuoti:reading:wrong:v1';
 const READING_LAST_KEY = 'cuoti:reading:last:v1';
+const READING_DRAFT_KEY = 'cuoti:reading:draft:v1';
 const VOCAB_HISTORY_MAX = 200;
 
 export const INTERVALS = [1, 3, 7, 14, 30, 60, 120];
@@ -1191,7 +1193,75 @@ export function isStudioBackup(obj) {
   return backupParts(obj) !== null;
 }
 
-export function studioImport(obj) {
+// 云同步拉取合并用：同一张错题卡的进度取最近一次作答（lastAt 更新者），时间相同取次数多者 —— 两端各自练的题都保留
+function mergeProgressState(local, incoming) {
+  const a = sanitizeProgress(local);
+  const b = sanitizeProgress(incoming);
+  const cards = Object.assign({}, b.cards);
+  Object.keys(a.cards).forEach((id) => {
+    const x = a.cards[id];
+    const y = cards[id];
+    if (!y) { cards[id] = x; return; }
+    const xt = Number(x.lastAt) || 0;
+    const yt = Number(y.lastAt) || 0;
+    if (xt > yt || (xt === yt && (Number(x.attempts) || 0) >= (Number(y.attempts) || 0))) cards[id] = x;
+  });
+  return { version: 1, cards };
+}
+
+// 云同步拉取合并用：本机偏好（词库/模式/题量）不被动，等级/累计取较大值，每个词取作答次数更多的那份记录，今日计数同日取大
+function mergeVocabState(local, incoming) {
+  const a = isPlainObj(local) ? local : null;
+  const b = isPlainObj(incoming) ? incoming : null;
+  if (!a) return b;
+  if (!b) return a;
+  const out = Object.assign({}, a, b);
+  ['deck', 'group', 'mode', 'roundSize', 'sound', 'timer'].forEach((k) => { if (a[k] !== undefined) out[k] = a[k]; });
+  const num = (v) => Math.max(0, Number(v) || 0);
+  out.xp = Math.max(num(a.xp), num(b.xp));
+  out.totalAnswers = Math.max(num(a.totalAnswers), num(b.totalAnswers));
+  out.totalCorrect = Math.max(num(a.totalCorrect), num(b.totalCorrect));
+  out.bestStreak = Math.max(num(a.bestStreak), num(b.bestStreak));
+  const sa = isPlainObj(a.stats) ? a.stats : {};
+  const sb = isPlainObj(b.stats) ? b.stats : {};
+  const stats = Object.assign({}, sb);
+  Object.keys(sa).forEach((id) => {
+    const x = sa[id];
+    const y = stats[id];
+    if (!isPlainObj(x)) return;
+    if (!isPlainObj(y)) { stats[id] = x; return; }
+    const xa = num(x.attempts);
+    const ya = num(y.attempts);
+    if (xa > ya || (xa === ya && num(x.mastery) >= num(y.mastery))) stats[id] = x;
+  });
+  out.stats = stats;
+  const da = isPlainObj(a.daily) ? a.daily : null;
+  const db = isPlainObj(b.daily) ? b.daily : null;
+  if (da && db) {
+    out.daily = da.date === db.date
+      ? { date: da.date, count: Math.max(num(da.count), num(db.count)) }
+      : (String(da.date || '') > String(db.date || '') ? da : db);
+  } else if (da || db) out.daily = da || db;
+  return out;
+}
+
+// 本机设置是否仍是出厂默认：只有默认状态的设备（如刚装好的新设备）在云拉取合并时才接受云端设置，
+// 已有自定义设置的设备保持本机设置，避免一次同步把本机刚改的设置悄悄覆盖回旧值
+function settingsLookDefault(s) {
+  if (!isPlainObj(s)) return true;
+  return SETTINGS_KEYS.every((k) => {
+    if (k === 'shortcuts') {
+      const cur = s.shortcuts;
+      return !isPlainObj(cur) || SHORTCUT_IDS.every((id) => cur[id] === DEFAULT_SETTINGS.shortcuts[id]);
+    }
+    return s[k] === DEFAULT_SETTINGS[k];
+  });
+}
+
+// opts.merge=true 用于云端拉取合并：进度按卡片取较新、主历史按 id 并集、刷词累计取大、本机偏好与自定义设置保留、不中断本机断点；
+// 不带 opts 用于手动导入备份：按备份恢复进度/历史/设置（界面确认弹窗已明确告知「恢复/覆盖」）。
+export function studioImport(obj, opts) {
+  const merge = !!(opts && opts.merge);
   const parts = backupParts(obj);
   if (!parts) throw new Error('bad-backup');
   const keys = [KEYS.progress, KEYS.history, KEYS.settings, KEYS.result, KEYS.session, KEYS.vocab,
@@ -1202,13 +1272,28 @@ export function studioImport(obj) {
     keys.forEach((k) => restoreRawStorage(k, snapshot[k]));
     throw new Error('storage-full');
   };
-  if (parts.progress && !saveProgress(obj.progress)) fail();
-  if (parts.history) {
-    if (!saveHistory(obj.history)) fail();
-    try { localStorage.removeItem(KEYS.result); } catch (e) { /* ignore */ }
+  if (parts.progress) {
+    const nextProgress = merge ? mergeProgressState(loadProgress(), obj.progress) : obj.progress;
+    if (!saveProgress(nextProgress)) fail();
   }
-  if (parts.settings && !saveSettings(obj.settings)) fail();
-  if (parts.vocab && !saveJSON(KEYS.vocab, obj.vocab)) fail();
+  if (parts.history) {
+    if (merge) {
+      const mergedMain = mergeStudyList(loadHistory(), obj.history, 200, recTime);
+      if (!saveJSON(KEYS.history, mergedMain)) fail();
+    } else {
+      if (!saveHistory(obj.history)) fail();
+      try { localStorage.removeItem(KEYS.result); } catch (e) { /* ignore */ }
+    }
+  }
+  if (parts.settings) {
+    if (!merge || settingsLookDefault(loadSettings())) {
+      if (!saveSettings(obj.settings)) fail();
+    }
+  }
+  if (parts.vocab) {
+    const nextVocab = merge ? mergeVocabState(loadJSON(KEYS.vocab, null), obj.vocab) : obj.vocab;
+    if (!saveJSON(KEYS.vocab, nextVocab)) fail();
+  }
   const st = parts.study || {};
   if (st.satHistory) {
     const merged = mergeStudyList(safeStudyList(SAT_HISTORY_KEY, 200), obj.satHistory, 60, recTime);
@@ -1230,7 +1315,7 @@ export function studioImport(obj) {
     const cur = safePlainMap(READING_WRONG_KEY) || {};
     if (!saveJSON(READING_WRONG_KEY, Object.assign({}, obj.readingWrong, cur))) fail();
   }
-  clearActiveSession();
+  if (!merge) clearActiveSession();
   return true;
 }
 
@@ -1406,7 +1491,7 @@ async function importLibBackup(lib) {
 // 先做完所有合法性校验，再记录本机全量快照；lib 与 studio 任一段写盘失败，
 // 都把 localStorage 与 IndexedDB 回滚到导入前的精确内容，再抛 storage-full。
 // 这样「导入失败：原有数据未改动」才是一句真话，不会出现进度被覆盖而错题没导进来的半截状态。
-export async function studioImportBackup(obj) {
+export async function studioImportBackup(obj, opts) {
   const kind = backupKind(obj);
   if (!kind) throw new Error('bad-backup');
   const studioObj = kind === 'studio' ? obj
@@ -1444,7 +1529,7 @@ export async function studioImportBackup(obj) {
       prevIndexRaw = libRes.prevIndexRaw;
       if (libRes.storageFailed) throw new Error('storage-full');
     }
-    if (studioObj) studioImport(studioObj);
+    if (studioObj) studioImport(studioObj, opts);
     return { kind, studio: !!studioObj, added: res.added, skipped: res.skipped, folders: res.folders };
   } catch (e) {
     await rollback();
@@ -1491,7 +1576,7 @@ export function clearStudyRecords() {
 export function resetStudioProgress() {
   const keys = [KEYS.progress, KEYS.history, KEYS.result, KEYS.session, KEYS.vocabHistory,
     SAT_HISTORY_KEY, READING_HISTORY_KEY, READING_LAST_KEY, SAT_WRONG_KEY, READING_WRONG_KEY,
-    'cuoti:sat:draft:v1', 'cuoti:reading:draft:v1'];
+    SAT_DRAFT_KEY, READING_DRAFT_KEY];
   const snapshot = {};
   keys.forEach((k) => { snapshot[k] = readRawStorage(k); });
   const vocabSnap = readRawStorage(KEYS.vocab);
@@ -1503,11 +1588,35 @@ export function resetStudioProgress() {
   if (!saveProgress({ version: 1, cards: {} }) || !saveHistory([])) return fail();
   try {
     [KEYS.result, KEYS.vocabHistory, SAT_HISTORY_KEY, READING_HISTORY_KEY, READING_LAST_KEY,
-      SAT_WRONG_KEY, READING_WRONG_KEY, 'cuoti:sat:draft:v1', 'cuoti:reading:draft:v1'].forEach((k) => localStorage.removeItem(k));
+      SAT_WRONG_KEY, READING_WRONG_KEY, SAT_DRAFT_KEY, READING_DRAFT_KEY].forEach((k) => localStorage.removeItem(k));
   } catch (e) { return fail(); }
   if (!resetVocabDailyRaw()) return fail();
   notifyLocalChange();
   clearActiveSession();
+  return true;
+}
+// 数学训练 / 阅读训练的未完成断点题数（错题训练断点由页面 peekSession 单独统计），用于「数据与备份」面板如实显示断点总数
+export function countStudyDrafts() {
+  const n = (key) => {
+    try {
+      const d = JSON.parse(localStorage.getItem(key) || 'null');
+      return isPlainObj(d) && Array.isArray(d.qids) ? d.qids.length : 0;
+    } catch (e) { return 0; }
+  };
+  return { sat: n(SAT_DRAFT_KEY), reading: n(READING_DRAFT_KEY) };
+}
+// 清除全部未提交断点（错题训练 + 数学训练 + 阅读训练）：只删断点，不动任何历史记录与错题本；失败整体回滚
+export function clearStudyDrafts() {
+  const keys = [KEYS.session, SAT_DRAFT_KEY, READING_DRAFT_KEY];
+  const snap = {};
+  keys.forEach((k) => { snap[k] = readRawStorage(k); });
+  try {
+    keys.forEach((k) => localStorage.removeItem(k));
+  } catch (e) {
+    keys.forEach((k) => restoreRawStorage(k, snap[k]));
+    return false;
+  }
+  notifyLocalChange();
   return true;
 }
 // 给使用独立 localStorage 键的模块（数学训练 / 阅读训练）用：数据落盘后通知云同步打脏标记

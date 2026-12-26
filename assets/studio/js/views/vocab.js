@@ -552,6 +552,9 @@ export function renderVocab(root, ctx) {
   const token = { dead: false };
   activeCtx = ctx;
   clearTimer();
+  // 每次进入都从本机存储重读刷词进度：设置里清空记录 / 重置进度 / 导入备份后回到本页，今日计数与等级不再用旧的内存数据
+  data = loadData();
+  if (data.mode && MODE_CONFIG[data.deck].some((c) => c.mode === data.mode)) selectedMode = data.mode;
   // 字号设置即时生效：在设置窗里切档位时不用离开本轮，题面/选项/解析立即跟着变
   let lastGoal = dailyGoalOf(ctx.settings);
   ctx.setLiveApply((settings) => {
@@ -568,12 +571,21 @@ export function renderVocab(root, ctx) {
       if (screen === 'home' && VOCAB_REF.length) root.innerHTML = homeHtml(VOCAB_REF);
     }
   });
-  // 全局搜索「单词/刷词」命中后带着 ?q=原词 跳进来：直接进词库浏览，在全部词库里定位该词
+  // 全局搜索「单词/刷词」命中后带着 ?q=原词 跳进来：直接进词库浏览，在全部词库里定位该词；
+  // 搜索「词库浏览」入口带 ?view=library：直接打开词库浏览（点侧栏「刷词」回到学习舱）
   const params = (ctx && ctx.params) || {};
   const q = params.q == null ? '' : String(params.q).trim();
+  const wantLibrary = params.view == null ? '' : String(params.view).trim();
   if (q) {
     screen = 'library';
     libQuery = q.slice(0, 80);
+    libDeck = 'all';
+    libGroup = 'all';
+    libStatus = 'all';
+    libDeepLink = true;
+  } else if (wantLibrary === 'library') {
+    screen = 'library';
+    libQuery = '';
     libDeck = 'all';
     libGroup = 'all';
     libStatus = 'all';

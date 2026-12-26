@@ -1072,6 +1072,7 @@ body.reduce-motion .lang-trigger, body.reduce-motion .lang-trigger .lang-chev { 
 .st-set-sheet .switch.on i { transform: translateX(19px); }
 
 .st-set-sheet .data-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.st-set-sheet .data-stats > :nth-child(5):last-child { grid-column: span 2; }
 .st-set-sheet .data-actions { gap: 8px; margin-top: 16px; }
 .st-set-sheet .set-data-note { margin: 14px 0 0; }
 .st-set-sheet .set-about-links { margin-top: 12px; }
@@ -1130,6 +1131,7 @@ body.reduce-motion .lang-trigger, body.reduce-motion .lang-trigger .lang-chev { 
   .lang-trigger { height: 40px; font-size: 13.5px; }
   .lang-opt { min-height: 42px; font-size: 13.5px; }
   .st-set-sheet .data-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .st-set-sheet .data-stats > :nth-child(5):last-child { grid-column: 1 / -1; }
 }
 
 /* 621–720 平板窄窗：七项设置分类排成 4+3 两行，全部可见，不再横向裁切 */
@@ -1165,6 +1167,7 @@ body.reduce-motion .lang-trigger, body.reduce-motion .lang-trigger .lang-chev { 
   .st-set-sheet .set-row .seg { width: 100%; }
   .st-set-sheet .set-row .seg button { flex: 1 1 auto; }
   .st-set-sheet .data-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .st-set-sheet .data-stats > :nth-child(5):last-child { grid-column: 1 / -1; }
 }
 
 body.reduce-motion .st-set-sheet,

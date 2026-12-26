@@ -533,7 +533,8 @@ export async function pullAndMerge() {
   const { data, error } = await c.database.from(TABLE).select('payload, updated_at').maybeSingle();
   if (error) throw new Error(error.message || 'pull-failed');
   if (data && data.payload) {
-    const res = await studioImportBackup(data.payload);
+    // 云端拉取按合并处理：进度按卡片取较新、历史并集、刷词取大、本机自定义设置与未完成断点不被覆盖
+    const res = await studioImportBackup(data.payload, { merge: true });
     writeMeta({ lastPullAt: Date.now(), cloudUpdatedAt: data.updated_at });
     return { pulled: true, cloudUpdatedAt: data.updated_at, result: res };
   }
@@ -579,9 +580,10 @@ export async function syncNow(reason) {
   syncing = true;
   emit();
   try {
-    // 只在登录/恢复时主动拉取云端资料；本机改动引起的同步只推资料，
-    // 否则会把用户刚改好的昵称头像用云端旧值覆盖回去。
-    const pulled = await pullAndMerge();
+    // 只有登录 / 注册 / 手动点「立即同步」且本机没有待推改动时才先拉云端合并再推；
+    // 本机改动触发的同步（local-change / 切后台 / 恢复联网）只推不拉，绝不能用云端旧数据把刚改的设置、进度顶掉
+    const shouldPull = reason === 'sign-in' || reason === 'register' || (reason === 'manual' && !dirty);
+    const pulled = shouldPull ? await pullAndMerge() : { pulled: false };
     const pushed = await pushNow();
     try { await pushProfile(); } catch (e) { /* 资料表暂不可用不阻断学习数据同步 */ }
     return { pulled, pushed, reason: reason || 'auto' };
