@@ -157,6 +157,27 @@ function generalPane(ctx) {
   '</div>';
 }
 
+// 在设置页原地同步「浏览器通知权限」卡片，权限变化后不再整块重绘或停留在旧状态
+function syncPermissionCardDom(card, perm) {
+  if (!card) return;
+  const dot = card.querySelector('.notify-perm-dot');
+  if (dot) dot.className = 'notify-perm-dot is-' + perm;
+  const label = card.querySelector('[data-notify-perm]');
+  if (label) label.textContent = perm === 'granted' ? L('已允许', 'Allowed') : perm === 'denied' ? L('已拒绝', 'Denied') : perm === 'unsupported' ? L('浏览器不支持', 'Not supported') : L('未授权', 'Not granted');
+  const desc = card.querySelector('.notify-perm-main small');
+  if (desc) desc.textContent = perm === 'granted'
+    ? L('已允许；到点会在系统通知里提醒你', 'Allowed — reminders will pop up as system notifications')
+    : perm === 'denied'
+      ? L('已被浏览器拒绝，请在浏览器的网站设置里重新允许通知', 'Denied by the browser — allow notifications in your browser site settings')
+      : perm === 'unsupported'
+        ? L('当前浏览器不支持系统通知，仍可使用站内通知中心', 'This browser does not support system notifications; the in-app center still works')
+        : L('开启后需要点「允许通知」授权浏览器弹窗', 'Click “Allow notifications” to grant browser pop-ups');
+  if (perm !== 'default') {
+    const btn = card.querySelector('[data-notify-perm-request]');
+    if (btn) btn.remove();
+  }
+}
+
 function notificationsPane(ctx) {
   const s = ctx.settings || {};
   const perm = notificationPermission();
@@ -807,7 +828,18 @@ function onLayerClick(e) {
       else if (p === 'denied') toast(L('浏览器通知已被拒绝，请在浏览器的网站设置里重新允许', 'Notifications were denied — allow them in your browser site settings'));
       else if (p === 'unsupported') toast(L('当前浏览器不支持系统通知，仍可使用站内通知中心', 'This browser does not support system notifications; the in-app center still works'));
       else toast(L('尚未授权浏览器通知', 'Browser notification permission not granted yet'));
-      if (sheetLayer && !closing && activeCat === 'notifications') renderSheet({ keepScroll: true, focusKey: 'notify:perm' });
+      // 原地更新权限卡片，避免整块设置重绘闪一下；按钮消失后把焦点交给下一项「开启浏览器学习提醒」开关
+      if (!sheetLayer || closing || activeCat !== 'notifications') return;
+      const card = sheetLayer.querySelector('#st-set-panel-notifications .notify-perm-card');
+      if (!card) { renderSheet({ keepScroll: true, focusKey: 'tog:notifyBrowser' }); return; }
+      if (p === 'default') {
+        permReq.removeAttribute('data-busy');
+        try { permReq.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+        return;
+      }
+      syncPermissionCardDom(card, p);
+      const next = card.parentElement && card.parentElement.querySelector('[data-toggle="notifyBrowser"]');
+      if (next) { try { next.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
     });
     return;
   }
@@ -1029,21 +1061,13 @@ function onLayerClick(e) {
           syncToggleDom(tog, true);
           applyPatchInPlace({ notifyBrowser: true });
           if (sheetLayer && activeCat === 'notifications') {
-            const pane = sheetLayer.querySelector('#st-set-panel-notifications');
-            const card = pane && pane.querySelector('.notify-perm-card');
-            if (card) {
-              const dot = card.querySelector('.notify-perm-dot');
-              if (dot) dot.className = 'notify-perm-dot is-granted';
-              const permEl = card.querySelector('[data-notify-perm]');
-              if (permEl) permEl.textContent = L('已允许', 'Allowed');
-              const desc = card.querySelector('.notify-perm-main small');
-              if (desc) desc.textContent = L('已允许；到点会在系统通知里提醒你', 'Allowed — reminders will pop up as system notifications');
-              const allowBtn = card.querySelector('[data-notify-perm-request]');
-              if (allowBtn) allowBtn.remove();
-            }
+            syncPermissionCardDom(sheetLayer.querySelector('#st-set-panel-notifications .notify-perm-card'), 'granted');
           }
           toast(L('已开启浏览器学习提醒', 'Browser study reminders enabled'));
         } else if (p === 'denied') {
+          if (sheetLayer && activeCat === 'notifications') {
+            syncPermissionCardDom(sheetLayer.querySelector('#st-set-panel-notifications .notify-perm-card'), 'denied');
+          }
           toast(L('浏览器通知已被拒绝，请在网站设置里重新允许后再开启', 'Notifications are denied — allow them in site settings first'));
         } else if (p === 'unsupported') {
           toast(L('当前浏览器不支持系统通知，仍可使用站内通知中心', 'This browser does not support system notifications; the in-app center still works'));

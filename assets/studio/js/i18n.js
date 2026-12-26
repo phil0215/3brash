@@ -282,6 +282,7 @@ const PATTERNS = [
   [/^(\d+) 条记录$/, (m) => plural(m[1], 'record')],
   [/^(\d+) 道待继续$/, (m) => m[1] + ' to resume'],
   [/^(\d+) 道 · 已掌握 (\d+) 道 · 今日待重做 (\d+) 道$/, (m) => plural(m[1], 'mistake') + ' · ' + m[2] + ' mastered · ' + m[3] + ' to redo today'],
+  [/^共 (\d+) 道 · 已掌握 (\d+) 道$/, (m) => plural(m[1], 'mistake') + ' · ' + m[2] + ' mastered'],
   [/^(\d+) 道错题 · 已练 (\d+) 题次$/, (m) => plural(m[1], 'mistake') + ' · ' + plural(m[2], 'attempt')],
   [/^(\d+) 道 · (.+)$/, (m) => plural(m[1], 'mistake') + ' · ' + translateCore(m[2])],
   [/^(\d+) 个专项训练$/, (m) => plural(m[1], 'focus area')],

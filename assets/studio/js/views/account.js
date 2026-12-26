@@ -636,7 +636,8 @@ function guideModalBody() {
 }
 
 function openGuideModal() {
-  closeAccountMenuImmediate(false);
+  // 先把焦点还给账户按钮，帮助弹窗关闭后才能准确回到触发位置，而不是掉到 body
+  closeAccountMenuImmediate(true);
   const modal = openModal({ title: L('使用帮助', 'Help'), body: guideModalBody() });
   if (modal) translateTree(modal);
 }

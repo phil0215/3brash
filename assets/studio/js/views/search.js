@@ -1120,7 +1120,9 @@ function executeEntry(e) {
   if (!e) return;
   if (inputEl) rememberQuery(inputEl.value.trim());
   const act = e.action;
-  teardown(false, true);
+  // 先同步移除搜索层并把焦点还给搜索前的触发器，再执行动作：
+  // 这样「设置 / 账户 / 错题卡片 / 整卷」等浮层捕获到的 returnFocus 才是真实触发器，关闭后不会掉到 body
+  teardown(true, true);
   runAction(act);
 }
 function onLayerClick(ev) {

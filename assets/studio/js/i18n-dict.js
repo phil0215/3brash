@@ -1222,6 +1222,8 @@ export const EN = {
   "打乱题目顺序": "Shuffle questions",
   "阅读、数学训练专项与错题回顾；试卷保持原序": "Reading and Math Training focus/review; papers keep their order",
   "显示计时器": "Show timer",
+  "做题时显示本场用时": "Show elapsed time during practice",
+  "功能切换": "Switch sections",
   "答对自动下一题": "Auto-advance on correct",
   "仅自动判对的题": "Auto-graded correct only",
   "先开启「答对自动下一题」": "Turn on “Auto-advance on correct” first",
