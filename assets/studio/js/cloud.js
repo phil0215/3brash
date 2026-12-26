@@ -242,20 +242,37 @@ export function startGuest() {
 }
 
 // 以认证服务返回的真实绑定信息为准（getUser 是绑定状态的事实源），只写本机身份缓存，绝不动数据。
-export async function syncBindingsFromSession() {
+// strict：设置页「刷新绑定状态」需要知道本次拉取是否真的成功；其他启动/登录路径沿用宽容模式不受影响。
+export async function syncBindingsFromSession(opts) {
+  const strict = Boolean(opts && opts.strict);
   const c = getCloud();
-  if (!c || !currentSession) return readIdentity();
+  if (!c || !currentSession) {
+    if (strict) throw new Error('not-signed-in');
+    return readIdentity();
+  }
   try {
     const { data: user, error } = await c.auth.getUser();
-    if (error || !user) return readIdentity();
+    if (error || !user) {
+      if (strict) throw new Error((error && error.message) || 'bindings-failed');
+      return readIdentity();
+    }
+    const before = readIdentity() || {};
     const patch = {};
     if (typeof user.email === 'string' && user.email) patch.cloudEmail = user.email.trim().toLowerCase();
     if (typeof user.phone === 'string' && user.phone) patch.cloudPhone = normalizePhone(user.phone) || user.phone.trim();
     if (user.email && !user.phone) patch.loginMethod = 'email';
     else if (user.phone && !user.email) patch.loginMethod = 'phone';
-    document.dispatchEvent(new CustomEvent('cuoti:auth-bindings', { detail: patch }));
-    return writeIdentity(patch);
-  } catch (e) { return readIdentity(); }
+    const next = Object.keys(patch).length ? writeIdentity(patch) : before;
+    const changed = ['cloudEmail', 'cloudPhone', 'loginMethod'].some((k) => String(before[k] || '') !== String(next[k] || ''));
+    // 先写完身份缓存再通知界面，监听方读到的已是最新绑定信息；只在绑定确实变化时派发，避免无意义重绘/递归刷新
+    if (changed) {
+      try { document.dispatchEvent(new CustomEvent('cuoti:auth-bindings', { detail: patch })); } catch (e) { /* 非浏览器环境忽略 */ }
+    }
+    return next;
+  } catch (e) {
+    if (strict) throw e;
+    return readIdentity();
+  }
 }
 
 async function markCloud(identifier, method) {
@@ -810,6 +827,15 @@ export function installDirtyHook() {
     if (mode === 'manual' || !currentSession) return;
     if (wasManual && dirty) syncNow('local-change').catch(() => {});
     else maybeAutoBackup();
+  });
+  // 跨标签页同步云端待备份/同步元信息：另一标签页产生或清掉本机改动、写入上次同步时间或失败提示后，
+  // 当前标签页内存里的 dirty 与界面状态（侧栏云按钮、云面板、设置备份状态卡）必须立即跟上，不能停留在旧状态。
+  window.addEventListener('storage', (e) => {
+    if (!e) return;
+    if (e.key === DIRTY_KEY || e.key === META_KEY || e.key === null) {
+      dirty = readStoredDirty();
+      emit();
+    }
   });
   startAutoBackupTimer();
 }

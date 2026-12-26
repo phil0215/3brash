@@ -1913,6 +1913,10 @@ button.st-top-tab { border-top: 0; border-left: 0; border-right: 0; background: 
 .sec-hint, .sec-meta { margin: 0; font-size: 12px; line-height: 1.6; color: var(--muted); }
 .sec-meta.is-error { color: var(--red); }
 .sec-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (min-width: 621px) {
+  /* 英文等非中文界面的绑定标签更长：加宽标签列，避免 Linked phone / Sign-in password 被折成两行 */
+  html[data-lang]:not([data-lang^="zh"]) .sec-bind-row > span:first-child { flex-basis: 112px; }
+}
 @media (max-width: 620px) {
   .sec-bind-row { flex-wrap: wrap; gap: 4px 8px; }
   .sec-bind-row > span:first-child { flex: 0 0 auto; }

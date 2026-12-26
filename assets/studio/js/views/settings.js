@@ -6,7 +6,7 @@ import { confirmDialog, downloadText, toast } from '../ui.js';
 import { getSession, readMeta, readIdentity, isDirty as isCloudDirty, syncNow as cloudSyncNow, pullAndMerge, friendlyError } from '../cloud.js';
 import { getLang, setLang, translateTree, translateText, getLanguages, getLangMeta, isChineseLang } from '../i18n.js';
 import { accountPaneHtml, attachAccountPane, detachAccountPane, flushAccountPane, accountPaneClick, accountPaneInput, accountPaneFocusOut, accountPaneChange } from './account.js';
-import { securityPaneHtml, attachSecurityPane, detachSecurityPane, hydrateSecurityPane, securityPaneClick, securityPaneInput } from './security.js';
+import { securityPaneHtml, attachSecurityPane, detachSecurityPane, hydrateSecurityPane, securityPaneClick, securityPaneInput, refreshSecurityMetaDom } from './security.js';
 import { notificationPermission, requestNotificationPermission, sendTestNotification } from '../notifications.js';
 
 const CATS = [
@@ -1539,14 +1539,26 @@ export function closeSettingsSheetImmediate(ctx, opts) {
   finishClose(ctx || sheetCtx, opts);
 }
 
-// 云端同步/备份完成或失败后，若备份面板正打开则原地更新状态卡（不重绘表单、不抢焦点）
+// 云端同步/备份完成或失败后：备份面板原地更新状态卡；安全面板按需切换登录/失效/未登录结构，其余只原地更新「上次同步/同步提示」
 document.addEventListener('cuoti:cloud-state', () => {
   refreshBackupStatusDom();
+  if (activeCat !== 'security' || !sheetLayer || closing) return;
+  const pane = sheetLayer.querySelector('.st-set-pane-security');
+  const upgradeShown = Boolean(pane && pane.querySelector('[data-sec-upgrade]'));
+  const cloudShown = Boolean(pane && pane.querySelector('[data-sec-signout]'));
+  const expiredShown = Boolean(pane && pane.querySelector('[data-sec-relogin]'));
+  const sessionOk = Boolean(getSession());
+  const needRerender = upgradeShown ? sessionOk : (cloudShown ? (expiredShown !== !sessionOk) : false);
+  if (needRerender) {
+    renderSheet({ keepScroll: true, focusKey: 'tab:security' });
+    return;
+  }
+  refreshSecurityMetaDom();
 });
 
-// 认证服务返回真实绑定信息后，若账户安全面板正打开则即时刷新状态，不打断表单输入
+// 认证服务返回真实绑定信息后，若账户安全面板正打开则只重读绑定/安全加强并原地刷新，不再回头触发绑定拉取
 document.addEventListener('cuoti:auth-bindings', () => {
-  if (activeCat === 'security') hydrateSecurityPane();
+  if (activeCat === 'security') hydrateSecurityPane({ skipSync: true });
 });
 
 // 途中升级/重新登录小窗口唤起时，先同步关掉设置窗口，避免设置界面挡住注册/登录窗口
