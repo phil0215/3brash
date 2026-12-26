@@ -198,7 +198,6 @@ function renderNotebookList(root, ctx, curMode) {
       '<h1 class="nb-sr-title">' + ctxLabel + '列表</h1>' +
       '<header class="notebook-bar">' +
         '<div class="notebook-tabs" role="group" aria-label="' + toolsLabel + '">' +
-          '<a class="nb-tab" href="#/' + (isRead ? 'reading' : 'sat') + '">' + icon(isRead ? 'read' : 'sigma', 'sm') + '<span>' + (isRead ? '阅读训练' : '数学训练') + '</span></a>' +
           '<span class="nb-tab active nb-tab-current" aria-current="page">' + icon(isRead ? 'read' : 'wrongBook', 'sm') + '<span>' + ctxLabel + '</span></span>' +
           '<a class="nb-tab" href="#/notebook?mode=' + curMode + '&tab=record">' + icon('video', 'sm') + '<span>' + recLabel + '</span></a>' +
           '<a class="nb-tab" href="#/library?mode=' + curMode + '&scope=' + curMode + '" title="' + libTitle + '">' + icon('library', 'sm') + '<span>' + libLabel + '</span></a>' +
@@ -491,7 +490,6 @@ export function renderNotebook(root, ctx) {
       '<h1 class="nb-sr-title">' + frameTitle + '</h1>' +
       '<header class="notebook-bar">' +
         '<div class="notebook-tabs" role="group" aria-label="' + toolsLabel + '">' +
-          '<a class="nb-tab" href="#/' + (isRead ? 'reading' : 'sat') + '">' + icon(isRead ? 'read' : 'sigma', 'sm') + '<span>' + (isRead ? '阅读训练' : '数学训练') + '</span></a>' +
           '<span class="nb-tab nb-tab-current active" data-nb-context-tab aria-current="page">' + icon(isRead ? 'read' : 'wrongBook', 'sm') + '<span>' + ctxLabel + '</span></span>' +
           '<button class="nb-tab' + (wantsRecord ? ' active' : '') + '" type="button" data-nb-record>' + icon('video', 'sm') + '<span>' + recLabel + '</span></button>' +
           '<a class="nb-tab" href="#/library?mode=' + curMode + '&scope=' + curMode + '" data-nb-library title="' + libTitle + '">' + icon('library', 'sm') + '<span>' + libLabel + '</span></a>' +

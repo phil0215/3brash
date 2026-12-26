@@ -530,10 +530,10 @@ body.notebook-open { overflow: hidden; }
 .notebook-view { flex: 1 1 auto; min-height: 0; height: 100%; display: flex; flex-direction: column; background: var(--bg); }
 .notebook-bar {
   flex: none; min-height: 52px; padding: 8px 18px;
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  display: grid; grid-template-columns: minmax(46px, 1fr) auto minmax(46px, 1fr); align-items: center; gap: 12px;
   background: var(--surface); border-bottom: 1px solid var(--line);
 }
-.notebook-tabs { display: flex; align-items: center; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.notebook-tabs { grid-column: 2; justify-self: center; display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 0; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .notebook-tabs::-webkit-scrollbar { display: none; }
 .nb-tab {
   display: inline-flex; align-items: center; gap: 6px; flex: none;
@@ -548,7 +548,7 @@ body.notebook-open { overflow: hidden; }
 .nb-tab-current:hover { background: var(--accent-soft); color: var(--accent-strong); }
 [data-theme="dark"] .nb-tab-current:hover { color: var(--accent); }
 .nb-tab .ic { width: 15px; height: 15px; flex: 0 0 15px; }
-.notebook-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.notebook-actions { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 8px; flex: none; }
 .notebook-meta { font-size: 12px; color: var(--muted); white-space: nowrap; padding-right: 4px; }
 .notebook-full { color: var(--muted); }
 .notebook-frame-wrap { flex: 1 1 auto; min-height: 0; position: relative; background: #f5f2ea; }
@@ -572,7 +572,7 @@ body.notebook-open { overflow: hidden; }
 }
 @media (min-width: 921px) and (max-width: 1180px) {
   /* 1.0.5.39.5：把原顶部页签合并进错题本栏后，平板/窄窗口也尽量保持一行，只收紧间距字号 */
-  .notebook-bar { gap: 6px; padding-left: 10px; padding-right: 10px; }
+  .notebook-bar { gap: 6px; padding-left: 10px; padding-right: 10px; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
   .notebook-tabs { gap: 2px; }
   .nb-tab { padding: 0 7px; font-size: 12px; gap: 0; }
   .nb-tab .ic { display: none; }
@@ -581,18 +581,18 @@ body.notebook-open { overflow: hidden; }
   .notebook-actions .btn.sm .ic { width: 14px; height: 14px; }
 }
 @media (min-width: 621px) and (max-width: 920px) {
-  /* 更窄的平板竖屏：放不下才改成「标签一行 + 操作一行」，避免标签被横向裁切成半截 */
-  .notebook-bar { flex-wrap: wrap; row-gap: 6px; }
-  .notebook-tabs { width: 100%; flex: 1 1 100%; flex-wrap: wrap; overflow-x: visible; row-gap: 4px; }
-  .notebook-actions { margin-left: auto; }
+  /* 更窄的平板竖屏：放不下才改成「标签一行 + 操作一行」，标签仍保持居中 */
+  .notebook-bar { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
+  .notebook-tabs { grid-column: 1; justify-self: stretch; width: 100%; flex-wrap: wrap; overflow-x: visible; row-gap: 4px; }
+  .notebook-actions { grid-column: 1; justify-self: end; flex-wrap: wrap; justify-content: flex-end; row-gap: 6px; }
 }
 @media (max-width: 620px) {
   .st-app.notebook-mode .st-side { height: auto; }
   .st-app.notebook-mode .st-main { height: auto; flex: 1 1 auto; min-height: 0; }
-  .notebook-bar { flex-wrap: wrap; row-gap: 6px; padding: 7px 11px; min-height: 0; }
+  .notebook-bar { display: flex; flex-wrap: wrap; row-gap: 6px; padding: 7px 11px; min-height: 0; }
   .notebook-actions { order: 1; width: 100%; justify-content: flex-end; flex-wrap: wrap; row-gap: 6px; }
   .notebook-meta { display: inline; margin-right: auto; }
-  .notebook-tabs { order: 2; width: 100%; flex: 1 1 100%; gap: 3px; flex-wrap: wrap; overflow-x: visible; row-gap: 4px; }
+  .notebook-tabs { order: 2; width: 100%; flex: 1 1 100%; justify-content: center; gap: 3px; flex-wrap: wrap; overflow-x: visible; row-gap: 4px; }
   .nb-tab { height: 34px; padding: 0 9px; font-size: 12.5px; }
   .notebook-full { padding-left: 7px; padding-right: 7px; }
 }

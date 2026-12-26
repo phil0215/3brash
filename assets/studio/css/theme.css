@@ -1844,13 +1844,10 @@ button.st-top-tab { border-top: 0; border-left: 0; border-right: 0; background: 
   .st-topbar::-webkit-scrollbar { display: none; }
   .st-topbar-inner { flex: none; margin: 0 auto; overflow: visible; }
 }
-@media (min-width: 1181px) {
-  .st-app.notebook-mode.side-hidden .notebook-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto max-content; }
-  .st-app.notebook-mode.side-hidden .notebook-tabs { grid-column: 2; justify-self: center; }
-  .st-app.notebook-mode.side-hidden .notebook-actions { grid-column: 3; justify-self: end; }
-}
-@media (min-width: 621px) and (max-width: 1180px) {
-  .st-app.notebook-mode.side-hidden .notebook-tabs { justify-content: center; }
+/* 1.0.5.39.9.4：错题本顶栏页签在所有桌面/平板宽度都居中（不再只在 ≥1181 且侧栏收起时生效）；
+   base.css 的三列等宽网格给左侧「显示侧栏」按钮留出空间，右侧操作区靠右不挤占中间。 */
+@media (min-width: 621px) {
+  .st-app.notebook-mode .notebook-tabs { justify-content: center; }
 }
 @media (min-width: 621px) and (max-width: 700px) {
   .st-app.side-hidden .st-topbar { padding-left: 54px; }

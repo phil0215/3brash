@@ -1,1 +1,4 @@
-{"v": "1.0.5.39.9.3", "feature": "security-boost"}
+{
+  "v": "1.0.5.39.9.4",
+  "feature": "notebook-tabs-center"
+}
