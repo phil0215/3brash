@@ -1889,3 +1889,14 @@ body.reduce-motion .quota-fill { transition: none !important; }
   .sec-bind-row { flex-wrap: wrap; gap: 4px 8px; }
   .sec-bind-row > span:first-child { flex: 0 0 auto; }
 }
+
+/* 1.0.5.39.6：侧栏底部账户名完整显示，不再截成“小李…”；图标按钮另起一行靠右，名字可换行 */
+@media (min-width: 861px) {
+  .st-app:not(.side-mini) .st-account-bar { flex-wrap: wrap; justify-content: flex-end; row-gap: 2px; }
+  .st-app:not(.side-mini) .st-account-btn { flex: 1 1 100%; }
+  .st-app:not(.side-mini) .st-account-name {
+    flex: 1 1 auto; min-width: 0;
+    white-space: normal; overflow: visible; text-overflow: clip;
+    overflow-wrap: anywhere; line-height: 1.35;
+  }
+}
