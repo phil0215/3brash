@@ -3,7 +3,7 @@ import { escapeHtml, studioExportFull, backupKind, DEFAULT_SETTINGS, DEFAULT_SHO
 import { QUOTA_MB, utf8Bytes, mbOf, bandOf, evaluateQuota, readNotices, quotaLabel } from '../quota.js';
 import { icon } from '../icons.js';
 import { confirmDialog, downloadText, toast } from '../ui.js';
-import { getSession, readMeta, readIdentity, syncNow as cloudSyncNow, pullAndMerge } from '../cloud.js';
+import { getSession, readMeta, readIdentity, isDirty as isCloudDirty, syncNow as cloudSyncNow, pullAndMerge } from '../cloud.js';
 import { getLang, setLang, translateTree, translateText, getLanguages, getLangMeta, isChineseLang } from '../i18n.js';
 import { accountPaneHtml, attachAccountPane, detachAccountPane, flushAccountPane, accountPaneClick, accountPaneInput, accountPaneFocusOut, accountPaneChange } from './account.js';
 import { securityPaneHtml, attachSecurityPane, detachSecurityPane, hydrateSecurityPane, securityPaneClick, securityPaneInput } from './security.js';
@@ -297,6 +297,7 @@ function fmtBackupTime(ts) {
 }
 
 function fmtBackupEta(ms) {
+  if (ms <= 0) return '即将进行';
   const mins = Math.max(1, Math.ceil(ms / 60000));
   if (mins < 60) return '约 ' + mins + ' 分钟后';
   const hours = Math.round(mins / 60);
@@ -304,21 +305,30 @@ function fmtBackupEta(ms) {
   return '约 ' + Math.round(hours / 24) + ' 天后';
 }
 
-function backupPane(ctx) {
+// 云端备份状态卡片的展示数据：初始渲染与云端同步状态变化时共用，避免文案/状态两套口径。
+function backupStatusInfo(ctx) {
   const settings = ctx.settings || {};
   const manual = settings.backupMode === 'manual';
   const interval = Number(settings.backupInterval) || DEFAULT_SETTINGS.backupInterval;
-  let session = null, meta = {}, identity = null;
+  let session = null, meta = {}, identity = null, pending = false;
   try { session = getSession(); } catch (e) { session = null; }
   try { meta = readMeta() || {}; } catch (e) { meta = {}; }
   try { identity = readIdentity(); } catch (e) { identity = null; }
+  try { pending = Boolean(isCloudDirty()); } catch (e) { pending = false; }
   const signed = Boolean(session);
   const modeLabel = signed ? '已登录云账户' : (identity && identity.mode === 'guest' ? '游客模式，未启用云备份' : '未登录云账户');
   const last = Number(meta.lastPushAt) || 0;
   const eta = signed && !manual && last ? fmtBackupEta(Math.max(0, last + interval * 60000 - Date.now())) : '';
-  const statusDesc = signed
-    ? '上次备份：' + fmtBackupTime(last) + (manual ? ' · 手动备份模式' : (eta ? ' · 下次自动备份' + eta : ' · 首次自动备份即将进行'))
-    : '登录云账户后，换设备登录也能恢复错题、进度与设置；游客数据只在本机';
+  let statusDesc;
+  if (!signed) statusDesc = '登录云账户后，换设备登录也能恢复错题、进度与设置；游客数据只在本机';
+  else if (manual) statusDesc = '上次备份：' + fmtBackupTime(last) + ' · 手动备份模式' + (pending ? ' · 有本机改动待备份' : '');
+  else statusDesc = '上次备份：' + fmtBackupTime(last) + (eta ? ' · 下次自动备份' + eta : ' · 首次自动备份即将进行');
+  return { signed, manual, interval, modeLabel, statusDesc, pending };
+}
+
+function backupPane(ctx) {
+  const info = backupStatusInfo(ctx);
+  const { signed, manual, interval, modeLabel, statusDesc } = info;
   const intervalDesc = manual
     ? '手动备份模式下不会自动上传，改完点下方「立即备份到云端」即可'
     : '每隔这么久，应用会把完整数据（错题、图片、进度、设置）自动备份到云端；本机改动会先保存在本机';
@@ -339,6 +349,19 @@ function backupPane(ctx) {
     '<div class="banner info set-data-note">' + icon('info') +
       '<div>自动模式下本机改动会先保存在本机，每隔设定间隔自动上传完整快照；点「立即备份到云端」可随时马上备份。手动模式不会自动上传，改完点「立即备份到云端」或切回自动备份即可；「从云端恢复」按 ID 合并，本机已有错题不覆盖、不删除。</div></div>' +
   '</div>';
+}
+
+// 云端同步状态变化时原地刷新备份状态卡：设置窗打开期间自动备份完成/失败/手动备份后立即看到最新时间与待备份提示，不整页重绘
+function refreshBackupStatusDom() {
+  if (!sheetLayer || closing || !sheetCtx || activeCat !== 'backup') return;
+  const card = sheetLayer.querySelector('[data-backup-status]');
+  if (!card) return;
+  const info = backupStatusInfo(sheetCtx);
+  card.classList.toggle('is-offline', !info.signed);
+  const title = card.querySelector('.backup-status-main b');
+  const desc = card.querySelector('.backup-status-main small');
+  if (title) title.textContent = translateText(info.modeLabel);
+  if (desc) desc.textContent = translateText(info.statusDesc);
 }
 
 function dataPane(ctx) {
@@ -1515,6 +1538,11 @@ export function closeSettingsSheetImmediate(ctx, opts) {
   if (!sheetLayer) return;
   finishClose(ctx || sheetCtx, opts);
 }
+
+// 云端同步/备份完成或失败后，若备份面板正打开则原地更新状态卡（不重绘表单、不抢焦点）
+document.addEventListener('cuoti:cloud-state', () => {
+  refreshBackupStatusDom();
+});
 
 // 认证服务返回真实绑定信息后，若账户安全面板正打开则即时刷新状态，不打断表单输入
 document.addEventListener('cuoti:auth-bindings', () => {

@@ -4,15 +4,17 @@
 //   sync_state —— 本机已验证事务化的完整备份格式（错题本正文/图片 + 进度/历史/设置）
 //   profiles   —— 账户个人信息（昵称、头像、绑定手机号），密码由官方认证服务保管，前端绝不落明文。
 // 身份规范：手机 / 邮箱二选一，前端只做规范化与校验，密钥与密码永不落本地存储。
-import { studioExportFull, studioImportBackup, loadProfile, saveProfile, profileSavedAt } from './store.js';
+import { studioExportFull, studioImportBackup, loadProfile, saveProfile, profileSavedAt, loadSettings } from './store.js';
 import { utf8Bytes, mbOf, evaluateQuota } from './quota.js';
 
 let client = null;
 let currentSession = null;
 let syncing = false;
 let syncTimer = null;
+let autoBackupTimer = null;
+let lastBackupMode = null;
+let dirtyHookInstalled = false;
 let profileTimer = null;
-let dirty = false;
 let applyingRemote = false;
 let applyingRemoteProfile = false;
 let resyncNeeded = false;
@@ -20,6 +22,20 @@ let initStarted = false;
 const listeners = new Set();
 
 const META_KEY = 'cuoti:cloud:sync:v1';
+const DIRTY_KEY = 'cuoti:cloud:dirty:v1';
+const DEFAULT_BACKUP_INTERVAL = 15; // 分钟
+function readStoredDirty() {
+  try { return localStorage.getItem(DIRTY_KEY) === '1'; } catch (e) { return false; }
+}
+let dirty = readStoredDirty();
+function setDirty(v) {
+  dirty = Boolean(v);
+  try {
+    if (dirty) localStorage.setItem(DIRTY_KEY, '1');
+    else localStorage.removeItem(DIRTY_KEY);
+  } catch (e) { /* 存储异常不阻断同步 */ }
+}
+export function isDirty() { return dirty; }
 const IDENTITY_KEY = 'cuoti:identity:v1';
 const TABLE = 'sync_state';
 const PROFILE_TABLE = 'profiles';
@@ -498,7 +514,7 @@ export async function signOut() {
   pendingOtp = null;
   pendingRecovery = null;
   clearTimeout(syncTimer);
-  dirty = false;
+  setDirty(false);
   // 退出云账户保留本机数据，回到本地模式，不把用户锁在门外
   chooseLocal();
   emit();
@@ -545,7 +561,7 @@ export async function restoreAuth() {
       if (event === 'SIGNED_OUT') {
         currentSession = null;
         clearTimeout(syncTimer);
-        dirty = false;
+        setDirty(false);
       } else if (session) {
         currentSession = session;
         syncBindingsFromSession().catch(() => {});
@@ -631,7 +647,7 @@ export function scheduleProfilePush() {
       await pushProfile();
       writeMeta({ profilePushAt: Date.now() });
     } catch (e) {
-      dirty = true;
+      setDirty(true);
       writeMeta({ lastError: friendlyError(e, '个人资料同步失败，本机已保存') });
     }
   }, 150);
@@ -685,7 +701,7 @@ export async function pushNow() {
   // owner_id 由 DEFAULT auth.uid() 服务端填充，前端绝不传
   const { error } = await c.database.from(TABLE).upsert({ payload: snap }, { onConflict: 'owner_id' });
   if (error) throw new Error(error.message || 'push-failed');
-  dirty = false;
+  setDirty(false);
   writeMeta({ lastPushAt: Date.now(), libOk: snap.libOk, quotaMb, lastError: '' });
   return { at: Date.now(), libOk: snap.libOk, quotaMb };
 }
@@ -707,7 +723,7 @@ export async function syncNow(reason) {
     try { await pushProfile(); } catch (e) { /* 资料表暂不可用不阻断学习数据同步 */ }
     return { pulled, pushed, reason: reason || 'auto' };
   } catch (e) {
-    dirty = true;
+    setDirty(true);
     writeMeta({ lastError: friendlyError(e, '云同步失败，本机数据未受影响') });
     throw e;
   } finally {
@@ -715,14 +731,27 @@ export async function syncNow(reason) {
     // 同步进行期间用户又产生了本机改动：pushNow 的快照可能早于这些改动，补排一次增量同步，绝不丢掉刚写的记录
     if (resyncNeeded) {
       resyncNeeded = false;
-      dirty = true;
+      setDirty(true);
       clearTimeout(syncTimer);
       syncTimer = setTimeout(() => {
-        if (!currentSession || !dirty) return;
+        if (!currentSession || !dirty || backupPrefs().mode === 'manual') return;
         syncNow('local-change').catch(() => { /* 错误已写入 meta 并由界面显示 */ });
       }, 400);
     }
     emit();
+  }
+}
+
+// 备份设置只在用户于设置页修改后读取：自动模式按间隔上传完整快照，手动模式只在本机保存。
+function backupPrefs() {
+  try {
+    const s = loadSettings();
+    return {
+      mode: s.backupMode === 'manual' ? 'manual' : 'auto',
+      intervalMs: Math.max(1, Number(s.backupInterval) || DEFAULT_BACKUP_INTERVAL) * 60000,
+    };
+  } catch (e) {
+    return { mode: 'auto', intervalMs: DEFAULT_BACKUP_INTERVAL * 60000 };
   }
 }
 
@@ -731,30 +760,66 @@ export function markDirty() {
   if (syncing) {
     // 不丢弃同步期间的本机改动：记下待补推，本轮同步结束后自动再同步一次
     resyncNeeded = true;
-    dirty = true;
+    setDirty(true);
     emit();
     return;
   }
-  dirty = true;
+  setDirty(true);
   emit();
-  if (!currentSession) return;
-  clearTimeout(syncTimer);
-  syncTimer = setTimeout(() => {
-    syncNow('local-change').catch(() => { /* 错误已写入 meta 并由界面显示 */ });
-  }, 800);
+  // 本机改动先落本机存储；上传交给自动备份间隔调度或手动「立即备份到云端」，
+  // 不再每次改动都立刻推云端，否则「每隔几分钟/几小时/几天」的备份间隔就形同虚设。
+}
+
+// 到设定间隔后自动把完整数据备份到云端；只在已登录且自动备份模式下执行。
+export function maybeAutoBackup() {
+  if (!currentSession || syncing || applyingRemote) return;
+  if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+  const prefs = backupPrefs();
+  if (prefs.mode === 'manual') return;
+  const meta = readMeta();
+  const last = Number(meta && meta.lastPushAt) || 0;
+  // 严格按间隔触发：有改动也不会提前上传，避免几分钟/几小时/几天的间隔设置失效
+  if (!last || Date.now() - last >= prefs.intervalMs) {
+    return syncNow('auto-backup').catch(() => { /* 错误写入 meta，不打断学习 */ });
+  }
+}
+
+function startAutoBackupTimer() {
+  if (autoBackupTimer) return;
+  autoBackupTimer = setInterval(maybeAutoBackup, 30000);
 }
 
 export function installDirtyHook() {
+  if (dirtyHookInstalled) return;
+  dirtyHookInstalled = true;
   window.__STUDIO_LOCAL_CHANGE__ = markDirty;
   window.__STUDIO_PROFILE_CHANGE__ = scheduleProfilePush;
+  lastBackupMode = backupPrefs().mode;
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden' && dirty && currentSession) {
-      syncNow('hide').catch(() => {});
-    }
+    // 回到前台时检查是否已到自动备份间隔；切到后台不抢跑，尊重用户设置的间隔
+    if (document.visibilityState === 'visible') maybeAutoBackup();
   });
-  window.addEventListener('online', () => {
-    if (currentSession && dirty) syncNow('online').catch(() => {});
+  window.addEventListener('online', () => { maybeAutoBackup(); });
+  // 设置页切换备份模式/间隔后重新评估：从手动切回自动时若有未备份改动，立刻补传一次
+  document.addEventListener('cuoti:backup-settings-changed', () => {
+    clearTimeout(syncTimer);
+    const mode = backupPrefs().mode;
+    const wasManual = lastBackupMode === 'manual';
+    lastBackupMode = mode;
+    if (mode === 'manual' || !currentSession) return;
+    if (wasManual && dirty) syncNow('local-change').catch(() => {});
+    else maybeAutoBackup();
   });
+  startAutoBackupTimer();
+}
+
+let bootSyncPromise = null;
+
+// 门禁在放行云账户前等待首轮同步完成，保证换设备/刷新后先把云端数据合并进本机再进入应用；
+// 与 initCloud 共用同一次 Promise，避免启动时重复拉取、重复上传。
+export function waitForCloudBootSync() {
+  return bootSyncPromise || Promise.resolve();
 }
 
 export async function initCloud() {
@@ -767,7 +832,11 @@ export async function initCloud() {
     if (r.session) {
       // 刷新/恢复会话时先同步真实绑定信息，再拉云端资料，最后合并学习数据，避免空本机资料反向覆盖云端
       syncBindingsFromSession().catch(() => {});
-      loadProfileFromCloud().catch(() => {}).then(() => syncNow('sign-in')).catch(() => {});
+      bootSyncPromise = loadProfileFromCloud().catch(() => {}).then(() => {
+        // 手动备份模式刷新页面只做非破坏性合并拉取，不自动上传；等用户点「立即备份」或切回自动
+        if (backupPrefs().mode === 'manual') return pullAndMerge();
+        return syncNow('sign-in');
+      }).catch(() => {});
     }
   } catch (e) {
     writeMeta({ lastError: e && e.message ? e.message : 'auth-failed' });

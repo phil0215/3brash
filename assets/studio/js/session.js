@@ -454,8 +454,5 @@ export function finishSession(session, data, progress, extra) {
   session.runningSince = 0;
   if (qCur) { qCur.spentMs = qCurSpent; qCur.activeSince = 0; }
   clearActiveSession();
-  if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent('cuoti:studio:data', { detail: { type: 'finish', session: rec } }));
-  }
   return { result: rec, updatedCards };
 }

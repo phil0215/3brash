@@ -6,7 +6,7 @@ import {
   readIdentity, guestDaysLeft, guestExpired, chooseLocal, startGuest,
   sendCode, verifyCode, signInWithPassword, startWechatLogin,
   sendEmailRecoveryCode, completeEmailRecovery,
-  syncNow, loadProfileFromCloud, passwordRules, passwordValid,
+  syncNow, loadProfileFromCloud, waitForCloudBootSync, passwordRules, passwordValid,
   parseIdentifier, friendlyError,
   getSecurityBoost, sendSecondFactorCode, verifySecondFactorCode,
 } from './cloud.js';
@@ -570,11 +570,12 @@ export async function initGate() {
   const session = getSession();
   // 本地用户：直接放行
   if (id && id.mode === 'local') { pass(); return false; }
-  // 云账户且会话有效：直接放行，后台同步
+  // 云账户且会话有效：直接放行。首轮资料拉取与学习数据同步由上方 initCloud 统一处理：
+  // 自动备份模式按「自动备份」语义拉取合并并上传；手动备份模式只做非破坏性拉取合并，不自动上传。
+  // 这里只等待同一份同步 Promise，保证云端数据先合并进本机再进入应用，不重复发起同步。
   if (id && id.mode === 'cloud' && session) {
     pass();
-    try { await loadProfileFromCloud(); } catch (e) { /* ignore */ }
-    try { await syncNow('sign-in'); } catch (e) { /* ignore */ }
+    try { await waitForCloudBootSync(); } catch (e) { /* 同步失败不阻断进入，错误已写入 meta */ }
     return false;
   }
   // 无身份记录（首次打开）或游客到期或云会话失效 → 门禁

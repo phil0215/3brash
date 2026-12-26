@@ -237,6 +237,7 @@ const PATTERNS = [
   [/^Unit (\d+) · (.+) · (\d+) 题$/, (m) => 'Unit ' + m[1] + ' · ' + translateCore(m[2]) + ' · ' + plural(m[3], 'question')],
   // 日期 / 时间
   [/^(\d{1,2}) 月 (\d{1,2}) 日$/, (m) => MONTHS[+m[1] - 1] + ' ' + (+m[2])],
+  [/^今天 (\d{1,2}:\d{2})$/, (m) => 'Today ' + m[1]],
   [/^(\d{4}-\d{2}-\d{2})：(\d+) 道$/, (m) => m[1] + ': ' + plural(m[2], 'question')],
   [/^(\d{4}-\d{2}-\d{2})：(\d+) 题$/, (m) => m[1] + ': ' + plural(m[2], 'question')],
   [/^(\d{4}-\d{2}-\d{2})：还没到这一天，暂无记录$/, (m) => m[1] + ': Not reached yet — no records'],
@@ -381,6 +382,14 @@ const PATTERNS = [
   [/^登录方式：(.+)$/, (m) => 'Sign-in method: ' + translateCore(m[1])],
   [/^上次同步：(.+)$/, (m) => 'Last sync: ' + translateCore(m[1])],
   [/^同步提示：(.+)$/, (m) => 'Sync note: ' + translateCore(m[1])],
+  // 云端备份状态卡（时间 + 模式 + 待备份提示 + 自动备份倒计时）
+  [/^上次备份：(.+?) · 手动备份模式( · 有本机改动待备份)?$/, (m) => 'Last backup: ' + translateCore(m[1]) + ' · Manual backup mode' + (m[2] ? ' · Local changes waiting to back up' : '')],
+  [/^上次备份：(.+?) · 下次自动备份约 (\d+) 分钟后$/, (m) => 'Last backup: ' + translateCore(m[1]) + ' · Next auto backup in about ' + m[2] + ' min'],
+  [/^上次备份：(.+?) · 下次自动备份约 (\d+) 小时后$/, (m) => 'Last backup: ' + translateCore(m[1]) + ' · Next auto backup in about ' + m[2] + 'h'],
+  [/^上次备份：(.+?) · 下次自动备份约 (\d+) 天后$/, (m) => 'Last backup: ' + translateCore(m[1]) + ' · Next auto backup in about ' + m[2] + ' days'],
+  [/^上次备份：(.+?) · 下次自动备份即将进行$/, (m) => 'Last backup: ' + translateCore(m[1]) + ' · Next auto backup coming up'],
+  [/^上次备份：(.+?) · 首次自动备份即将进行$/, (m) => 'Last backup: ' + translateCore(m[1]) + ' · First auto backup coming soon'],
+  [/^上次备份：(.+)$/, (m) => 'Last backup: ' + translateCore(m[1])],
   [/^(\d+) 本错题本 · 共 (\d+) 道$/, (m) => plural(m[1], 'notebook') + ' · ' + plural(m[2], 'question')],
   [/^(.+) (\d+)$/, (m) => { const base = translateCore(m[1]); return base === m[1] ? m[0] : base + ' ' + m[2]; }]
 ];
