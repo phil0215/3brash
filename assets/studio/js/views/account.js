@@ -713,7 +713,7 @@ function positionMenu() {
   const mobile = vw <= 620;
   const edge = 8;
   const gap = 10;
-  const w = Math.min(264, Math.max(220, vw - edge * 2));
+  const w = Math.min(304, Math.max(220, vw - edge * 2));
   menuPop.style.width = w + 'px';
   menuPop.style.maxHeight = 'none';
   const ph = menuPop.offsetHeight;

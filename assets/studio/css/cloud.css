@@ -24,7 +24,7 @@
 .st-cloud-sheet {
   width: min(440px, 100%);
   height: auto;
-  max-height: min(calc(var(--dvh) * 0.86), 700px);
+  max-height: min(86dvh, 700px);
 }
 .st-cloud-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
 .st-cloud-pane { padding: 20px 22px 24px; display: flex; flex-direction: column; gap: 14px; }

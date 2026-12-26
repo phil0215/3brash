@@ -112,7 +112,7 @@ body {
 .st-side-toggle:focus-visible, .st-side-open:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (min-width: 621px) {
   /* 错题本嵌入的是整页 iframe：给左上角「显示侧栏」按钮留出一条窄边，不遮挡页签与按钮 */
-  .st-app.notebook-mode.side-hidden .notebook-bar { padding-left: 54px; }
+  .st-app.notebook-mode.side-hidden .st-view { padding-left: 58px; }
 }
 .st-brand-mark {
   width: 38px; height: 38px; flex-basis: 38px;
@@ -537,7 +537,7 @@ kbd { font-size: 11.5px; height: 24px; }
 /* ---------- 手机底部更多面板（桌面隐藏） ---------- */
 .st-sheet { position: fixed; inset: 0; z-index: 120; display: flex; align-items: flex-end; }
 .st-sheet[hidden] { display: none !important; }
-.st-sheet-backdrop { position: absolute; inset: 0; background: rgba(8, 11, 20, .5); -webkit-backdrop-filter:blur(3px);backdrop-filter: blur(3px); animation: sheetFade .12s ease; }
+.st-sheet-backdrop { position: absolute; inset: 0; background: rgba(8, 11, 20, .5); backdrop-filter: blur(3px); animation: sheetFade .12s ease; }
 .st-sheet-panel {
   position: relative;
   width: 100%;
@@ -682,7 +682,7 @@ body.st-sheet-open { overflow: hidden; }
   .st-nav-item.active { background: var(--accent-soft); color: var(--accent-strong); }
   .st-nav-badge { display: none; }
 
-  .st-main { min-height: calc(var(--dvh) - 52px); }
+  .st-main { min-height: calc(100dvh - 52px); }
   .st-view { padding: 16px 14px calc(98px + env(safe-area-inset-bottom)); }
   .st-view.narrow, .st-view.full { max-width: none; }
 
@@ -823,8 +823,9 @@ html[data-lang="en"] .kpi-label { white-space: normal; line-height: 1.25; overfl
       visibility 0s linear 0s, background .15s, color .15s, border-color .15s, box-shadow .15s;
   }
   .st-app:not(.notebook-mode) .st-view { transition: padding-left .42s cubic-bezier(.22,.75,.22,1); }
+  .st-app.side-hidden:not(.notebook-mode) .st-view { padding-left: 76px; }
   .st-app.notebook-mode .st-view { transition: padding-left .42s cubic-bezier(.22,.75,.22,1); }
-  .st-app.notebook-mode.side-hidden .notebook-bar { padding-left: 54px; }
+  .st-app.notebook-mode.side-hidden .st-view { padding-left: 58px; }
 }
 
 @media (min-width: 861px) {
@@ -952,8 +953,8 @@ html[data-lang="en"] .kpi-label { white-space: normal; line-height: 1.25; overfl
 .st-set-sheet {
   position: relative; z-index: 1;
   width: min(640px, 100%);
-  height: min(820px, calc(var(--dvh) - 48px));
-  max-height: calc(var(--dvh) - 48px);
+  height: min(820px, calc(100dvh - 48px));
+  max-height: calc(100dvh - 48px);
   display: flex; flex-direction: column;
   background: var(--surface);
   border: 1px solid var(--line);
@@ -1091,8 +1092,8 @@ body.reduce-motion .lang-trigger, body.reduce-motion .lang-trigger .lang-chev { 
 @media (max-width: 860px) {
   .st-set-sheet {
     width: min(600px, 100%);
-    height: min(820px, calc(var(--dvh) - 40px));
-    max-height: calc(var(--dvh) - 40px);
+    height: min(820px, calc(100dvh - 40px));
+    max-height: calc(100dvh - 40px);
   }
   .st-set-nav { flex-basis: 160px; padding: 10px 8px; }
   .st-set-tab { font-size: 13.5px; gap: 8px; padding: 9px 10px; }
@@ -1103,8 +1104,8 @@ body.reduce-motion .lang-trigger, body.reduce-motion .lang-trigger .lang-chev { 
   .st-set-layer { padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); }
   .st-set-sheet {
     width: 100%;
-    height: calc(var(--dvh) - 24px - env(safe-area-inset-bottom));
-    max-height: calc(var(--dvh) - 24px - env(safe-area-inset-bottom));
+    height: calc(100dvh - 24px - env(safe-area-inset-bottom));
+    max-height: calc(100dvh - 24px - env(safe-area-inset-bottom));
     border-radius: 28px;
     transform: translate3d(0, 18px, 0) scale(.97);
     transform-origin: 50% 100%;
@@ -1145,8 +1146,8 @@ body.reduce-motion .lang-trigger, body.reduce-motion .lang-trigger .lang-chev { 
 @media (min-width: 621px) and (max-width: 720px) {
   .st-set-sheet {
     width: min(560px, 100%);
-    height: min(800px, calc(var(--dvh) - 24px - env(safe-area-inset-bottom)));
-    max-height: calc(var(--dvh) - 24px - env(safe-area-inset-bottom));
+    height: min(800px, calc(100dvh - 24px - env(safe-area-inset-bottom)));
+    max-height: calc(100dvh - 24px - env(safe-area-inset-bottom));
     transform-origin: 50% 50%;
   }
   .st-set-nav {
@@ -1236,7 +1237,7 @@ body.reduce-motion .st-set-sheet { transform: none !important; }
   display: grid; place-items: center;
   background: var(--accent-soft); color: var(--accent-strong);
   font-size: 14px; font-weight: 760; line-height: 1;
-  -webkit-user-select:none;user-select: none;
+  user-select: none;
 }
 [data-theme="dark"] .st-avatar { color: var(--accent); }
 .st-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -1260,7 +1261,7 @@ body.reduce-motion .st-set-sheet { transform: none !important; }
 .st-account-layer .st-set-sheet {
   width: min(520px, 100%);
   height: auto;
-  max-height: min(640px, calc(var(--dvh) - 40px));
+  max-height: min(640px, calc(100dvh - 40px));
 }
 .st-account-content { padding: 18px 22px 22px; }
 .acct-hero { display: flex; align-items: center; gap: 16px; }
@@ -1357,7 +1358,7 @@ body.reduce-motion .st-set-sheet { transform: none !important; }
   .st-account-name { font-size: 13px; max-width: 84px; }
   .st-account-chev { width: 13px; height: 13px; flex-basis: 13px; }
   .st-settings-btn { width: 36px; height: 36px; flex-basis: 36px; }
-  .st-account-layer .st-set-sheet { width: 100%; height: auto; max-height: calc(var(--dvh) * 0.88); }
+  .st-account-layer .st-set-sheet { width: 100%; height: auto; max-height: 88dvh; }
   .st-account-content { padding: 14px 18px 22px; }
 }
 
@@ -1379,8 +1380,8 @@ body.reduce-motion .st-set-sheet { transform: none !important; }
 }
 .st-acct-pop {
   position: fixed;
-  width: 264px; max-width: calc(100vw - 16px);
-  max-height: calc(var(--dvh) - 16px);
+  width: 304px; max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 16px);
   overflow-y: auto; overscroll-behavior: contain;
   padding: 6px;
   pointer-events: auto;
@@ -1411,7 +1412,7 @@ body.reduce-motion .st-set-sheet { transform: none !important; }
 .st-acct-item:hover .ic { color: var(--ink); }
 .st-acct-item-label {
   flex: 1 1 auto; min-width: 0;
-  line-height: 1.3; overflow-wrap: anywhere;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .st-acct-item .st-acct-chev { width: 15px; height: 15px; flex: 0 0 15px; margin-left: auto; color: var(--faint); }
 .st-acct-val { margin-left: auto; flex: 0 0 auto; font-size: 12px; font-weight: 520; color: var(--muted); white-space: nowrap; }
@@ -1427,7 +1428,7 @@ body.reduce-motion .st-set-sheet { transform: none !important; }
   display: grid; place-items: center;
   background: var(--accent-soft); color: var(--accent-strong);
   font-size: 11.5px; font-weight: 760; line-height: 1;
-  -webkit-user-select:none;user-select: none;
+  user-select: none;
 }
 [data-theme="dark"] .st-acct-avatar { color: var(--accent); }
 .st-acct-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -1469,7 +1470,7 @@ body.reduce-motion .st-acct-pop { transition: none !important; transform: none !
 .st-search-panel {
   position: relative;
   width: min(680px, 100%);
-  max-height: min(calc(var(--dvh) * 0.72), 660px);
+  max-height: min(72dvh, 660px);
   display: flex; flex-direction: column;
   background: var(--surface);
   border: 1px solid var(--line);
@@ -1611,7 +1612,7 @@ body.reduce-motion .st-search-spinner { animation: none; }
 
 @media (max-width: 620px) {
   .st-search-layer { padding: 12px 10px calc(12px + env(safe-area-inset-bottom)); }
-  .st-search-panel { width: 100%; max-height: calc(var(--dvh) - 24px - env(safe-area-inset-bottom)); border-radius: 16px; }
+  .st-search-panel { width: 100%; max-height: calc(100dvh - 24px - env(safe-area-inset-bottom)); border-radius: 16px; }
   .st-search-bar { padding: 9px 8px 9px 12px; gap: 6px; }
   .st-search-input { height: 38px; }
   .st-search-results { padding: 4px 6px 8px; }
@@ -1729,29 +1730,3 @@ html.theme-switching *:not(.theme-switch-keep)::after { transition: none !import
 .quota-notice-head span { color: var(--muted); font-variant-numeric: tabular-nums; }
 .quota-notice-msg { margin-top: 2px; color: var(--ink-2); }
 body.reduce-motion .quota-fill { transition: none !important; }
-
-
-/* ==========================================================================
-   1.0.5.23 侧栏收起后不再留空列（用户反馈：选项栏消失后那一块还空着）
-   - 普通页：删掉 76px 左占位，内容直接吃满整宽；「显示侧栏」改成贴左边中段的 24×60 悬浮把手（不遮正文，外侧有扩大热区）
-   - 错题本：删掉 58px 左占位，iframe 轨道贴到最左；「显示侧栏」缩成 34px 小方钮，只让 notebook-bar 顶栏那一行让出 54px
-   ========================================================================== */
-@media (min-width: 621px) {
-  .st-app.side-hidden:not(.notebook-mode) .st-side-open {
-    top: 50%; left: 0; transform: translateY(-50%);
-    width: 24px; height: 60px; padding: 0;
-    border-radius: 0 12px 12px 0; border-left: 0;
-    box-shadow: 2px 0 10px rgba(16, 24, 40, .10);
-  }
-  .st-app.side-hidden:not(.notebook-mode) .st-side-open::after {
-    content: ""; position: absolute; inset: -10px -10px -10px 0;
-  }
-  .st-app.side-hidden:not(.notebook-mode) .st-side-open .ic { width: 15px; height: 15px; }
-  .st-app.side-hidden:not(.notebook-mode) .st-side-open:hover { box-shadow: 2px 0 14px rgba(16, 24, 40, .16); }
-  .st-app.notebook-mode.side-hidden .st-side-open {
-    top: 9px; left: 12px; width: 34px; height: 34px; border-radius: 10px;
-    box-shadow: none;
-  }
-  .st-app.notebook-mode.side-hidden .st-side-open .ic { width: 17px; height: 17px; }
-  .st-app.notebook-mode.side-hidden .notebook-bar { padding-left: 54px; }
-}

@@ -25,6 +25,7 @@ import { openCardModal } from './views/cardmodal.js';
 import { renderNotebook, renderWarehouse, notebookMetaText, isNotebookRecording } from './views/notebook.js';
 import { renderSat, renderSatPractice } from './views/sat.js';
 import { renderReading, renderReadingPractice, renderReadingResult } from './views/reading.js';
+import { renderVocab } from './views/vocab.js';
 import { accountFootHtml, openAccountMenu, closeAccountMenuImmediate, isAccountMenuOpen, refreshAccountFooter, syncAccountPane } from './views/account.js';
 import { openSearch, closeSearchImmediate, isSearchOpen, refreshSearchLang } from './views/search.js';
 import { addHrefForBoard } from './boardcard.js';
@@ -33,7 +34,7 @@ import { startI18n, syncLangFromStorage, localizeNow, updateLangLabels } from '.
 const BUILD = window.__STUDIO_BUILD || 'studio';
 export const APP_BUILD = BUILD; // 入口页用它识别被旧 Service Worker 混进来的旧模块
 const ROUTE_TITLES = {
-  home: '工作台', reading: '阅读', sat: 'SAT 数学', notebook: '错题本', warehouse: '总仓库', drill: '错题训练', special: '专项训练', analytics: '错题分析',
+  home: '工作台', vocab: '刷词', reading: '阅读', sat: 'SAT 数学', notebook: '错题本', warehouse: '总仓库', drill: '错题训练', special: '专项训练', analytics: '错题分析',
   plan: '复习计划', library: '错题资料库', settings: '学习设置',
   'reading/practice': '阅读训练', 'reading/result': '训练结果',
   'sat/practice': 'SAT 数学练习', 'drill/session': '做题', 'drill/check': '检查作答', 'drill/result': '本场结果'
@@ -102,7 +103,7 @@ function ensureLaunchHome() {
   const h = window.location.hash || '';
   // 可以直接落地（不需要内存里的作答状态）的页面：带这些 hash 打开新标签页时尊重深链，
   // 不再一律拉回首页，否则从别处复制来的 #/library?mode=read 这类链接会失效。
-  const LANDING_OK = ['home', 'reading', 'sat', 'notebook', 'warehouse', 'drill', 'special', 'analytics', 'plan', 'library', 'settings'];
+  const LANDING_OK = ['home', 'vocab', 'reading', 'sat', 'notebook', 'warehouse', 'drill', 'special', 'analytics', 'plan', 'library', 'settings'];
   if (h && LANDING_OK.indexOf(parseHash().route) >= 0) return;
   if (!fresh) {
     if (!h) { try { history.replaceState(null, '', keep + '#/home'); } catch (e) {} }
@@ -148,7 +149,8 @@ function closeMobileMore() {
 function shellHtml() {
   const navDeskGroups = [
     { label: '学习', items: [
-      ['home', '工作台', 'home', 'home']
+      ['home', '工作台', 'home', 'home'],
+      ['vocab', '刷词', 'book', 'vocab']
     ] },
     { label: '阅读', items: [
       ['reading', '阅读训练', 'read', 'reading'],
@@ -175,6 +177,9 @@ function shellHtml() {
     ['sat', 'SAT 数学', 'sigma', '4']
   ];
   const moreGroups = [
+    { label: '词汇', links: [
+      ['vocab', '刷词', 'book', '三套词库 1658 词 · 近义词与释义闯关', 'vocab', '']
+    ] },
     { label: '阅读', links: [
       ['reading', '阅读训练', 'read', '略读、语法、专项与阅读训练', 'reading', ''],
       ['notebook?mode=read', '阅读错题本', 'read', '录入、编辑与整理阅读错题', 'notebook', 'read']
@@ -417,6 +422,7 @@ function updateNav() {
 }
 
 function activeNavFor(route) {
+  if (route.indexOf('vocab') === 0) return 'vocab';
   if (route.indexOf('sat') === 0) return 'sat';
   if (route.indexOf('reading') === 0) return 'reading';
   if (route.indexOf('drill') === 0) return 'drill';
@@ -507,7 +513,7 @@ function renderRoute(opts) {
     params = state.params || {};
   } else {
     const parsed = parseHash();
-    const known = ['home', 'reading', 'reading/practice', 'reading/result', 'sat', 'sat/practice', 'notebook', 'warehouse', 'drill', 'special', 'analytics', 'plan', 'library', 'settings', 'drill/session', 'drill/check', 'drill/result'];
+    const known = ['home', 'vocab', 'reading', 'reading/practice', 'reading/result', 'sat', 'sat/practice', 'notebook', 'warehouse', 'drill', 'special', 'analytics', 'plan', 'library', 'settings', 'drill/session', 'drill/check', 'drill/result'];
     safeRoute = known.indexOf(parsed.route) >= 0 ? parsed.route : 'home';
     params = parsed.params;
     wantsSettings = safeRoute === 'settings';
@@ -554,7 +560,7 @@ function renderRoute(opts) {
 
   ctx.resetCleanup();
   const renderers = {
-    home: renderHome, reading: renderReading, 'reading/practice': renderReadingPractice, 'reading/result': renderReadingResult,
+    home: renderHome, vocab: renderVocab, reading: renderReading, 'reading/practice': renderReadingPractice, 'reading/result': renderReadingResult,
     sat: renderSat, 'sat/practice': renderSatPractice, notebook: renderNotebook, warehouse: renderWarehouse, drill: renderDrill, special: renderSpecial, analytics: renderAnalytics,
     plan: renderPlan, library: renderLibrary,
     'drill/session': renderQuestion, 'drill/check': renderCheck, 'drill/result': renderResult
