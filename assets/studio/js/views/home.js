@@ -1,7 +1,7 @@
 // 三把刷 · 首页（按「阅读 → 数学 → 错题训练 → 错题分布」编排）
 import {
   escapeHtml, fmtRelative, dayKey, getCardProgress, cardStatus,
-  statusLabel, computeStreak, recordAnswered
+  statusLabel, computeStreak, recordAnswered, loadStudyHistory
 } from '../store.js';
 import { icon } from '../icons.js';
 import { boardCardHtml, bindBoardCards, boardProgressPct } from '../boardcard.js';
@@ -137,12 +137,15 @@ export function renderHome(root, ctx) {
   const dueIds = dueBoard ? dueBoard.cardIds : [];
 
   const todayKey = dayKey(now);
-  const todayRecs = history.filter((r) => r && dayKey(r.finishedAt) === todayKey);
+  // 今日目标与连续打卡统计全部做题记录（错题训练 + 数学训练/全真模考 + 阅读训练），与侧栏进度环同口径
+  let studyHistory = history;
+  try { studyHistory = loadStudyHistory(); } catch (e) { studyHistory = history; }
+  const todayRecs = studyHistory.filter((r) => r && dayKey(r.finishedAt) === todayKey);
   const doneToday = todayRecs.reduce((a, r) => a + recordAnswered(r), 0);
   const goal = Math.max(1, Number(settings.dailyGoal) || 10);
   const doneClamped = Math.min(doneToday, goal);
   const goalPct = Math.round(doneClamped / goal * 100);
-  const streak = computeStreak(history, now);
+  const streak = computeStreak(studyHistory, now);
   const allBoard = boardDefs.byId.get('all');
   const hasAnyCards = !!(allBoard && allBoard.count);
   const heroStart = dueIds.length ? 'due' : (hasAnyCards ? 'all' : '');

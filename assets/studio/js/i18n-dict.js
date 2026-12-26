@@ -471,7 +471,7 @@ export const EN = {
   "重新开始": "Start over",
   "回到训练中心": "Back to Practice Hub",
   "回到首页编排": "Back to Dashboard",
-  "回到首页": "Back to Dashboard",
+  "回到首页": "Back to Home",
   "重做本题": "Redo this question",
   "本题": "This question",
   "第 1 题": "Question 1",
@@ -1535,5 +1535,9 @@ export const EN = {
   "账户与资料": "Account & profile",
   "本机账号": "Local accounts",
   "刷词": "Vocabulary",
-  "三把刷 · 首页": "Sanbashua · Home"
+  "三把刷 · 首页": "Sanbashua · Home",
+  "三把刷 · 回到首页": "Sanbashua · Back to Home",
+  "返回首页": "Back to Home",
+  "今日做题进度": "Today's progress",
+  "全部词库": "All Decks"
 };

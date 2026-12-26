@@ -763,6 +763,7 @@ function finalizeSession(ctx, bank, sess, auto) {
   writeLocal(HISTORY_KEY, history.slice(0, 80));
   writeLocal(LAST_KEY, Object.assign({ v: 1 }, record));
   writeLocal(DRAFT_KEY, null);
+  try { window.dispatchEvent(new CustomEvent('cuoti:study-record')); } catch (e) { /* ignore */ }
   if (auto) toast('时间到，已自动交卷');
   window.location.hash = '#/reading/result';
 }

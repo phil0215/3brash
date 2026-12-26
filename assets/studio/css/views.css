@@ -1785,6 +1785,7 @@ body.st-testing .st-side,
 body.st-testing .st-nav,
 body.st-testing .st-side-open,
 body.st-testing .st-more-btn,
+body.st-testing .st-topbar,
 body.st-testing .st-sheet { display: none !important; }
 body.st-testing .st-main { width: 100%; height: var(--dvh); min-height: 0 !important; overflow: hidden; }
 body.st-testing .st-view { padding: 0 !important; height: var(--dvh); max-width: none !important; overflow: hidden; display: flex; flex-direction: column; }

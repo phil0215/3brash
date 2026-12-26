@@ -49,6 +49,9 @@ let satPapers = null;
 let satQuestions = null;
 let readingState = 'idle'; // idle | loading | ready | error
 let readingIndex = null;
+let vocabState = 'idle'; // idle | loading | ready | error（刷词词库 1,658 词，按需载入）
+let vocabIndex = null;
+let vocabRetry = 0;
 
 function isEn() { return getLang() === 'en'; }
 function L(zh, en) { return isEn() ? en : zh; }
@@ -127,7 +130,8 @@ function featureEntries() {
     };
   };
   return [
-    e('工作台', 'Dashboard', '学习总览、今日任务与快捷入口', 'Study overview, today’s plan and quick actions', 'home', { type: 'route', hash: '#/home' }, ['首页', '主页', '概览', 'dashboard', 'home'], 12),
+    e('首页', 'Home', '学习总览、今日任务与快捷入口', 'Study overview, today’s plan and quick actions', 'home', { type: 'route', hash: '#/home' }, ['工作台', '主页', '概览', 'dashboard', 'home'], 12),
+    e('刷词', 'Vocabulary', '三套词库 1,658 词：近义词、释义与语境闯关', 'Three decks, 1,658 words: synonyms, meanings and context drills', 'book', { type: 'route', hash: '#/vocab' }, ['词汇', '单词', '背单词', '词库', '单词闯关', 'sat 词汇', 'vocab', 'vocabulary', 'word', 'words'], 12),
     e('数学训练', 'Math Training', '1,245 道题 · 27 个专项 · 4 套单元卷 · 全真模考', '1,245 questions · 27 topics · 4 unit papers · full mock', 'sigma', { type: 'route', hash: '#/sat' }, ['sat', 'math', '数学', '代数', '几何', 'algebra', 'geometry'], 12),
     e('全真模考', 'Full Mock', '44 题 · 2 模块 × 35 分钟，答完立即判分', '44 questions · 2 modules × 35 min · instant scoring', 'clock', { type: 'route', hash: '#/sat/practice?paper=mock' }, ['模考', '模考卷', '全真', 'mock', 'exam', 'paper'], 11),
     e('数学训练错题回顾', 'Math Training Mistake Review', '重做答错或未作答的数学训练题目', 'Redo Math Training questions you missed or left blank', 'xCircle', { type: 'route', hash: '#/sat/practice?wrong=1' }, ['sat 错题', '错题回顾', 'review', 'wrong'], 10),
@@ -217,26 +221,26 @@ function guideEntries() {
   });
   out.push({
     group: 'guides', icon: 'info', title: '使用帮助与搜索说明', titleEn: 'Help & Search Guide',
-    desc: '功能、设置、错题、题目、错题本、单词、解析与条款都能搜，数学训练题目可直达',
-    descEn: 'Search features, settings, mistakes, questions, notebooks, words, explanations and terms; jump straight to Math Training questions',
+    desc: '功能、设置、错题、题目、错题本、单词与刷词词库、解析与条款都能搜，数学训练题目可直达',
+    descEn: 'Search features, settings, mistakes, questions, notebooks, words and the 1,658-word vocabulary bank, explanations and terms; jump straight to Math Training questions',
     fields: isEn() ? [
-      { label: 'Search scope', labelEn: 'Search scope', text: 'Features, study settings, mistakes, reading and Math Training questions, notebooks, words, causes, study boards, guides, terms and formulas.' },
+      { label: 'Search scope', labelEn: 'Search scope', text: 'Features, study settings, mistakes, reading and Math Training questions, notebooks, the vocabulary bank (1,658 words), causes, study boards, guides, terms and formulas.' },
       { label: 'How to search', labelEn: 'How to search', text: 'Type a stem, choice, formula, knowledge point, question ID or keyword. Use arrow keys to choose, Enter to open and Esc to close.' },
       { label: 'Math Training questions', labelEn: 'Math Training questions', text: 'Matching Math Training questions open directly in exam mode at the exact question.' }
     ] : [
-      { label: '搜索范围', labelEn: 'Search scope', text: '功能页面、学习设置、错题、阅读与数学训练题目、错题本、单词、错因、训练板块、说明条款与公式。' },
+      { label: '搜索范围', labelEn: 'Search scope', text: '功能页面、学习设置、错题、阅读与数学训练题目、错题本、刷词词库（1,658 词）、错因、训练板块、说明条款与公式。' },
       { label: '怎么搜', labelEn: 'How to search', text: '输入题干、选项、公式、知识点、题号或关键词；↑↓ 选择，Enter 打开，Esc 关闭。' },
       { label: '数学训练题目直达', labelEn: 'Math Training questions', text: '命中的数学训练题目会直接进入考场模式并定位到那一题。' }
     ],
     action: {
       type: 'info', title: isEn() ? 'Help & Search Guide' : '使用帮助与搜索说明',
       html: isEn()
-        ? '<div class="st-search-guide"><h4>Help &amp; Search Guide</h4><ul><li><b>What you can search:</b> features, study settings, mistakes, reading and Math Training questions, notebooks, words, causes, study boards, guides, terms and formulas.</li><li><b>How to search:</b> type a stem, choice, formula, knowledge point, question ID or keyword. Use ↑↓ to choose, Enter to open, Esc to close.</li><li><b>Words:</b> search “words” or “wordbook” to find vocabulary saved in reading mistakes.</li><li><b>Explanations:</b> search “explanation” or “solution” to find formula notes and explanations; SAT hints and reading explanations are indexed with their questions.</li><li><b>Math Training questions:</b> matching Math Training questions open directly in exam mode at that exact question.</li></ul></div>'
-        : '<div class="st-search-guide"><h4>使用帮助与搜索说明</h4><ul><li><b>可以搜什么：</b>功能页面、学习设置、错题、阅读与数学训练题目、错题本、单词、错因、训练板块、说明条款与公式。</li><li><b>怎么搜：</b>输入题干、选项、公式、知识点、题号或关键词；↑↓ 选择，Enter 打开，Esc 关闭。</li><li><b>单词：</b>搜「单词」或「单词本」可以找到阅读错题里记录的词汇。</li><li><b>解释与解析：</b>搜「解析」或「解释」可以找到公式说明与题目解析，SAT 解析提示与阅读解析随题目一起检索。</li><li><b>数学训练题目直达：</b>命中的数学训练题会直接打开考场模式并定位到该题。</li></ul></div>'
+        ? '<div class="st-search-guide"><h4>Help &amp; Search Guide</h4><ul><li><b>What you can search:</b> features, study settings, mistakes, reading and Math Training questions, notebooks, the vocabulary bank (1,658 words), causes, study boards, guides, terms and formulas.</li><li><b>How to search:</b> type a stem, choice, formula, knowledge point, question ID or keyword. Use ↑↓ to choose, Enter to open, Esc to close.</li><li><b>Words:</b> search an English word or its Chinese meaning (e.g. reveal / 揭示) to jump straight to it in the vocabulary bank; search “words” or “wordbook” to find vocabulary saved in reading mistakes.</li><li><b>Explanations:</b> search “explanation” or “solution” to find formula notes and explanations; SAT hints and reading explanations are indexed with their questions.</li><li><b>Math Training questions:</b> matching Math Training questions open directly in exam mode at that exact question.</li></ul></div>'
+        : '<div class="st-search-guide"><h4>使用帮助与搜索说明</h4><ul><li><b>可以搜什么：</b>功能页面、学习设置、错题、阅读与数学训练题目、错题本、刷词词库（1,658 词）、错因、训练板块、说明条款与公式。</li><li><b>怎么搜：</b>输入题干、选项、公式、知识点、题号或关键词；↑↓ 选择，Enter 打开，Esc 关闭。</li><li><b>单词与刷词：</b>直接搜英文原词或中文词义（如 reveal、揭示）可直达刷词词库里对应的单词；搜「单词」或「单词本」可以找到阅读错题里记录的词汇。</li><li><b>解释与解析：</b>搜「解析」或「解释」可以找到公式说明与题目解析，SAT 解析提示与阅读解析随题目一起检索。</li><li><b>数学训练题目直达：</b>命中的数学训练题会直接打开考场模式并定位到该题。</li></ul></div>'
     },
-    keywords: ['使用帮助', '帮助', '搜索说明', '功能总览', '功能', '怎么用', '解释', '解析', '答案', '单词本', 'help', 'guide', 'search help', 'features', 'how to', 'explanation', 'solution', 'wordbook'],
+    keywords: ['使用帮助', '帮助', '搜索说明', '功能总览', '功能', '怎么用', '解释', '解析', '答案', '单词本', '刷词', '词库', 'help', 'guide', 'search help', 'features', 'how to', 'explanation', 'solution', 'wordbook', 'vocab', 'vocabulary'],
     weight: 12,
-    hay: norm('使用帮助与搜索说明 help search guide 功能总览 功能 帮助 怎么用 搜索范围 解释 解析 答案 单词 单词本 错题 题目 错题本 学习设置 公式 条款 说明 search scope features settings mistakes questions notebooks words explanations terms formulas')
+    hay: norm('使用帮助与搜索说明 help search guide 功能总览 功能 帮助 怎么用 搜索范围 解释 解析 答案 单词 单词本 刷词 词库 刷词词库 错题 题目 错题本 学习设置 公式 条款 说明 search scope features settings mistakes questions notebooks words vocabulary explanations terms formulas')
   });
   out.push({
     group: 'guides', icon: 'download', title: '备份与恢复', titleEn: 'Backup & Restore',
@@ -602,6 +606,89 @@ function loadReadingIndex() {
     if (isSearchOpen() && inputEl && inputEl.value.trim()) renderResults();
   });
 }
+// ---------- 刷词词库（1,658 词）：按需惰性载入，可搜英文原词、中文词义、释义与例句 ----------
+const VOCAB_DECK_META = {
+  pair: ['近义词', 'Synonyms'],
+  core: ['核心词', 'Core'],
+  sat800: ['SAT800', 'SAT800']
+};
+function buildVocabIndex(bank) {
+  return bank.map((it) => {
+    const pair = it.deck === 'pair';
+    const word = String(it.base || '').trim();
+    const adv = pair ? String(it.advanced || '').trim() : '';
+    const cn = String(it.advancedCn || it.gloss || it.fullCn || it.baseCn || '').trim();
+    const cn2 = pair ? String(it.baseCn || '').trim() : (it.fullCn && it.fullCn !== cn ? String(it.fullCn).trim() : '');
+    const def = String(it.definition || '').trim();
+    const exEn = String(it.exampleEn || '').trim();
+    const exZh = String(it.exampleZh || '').trim();
+    const cloze = String(it.cloze || '').trim();
+    const mnemonic = String(it.mnemonic || '').trim();
+    const dm = VOCAB_DECK_META[it.deck] || [it.deck, it.deck];
+    const fields = [];
+    if (def) fields.push({ label: '英文释义', labelEn: 'Definition', text: def });
+    if (exEn) fields.push({ label: '例句', labelEn: 'Example', text: exEn + (exZh ? ' · ' + exZh : '') });
+    if (mnemonic) fields.push({ label: '助记', labelEn: 'Mnemonic', text: mnemonic });
+    if (cloze && cloze !== exEn) fields.push({ label: '语境填空', labelEn: 'Cloze', text: cloze });
+    return {
+      deck: dm[0], deckEn: dm[1], word, adv,
+      titleZh: pair && adv ? word + ' → ' + adv : word,
+      descZh: [String(it.pos || '').trim(), cn].filter(Boolean).join(' ').trim(),
+      hay: norm([word, adv, cn, cn2, def, exEn, exZh, cloze, mnemonic, it.pos, (it.cnVariants || []).join(' '), dm[0], dm[1]].join(' ')),
+      fields
+    };
+  });
+}
+function loadVocabIndex() {
+  if (vocabState === 'ready' || vocabState === 'loading') return;
+  vocabState = 'loading';
+  // 失败后浏览器会缓存同一模块 URL 的拒绝结果，重试时换查询串强制重新拉取词库。
+  const url = vocabRetry ? '../../../vocab/data.js?retry=' + vocabRetry : '../../../vocab/data.js';
+  import(url).then((mod) => {
+    const bank = mod && (mod.VOCAB || mod.default);
+    if (!Array.isArray(bank) || !bank.length) throw new Error('empty vocab');
+    vocabIndex = buildVocabIndex(bank);
+    vocabState = 'ready';
+    if (isSearchOpen() && inputEl && inputEl.value.trim()) renderResults();
+  }).catch(() => {
+    vocabState = 'error';
+    if (isSearchOpen() && inputEl && inputEl.value.trim()) renderResults();
+  });
+}
+function vocabEntries(tokens, fullNorm, relaxed) {
+  const out = [];
+  if (vocabState !== 'ready' || !vocabIndex) return out;
+  // 单字查询噪音太大，只保留功能与说明结果
+  if (tokens.some((t) => norm(t).length < 2)) return out;
+  vocabIndex.forEach((item) => {
+    if (!tokens.every((t) => tokenMatch(item.hay, t, relaxed))) return;
+    const title = String(item.titleZh || '');
+    const tn = norm(title);
+    const wn = norm(item.word);
+    const an = item.adv ? norm(item.adv) : '';
+    const dn = norm(item.descZh);
+    let score = 0;
+    if (tn === fullNorm) score += 90;
+    tokens.forEach((t) => {
+      const x = norm(t);
+      if (x === wn || (an && x === an)) score += 80;
+      else if (wn.indexOf(x) === 0) score += 42;
+      else if (an && an.indexOf(x) === 0) score += 38;
+      else if (tn.indexOf(x) >= 0) score += 22;
+      if (dn.indexOf(x) >= 0) score += 10;
+    });
+    out.push({
+      group: 'vocab', icon: 'book', title, titleEn: title,
+      desc: item.descZh || item.word, descEn: item.descZh || item.word,
+      fields: item.fields,
+      metaText: '刷词 · ' + item.deck, metaTextEn: 'Vocabulary · ' + item.deckEn,
+      action: { type: 'route', hash: '#/vocab?q=' + encodeURIComponent(item.word) },
+      keywords: [item.word, item.adv].filter(Boolean),
+      weight: 6, _score: score, hay: item.hay
+    });
+  });
+  return out;
+}
 function readingEntries(tokens, fullNorm, relaxed) {
   const out = [];
   const bank = readingIndex;
@@ -847,6 +934,7 @@ function searchAll(tokens, rawQuery) {
     });
     satEntries(tokens, fullNorm, relaxed).forEach((e) => push(e, e._score + (e.weight || 0)));
     readingEntries(tokens, fullNorm, relaxed).forEach((e) => push(e, e._score + (e.weight || 0)));
+    vocabEntries(tokens, fullNorm, relaxed).forEach((e) => push(e, e._score + (e.weight || 0)));
     const groups = [];
     flatRows = [];
     GROUP_ORDER.forEach((g) => {
@@ -890,8 +978,8 @@ function renderIdle() {
   activeIndex = -1;
   if (inputEl) inputEl.removeAttribute('aria-activedescendant');
   const recent = readRecent();
-  const sugZh = ['错题', '阅读', '数学', '单词', '复习规则', '勾股定理', '每日目标', '数学训练'];
-  const sugEn = ['mistake', 'reading', 'math', 'word', 'review rules', 'Pythagorean', 'daily goal', 'math training'];
+  const sugZh = ['错题', '阅读', '数学', '单词', '刷词', '复习规则', '勾股定理', '每日目标'];
+  const sugEn = ['mistake', 'reading', 'math', 'word', 'vocab', 'review rules', 'Pythagorean', 'daily goal'];
   const suggestions = isEn() ? sugEn : sugZh;
   let html = '';
   if (recent.length) {
@@ -914,13 +1002,16 @@ function renderResults() {
   if (closeBtn) closeBtn.hidden = !!raw;
   if (!raw) { renderIdle(); return; }
   const tokens = tokenize(raw);
+  loadVocabIndex(); // 按需载入刷词词库（1,658 词），载入完成后自动重绘结果
   const groups = searchAll(tokens, raw);
   listEl.setAttribute('role', 'listbox');
   if (!groups.length) {
-    if (satState === 'loading' || satState === 'idle' || readingState === 'loading' || readingState === 'idle') {
+    if (satState === 'loading' || satState === 'idle' || readingState === 'loading' || readingState === 'idle' || vocabState === 'loading') {
       listEl.innerHTML = '<div class="st-search-state"><span class="st-search-spinner" aria-hidden="true"></span><span>' + L('正在检索题库…', 'Searching question bank…') + '</span></div>';
     } else if (satState === 'error') {
       listEl.innerHTML = '<div class="st-search-state" role="status"><span class="st-search-state-ic">' + icon('search') + '</span><b>' + L('数学训练题库暂时无法载入', 'Math Training questions could not be loaded') + '</b><span>' + L('检查网络后再试一次，其他功能仍可正常搜索。', 'Check your connection and try again. Other features are still searchable.') + '</span><button type="button" class="btn sm ghost" data-search-retry-sat>' + L('重试', 'Retry') + '</button></div>';
+    } else if (vocabState === 'error') {
+      listEl.innerHTML = '<div class="st-search-state" role="status"><span class="st-search-state-ic">' + icon('search') + '</span><b>' + L('没有找到相关内容', 'No results found') + '</b><span>' + L('刷词词库暂时无法载入，单词暂时搜不到；检查网络后可重试。', 'Vocabulary could not load, so words are temporarily not searchable. Check your connection and retry.') + '</span><button type="button" class="btn sm ghost" data-search-retry-vocab>' + L('重试', 'Retry') + '</button></div>';
     } else {
       listEl.innerHTML = '<div class="st-search-state"><span class="st-search-state-ic">' + icon('search') + '</span><b>' + L('没有找到相关内容', 'No results found') + '</b><span>' + L('换个关键词试试，功能、错题、题目、单词都能搜。', 'Try another keyword — search features, mistakes, questions and words.') + '</span></div>';
     }
@@ -950,6 +1041,11 @@ function renderResults() {
     html += '<div class="st-search-state st-search-inline-state" role="status"><span class="st-search-spinner" aria-hidden="true"></span><span>' + L('正在载入数学训练题库，题目结果稍后自动出现…', 'Loading Math Training questions — matches will appear automatically…') + '</span></div>';
   } else if (satState === 'error') {
     html += '<div class="st-search-state st-search-inline-state" role="status"><span>' + L('数学训练题库暂时无法载入。', 'Math Training questions could not be loaded.') + '</span><button type="button" class="btn sm ghost" data-search-retry-sat>' + L('重试', 'Retry') + '</button></div>';
+  }
+  if (vocabState === 'loading' || vocabState === 'idle') {
+    html += '<div class="st-search-state st-search-inline-state" role="status"><span class="st-search-spinner" aria-hidden="true"></span><span>' + L('正在载入刷词词库，单词结果稍后自动出现…', 'Loading vocabulary — word matches will appear automatically…') + '</span></div>';
+  } else if (vocabState === 'error') {
+    html += '<div class="st-search-state st-search-inline-state" role="status"><span>' + L('刷词词库暂时无法载入。', 'Vocabulary could not be loaded.') + '</span><button type="button" class="btn sm ghost" data-search-retry-vocab>' + L('重试', 'Retry') + '</button></div>';
   }
   html += '<div class="st-search-foot-hint"><span><kbd>↑</kbd><kbd>↓</kbd>' + L('选择', 'Navigate') + '</span><span><kbd>Enter</kbd>' + L('打开', 'Open') + '</span><span><kbd>Esc</kbd>' + L('关闭', 'Close') + '</span></div>';
   listEl.innerHTML = html;
@@ -1041,6 +1137,16 @@ function onLayerClick(ev) {
     if (satState === 'error') {
       satRetry += 1;
       loadSatIndex();
+      renderResults();
+      if (inputEl) inputEl.focus();
+    }
+    return;
+  }
+  if (t.closest('[data-search-retry-vocab]')) {
+    ev.preventDefault();
+    if (vocabState === 'error') {
+      vocabRetry += 1;
+      loadVocabIndex();
       renderResults();
       if (inputEl) inputEl.focus();
     }
