@@ -54,7 +54,9 @@ function bindingsHtml() {
   const id = readIdentity() || {};
   const mode = b.isCloud ? 'cloud' : (id.mode || 'local');
   const modeLabel = mode === 'cloud' ? '云账户' : mode === 'guest' ? '游客体验' : '本地用户';
-  const methodLabel = b.method === 'email' ? '邮箱' : b.method === 'phone' ? '手机号' : b.isCloud ? '云端授权' : '—';
+  const methodLabel = b.method === 'email' ? '邮箱' : b.method === 'phone' ? '手机号'
+    : b.method === 'wechat' ? '微信扫码' : b.method === 'workbuddy' ? 'WorkBuddy 授权'
+    : b.isCloud ? '云端授权' : '—';
   const rows = [
     statusLine('绑定邮箱', b.email ? maskEmail(b.email) : '还没有绑定邮箱', Boolean(b.email)),
     statusLine('绑定手机', b.phone ? maskPhone(b.phone) : '还没有绑定手机', Boolean(b.phone)),

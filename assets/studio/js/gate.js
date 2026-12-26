@@ -31,6 +31,7 @@ const COPY = {
     recoverSubmit: '重置密码并登录', recoverTitle: '邮箱找回密码',
     recoverLead: '输入注册时使用的邮箱，获取验证码后设置新密码。',
     wechat: '微信登录',
+    wechatFail: '微信登录暂不可用，请改用手机或邮箱验证码登录',
     forgot: '忘记密码？',
     show: '显示', hide: '隐藏',
     wrongAccount: '请输入正确的 11 位手机号或邮箱地址',
@@ -74,6 +75,7 @@ const COPY = {
     recoverSubmit: 'Reset password & sign in', recoverTitle: 'Reset password',
     recoverLead: 'Enter the email you signed up with, then verify with a code and set a new password.',
     wechat: 'Sign in with WeChat',
+    wechatFail: 'WeChat sign-in is unavailable right now. Please use phone or email code instead.',
     forgot: 'Forgot password?',
     show: 'Show', hide: 'Hide',
     wrongAccount: 'Enter a valid 11-digit phone number or email address',
@@ -409,8 +411,14 @@ function bind() {
   const wx = root.querySelector('[data-gate-wechat]');
   if (wx) wx.addEventListener('click', async () => {
     wx.disabled = true;
-    try { await startWechatLogin(); }
-    catch (e) { showError(e, '微信登录暂不可用'); wx.disabled = false; }
+    err('');
+    try {
+      await startWechatLogin();
+    } catch (e) {
+      wx.disabled = false;
+      // 微信授权失败不外露 SDK 英文原文，给明确可操作的中文提示
+      err(t('wechatFail'));
+    }
   });
   const rec = root.querySelector('[data-gate-recover]');
   if (rec) rec.addEventListener('click', () => { currentTab = 'recover'; clearInterval(countdownTimer); countdown = 0; render(); });
