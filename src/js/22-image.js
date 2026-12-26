@@ -34,9 +34,16 @@
     return c.toDataURL(keepAlpha ? "image/png" : "image/jpeg", JPEG_Q);
   }
 
+  /* 相册选出的照片在部分安卓/华为浏览器里 file.type 可能为空，不能只靠 MIME 判断 */
+  function isImageLike(f) {
+    if (!f) return false;
+    if (/^image\//.test(f.type || "")) return true;
+    return /\.(png|jpe?g|gif|webp|bmp|avif|heic|heif|ico|svg)$/i.test(f.name || "");
+  }
+
   function readFile(file) {
     return new Promise(function (resolve, reject) {
-      if (!file || !/^image\//.test(file.type)) return reject(new Error("not image"));
+      if (!isImageLike(file)) return reject(new Error("not image"));
       var url = URL.createObjectURL(file);
       var img = new Image();
       img.onload = function () {
@@ -92,9 +99,7 @@
     if (!card.images) card.images = {};
     if (!Array.isArray(card.images[key])) card.images[key] = [];
 
-    var list = Array.prototype.slice.call(files || []).filter(function (f) {
-      return f && /^image\//.test(f.type || "");
-    });
+    var list = Array.prototype.slice.call(files || []).filter(isImageLike);
     if (!list.length) return;
 
     /* 一格只放一张：多选或拖多张只取第一张，绝不把别的题的图堆进同一格 */
