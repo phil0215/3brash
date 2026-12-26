@@ -1359,7 +1359,8 @@ export function renderReadingPractice(root, ctx) {
       if (key && key === sc.next) { ev.preventDefault(); if (sess.idx < sess.qids.length - 1) goTo(sess.idx + 1); return; }
       const pressed = String(ev.key || '').toUpperCase();
       const optionKeys = (q.options || []).map((o) => o.key);
-      const isOptionKey = optionKeys.indexOf(pressed) >= 0;
+      const rdGraded = sess.mode === 'drill' && Object.prototype.hasOwnProperty.call(sess.graded || {}, q.id);
+      const isOptionKey = !rdGraded && optionKeys.indexOf(pressed) >= 0;
       if (!isOptionKey && key && key === sc.mark) { ev.preventDefault(); toggleCurrentMark(); return; }
       // 工具键只在当前按键不是选项键时生效（如默认 C 遇选项 C 仍先选 C，无选项冲突时开计算器；草稿 S 始终可用）
       if (!isOptionKey && key) {
@@ -1368,7 +1369,7 @@ export function renderReadingPractice(root, ctx) {
       }
       let pick = '';
       if (isOptionKey) pick = pressed;
-      else if (/^[1-9]$/.test(ev.key)) {
+      else if (!rdGraded && /^[1-9]$/.test(ev.key)) {
         const opt = q.options[parseInt(ev.key, 10) - 1];
         if (opt) pick = opt.key;
       }

@@ -14,7 +14,7 @@ import {
 import { icon } from './icons.js';
 import { toast, closeModal, confirmDialog, applyTheme } from './ui.js';
 import { renderHome } from './views/home.js';
-import { renderVocab, vocabTopTabs } from './views/vocab.js';
+import { renderVocab, vocabTopTabs, resetVocabHome } from './views/vocab.js';
 import { renderDrill } from './views/drill.js';
 import { renderSpecial } from './views/special.js';
 import { renderAnalytics } from './views/analytics.js';
@@ -646,6 +646,8 @@ function renderRoute(opts) {
     document.title = '三把刷 · ' + (ROUTE_TITLES[safeRoute] || '首页');
     // 数学/阅读测试交卷后直接写本机历史，不走主框架的 rebuild：切页时重读一次，侧栏进度环与首页当天进度立即生效
     try { ctx.history = loadHistory(); } catch (e) { /* 读取失败沿用内存里的历史 */ }
+    // 从别的页面重新进入 #/vocab：回到刷词学习舱，不残留上次的词库浏览或上一场结果；搜索/浏览深链参数不重置
+    if (safeRoute === 'vocab' && prevKey !== 'vocab' && !(params && (params.q || params.view))) resetVocabHome(true);
     paintTopTabs(safeRoute, params);
     updateNav();
   }
@@ -1179,6 +1181,16 @@ function globalHandlers() {
     if (isAccountMenuOpen()) { closeAccountMenuImmediate(true); return; }
     openAccountMenu(ctx, trigger);
   }, true);
+
+  // 已在 #/vocab 时再点侧栏/手机底栏「刷词」：从词库浏览或上一场结果回到学习舱（hash 不变不会触发 hashchange）
+  document.addEventListener('click', (e) => {
+    const a = e.target && e.target.closest && e.target.closest('a.st-nav-item[href="#/vocab"]');
+    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (currentRouteKey !== 'vocab' || window.location.hash !== '#/vocab') return;
+    if (!resetVocabHome()) return;
+    e.preventDefault();
+    renderRoute({ keepScroll: true });
+  });
 
   // 设置入口统一打开滑入窗口，不切整页路由；侧栏底部齿轮、训练页按钮共用
   document.addEventListener('click', (e) => {
