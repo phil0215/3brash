@@ -955,24 +955,31 @@ export function sanitizeHistory(raw) {
 export function loadHistory() {
   return sanitizeHistory(loadJSON(KEYS.history, []));
 }
-// 全站做题记录（错题训练 + 数学训练/全真模考 + 阅读训练）：只给「今日目标 / 做题进度环 / 连续打卡」统计用。
-// 数学训练与阅读训练各自写在自己的历史键里，不并入主历史（不改动任何已有列表、分析页与备份口径）。
+// 全站做题记录（错题训练 + 数学训练/全真模考 + 阅读训练）：给「今日目标 / 做题进度环 / 连续打卡 / 学习报告」统计用。
+// 数学训练与阅读训练各自写在自己的历史键里，不并入主历史（不改动任何已有列表与备份口径）；
+// 返回的是归一化副本（主历史记录原样保留），附加记录补齐时长 / 标题 / 来源，供学习报告展示。
 export function loadStudyHistory() {
   const out = loadHistory().slice();
-  const push = (r) => {
+  const push = (r, src) => {
     if (!r || typeof r !== 'object') return;
     const at = toTimestamp(r.finishedAt || r.at);
     if (!at) return;
+    const title = String(r.title == null ? '' : r.title).trim().slice(0, 80);
+    const rawDur = r.durationMs != null ? r.durationMs : r.elapsedMs;
     out.push({
       id: typeof r.id === 'string' ? r.id : '', finishedAt: at,
       total: toNonNegInt(r.total), correct: toNonNegInt(r.correct), wrong: toNonNegInt(r.wrong),
-      blank: toNonNegInt(r.blank), pending: 0
+      blank: toNonNegInt(r.blank), pending: 0,
+      durationMs: toNonNegInt(rawDur),
+      title: title || (src === 'sat' ? '数学训练' : '阅读训练'),
+      src
     });
   };
   ['cuoti:sat:history:v1', 'cuoti:reading:history:v1'].forEach((key) => {
     try {
       const list = loadJSON(key, []);
-      if (Array.isArray(list)) list.forEach(push);
+      const src = key === 'cuoti:sat:history:v1' ? 'sat' : 'reading';
+      if (Array.isArray(list)) list.forEach((r) => push(r, src));
     } catch (e) { /* 单个附加历史损坏不影响另外的来源 */ }
   });
   return out;

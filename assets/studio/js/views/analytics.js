@@ -1,7 +1,7 @@
 // 三把刷 · 错题分析（学习报告）
 import {
   escapeHtml, dayKey, DAY, fmtDateTime, fmtDuration, summarizeCards,
-  getCardProgress, cardStatus, computeStreak, recordAccuracy, recordAnswered
+  getCardProgress, cardStatus, computeStreak, recordAccuracy, recordAnswered, loadStudyHistory
 } from '../store.js';
 import { cardPointKey } from '../points.js';
 import { icon } from '../icons.js';
@@ -44,7 +44,13 @@ export function renderAnalytics(root, ctx) {
   const { data, progress, settings, history, state, boardDefs } = ctx;
   const now = Date.now();
   const range = Number(state.analyticsRange) || Number(settings.analyticsRange) || 30;
-  const rh = rangeHistory(history, range, now);
+  // 学习报告口径：错题训练（主历史，带逐题结果）+ 数学训练/全真模考 + 阅读训练；
+  // 侧栏 / 首页 / 复习计划 / 本页的今日题量、连续打卡、活跃天数、学习时长都用同一份全站记录。
+  let studyHistory = history;
+  try { studyHistory = loadStudyHistory(); } catch (e) { /* 读取失败沿用主历史 */ }
+  const rh = rangeHistory(studyHistory, range, now);
+  const rhMain = rangeHistory(history, range, now);
+  const mainIds = new Set((history || []).map((h) => h && h.id).filter(Boolean));
   const cards = data.cards || [];
   const cardMap = new Map(cards.map((c) => [c.id, c]));
   const summary = summarizeCards(cards, progress, now);
@@ -52,13 +58,13 @@ export function renderAnalytics(root, ctx) {
   const correct = rh.reduce((a, r) => a + (r.correct || 0), 0);
   const accuracy = graded ? Math.round((correct / graded) * 100) : null;
   const studyMs = rh.reduce((a, r) => a + (r.durationMs || 0), 0);
-  const streak = computeStreak(history, now);
+  const streak = computeStreak(studyHistory, now);
   const practiced = cards.filter((c) => { const p = progress.cards[c.id]; return p && p.attempts; }).length;
   const masteryPct = summary.total ? Math.round((summary.mastered / summary.total) * 100) : 0;
   const practicedPct = summary.total ? Math.round((practiced / summary.total) * 100) : 0;
 
   // activity
-  const buckets = activityBuckets(history, range, now);
+  const buckets = activityBuckets(studyHistory, range, now);
   const bMax = Math.max(1, ...buckets.map((b) => b.total));
   const activeDays = buckets.filter((b) => b.total > 0).length;
   const actTotal = buckets.reduce((a, b) => a + b.total, 0);
@@ -78,7 +84,7 @@ export function renderAnalytics(root, ctx) {
     if (!causeMap.has(r)) causeMap.set(r, { name: r, count: 0, correct: 0, wrong: 0, pending: 0 });
     causeMap.get(r).count++;
   }));
-  rh.forEach((r) => (r.results || []).forEach((res) => {
+  rhMain.forEach((r) => (r.results || []).forEach((res) => {
     if (res.grade !== 'correct' && res.grade !== 'wrong' && res.grade !== 'pending') return;
     const c = cardMap.get(res.cardId);
     if (!c || c.mode === 'read') return;
@@ -296,12 +302,19 @@ export function renderAnalytics(root, ctx) {
                     const ra = recordAccuracy(r);
                     const raChip = ra == null ? 'gray' : ra >= 80 ? 'green' : ra >= 50 ? 'amber' : 'red';
                     const raText = ra == null ? '未作答' : ra + '%';
+                    const isMain = mainIds.has(r.id);
+                    const rowTitle = r.boardTitle || r.title || '练习';
+                    const srcLabel = r.src === 'sat' ? '数学训练' : r.src === 'reading' ? '阅读训练' : '';
+                    const rowSub = r.boardSub || (srcLabel && srcLabel !== rowTitle ? srcLabel : '');
+                    const goRoute = r.src === 'sat' ? 'sat' : 'reading';
                     return '<tr><td class="mono small">' + fmtDateTime(r.finishedAt) + '</td>' +
-                    '<td><b>' + escapeHtml(r.boardTitle || '练习') + '</b>' + (r.boardSub ? '<div class="small muted">' + escapeHtml(r.boardSub) + '</div>' : '') + '</td>' +
+                    '<td><b>' + escapeHtml(rowTitle) + '</b>' + (rowSub ? '<div class="small muted">' + escapeHtml(rowSub) + '</div>' : '') + '</td>' +
                     '<td>' + (r.total || 0) + '</td><td class="num-green">' + (r.correct || 0) + '</td><td class="num-red">' + (r.wrong || 0) + '</td><td>' + (r.pending || 0) + '</td><td>' + (r.blank || 0) + '</td>' +
                     '<td><span class="chip ' + raChip + '">' + raText + '</span></td>' +
                     '<td class="small muted">' + fmtDuration(r.durationMs || 0) + '</td>' +
-                    '<td><button class="btn ghost sm" type="button" data-view-session="' + escapeHtml(r.id) + '">详情</button></td></tr>';
+                    '<td>' + (isMain
+                      ? '<button class="btn ghost sm" type="button" data-view-session="' + escapeHtml(r.id) + '">详情</button>'
+                      : (r.src === 'sat' || r.src === 'reading' ? '<button class="btn ghost sm" type="button" data-go="' + goRoute + '">' + (r.src === 'sat' ? '数学训练' : '阅读训练') + '</button>' : '')) + '</td></tr>';
                   }).join('') +
                 '</tbody></table></div>'
               : emptyBlock('chart', '所选时间范围内还没有练习记录', '',

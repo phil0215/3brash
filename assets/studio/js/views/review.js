@@ -160,7 +160,7 @@ export function renderResult(root, ctx) {
               ? '<button class="btn primary" type="button" data-result-again>' + icon('refresh', 'sm') + '<span>再练一场</span></button>'
               : '<button class="btn primary" type="button" data-go="drill">' + icon('refresh', 'sm') + '<span>再去练一组</span></button>') +
             (retryIds.length
-              ? '<button class="btn accent" type="button" data-result-wrong>' + icon('alert', 'sm') + '<span>只练本场未做对 ' + retryIds.length + '</span></button>'
+              ? '<button class="btn accent" type="button" data-result-wrong>' + icon('alert', 'sm') + '<span>只练本场未做对 ' + retryIds.length + ' 题</span></button>'
               : '') +
             '<button class="btn" type="button" data-go="plan">' + icon('calendar', 'sm') + '<span>查看复习计划</span></button>' +
           '</div>' +
@@ -270,7 +270,7 @@ export function showSessionModal(ctx, sessionId) {
     title: '练习详情',
     wide: true,
     body,
-    foot: (wrongIds.length ? '<button class="btn accent" type="button" data-sm-retry>' + icon('refresh', 'sm') + '<span>只练本场未做对 ' + wrongIds.length + '</span></button>' : '') +
+    foot: (wrongIds.length ? '<button class="btn accent" type="button" data-sm-retry>' + icon('refresh', 'sm') + '<span>只练本场未做对 ' + wrongIds.length + ' 题</span></button>' : '') +
       '<button class="btn primary" type="button" data-modal-close>关闭</button>',
     onMount(modal, close) {
       modal.querySelectorAll('[data-sm-open]').forEach((b) => b.addEventListener('click', () => {

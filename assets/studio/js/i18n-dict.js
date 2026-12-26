@@ -1707,6 +1707,8 @@ export const EN = {
   "还没有数学错题本": "No math notebooks yet",
   "还没有阅读错题本": "No reading notebooks yet",
   "新建第一本错题本，开始整理错题。": "Create your first notebook to start collecting mistakes.",
+  "点开一本错题本继续编辑；删除错题本会同时移除里面的错题。": "Open a notebook to continue editing; deleting a notebook also removes the mistakes inside it.",
+  "自定义错因": "Custom causes",
   "0 本错题本": "0 notebooks",
   "全部数学错题本": "All math notebooks",
   "全部阅读错题本": "All reading notebooks",

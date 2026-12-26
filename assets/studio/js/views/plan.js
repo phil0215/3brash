@@ -2,7 +2,7 @@
 import {
   escapeHtml, DAY, dayKey, fmtDate, fmtRelative, getCardProgress,
   cardStatus, statusLabel, isDue, summarizeCards, computeStreak, loadProgress, saveProgress,
-  recordAnswered
+  recordAnswered, loadStudyHistory
 } from '../store.js';
 import { icon } from '../icons.js';
 import { emptyBlock, confirmDialog, toast } from '../ui.js';
@@ -82,13 +82,16 @@ export function renderPlan(root, ctx) {
     return (cardMap.get(a)?.updatedAt || 0) - (cardMap.get(b)?.updatedAt || 0);
   });
   const todayKey = dayKey(now);
-  const todayTotal = history.filter((r) => r && dayKey(r.finishedAt) === todayKey).reduce((a, r) => a + recordAnswered(r), 0);
+  // 今日题量、连续打卡与热力图跟侧栏/首页同口径：错题训练 + 数学训练/全真模考 + 阅读训练都算
+  let studyHistory = history;
+  try { studyHistory = loadStudyHistory(); } catch (e) { /* 读取失败沿用主历史 */ }
+  const todayTotal = studyHistory.filter((r) => r && dayKey(r.finishedAt) === todayKey).reduce((a, r) => a + recordAnswered(r), 0);
   const goal = Math.max(1, Number(settings.dailyGoal) || 10);
   const goalPct = Math.min(100, Math.round((todayTotal / goal) * 100));
   const fc = forecast(progress, cards, now);
   const fcMax = Math.max(1, ...fc.map((f) => f.count));
-  const hm = heatmap(history, goal, now);
-  const streak = computeStreak(history, now);
+  const hm = heatmap(studyHistory, goal, now);
+  const streak = computeStreak(studyHistory, now);
 
   // upcoming scheduled cards
   const scheduled = cards.map((c) => ({ c, p: progress.cards[c.id] }))

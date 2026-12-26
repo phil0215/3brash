@@ -1445,6 +1445,10 @@ body.reduce-motion .st-acct-pop { transition: none !important; transform: none !
   .st-acct-pop { border-radius: 14px; padding: 5px; }
   .st-acct-item { min-height: 42px; font-size: 14px; padding: 8px 10px; }
 }
+/* 窄窗/平板（≤860px）侧栏固定为图标栏或顶部栏，「侧栏显示」不可调：与设置面板保持一致，账户菜单里不再露出无效项 */
+@media (max-width: 860px) {
+  .st-acct-pop .st-acct-item-side { display: none; }
+}
 
 /* ---------- 全局搜索：居中的命令面板 ---------- */
 .st-search-layer {

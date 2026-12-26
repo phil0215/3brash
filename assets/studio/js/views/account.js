@@ -1,5 +1,5 @@
 // 三把刷 · 侧栏底部账户栏 + 头像快捷设置菜单 + 设置窗「账户与资料」面板
-import { escapeHtml, loadProfile, saveProfile, sanitizeProfile, summarizeCards, computeStreak } from '../store.js';
+import { escapeHtml, loadProfile, saveProfile, sanitizeProfile, summarizeCards, computeStreak, loadStudyHistory } from '../store.js';
 import { icon } from '../icons.js';
 import { toast, openModal, confirmDialog } from '../ui.js';
 import { getLang, setLang, translateText, translateTree, getLanguages, getLangMeta } from '../i18n.js';
@@ -150,7 +150,9 @@ export function refreshAccountFooter() {
 function statsHtml(ctx) {
   const cards = (ctx && ctx.data && ctx.data.cards) || [];
   const sum = summarizeCards(cards, (ctx && ctx.progress) || {}, Date.now());
-  const streak = computeStreak((ctx && ctx.history) || [], Date.now());
+  let studyHistory = (ctx && ctx.history) || [];
+  try { studyHistory = loadStudyHistory(); } catch (e) { /* 读取失败沿用主历史 */ }
+  const streak = computeStreak(studyHistory, Date.now());
   return '<div class="acct-stats">' +
     '<div class="acct-stat"><b>' + sum.total + '</b><span>错题</span></div>' +
     '<div class="acct-stat"><b>' + sum.mastered + '</b><span>已掌握</span></div>' +
@@ -554,8 +556,8 @@ function optionLabelFor(key, current) {
   return opt ? opt[1] : '';
 }
 
-function menuValueRowHtml(view, ic, label, value) {
-  return '<button type="button" class="st-acct-item" role="menuitem" data-acct-view="' + view + '">' +
+function menuValueRowHtml(view, ic, label, value, extraCls) {
+  return '<button type="button" class="st-acct-item' + (extraCls ? ' ' + extraCls : '') + '" role="menuitem" data-acct-view="' + view + '">' +
     icon(ic) + '<span class="st-acct-item-label">' + label + '</span>' +
     '<span class="st-acct-val"' + (view === 'lang' ? ' data-no-i18n' : '') + '>' + value + '</span>' +
     icon('chevronRight', 'st-acct-chev') +
@@ -571,7 +573,7 @@ function menuMainHtml() {
     menuValueRowHtml('theme', 'palette', '主题', optionLabelFor('theme', cur.theme)) +
     menuValueRowHtml('lang', 'globe', '语言', getLangMeta(cur.lang).native) +
     menuValueRowHtml('fontScale', 'type', '题目字号', optionLabelFor('fontScale', cur.fontScale)) +
-    menuValueRowHtml('sidebar', 'panel', '侧栏显示', optionLabelFor('sidebar', cur.sidebar)) +
+    menuValueRowHtml('sidebar', 'panel', '侧栏显示', optionLabelFor('sidebar', cur.sidebar), 'st-acct-item-side') +
     '<button type="button" class="st-acct-item" role="menuitemcheckbox" aria-checked="' + (reduceOn ? 'true' : 'false') + '" data-acct-set="reduceMotion">' +
       icon('eye') + '<span class="st-acct-item-label">减少动态效果</span>' +
       '<span class="switch' + (reduceOn ? ' on' : '') + '" aria-hidden="true"><i></i></span>' +
