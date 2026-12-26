@@ -88,12 +88,17 @@ body.st-testing .st-topbar-bell { display: none !important; }
   padding: 8px; display: flex; flex-direction: column; gap: 4px;
 }
 .st-notif-item {
-  position: relative; display: flex; align-items: flex-start; gap: 10px;
-  padding: 11px 30px 11px 10px; border: 1px solid transparent; border-radius: 12px;
-  cursor: pointer; outline: none; transition: background .15s, border-color .15s;
+  position: relative; display: flex; align-items: stretch;
+  padding: 0; border: 1px solid transparent; border-radius: 12px;
+  transition: background .15s, border-color .15s;
 }
 .st-notif-item:hover { background: var(--surface-2); }
-.st-notif-item:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.st-notif-main {
+  flex: 1 1 auto; min-width: 0; display: flex; align-items: flex-start; gap: 10px;
+  padding: 11px 30px 11px 10px; border: 0; border-radius: inherit; background: transparent;
+  color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.st-notif-main:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .st-notif-item.is-unread {
   background: color-mix(in srgb, var(--accent-soft) 52%, var(--surface));
   border-color: color-mix(in srgb, var(--accent) 16%, var(--line));
@@ -109,17 +114,17 @@ body.st-testing .st-topbar-bell { display: none !important; }
 .st-notif-kind.is-space { background: var(--amber-soft); color: var(--amber); border-color: transparent; }
 .st-notif-kind.is-study { background: var(--violet-soft); color: var(--violet); border-color: transparent; }
 .st-notif-kind.is-test { background: var(--gray-soft); color: var(--ink-2); border-color: transparent; }
-.st-notif-body { min-width: 0; flex: 1 1 auto; }
+.st-notif-body { display: block; min-width: 0; flex: 1 1 auto; }
 .st-notif-row { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
 .st-notif-row b { min-width: 0; font-size: 13.5px; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
 .st-notif-row time { margin-left: auto; flex: none; font-size: 11px; color: var(--faint); white-space: nowrap; }
 .st-notif-dot { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 999px; background: var(--accent); align-self: center; }
-.st-notif-body p { margin: 3px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--ink-2); overflow-wrap: anywhere; }
+.st-notif-text { display: block; margin: 3px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--ink-2); overflow-wrap: anywhere; }
 .st-notif-go { display: inline-flex; align-items: center; gap: 2px; margin-top: 5px; font-size: 12px; font-weight: 650; color: var(--accent-strong); }
 [data-theme="dark"] .st-notif-go { color: var(--accent); }
 .st-notif-go .ic { width: 13px; height: 13px; }
 .st-notif-read {
-  position: absolute; top: 7px; right: 5px; width: 24px; height: 24px;
+  position: absolute; top: 7px; right: 5px; z-index: 1; width: 24px; height: 24px;
   display: inline-flex; align-items: center; justify-content: center; border-radius: 8px;
   color: var(--muted); background: transparent; transition: background .15s, color .15s;
 }
@@ -175,6 +180,18 @@ body.st-testing .st-topbar-bell { display: none !important; }
     max-height: calc(100dvh - 78px - env(safe-area-inset-top)); border-radius: 16px;
   }
   .st-set-sheet .set-time { width: 100%; height: 40px; }
+  /* 1.0.5.39.9.9.7：手机顶栏加入铃铛后，品牌/铃铛/搜索不再被账户区挤到重叠。
+     头部按内容占位，账户栏允许收缩、昵称先省成省略号，390 英文/德文与 320 窄屏都能各就各位。 */
+  .st-app .st-side-head { flex: 1 0 auto; min-width: 0; }
+  .st-app .st-side-foot { flex: 0 1 auto; min-width: 0; }
+  .st-app .st-side .st-account-bar { flex: 0 1 auto; min-width: 0; }
+  .st-app .st-side .st-account-btn { flex: 0 1 auto; min-width: 0; }
+  .st-app .st-side .st-account-name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+@media (max-width: 380px) {
+  .st-app .st-side { gap: 6px; padding-left: 12px; padding-right: 12px; }
+  .st-app .st-side .st-account-btn { padding: 4px; gap: 5px; }
+  .st-app .st-side .st-account-chev { display: none; }
 }
 @media (max-width: 360px) {
   .st-notif-row { flex-wrap: wrap; }

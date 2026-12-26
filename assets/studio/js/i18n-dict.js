@@ -1,4 +1,5 @@
 export const EN = {
+  "通知与提醒": "Notifications & reminders",
   "全选": "Select all",
   "全选当前筛选出的错题": "Select all filtered mistakes",
   "练所选": "Practice selected",

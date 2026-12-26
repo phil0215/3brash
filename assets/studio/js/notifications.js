@@ -13,11 +13,11 @@ const BUILD = window.__STUDIO_BUILD || '';
 const ICON_URL = new URL('../../../icon-192.png', import.meta.url).href;
 
 const KINDS = {
-  system: { label: '系统', en: 'System', icon: 'spark', cls: 'is-system' },
-  sync: { label: '同步', en: 'Sync', icon: 'cloud', cls: 'is-sync' },
-  space: { label: '空间', en: 'Storage', icon: 'layers', cls: 'is-space' },
-  study: { label: '复习', en: 'Review', icon: 'clock', cls: 'is-study' },
-  test: { label: '测试', en: 'Test', icon: 'bell', cls: 'is-test' }
+  system: { icon: 'spark', cls: 'is-system' },
+  sync: { icon: 'cloud', cls: 'is-sync' },
+  space: { icon: 'layers', cls: 'is-space' },
+  study: { icon: 'clock', cls: 'is-study' },
+  test: { icon: 'bell', cls: 'is-test' }
 };
 
 function lang() { return isChineseLang(getLang()) ? 'zh' : 'en'; }
@@ -34,7 +34,6 @@ let lastTrigger = null;
 let initialized = false;
 let remindTimer = null;
 let cloudPrevError = '';
-let cloudPrevSession = false;
 
 // ---------- 本地通知存储 ----------
 function cleanItem(raw) {
@@ -264,13 +263,15 @@ function onCloudState(detail) {
       const bucket = Math.floor(Date.now() / (6 * 60 * 60 * 1000));
       const id = 'sync:err:' + lastError.slice(0, 80) + ':' + bucket;
       if (!findNotification(id)) {
+        // 云端错误原文来自中文错误映射；英文界面只把纯 ASCII 的原文带出，避免中英混排。
+        const errEn = /^[\x20-\x7e]+$/.test(lastError) ? 'Cloud sync failed: ' + lastError + '. ' : '';
         addNotification({
           id,
           kind: 'sync',
           title: '云同步失败',
           titleEn: 'Cloud sync failed',
           body: lastError + ' 本机数据未受影响，联网后可再次同步。',
-          bodyEn: lastError + ' Your local data is safe and will sync again when online.',
+          bodyEn: errEn + 'Your local data is safe and will sync again when online.',
           at: Date.now(),
           link: 'settings:backup'
         });
@@ -289,7 +290,6 @@ function onCloudState(detail) {
     }
   }
   cloudPrevError = lastError;
-  cloudPrevSession = session;
 }
 
 function getDueCount(ctx) {
@@ -347,8 +347,84 @@ function kindInfo(it) {
   return KINDS[it.kind] || KINDS.system;
 }
 
+function isNotifTriggerVisible(el) {
+  if (!el || !el.isConnected) return false;
+  const cs = getComputedStyle(el);
+  if (cs.display === 'none' || cs.visibility === 'hidden') return false;
+  const r = el.getBoundingClientRect();
+  return r.width > 0 && r.height > 0;
+}
+
+function pickNotifTrigger(preferred) {
+  if (isNotifTriggerVisible(preferred)) return preferred;
+  const all = document.querySelectorAll('[data-notif-toggle]');
+  for (let i = 0; i < all.length; i++) {
+    if (isNotifTriggerVisible(all[i])) return all[i];
+  }
+  return null;
+}
+
+function paintPanelChrome() {
+  if (!panelLayer) return;
+  const pop = panelLayer.querySelector('.st-notif-pop');
+  if (!pop) return;
+  pop.setAttribute('aria-label', L('通知中心', 'Notification center'));
+  const h2 = pop.querySelector('.st-notif-title h2');
+  if (h2) h2.textContent = L('通知', 'Notifications');
+  const closeBtn = pop.querySelector('.st-notif-close');
+  if (closeBtn) {
+    const lab = L('关闭通知', 'Close notifications');
+    closeBtn.setAttribute('aria-label', lab);
+    closeBtn.setAttribute('title', lab);
+  }
+  const tabWrap = pop.querySelector('.st-notif-tabs');
+  if (tabWrap) tabWrap.setAttribute('aria-label', L('通知筛选', 'Filter notifications'));
+  const footBtn = pop.querySelector('.st-notif-foot-btn span');
+  if (footBtn) footBtn.textContent = L('提醒设置', 'Reminder settings');
+  const footTip = pop.querySelector('.st-notif-foot-tip');
+  if (footTip) footTip.textContent = L('只保存在本机', 'Stored on this device');
+}
+
 function renderPanel() {
   if (!panelLayer) return;
+  const listEl = panelLayer.querySelector('[data-notif-list]');
+  const active = document.activeElement;
+  const focusWasInList = !!(listEl && active && active !== document.body && listEl.contains(active));
+  let focusId = '';
+  let focusIdx = -1;
+  let focusEmptyFilter = '';
+  if (focusWasInList) {
+    const activeItem = active.closest ? active.closest('[data-notif-item]') : null;
+    if (activeItem) {
+      focusId = activeItem.getAttribute('data-notif-item') || '';
+      const prevItems = Array.prototype.slice.call(listEl.querySelectorAll('[data-notif-item]'));
+      focusIdx = prevItems.indexOf(activeItem);
+    } else if (active.matches && active.matches('[data-notif-filter]')) {
+      focusEmptyFilter = active.getAttribute('data-notif-filter') || 'all';
+    }
+  }
+  const restoreFocus = () => {
+    if (!focusWasInList) return;
+    const ae = document.activeElement;
+    if (ae && ae !== document.body && panelLayer.contains(ae)) return;
+    const listNow = panelLayer.querySelector('[data-notif-list]');
+    if (!listNow) return;
+    const items = listNow.querySelectorAll('[data-notif-item]');
+    let target = null;
+    if (focusId) {
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].getAttribute('data-notif-item') === focusId) { target = items[i]; break; }
+      }
+      if (!target && items.length) target = items[Math.max(0, Math.min(focusIdx, items.length - 1))];
+    }
+    if (!target && focusEmptyFilter) {
+      target = listNow.querySelector('.st-notif-empty-btn[data-notif-filter]');
+      if (!target) target = panelLayer.querySelector('.st-notif-tab[data-notif-filter="' + (panelFilter === 'unread' ? 'unread' : 'all') + '"]');
+    }
+    if (!target) target = items[0] || listNow.querySelector('.st-notif-empty-btn') || panelLayer.querySelector('.st-notif-pop');
+    if (target) { try { target.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+  };
+  paintPanelChrome();
   const all = readStore().items;
   const unread = all.filter((it) => !it.read).length;
   const list = panelFilter === 'unread' ? all.filter((it) => !it.read) : all;
@@ -356,7 +432,7 @@ function renderPanel() {
   if (sub) sub.textContent = all.length
     ? L('共 ' + all.length + ' 条 · 未读 ' + unread + ' 条', all.length + ' total · ' + unread + ' unread')
     : L('暂时没有通知', 'No notifications yet');
-  const tabs = panelLayer.querySelectorAll('[data-notif-filter]');
+  const tabs = panelLayer.querySelectorAll('.st-notif-tabs [data-notif-filter]');
   for (let i = 0; i < tabs.length; i++) {
     const t = tabs[i];
     const key = t.getAttribute('data-notif-filter');
@@ -370,7 +446,6 @@ function renderPanel() {
     readAll.disabled = unread <= 0;
     readAll.textContent = L('全部已读', 'Mark all read');
   }
-  const listEl = panelLayer.querySelector('[data-notif-list]');
   if (!listEl) return;
   if (!list.length) {
     listEl.innerHTML = '<div class="st-notif-empty">' + icon('bell') +
@@ -378,20 +453,24 @@ function renderPanel() {
       '<p>' + (panelFilter === 'unread' ? L('所有通知都已读完了。', 'You are all caught up.') : L('云同步、空间提醒和待复习提醒会出现在这里。', 'Cloud sync, storage alerts and due-review reminders will show up here.')) + '</p>' +
       (panelFilter === 'unread' && all.length ? '<button type="button" class="st-notif-empty-btn" data-notif-filter="all">' + L('查看全部通知', 'View all notifications') + '</button>' : '') +
     '</div>';
+    restoreFocus();
     return;
   }
   listEl.innerHTML = list.map((it) => {
     const k = kindInfo(it);
-    return '<article class="st-notif-item' + (it.read ? '' : ' is-unread') + '" role="button" tabindex="0" data-notif-item="' + esc(it.id) + '">' +
-      '<span class="st-notif-kind ' + k.cls + '">' + icon(k.icon) + '</span>' +
-      '<div class="st-notif-body">' +
-        '<div class="st-notif-row"><b>' + esc(itemTitle(it)) + '</b>' + (it.read ? '' : '<i class="st-notif-dot" aria-label="' + L('未读', 'Unread') + '"></i>') + '<time>' + fmtWhen(it.at) + '</time></div>' +
-        (it.body ? '<p>' + esc(itemBody(it)) + '</p>' : '') +
-        (it.link ? '<span class="st-notif-go">' + esc(linkText(it.link)) + icon('chevronRight', 'sm') + '</span>' : '') +
-      '</div>' +
+    return '<article class="st-notif-item' + (it.read ? '' : ' is-unread') + '">' +
+      '<button type="button" class="st-notif-main" data-notif-item="' + esc(it.id) + '">' +
+        '<span class="st-notif-kind ' + k.cls + '">' + icon(k.icon) + '</span>' +
+        '<span class="st-notif-body">' +
+          '<span class="st-notif-row"><b>' + esc(itemTitle(it)) + '</b>' + (it.read ? '' : '<i class="st-notif-dot" aria-label="' + L('未读', 'Unread') + '"></i>') + '<time>' + fmtWhen(it.at) + '</time></span>' +
+          (it.body ? '<span class="st-notif-text">' + esc(itemBody(it)) + '</span>' : '') +
+          (it.link ? '<span class="st-notif-go">' + esc(linkText(it.link)) + icon('chevronRight', 'sm') + '</span>' : '') +
+        '</span>' +
+      '</button>' +
       (!it.read ? '<button type="button" class="st-notif-read" data-notif-read="' + esc(it.id) + '" aria-label="' + L('标为已读', 'Mark as read') + '" title="' + L('标为已读', 'Mark as read') + '">' + icon('check', 'sm') + '</button>' : '') +
     '</article>';
   }).join('');
+  restoreFocus();
 }
 
 function ensurePanel() {
@@ -401,7 +480,7 @@ function ensurePanel() {
   layer.hidden = true;
   layer.innerHTML =
     '<div class="st-notif-backdrop" data-notif-close></div>' +
-    '<section class="st-notif-pop" id="stNotifPop" role="dialog" aria-modal="false" aria-label="' + L('通知中心', 'Notification center') + '" tabindex="-1">' +
+    '<section class="st-notif-pop" id="stNotifPop" role="dialog" aria-modal="true" aria-label="' + L('通知中心', 'Notification center') + '" tabindex="-1">' +
       '<header class="st-notif-head">' +
         '<div class="st-notif-title"><span class="st-notif-title-ic">' + icon('bell') + '</span><div><h2>' + L('通知', 'Notifications') + '</h2><small data-notif-sub></small></div></div>' +
         '<div class="st-notif-head-actions">' +
@@ -426,10 +505,12 @@ function ensurePanel() {
   return layer;
 }
 
-function openSettingsCategory(cat) {
-  const trigger = document.querySelector('[data-notif-toggle]');
+function openSettingsCategory(cat, trigger) {
+  const trg = pickNotifTrigger(trigger) || pickNotifTrigger(lastTrigger);
   if (ctxRef && typeof ctxRef.openSettingsOverlay === 'function') {
-    ctxRef.openSettingsOverlay({ cat: cat || 'notifications', trigger: trigger });
+    // 设置窗关闭时会把焦点还给打开它的元素：先把焦点放到可见铃铛上，避免还到已隐藏的手机铃铛或丢失。
+    if (trg) { try { trg.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+    ctxRef.openSettingsOverlay({ cat: cat || 'notifications', trigger: trg });
   } else {
     window.location.hash = '#/settings';
   }
@@ -446,8 +527,9 @@ function onPanelClick(e) {
     return;
   }
   if (t.closest('[data-notif-settings]')) {
+    const trig = pickNotifTrigger(lastTrigger);
     closePanel(false);
-    openSettingsCategory('notifications');
+    openSettingsCategory('notifications', trig);
     return;
   }
   const readBtn = t.closest('[data-notif-read]');
@@ -463,11 +545,13 @@ function onPanelClick(e) {
     if (!it.read) { markRead(it.id, true); paintBell(); }
     if (it.link) {
       if (it.link.indexOf('settings:') === 0) {
+        const trig = pickNotifTrigger(lastTrigger);
         closePanel(false);
-        openSettingsCategory(it.link.slice('settings:'.length));
+        openSettingsCategory(it.link.slice('settings:'.length), trig);
       } else if (it.link.indexOf('#/') === 0) {
-        closePanel(false);
-        window.location.hash = it.link;
+        const same = it.link === window.location.hash;
+        closePanel(same);
+        if (!same) window.location.hash = it.link;
       } else {
         renderPanel();
       }
@@ -477,12 +561,35 @@ function onPanelClick(e) {
   }
 }
 
+function panelFocusables() {
+  if (!panelLayer) return [];
+  const pop = panelLayer.querySelector('.st-notif-pop');
+  if (!pop) return [];
+  const nodes = pop.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])');
+  const out = [];
+  for (let i = 0; i < nodes.length; i++) {
+    if (nodes[i].getClientRects().length > 0) out.push(nodes[i]);
+  }
+  return out;
+}
+
 function onPanelKeyDown(e) {
   if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closePanel(true); return; }
-  if ((e.key === 'Enter' || e.key === ' ') && document.activeElement && document.activeElement.matches && document.activeElement.matches('[data-notif-item]')) {
+  if (e.key !== 'Tab') return;
+  const pop = panelLayer && panelLayer.querySelector('.st-notif-pop');
+  if (!pop) return;
+  const list = panelFocusables();
+  const first = list[0];
+  const last = list[list.length - 1];
+  if (!first) { e.preventDefault(); try { pop.focus({ preventScroll: true }); } catch (err) { /* ignore */ } return; }
+  const active = document.activeElement;
+  if (active === pop || !pop.contains(active)) {
     e.preventDefault();
-    document.activeElement.click();
+    (e.shiftKey ? last : first).focus();
+    return;
   }
+  if (e.shiftKey && active === first) { e.preventDefault(); last.focus(); return; }
+  if (!e.shiftKey && active === last) { e.preventDefault(); first.focus(); }
 }
 
 function openPanel(trigger) {
@@ -506,8 +613,9 @@ function closePanel(restoreFocus) {
   panelLayer.classList.remove('is-open');
   panelLayer.hidden = true;
   paintBell();
-  if (restoreFocus && lastTrigger && document.contains(lastTrigger)) {
-    try { lastTrigger.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+  const back = pickNotifTrigger(lastTrigger);
+  if (restoreFocus && back) {
+    try { back.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
   }
   lastTrigger = null;
 }
@@ -567,9 +675,17 @@ function syncScheduleOnSettings(s) {
   const st = readSchedule();
   const sig = scheduleSignature(s);
   if (st.signature !== sig) {
-    const prevMode = String(st.signature || '').split('|')[0];
-    const nextMode = sig.split('|')[0];
+    const prevParts = String(st.signature || '').split('|');
+    const nextParts = sig.split('|');
+    const prevMode = prevParts[0];
+    const nextMode = nextParts[0];
     if (nextMode === 'interval' && prevMode !== 'interval') st.lastIntervalAt = Date.now();
+    if (nextMode === 'daily' && prevMode === 'daily' && prevParts[1] !== nextParts[1]) {
+      // 今天已经提醒过，但用户把时间改到了今天稍后：清掉今日标记，让新时间真正生效；改到已过去的时间则不重复补发。
+      const nowD = new Date();
+      const nowMin = nowD.getHours() * 60 + nowD.getMinutes();
+      if (parseHM(nextParts[1]) > nowMin) st.lastDailyKey = '';
+    }
     st.signature = sig;
     writeSchedule(st);
   }
@@ -602,7 +718,7 @@ function fireStudyReminder(s, due, at) {
   const body = lang() === 'en' ? enBody : zhBody;
   const shown = showSystemNotification(title, body, '#/drill');
   if (!shown) {
-    try { toast(L('学习提醒', 'Study reminder') + '：' + body, 6000); } catch (e) { /* ignore */ }
+    try { toast(L('学习提醒', 'Study reminder') + L('：', ': ') + body, 6000); } catch (e) { /* ignore */ }
   }
 }
 
@@ -612,7 +728,8 @@ export function checkStudyReminder(ctx) {
   let s;
   try { s = loadSettings(); } catch (e) { s = currentSettings(); }
   if (s.notifyBrowser !== true) return false;
-  if (notificationPermission() !== 'granted') return false;
+  // 权限被浏览器撤销、或从云端/备份恢复了开关但新设备尚未授权时，不静默失效：
+  // 继续按计划触发，由 fireStudyReminder 退回站内通知 + toast 兜底。
   const due = getDueCount(ctxRef);
   if (s.reminderOnlyDue !== false && due <= 0) return false;
   const now = Date.now();
@@ -659,8 +776,8 @@ export async function sendTestNotification(ctx) {
   const title = lang() === 'en' ? 'Sanbashua · Test notification' : '三把刷 · 测试通知';
   const body = lang() === 'en' ? enBase : zhBase;
   const sysOk = perm === 'granted' ? showSystemNotification(title, body, '') : false;
-  const sysTextZh = sysOk ? ' 已同时发送浏览器系统通知。' : ' 仅站内送达（浏览器通知未授权）。';
-  const sysTextEn = sysOk ? ' Also sent as a browser notification.' : ' Delivered in-app only (browser notifications not granted).';
+  const sysTextZh = sysOk ? ' 已同时发送浏览器系统通知。' : (perm === 'unsupported' ? ' 仅站内送达（当前浏览器不支持系统通知）。' : ' 仅站内送达（浏览器通知未授权）。');
+  const sysTextEn = sysOk ? ' Also sent as a browser notification.' : (perm === 'unsupported' ? ' Delivered in-app only (system notifications are not supported in this browser).' : ' Delivered in-app only (browser notifications not granted).');
   addNotification({
     id: 'test:' + Date.now(),
     kind: 'test',
@@ -709,10 +826,12 @@ export function initNotifications(ctx) {
   }, true);
   document.addEventListener('cuoti:quota-alert', (e) => onQuotaAlert(e && e.detail));
   document.addEventListener('cuoti:cloud-state', (e) => onCloudState(e && e.detail));
+  window.addEventListener('hashchange', () => { if (panelOpen) closePanel(false); });
   window.addEventListener('storage', (e) => {
     if (!e) return;
     if (e.key === STORE_KEY) refreshUi();
     else if (e.key === 'cuoti:studio:settings:v1') {
+      if (ctxRef) ctxRef.settings = loadSettings();
       refreshNotifications(ctxRef);
       checkStudyReminder(ctxRef);
     }
