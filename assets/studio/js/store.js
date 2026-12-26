@@ -88,15 +88,7 @@ export const DEFAULT_SETTINGS = {
   showLastResult: true,
   analyticsRange: 30,
   openLastNotebook: false,
-  notebookSolDir: 'col',
-  // 个性化：主题色 / 圆角 / 界面密度 / 字体（默认保持原有靛蓝主题不变）
-  accentColor: 'indigo',
-  cornerStyle: 'standard',
-  uiDensity: 'comfortable',
-  fontStyle: 'system',
-  // 云端备份：默认沿用自动同步；手动模式只在用户点「立即备份」时上传
-  backupMode: 'auto',
-  backupInterval: 15
+  notebookSolDir: 'col'
 };
 
 // ---------- localStorage helpers ----------
@@ -878,12 +870,6 @@ export function sanitizeSettings(raw) {
   out.analyticsRange = enumNumber(src.analyticsRange, [7, 30, 90], DEFAULT_SETTINGS.analyticsRange);
   out.openLastNotebook = src.openLastNotebook === true;
   out.notebookSolDir = src.notebookSolDir === 'row' ? 'row' : 'col';
-  out.accentColor = ['indigo', 'teal', 'rose', 'amber', 'violet', 'slate'].indexOf(src.accentColor) >= 0 ? src.accentColor : DEFAULT_SETTINGS.accentColor;
-  out.cornerStyle = (src.cornerStyle === 'soft' || src.cornerStyle === 'sharp') ? src.cornerStyle : DEFAULT_SETTINGS.cornerStyle;
-  out.uiDensity = src.uiDensity === 'compact' ? 'compact' : DEFAULT_SETTINGS.uiDensity;
-  out.fontStyle = src.fontStyle === 'serif' ? 'serif' : DEFAULT_SETTINGS.fontStyle;
-  out.backupMode = src.backupMode === 'manual' ? 'manual' : 'auto';
-  out.backupInterval = enumNumber(src.backupInterval, [5, 15, 30, 60, 180, 360, 720, 1440, 4320, 10080], DEFAULT_SETTINGS.backupInterval);
   return out;
 }
 
@@ -909,7 +895,20 @@ export function loadProfile() {
 }
 export function saveProfile(p) {
   const clean = sanitizeProfile(p);
-  return saveJSON(KEYS.profile, clean) ? clean : null;
+  if (!saveJSON(KEYS.profile, clean)) return null;
+  // 记录本机资料最后修改时间，用于刷新/恢复会话时防止云端旧资料反向覆盖本机新改动
+  try { localStorage.setItem('cuoti:studio:profile-at:v1', String(Date.now())); } catch (e) { /* ignore */ }
+  // 资料改动即时上云：不依赖 5 秒防抖的全量同步，避免改完名字/头像立刻刷新被旧资料覆盖
+  try {
+    if (typeof window !== 'undefined' && typeof window.__STUDIO_PROFILE_CHANGE__ === 'function') {
+      window.__STUDIO_PROFILE_CHANGE__(clean);
+    }
+  } catch (e) { /* 云同步钩子异常绝不影响本机保存 */ }
+  return clean;
+}
+
+export function profileSavedAt() {
+  try { return Number(localStorage.getItem('cuoti:studio:profile-at:v1')) || 0; } catch (e) { return 0; }
 }
 export function loadActiveSession() {
   const s = loadJSON(KEYS.session, null);
@@ -1158,7 +1157,7 @@ function mergeStudyList(localList, incoming, cap, timeOf) {
 }
 const recTime = (r) => toTimestamp(r && (r.finishedAt || r.at));
 
-const SETTINGS_KEYS = ['dailyGoal', 'sessionSize', 'shuffle', 'showTimer', 'autoNext', 'autoNextDelay', 'fontScale', 'keyboard', 'shortcuts', 'openLastNotebook', 'theme', 'reduceMotion', 'showNavBadge', 'showHomeStreak', 'showLastResult', 'analyticsRange', 'notebookSolDir', 'accentColor', 'cornerStyle', 'uiDensity', 'fontStyle', 'backupMode', 'backupInterval'];
+const SETTINGS_KEYS = ['dailyGoal', 'sessionSize', 'shuffle', 'showTimer', 'autoNext', 'autoNextDelay', 'fontScale', 'keyboard', 'shortcuts', 'openLastNotebook', 'theme', 'reduceMotion', 'showNavBadge', 'showHomeStreak', 'showLastResult', 'analyticsRange', 'notebookSolDir'];
 
 function isPlainObj(v) {
   return Boolean(v) && typeof v === 'object' && !Array.isArray(v);

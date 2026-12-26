@@ -4,19 +4,19 @@
 //   sync_state —— 本机已验证事务化的完整备份格式（错题本正文/图片 + 进度/历史/设置）
 //   profiles   —— 账户个人信息（昵称、头像、绑定手机号），密码由官方认证服务保管，前端绝不落明文。
 // 身份规范：手机 / 邮箱二选一，前端只做规范化与校验，密钥与密码永不落本地存储。
-import { studioExportFull, studioImportBackup, loadProfile, saveProfile, loadSettings } from './store.js';
+import { studioExportFull, studioImportBackup, loadProfile, saveProfile, profileSavedAt } from './store.js';
 import { utf8Bytes, mbOf, evaluateQuota } from './quota.js';
 
 let client = null;
 let currentSession = null;
 let syncing = false;
 let syncTimer = null;
+let profileTimer = null;
 let dirty = false;
 let applyingRemote = false;
+let applyingRemoteProfile = false;
 let resyncNeeded = false;
 let initStarted = false;
-let autoBackupTimer = null;
-let lastBackupMode = null;
 const listeners = new Set();
 
 const META_KEY = 'cuoti:cloud:sync:v1';
@@ -555,13 +555,26 @@ export async function restoreAuth() {
 async function pullProfile() {
   const c = getCloud();
   if (!c || !currentSession) return null;
-  const { data, error } = await c.database.from(PROFILE_TABLE).select('display_name, avatar, phone').maybeSingle();
+  const { data, error } = await c.database.from(PROFILE_TABLE).select('display_name, avatar, phone, updated_at').maybeSingle();
   if (error) throw new Error(error.message || 'profile-pull-failed');
   if (!data) return null;
   const clean = { name: typeof data.display_name === 'string' ? data.display_name : '', avatar: typeof data.avatar === 'string' ? data.avatar : '' };
-  // 云端资料优先，覆盖本机资料；同时让侧栏账户栏与设置页立即显示
+  const cloudAt = data.updated_at ? (Date.parse(data.updated_at) || 0) : 0;
+  const localAt = profileSavedAt();
+  // 本机资料比云端更新（刚改完名字/头像就刷新、或上云尚未完成）时，保留本机新资料并立即回推，
+  // 绝不用云端旧资料把用户刚改的名字/头像覆盖回去。
+  if (localAt > cloudAt + 1000) {
+    pushProfile().catch(() => {});
+    if (typeof data.phone === 'string' && data.phone) writeIdentity({ cloudPhone: data.phone });
+    return loadProfile();
+  }
+  // 云端资料更新，覆盖本机资料；同时让侧栏账户栏与设置页立即显示
   if (clean.name || clean.avatar) {
-    const saved = saveProfile(clean);
+    applyingRemoteProfile = true;
+    let saved;
+    try { saved = saveProfile(clean); } finally { applyingRemoteProfile = false; }
+    // 同步本机时间戳为云端时间，避免下次刷新被误判为本机更新
+    try { localStorage.setItem('cuoti:studio:profile-at:v1', String(cloudAt)); } catch (e) { /* ignore */ }
     if (saved) {
       try {
         const list = JSON.parse(localStorage.getItem('cuoti:studio:accounts:v1') || '[]');
@@ -598,6 +611,24 @@ export async function loadProfileFromCloud() {
 
 export async function saveProfileToCloud() {
   return pushProfile();
+}
+
+// 昵称 / 头像改动即时上云：150ms 轻防抖独立推 profiles 表，不等 5 秒的全量备份，
+// 避免改完立刻刷新被云端旧资料覆盖。仅推送个人资料，绝不动错题与学习数据。
+export function scheduleProfilePush() {
+  if (applyingRemoteProfile || !currentSession) return;
+  clearTimeout(profileTimer);
+  profileTimer = setTimeout(async () => {
+    profileTimer = null;
+    if (!currentSession) return;
+    try {
+      await pushProfile();
+      writeMeta({ profilePushAt: Date.now() });
+    } catch (e) {
+      dirty = true;
+      writeMeta({ lastError: friendlyError(e, '个人资料同步失败，本机已保存') });
+    }
+  }, 150);
 }
 
 // ---------- 同步：先合云端，再推本地，双端都不丢错题 ----------
@@ -681,20 +712,11 @@ export async function syncNow(reason) {
       dirty = true;
       clearTimeout(syncTimer);
       syncTimer = setTimeout(() => {
-        if (!currentSession || !dirty || backupPrefs().mode === 'manual') return;
+        if (!currentSession || !dirty) return;
         syncNow('local-change').catch(() => { /* 错误已写入 meta 并由界面显示 */ });
       }, 400);
     }
     emit();
-  }
-}
-
-function backupPrefs() {
-  try {
-    const s = loadSettings();
-    return { mode: s.backupMode === 'manual' ? 'manual' : 'auto', intervalMs: Math.max(1, Number(s.backupInterval) || 60) * 60000 };
-  } catch (e) {
-    return { mode: 'auto', intervalMs: 60 * 60000 };
   }
 }
 
@@ -709,48 +731,24 @@ export function markDirty() {
   }
   dirty = true;
   emit();
-  // 本机改动始终已写入本机存储；云端上传交给自动备份间隔调度或手动「立即备份到云端」，
-  // 不再每次改动都立刻推云端，否则「每隔几分钟/几小时/几天」的自动备份间隔就形同虚设。
-}
-
-// 到设定间隔后自动把完整数据备份到云端；只在已登录且自动备份模式下执行
-export function maybeAutoBackup() {
-  if (!currentSession || syncing || applyingRemote) return;
-  if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
-  const prefs = backupPrefs();
-  if (prefs.mode === 'manual') return;
-  const meta = readMeta();
-  const last = Number(meta && meta.lastPushAt) || 0;
-  // 严格按间隔触发：有改动也不会提前上传，避免几分钟/几小时/几天的间隔设置失效
-  if (!last || Date.now() - last >= prefs.intervalMs) {
-    syncNow('auto-backup').catch(() => { /* 错误写入 meta，不打断学习 */ });
-  }
-}
-
-function startAutoBackupTimer() {
-  if (autoBackupTimer) return;
-  autoBackupTimer = setInterval(maybeAutoBackup, 30000);
+  if (!currentSession) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => {
+    syncNow('local-change').catch(() => { /* 错误已写入 meta 并由界面显示 */ });
+  }, 800);
 }
 
 export function installDirtyHook() {
   window.__STUDIO_LOCAL_CHANGE__ = markDirty;
-  lastBackupMode = backupPrefs().mode;
+  window.__STUDIO_PROFILE_CHANGE__ = scheduleProfilePush;
   document.addEventListener('visibilitychange', () => {
-    // 回到前台时检查是否已到自动备份间隔；切到后台不抢跑，尊重用户设置的间隔
-    if (document.visibilityState === 'visible') maybeAutoBackup();
+    if (document.visibilityState === 'hidden' && dirty && currentSession) {
+      syncNow('hide').catch(() => {});
+    }
   });
-  window.addEventListener('online', () => { maybeAutoBackup(); });
-  // 设置页切换备份模式/间隔后重新评估：从手动切回自动时若有未备份改动，立刻补传一次
-  document.addEventListener('cuoti:backup-settings-changed', () => {
-    clearTimeout(syncTimer);
-    const mode = backupPrefs().mode;
-    const wasManual = lastBackupMode === 'manual';
-    lastBackupMode = mode;
-    if (mode === 'manual' || !currentSession) return;
-    if (wasManual && dirty) syncNow('local-change').catch(() => {});
-    else maybeAutoBackup();
+  window.addEventListener('online', () => {
+    if (currentSession && dirty) syncNow('online').catch(() => {});
   });
-  startAutoBackupTimer();
 }
 
 export async function initCloud() {

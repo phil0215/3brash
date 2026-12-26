@@ -54,6 +54,12 @@ function t(key) { return (COPY[lang()] || COPY.zh)[key] || COPY.zh[key]; }
 
 let layer = null;
 let lastState = null;
+let manualBusy = false;
+
+// 云朵图标：已登录是完整云，未登录/云组件不可用是「云朵加叉」，同步中旁边转圆圈箭头
+const CLOUD_IC = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 0 0 .5-8.97A6 6 0 0 0 6.2 11.3 3.8 3.8 0 0 0 6.5 19h11z"/></svg>';
+const CLOUD_OFF_IC = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 0 0 .5-8.97A6 6 0 0 0 6.2 11.3 3.8 3.8 0 0 0 6.5 19h11z"/><path d="M3 3l18 18"/></svg>';
+const SPIN_IC = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>';
 
 function maskAccount(user) {
   if (!user) return '';
@@ -107,25 +113,62 @@ function injectButton() {
   btn.setAttribute('data-no-i18n', '');
   btn.setAttribute('aria-label', t('btnOff'));
   btn.setAttribute('title', t('btnOff'));
-  btn.innerHTML = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 0 0 .5-8.97A6 6 0 0 0 6.2 11.3 3.8 3.8 0 0 0 6.5 19h11z"/></svg><i class="st-cloud-dot"></i>';
+  btn.innerHTML = '<span class="st-cloud-ic" data-cloud-ic data-cloud-ic-state="off">' + CLOUD_OFF_IC + '</span>' +
+    '<i class="st-cloud-dot"></i><span class="st-cloud-spin" aria-hidden="true">' + SPIN_IC + '</span>';
   const settings = bar.querySelector('.st-settings-btn');
   if (settings) bar.insertBefore(btn, settings);
   else bar.appendChild(btn);
-  btn.addEventListener('click', openCloudSheet);
+  btn.addEventListener('click', onCloudButtonClick);
+}
+
+// 无账户/云不可用：点一下唤起登录小窗口；已登录：点一下立即自动备份，转圈直到完成
+async function onCloudButtonClick() {
+  if (!getSession()) {
+    if (!cloudAvailable()) { toast(t('unavailable')); return; }
+    openUpgradeGate();
+    return;
+  }
+  if (manualBusy) return;
+  manualBusy = true;
+  paintButton(lastState || { session: getSession(), syncing: true, dirty: false, meta: readMeta(), identity: readIdentity() });
+  const started = Date.now();
+  try {
+    await syncNow('manual');
+    // 让转圈至少转几圈再停，避免瞬间完成只闪一下
+    const left = 700 - (Date.now() - started);
+    if (left > 0) await new Promise((r) => setTimeout(r, left));
+    toast(t('syncOk'));
+  } catch (e) {
+    toast(e && e.message ? e.message : 'sync-failed');
+  } finally {
+    manualBusy = false;
+    paintButton(lastState || { session: getSession(), syncing: false, dirty: false, meta: readMeta(), identity: readIdentity() });
+  }
 }
 
 function paintButton(state) {
   const btn = document.querySelector('[data-cloud-open]');
   if (!btn) return;
-  let label = t('btnOff');
+  const signed = Boolean(state.session);
+  const busy = Boolean(state.syncing || manualBusy);
+  // 仅在图标状态真正变化时替换 DOM：initCloudUI 的 MutationObserver 监听 childList，
+  // 无条件重写 innerHTML 会自激触发 ensure → paintButton 死循环卡死主线程。
+  const ic = btn.querySelector('[data-cloud-ic]');
+  const icState = signed ? 'on' : 'off';
+  if (ic && ic.getAttribute('data-cloud-ic-state') !== icState) {
+    ic.innerHTML = signed ? CLOUD_IC : CLOUD_OFF_IC;
+    ic.setAttribute('data-cloud-ic-state', icState);
+  }
+  let label = signed ? t('btnOn') : t('btnOff');
   if (!cloudAvailable()) label = t('btn');
-  else if (state.syncing) label = t('btnBusy');
-  else if (state.session) label = state.meta && state.meta.lastError ? t('btn') : t('btnOn');
+  else if (busy) label = t('btnBusy');
+  else if (signed && state.meta && state.meta.lastError) label = t('btn');
   btn.setAttribute('aria-label', label);
   btn.setAttribute('title', label);
-  btn.classList.toggle('is-on', Boolean(state.session));
-  btn.classList.toggle('is-busy', Boolean(state.syncing));
-  btn.classList.toggle('is-error', Boolean(state.meta && state.meta.lastError));
+  btn.classList.toggle('is-on', signed);
+  btn.classList.toggle('is-off', !signed);
+  btn.classList.toggle('is-busy', busy);
+  btn.classList.toggle('is-error', Boolean(signed && state.meta && state.meta.lastError));
 }
 
 function frameHtml() {
