@@ -1893,4 +1893,6 @@ export const EN = {
   "按下方间隔自动备份": "Auto-backup at the interval below",
   "按间隔自动备份完整数据": "Auto-backup full data at the set interval",
   "本机数据与备份": "Local data & backup",
+  "连续 3 天": "3-day streak",
+  "上次 8/10": "Last 8/10",
 };

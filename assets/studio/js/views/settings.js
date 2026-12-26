@@ -77,16 +77,21 @@ function livePreviewHtml(ctx) {
   const progress = Math.max(6, Math.min(100, Math.round(done / goal * 100)));
   const corner = st.cornerStyle === 'soft' ? 14 : (st.cornerStyle === 'sharp' ? 4 : 10);
   const cardCorner = Math.max(2, corner - 2);
-  const pad = st.uiDensity === 'compact' ? 9 : 12;
+  const pad = st.uiDensity === 'compact' ? 10 : 12;
   const fs = Math.max(0.9, Math.min(1.3, Number(st.fontScale) || 1));
-  const qFont = (13 * fs).toFixed(2) + 'px';
+  const qFont = (14 * fs).toFixed(2) + 'px';
   const showBadge = st.showNavBadge !== false;
+  const showStreak = st.showHomeStreak !== false;
+  const showLast = st.showLastResult !== false;
   const sideHtml = side === 'hidden' ? '' :
     '<div class="pv-side' + (side === 'mini' ? ' is-mini' : '') + '">' +
       '<span class="pv-side-item is-on"><i class="pv-ico"></i>' + (side === 'mini' ? '' : '<em>首页</em>') + '</span>' +
       '<span class="pv-side-item"><i class="pv-ico"></i>' + (side === 'mini' ? '' : '<em>错题本</em>' + (showBadge ? '<b class="pv-badge">3</b>' : '')) + '</span>' +
       '<span class="pv-side-item"><i class="pv-ico"></i>' + (side === 'mini' ? '' : '<em>训练</em>') + '</span>' +
     '</div>';
+  const chipsHtml =
+    (showStreak ? '<span class="pv-chip"><i class="pv-dot is-green"></i><span>连续 3 天</span></span>' : '') +
+    (showLast ? '<span class="pv-chip"><i class="pv-dot is-blue"></i><span>上次 8/10</span></span>' : '');
   return '<section class="set-preview" data-live-preview aria-hidden="true">' +
     '<div class="set-preview-head">' +
       '<div class="set-preview-title"><b>实时预览</b><small>更改立即生效</small></div>' +
@@ -101,9 +106,13 @@ function livePreviewHtml(ctx) {
             '<div class="pv-bar"><i style="width:' + progress + '%"></i></div>' +
             '<div class="pv-quiz"><span>2x + 5 = 11</span></div>' +
             '<div class="pv-cards">' +
-              '<div class="pv-card"><span>数学错题</span><b>4</b><small>已完成</small></div>' +
-              '<div class="pv-card"><span>阅读错题</span><b>4</b><small>已完成</small></div>' +
-              '<div class="pv-card"><span>错题训练</span><b>2</b><small>已完成</small></div>' +
+              '<div class="pv-card"><span data-no-i18n>' + L('数学', 'Math') + '</span><b>4</b><small data-no-i18n>' + L('已完成', 'Done') + '</small></div>' +
+              '<div class="pv-card"><span data-no-i18n>' + L('阅读', 'Reading') + '</span><b>4</b><small data-no-i18n>' + L('已完成', 'Done') + '</small></div>' +
+              '<div class="pv-card"><span data-no-i18n>' + L('训练', 'Drill') + '</span><b>2</b><small data-no-i18n>' + L('已完成', 'Done') + '</small></div>' +
+            '</div>' +
+            '<div class="pv-foot">' +
+              '<div class="pv-week"><span class="pv-week-label">近 7 天</span><span class="pv-bars"><i style="height:36%"></i><i style="height:52%"></i><i style="height:44%"></i><i style="height:68%"></i><i style="height:58%"></i><i style="height:80%"></i><i class="is-now" style="height:64%"></i></span></div>' +
+              (chipsHtml ? '<div class="pv-chips">' + chipsHtml + '</div>' : '') +
             '</div>' +
           '</div>' +
         '</div>' +
@@ -1036,7 +1045,8 @@ function revealNavTab(nav, tab) {
   if (!nr.width || !tr.width) return;
   if (nav.scrollWidth > nav.clientWidth + 2) {
     const max = nav.scrollWidth - nav.clientWidth;
-    const pad = 10;
+    // 手机分类条两端各 12px 做渐隐，激活标签至少留 14px 才不会被渐隐区吃掉
+    const pad = 14;
     if (tr.left >= nr.left + pad && tr.right <= nr.right - pad) return;
     const target = Math.max(0, Math.min(max, nav.scrollLeft + (tr.left - nr.left) - (nr.width - tr.width) / 2));
     if (Math.abs(target - nav.scrollLeft) < 1) return;
@@ -1128,12 +1138,13 @@ function renderSheet(opts) {
       }
     }
   }
+  refreshHeaderProfile();
+  // 先翻译再量标签几何：英文标签比中文宽，若先滚动后翻译，激活项会被挤出右边缘（390 英文实测）
+  if (getLang() !== 'zh') translateTree(layer);
   // 当前激活分类始终滚进可视区：搜索直达「关于/快捷键」、点分类、重绘后都不会藏在屏幕外
   const revealActive = () => { if (sheetLayer !== layer) return; revealNavTab(navEl, layer.querySelector('.st-set-tab[aria-selected="true"]')); };
   revealActive();
   if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => requestAnimationFrame(revealActive));
-  refreshHeaderProfile();
-  if (getLang() !== 'zh') translateTree(layer);
 }
 
 // 供跨标签页设置/语言同步后刷新当前已打开的设置窗口（控件高亮与文案跟随最新状态）
