@@ -8,6 +8,7 @@ import {
   sendEmailRecoveryCode, completeEmailRecovery,
   syncNow, loadProfileFromCloud, passwordRules, passwordValid,
   parseIdentifier, friendlyError,
+  getSecurityBoost, sendSecondFactorCode, verifySecondFactorCode,
 } from './cloud.js';
 import { hasLocalData } from './store.js';
 import { toast } from './ui.js';
@@ -35,6 +36,10 @@ const COPY = {
     wechatFail: '微信登录暂不可用，请改用手机或邮箱验证码登录',
     close: '关闭',
     modalLead: '注册或登录后，本机错题与进度会自动同步上云，不会丢失。',
+    sfTitle: '账户安全加强验证',
+    sfLead: '该账户已开启安全加强。请输入注册时使用的邮箱或手机号，获取并填写验证码后继续登录。',
+    sfSubmit: '验证并继续',
+    sfWrong: '请输入该账户已绑定的邮箱或手机号',
     forgot: '忘记密码？',
     show: '显示', hide: '隐藏',
     wrongAccount: '请输入正确的 11 位手机号或邮箱地址',
@@ -81,6 +86,10 @@ const COPY = {
     wechatFail: 'WeChat sign-in is unavailable right now. Please use phone or email code instead.',
     close: 'Close',
     modalLead: 'Sign up or sign in to sync your local mistakes and progress to the cloud — nothing is lost.',
+    sfTitle: 'Security boost verification',
+    sfLead: 'Security boost is on for this account. Enter the email or phone you signed up with, then verify with a code to continue.',
+    sfSubmit: 'Verify & continue',
+    sfWrong: 'Enter the email or phone bound to this account',
     forgot: 'Forgot password?',
     show: 'Show', hide: 'Hide',
     wrongAccount: 'Enter a valid 11-digit phone number or email address',
@@ -183,6 +192,7 @@ function brandHtml() {
 }
 
 function tabsHtml() {
+  if (currentTab === 'second') return '';
   return '<div class="st-gate-tabs" role="tablist">' +
     '<button class="st-gate-tab' + (currentTab === 'register' ? ' is-active' : '') + '" type="button" role="tab" aria-selected="' + (currentTab === 'register') + '" data-gate-tab="register">' + t('tabRegister') + '</button>' +
     '<button class="st-gate-tab' + (currentTab === 'pwd' ? ' is-active' : '') + '" type="button" role="tab" aria-selected="' + (currentTab === 'pwd') + '" data-gate-tab="pwd">' + t('tabPwd') + '</button>' +
@@ -240,6 +250,13 @@ function formHtml() {
       '<button class="btn primary st-gate-submit" type="submit" data-gate-submit>' + t('pwdSubmit') + '</button></form>' +
       '<div class="st-gate-row-link"><button class="st-gate-link" type="button" data-gate-recover>' + t('forgot') + '</button></div>';
   }
+  if (currentTab === 'second') {
+    return '<h4 class="st-gate-rules-title">' + t('sfTitle') + '</h4>' +
+      '<form class="st-gate-form" data-gate-form novalidate>' + accountField() + codeField() +
+      '<p class="st-gate-err" data-gate-err hidden></p>' +
+      '<button class="btn primary st-gate-submit" type="submit" data-gate-submit>' + t('sfSubmit') + '</button></form>' +
+      '<div class="st-gate-row-link"><button class="st-gate-link" type="button" data-gate-back>' + t('back') + '</button></div>';
+  }
   if (currentTab === 'recover') {
     return '<form class="st-gate-form" data-gate-form novalidate>' +
       '<label class="st-gate-field"><span>' + t('account') + '</span>' +
@@ -279,7 +296,8 @@ function render() {
   const el = ensureRoot();
   el.hidden = false;
   el.classList.toggle('is-modal', modalMode);
-  const lead = currentTab === 'recover' ? t('recoverLead')
+  const lead = currentTab === 'second' ? t('sfLead')
+    : currentTab === 'recover' ? t('recoverLead')
     : (modalMode ? t('modalLead') : (forced ? t('forceLead') : t('lead')));
   const side = modalMode ? '' : choicesHtml();
   el.innerHTML = '<div class="st-gate-card' + (side ? '' : ' is-solo') + '">' +
@@ -342,6 +360,7 @@ function showError(e, fallback) {
     'need-recovery-code': t('needCode'),
     'code-expired': t('codeExpired'),
     'need-password': currentTab === 'pwd' ? t('needLoginPwd') : t('needPwd'),
+    'second-factor-not-bound': t('sfWrong'),
   };
   err(known[code] || friendlyError(e, fallback || '操作失败，请稍后重试'));
 }
@@ -385,7 +404,9 @@ function bind() {
       }
       err(''); getBtn.disabled = true;
       try {
-        const r = currentTab === 'recover'
+        const r = currentTab === 'second'
+          ? await sendSecondFactorCode(id.value)
+          : currentTab === 'recover'
           ? await sendEmailRecoveryCode(id.value)
           : await sendCode(id.value);
         if (r && r.isExistingUser && currentTab === 'register') err(t('existingAccount'));
@@ -426,7 +447,20 @@ function bind() {
     err(''); submitting = true; submitBusy(true, t('syncing'));
     try {
       if (currentTab === 'register') await verifyCode(id.value, code, pwd);
-      else if (currentTab === 'pwd') await signInWithPassword(id.value, pwd);
+      else if (currentTab === 'pwd') {
+        await signInWithPassword(id.value, pwd);
+        // 开启「账户安全加强」时，密码正确后仍需一次绑定邮箱/手机验证码才能进入
+        const boost = await getSecurityBoost().catch(() => false);
+        if (boost) {
+          submitting = false;
+          clearInterval(countdownTimer);
+          countdown = 0;
+          currentTab = 'second';
+          render();
+          return;
+        }
+      }
+      else if (currentTab === 'second') await verifySecondFactorCode(code);
       else if (currentTab === 'recover') await completeEmailRecovery(code, pwd);
       else await verifyCode(id.value, code);
       const msg = currentTab === 'register' ? t('regOk')

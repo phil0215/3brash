@@ -115,7 +115,7 @@
   .vw-stats .vw-stat:nth-child(5):last-child { grid-column: 1 / -1; }
 }
 
-/* 1.0.5.39.9.2：词库切换移到主区顶栏，桌面/平板隐藏页内重复的「选择词库」；手机无顶栏时仍用页内兜底 */
+/* 1.0.5.39.9.3：词库切换移到主区顶栏，桌面/平板隐藏页内重复的「选择词库」；手机无顶栏时仍用页内兜底 */
 .vw-deck-fallback { display: none; }
 @media (max-width: 620px) {
   .vw-deck-fallback { display: block; }

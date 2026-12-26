@@ -1,9 +1,10 @@
-// 三把刷 · 设置「账户安全」：绑定邮箱 / 手机状态、密码安全、登录与隐私保护
+// 三把刷 · 设置「账户安全」：绑定信息、按需修改密码与账户安全加强（二次验证）
 // 沿用现有主题变量与设置窗骨架，不新增配色、不改模板；所有操作即时生效，绝不删除本机或云端数据。
 import {
   cloudAvailable, getSession, readIdentity, readMeta,
   syncBindingsFromSession, changePassword, signOut, syncNow,
   passwordRules, passwordValid, friendlyError, normalizePhone, normalizeEmail,
+  getSecurityBoost, setSecurityBoost, sendSecondFactorCode, verifySecondFactorCode,
 } from '../cloud.js';
 import { escapeHtml } from '../store.js';
 import { icon } from '../icons.js';
@@ -14,6 +15,9 @@ function L(zh, en) { return getLang() === 'en' ? en : zh; }
 
 let host = null;
 let busy = false;
+let showPwdForm = false;
+let boostOn = false;
+let sfCooldown = null;
 
 function maskEmail(raw) {
   const s = String(raw || '');
@@ -37,8 +41,7 @@ function bindingInfo() {
   const uid = String(id.cloudUid || (u && (u.id || u.sub)) || '');
   const method = id.loginMethod || (email && !phone ? 'email' : phone && !email ? 'phone' : '');
   const signedIn = Boolean(s);
-  // 云账户身份以认证会话或本机身份状态为准：会话临时失效（跨设备登录顶掉、token 过期、
-  // 刷新后异步恢复未完成）时仍应识别为云账户，不再误显示「升级」与「尚未设置密码」。
+  // 云账户身份以认证会话或本机身份状态为准：会话临时失效时仍识别为云账户，不误显示「升级」与「尚未设置密码」。
   const isCloud = signedIn || id.mode === 'cloud';
   return { email, phone, uid, method, signedIn, isCloud };
 }
@@ -57,6 +60,9 @@ function bindingsHtml() {
   const methodLabel = b.method === 'email' ? '邮箱' : b.method === 'phone' ? '手机号'
     : b.method === 'wechat' ? '微信扫码' : b.method === 'workbuddy' ? 'WorkBuddy 授权'
     : b.isCloud ? '云端授权' : '—';
+  const pwdAction = b.isCloud
+    ? '<button class="btn sm sec-inline-btn" type="button" data-sec-pwd-open>' + L('修改密码', 'Change password') + '</button>'
+    : '';
   const rows = [
     statusLine('绑定邮箱', b.email ? maskEmail(b.email) : '还没有绑定邮箱', Boolean(b.email)),
     statusLine('绑定手机', b.phone ? maskPhone(b.phone) : '还没有绑定手机', Boolean(b.phone)),
@@ -66,9 +72,10 @@ function bindingsHtml() {
       '<span class="sec-hero-meta">登录方式：' + methodLabel + '</span>' +
     '</div>' +
     '<div class="sec-bind-list">' + rows +
-      '<div class="sec-bind-row"><span>登录密码</span><b class="sec-bind-val' + (b.isCloud ? ' is-bound' : '') + '"' + (b.isCloud ? ' data-no-i18n' : '') + '>' + (b.isCloud ? '已设置 · 认证服务保管' : '尚未设置') + '</b></div>' +
+      '<div class="sec-bind-row"><span>登录密码</span><b class="sec-bind-val' + (b.isCloud ? ' is-bound' : '') + '"' + (b.isCloud ? ' data-no-i18n' : '') + '>' + (b.isCloud ? '已设置 · 认证服务保管' : '尚未设置') + '</b>' + pwdAction + '</div>' +
       (b.uid ? '<div class="sec-bind-row"><span>账户标识</span><b class="sec-bind-val mono" data-no-i18n>' + escapeHtml(b.uid.slice(0, 8) + '…' + b.uid.slice(-4)) + '</b></div>' : '') +
-    '</div>';
+    '</div>' +
+    (b.isCloud ? '<p class="sec-bind-hint">' + L('登录邮箱与手机由云端认证服务在注册时确定，暂不支持换绑或解绑；本机错题与云端备份在任何更新中都不会被删除。', 'Your sign-in email or phone is set at registration by the cloud auth provider and cannot be changed or unlinked here. Your local and cloud data are never deleted.') + '</p>' : '');
 }
 
 function rulesHtml() {
@@ -91,9 +98,47 @@ function pwdInput(label, attr, autocomplete) {
     '<button class="st-gate-eye" type="button" data-sec-eye tabindex="-1" aria-label="显示">' + '显示' + '</button></span></label>';
 }
 
+function secondFactorHtml() {
+  return '<div class="sec-sf">' +
+    '<div class="sec-hint">' + L('已开启「账户安全加强」：请先验证绑定的邮箱或手机号，再修改密码。', 'Security boost is on: verify your bound email or phone before changing your password.') + '</div>' +
+    '<label class="st-gate-field"><span>' + L('绑定邮箱 / 手机', 'Bound email / phone') + '</span>' +
+      '<div class="st-gate-code-row"><input type="text" autocomplete="username" spellcheck="false" maxlength="254" data-sec-sf-account placeholder="' + L('已绑定的邮箱或手机号', 'Bound email or phone') + '">' +
+      '<button class="btn" type="button" data-sec-sf-getcode>' + L('获取验证码', 'Get code') + '</button></div></label>' +
+    '<label class="st-gate-field"><span>' + L('验证码', 'Verification code') + '</span>' +
+      '<input type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" data-sec-sf-code placeholder="' + L('请输入验证码', 'Enter code') + '"></label>' +
+  '</div>';
+}
+
+function pwdFormHtml() {
+  return '<section class="sec-section sec-pwd-form" aria-label="修改密码">' +
+    '<div class="sec-form-head"><h4 class="acct-sec-title">' + L('修改密码', 'Change password') + '</h4>' +
+      '<button class="btn sm sec-inline-btn" type="button" data-sec-pwd-close>' + L('收起', 'Close') + '</button></div>' +
+    '<div class="sec-form">' +
+      pwdInput('当前密码', 'data-sec-old', 'current-password') +
+      pwdInput('新密码', 'data-sec-new', 'new-password') +
+      rulesHtml() +
+      pwdInput('确认新密码', 'data-sec-new2', 'new-password') +
+      (boostOn ? secondFactorHtml() : '') +
+      '<p class="st-gate-err" data-sec-err hidden></p>' +
+      '<button class="btn primary" type="button" data-sec-pwd-submit>' + L('更新密码', 'Update password') + '</button>' +
+    '</div>' +
+    '<p class="sec-hint">' + L('忘记密码时，可在登录页点「忘记密码」，用已绑定的邮箱获取验证码重置。', 'If you forgot your password, use "Forgot password" on the sign-in page to reset with your bound email.') + '</p>' +
+  '</section>';
+}
+
 function headerHtml() {
   return '<h3 class="st-set-pane-title">账户安全</h3>' +
     '<div class="sec-pane" data-sec-bindings>' + bindingsHtml() + '</div>';
+}
+
+function boostHtml() {
+  return '<section class="sec-section" aria-label="账户安全加强">' +
+    '<div class="sec-boost-row">' +
+      '<div class="sec-boost-copy"><h4 class="acct-sec-title">' + L('账户安全加强', 'Security boost') + '</h4>' +
+        '<p class="sec-hint">' + L('开启后，修改密码需再验证绑定邮箱/手机验证码；在新设备用密码登录时，还需输入绑定邮箱/手机并填写验证码完成二次验证。', 'When on, changing your password requires a code sent to your bound email/phone, and signing in with a password on a new device requires an extra verification code.') + '</p></div>' +
+      '<button class="sec-switch' + (boostOn ? ' is-on' : '') + '" type="button" role="switch" aria-checked="' + boostOn + '" data-sec-boost aria-label="' + L('账户安全加强', 'Security boost') + '"><span></span></button>' +
+    '</div>' +
+  '</section>';
 }
 
 function signedActionsHtml() {
@@ -107,18 +152,8 @@ function signedActionsHtml() {
       '<div class="sec-actions"><button class="btn sm primary" type="button" data-sec-relogin>' + L('重新登录', 'Sign in again') + '</button></div>' +
     '</section>';
   return reloginBar +
-    '<section class="sec-section" aria-label="修改密码">' +
-      '<h4 class="acct-sec-title">修改密码</h4>' +
-      '<div class="sec-form">' +
-        pwdInput('当前密码', 'data-sec-old', 'current-password') +
-        pwdInput('新密码', 'data-sec-new', 'new-password') +
-        rulesHtml() +
-        pwdInput('确认新密码', 'data-sec-new2', 'new-password') +
-        '<p class="st-gate-err" data-sec-err hidden></p>' +
-        '<button class="btn primary" type="button" data-sec-pwd-submit>更新密码</button>' +
-      '</div>' +
-      '<p class="sec-hint">忘记密码时，可在登录页点「忘记密码」，用已绑定的邮箱获取验证码重置。</p>' +
-    '</section>' +
+    (showPwdForm ? pwdFormHtml() : '') +
+    boostHtml() +
     '<section class="sec-section" aria-label="同步与安全操作">' +
       '<h4 class="acct-sec-title">同步与安全操作</h4>' +
       '<div class="sec-meta">上次同步：<span data-no-i18n>' + escapeHtml(last) + '</span></div>' +
@@ -152,7 +187,7 @@ export function securityPaneHtml() {
 }
 
 export function attachSecurityPane(el) { host = el || null; }
-export function detachSecurityPane() { host = null; busy = false; }
+export function detachSecurityPane() { host = null; busy = false; showPwdForm = false; }
 
 function paintBindings() {
   if (!host || !host.isConnected) return;
@@ -183,11 +218,15 @@ export async function hydrateSecurityPane() {
   if (!host || !host.isConnected) return;
   const beforeSession = Boolean(getSession());
   const beforeBind = JSON.stringify(bindingInfo());
-  try { await syncBindingsFromSession(); } catch (e) { /* 绑定刷新失败不阻断 */ }
+  const beforeBoost = boostOn;
+  try {
+    await syncBindingsFromSession();
+    boostOn = await getSecurityBoost();
+  } catch (e) { /* 绑定刷新失败不阻断 */ }
   const afterSession = Boolean(getSession());
   const afterBind = JSON.stringify(bindingInfo());
-  // 会话恢复或失效时，操作区（改密 / 重新登录 / 升级）也要跟着切换，不能只刷绑定行
-  if (beforeSession !== afterSession || beforeBind !== afterBind) {
+  // 会话/绑定/安全加强状态变化时重绘整个面板，操作区与开关同步切换
+  if (beforeSession !== afterSession || beforeBind !== afterBind || beforeBoost !== boostOn) {
     host.innerHTML = securityPaneHtml();
     return;
   }
@@ -199,6 +238,23 @@ export function securityPaneInput(e) {
   if (!t || !t.matches || !t.matches('[data-sec-new]')) return;
   secErr('');
   paintRules();
+}
+
+function startSfCountdown(btn) {
+  if (sfCooldown) clearInterval(sfCooldown);
+  let left = 60;
+  btn.disabled = true;
+  btn.textContent = left + 's';
+  sfCooldown = setInterval(() => {
+    if (left <= 0 || !btn.isConnected) {
+      clearInterval(sfCooldown); sfCooldown = null;
+      btn.disabled = false;
+      btn.textContent = L('获取验证码', 'Get code');
+      return;
+    }
+    btn.textContent = left + 's';
+    left--;
+  }, 1000);
 }
 
 export function securityPaneClick(e, rerender) {
@@ -221,6 +277,52 @@ export function securityPaneClick(e, rerender) {
   if (t.closest('[data-sec-relogin]')) {
     if (typeof window.__studioOpenGate === 'function') window.__studioOpenGate({ tab: 'pwd', modal: true });
     else document.dispatchEvent(new CustomEvent('cuoti:open-cloud'));
+    return true;
+  }
+  if (t.closest('[data-sec-pwd-open]')) {
+    showPwdForm = true;
+    if (typeof rerender === 'function') rerender('tab:security');
+    else host.innerHTML = securityPaneHtml();
+    const first = host.querySelector('[data-sec-old]');
+    if (first) { try { first.focus({ preventScroll: true }); } catch (err) { /* ignore */ } }
+    return true;
+  }
+  if (t.closest('[data-sec-pwd-close]')) {
+    showPwdForm = false;
+    secErr('');
+    if (sfCooldown) { clearInterval(sfCooldown); sfCooldown = null; }
+    if (typeof rerender === 'function') rerender('tab:security');
+    else host.innerHTML = securityPaneHtml();
+    return true;
+  }
+  if (t.closest('[data-sec-boost]')) {
+    if (busy) return true;
+    busy = true;
+    const next = !boostOn;
+    setSecurityBoost(next).then(() => {
+      boostOn = next;
+      toast(next ? L('已开启账户安全加强', 'Security boost enabled') : L('已关闭账户安全加强', 'Security boost disabled'));
+      if (typeof rerender === 'function') rerender('tab:security');
+      else host.innerHTML = securityPaneHtml();
+    }).catch((err) => toast(friendlyError(err, L('设置失败，请稍后重试', 'Could not update setting'))))
+      .finally(() => { busy = false; });
+    return true;
+  }
+  if (t.closest('[data-sec-sf-getcode]')) {
+    const btn = t.closest('[data-sec-sf-getcode]');
+    const acc = host.querySelector('[data-sec-sf-account]');
+    const value = acc ? acc.value.trim() : '';
+    if (!value) { secErr(L('请输入当前账户已绑定的邮箱或手机号', 'Enter your bound email or phone')); return true; }
+    secErr('');
+    btn.disabled = true;
+    sendSecondFactorCode(value).then(() => {
+      startSfCountdown(btn);
+      const codeEl = host.querySelector('[data-sec-sf-code]');
+      if (codeEl) codeEl.focus();
+    }).catch((err) => {
+      btn.disabled = false;
+      secErr(friendlyError(err, L('验证码发送失败，请稍后重试', 'Could not send code')));
+    });
     return true;
   }
   if (t.closest('[data-sec-refresh]')) {
@@ -260,17 +362,20 @@ export function securityPaneClick(e, rerender) {
     if (!oldPw) { secErr('请输入当前密码'); return true; }
     if (!passwordValid(newPw)) { paintRules(); secErr('新密码需包含大写字母、小写字母与数字，且不少于 6 位'); return true; }
     if (!new2El || new2El.value !== newPw) { secErr('两次输入的新密码不一致'); return true; }
+    const sfCodeEl = host.querySelector('[data-sec-sf-code]');
+    const sfCode = sfCodeEl ? sfCodeEl.value.trim() : '';
+    if (boostOn && !sfCode) { secErr(L('请先输入二次验证验证码', 'Enter the verification code first')); return true; }
     secErr('');
     busy = true;
     const btn = t.closest('[data-sec-pwd-submit]');
     if (btn) btn.disabled = true;
-    changePassword(oldPw, newPw).then(() => {
-      if (oldEl) oldEl.value = '';
-      if (newEl) newEl.value = '';
-      if (new2El) new2El.value = '';
-      paintRules();
+    const job = boostOn ? verifySecondFactorCode(sfCode).then(() => changePassword(oldPw, newPw)) : changePassword(oldPw, newPw);
+    job.then(() => {
+      if (sfCooldown) { clearInterval(sfCooldown); sfCooldown = null; }
+      showPwdForm = false;
       toast('密码已更新');
-      if (typeof rerender === 'function') rerender();
+      if (typeof rerender === 'function') rerender('tab:security');
+      else host.innerHTML = securityPaneHtml();
     }).catch((err) => {
       secErr(friendlyError(err, '修改密码失败，请稍后重试'));
     }).finally(() => {

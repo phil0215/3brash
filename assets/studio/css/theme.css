@@ -1891,6 +1891,22 @@ button.st-top-tab { border-top: 0; border-left: 0; border-right: 0; background: 
   .sec-bind-row > span:first-child { flex: 0 0 auto; }
 }
 
+/* 1.0.5.39.9.3 账户安全精简：绑定提示、按需展开改密与账户安全加强开关 */
+.sec-bind-hint { margin: 10px 0 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 11.5px; line-height: 1.6; color: var(--faint); }
+.sec-inline-btn { flex: 0 0 auto; width: auto; min-height: 28px; padding: 4px 10px; font-size: 12px; }
+.sec-form-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.sec-sf { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-xs); background: var(--surface); }
+.sec-boost-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.sec-boost-copy { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.sec-switch {
+  flex: 0 0 auto; width: 46px; height: 26px; padding: 3px; border: 0; border-radius: 999px;
+  background: var(--line-strong); cursor: pointer; transition: background .18s ease;
+}
+.sec-switch > span { display: block; width: 20px; height: 20px; border-radius: 50%; background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,.18); transition: transform .18s ease; }
+.sec-switch.is-on { background: var(--accent); }
+.sec-switch.is-on > span { transform: translateX(20px); }
+.sec-switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
 /* 1.0.5.39.9：侧栏底部账户名完整显示，不再截成“小李…”；图标按钮另起一行靠右，名字可换行 */
 @media (min-width: 861px) {
   .st-app:not(.side-mini) .st-account-bar { flex-wrap: wrap; justify-content: flex-end; row-gap: 2px; }

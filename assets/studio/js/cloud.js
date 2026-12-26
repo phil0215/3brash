@@ -368,6 +368,76 @@ export async function changePassword(oldPassword, newPassword) {
   return true;
 }
 
+// ---------- 账户安全加强（二次验证） ----------
+// 开关存云端 profiles.security_boost（RLS 仅本人可读写），跨设备生效；默认关闭，绝不锁死用户。
+let pendingSecondFactor = null; // { kind, value, verificationId, at }
+
+export async function getSecurityBoost() {
+  const c = getCloud();
+  if (!c || !currentSession) return false;
+  const { data, error } = await c.database.from(PROFILE_TABLE).select('security_boost').maybeSingle();
+  if (error) return false;
+  return Boolean(data && data.security_boost);
+}
+
+export async function setSecurityBoost(on) {
+  const c = getCloud();
+  if (!c || !currentSession) throw new Error('not-signed-in');
+  const p = loadProfile();
+  const id = readIdentity();
+  const { error } = await c.database.from(PROFILE_TABLE).upsert({
+    display_name: p.name || '',
+    avatar: p.avatar || '',
+    phone: (id && id.cloudPhone) || '',
+    security_boost: Boolean(on),
+    updated_at: new Date().toISOString(),
+  }, { onConflict: 'owner_id' });
+  if (error) throw new Error(error.message || 'security-boost-failed');
+  return Boolean(on);
+}
+
+// 二次验证：只向当前账户已绑定的邮箱/手机发验证码（isExistingUser 必须为 true，防止误注册新账户）
+export async function sendSecondFactorCode(identifier) {
+  const c = getCloud();
+  if (!c) throw new Error('cloud-unavailable');
+  const id = parseIdentifier(identifier);
+  if (!id) throw new Error('bad-identifier');
+  const sent = id.kind === 'phone'
+    ? await c.auth.sendOtp({ phone: id.value })
+    : await c.auth.sendOtp({ email: id.value });
+  if (sent.error) throw new Error(sent.error.message || 'send-failed');
+  if (!sent.data || !sent.data.isExistingUser) throw new Error('second-factor-not-bound');
+  pendingSecondFactor = {
+    kind: id.kind,
+    value: id.value,
+    verificationId: sent.data.verificationId,
+    at: Date.now(),
+  };
+  return { kind: id.kind, value: id.value };
+}
+
+export async function verifySecondFactorCode(code) {
+  const c = getCloud();
+  if (!c) throw new Error('cloud-unavailable');
+  const p = pendingSecondFactor;
+  if (!p) throw new Error('need-code');
+  if (Date.now() - p.at > OTP_TTL_MS) { pendingSecondFactor = null; throw new Error('code-expired'); }
+  const done = await c.auth.verifyOtp({
+    [p.kind]: p.value,
+    verificationId: p.verificationId,
+    isExistingUser: true,
+    token: String(code || '').trim(),
+  });
+  if (done.error) throw new Error(done.error.message || 'verify-failed');
+  pendingSecondFactor = null;
+  // 必须确认验证码属于当前账户，不能拿别的账号的验证码蒙混过关
+  const expectedUid = String((currentSession && currentSession.user && (currentSession.user.id || currentSession.user.sub)) || '');
+  const gotUid = String((done.data && done.data.user && (done.data.user.id || done.data.user.sub)) || '');
+  if (expectedUid && gotUid && gotUid !== expectedUid) throw new Error('second-factor-not-bound');
+  if (done.data && (!expectedUid || !gotUid || gotUid === expectedUid)) { currentSession = done.data; emit(); }
+  return true;
+}
+
 // 邮箱找回密码：先发重置验证码，再用验证码 + 新密码完成重置并自动登录。
 export async function sendEmailRecoveryCode(email) {
   const c = getCloud();
