@@ -112,7 +112,6 @@ body {
 .st-side-toggle:focus-visible, .st-side-open:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (min-width: 621px) {
   /* 错题本嵌入的是整页 iframe：给左上角「显示侧栏」按钮留出一条窄边，不遮挡页签与按钮 */
-  .st-app.notebook-mode.side-hidden .notebook-bar { padding-left: 54px; }
 }
 .st-brand-mark {
   width: 38px; height: 38px; flex-basis: 38px;
@@ -824,7 +823,6 @@ html[data-lang="en"] .kpi-label { white-space: normal; line-height: 1.25; overfl
   }
   .st-app:not(.notebook-mode) .st-view { transition: padding-left .42s cubic-bezier(.22,.75,.22,1); }
   .st-app.notebook-mode .st-view { transition: padding-left .42s cubic-bezier(.22,.75,.22,1); }
-  .st-app.notebook-mode.side-hidden .notebook-bar { padding-left: 54px; }
 }
 
 @media (min-width: 861px) {
@@ -1734,7 +1732,7 @@ body.reduce-motion .quota-fill { transition: none !important; }
 /* ==========================================================================
    1.0.5.23 侧栏收起后不再留空列（用户反馈：选项栏消失后那一块还空着）
    - 普通页：删掉 76px 左占位，内容直接吃满整宽；「显示侧栏」改成贴左边中段的 24×60 悬浮把手（不遮正文，外侧有扩大热区）
-   - 错题本：删掉 58px 左占位，iframe 轨道贴到最左；「显示侧栏」缩成 34px 小方钮，只让 notebook-bar 顶栏那一行让出 54px
+   - 错题本：删掉 58px 左占位，iframe 轨道贴到最左；「显示侧栏」缩成 34px 小方钮（1.0.5.28 起不再让 notebook-bar 留 54px，页签改为居中，左上角只属于按钮）
    ========================================================================== */
 @media (min-width: 621px) {
   .st-app.side-hidden:not(.notebook-mode) .st-side-open {
@@ -1753,7 +1751,6 @@ body.reduce-motion .quota-fill { transition: none !important; }
     box-shadow: none;
   }
   .st-app.notebook-mode.side-hidden .st-side-open .ic { width: 17px; height: 17px; }
-  .st-app.notebook-mode.side-hidden .notebook-bar { padding-left: 54px; }
 }
 
 /* ---------- 1.0.5.27 整体模板：侧栏做题进度环/连续打卡 + 极简导航 + 主区顶部页签 ---------- */
@@ -1834,4 +1831,20 @@ body.reduce-motion .quota-fill { transition: none !important; }
   .st-nav-sep { display: none; }
   .st-topbar { display: none; }
   .st-view { padding-top: 16px; }
+}
+
+/* ---------- 1.0.5.28 收起侧栏完全不留空：主区页签居中 + 错题本顶栏页签居中（左上角让给「显示侧栏」按钮） ---------- */
+.st-topbar { display: flex; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.st-topbar::-webkit-scrollbar { display: none; }
+.st-topbar-inner { flex: none; margin: 0 auto; overflow: visible; }
+@media (min-width: 1181px) {
+  .st-app.notebook-mode.side-hidden .notebook-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto max-content; }
+  .st-app.notebook-mode.side-hidden .notebook-tabs { grid-column: 2; justify-self: center; }
+  .st-app.notebook-mode.side-hidden .notebook-actions { grid-column: 3; justify-self: end; }
+}
+@media (min-width: 621px) and (max-width: 1180px) {
+  .st-app.notebook-mode.side-hidden .notebook-tabs { justify-content: center; }
+}
+@media (min-width: 621px) and (max-width: 700px) {
+  .st-app.side-hidden .st-topbar { padding-left: 54px; }
 }
