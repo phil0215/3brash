@@ -31,6 +31,7 @@ import { accountFootHtml, openAccountMenu, closeAccountMenuImmediate, isAccountM
 import { openSearch, closeSearchImmediate, isSearchOpen, refreshSearchLang } from './views/search.js';
 import { addHrefForBoard } from './boardcard.js';
 import { startI18n, syncLangFromStorage, localizeNow, updateLangLabels, translateText } from './i18n.js';
+import { initNotifications, refreshNotifications } from './notifications.js';
 
 const BUILD = window.__STUDIO_BUILD || 'studio';
 export const APP_BUILD = BUILD; // 入口页用它识别被旧 Service Worker 混进来的旧模块
@@ -283,6 +284,7 @@ function shellHtml() {
           '<span class="st-brand-text"><b>三把刷</b></span>' +
         '</a>' +
         '<div class="st-side-actions">' +
+          '<button class="st-side-bell" type="button" data-notif-toggle aria-controls="stNotifPop" aria-expanded="false" aria-label="通知" title="通知">' + icon('bell') + '<span class="st-notif-badge" data-notif-badge hidden>0</span></button>' +
           '<button class="st-side-toggle st-side-search" type="button" data-global-search aria-label="搜索" title="搜索" aria-keyshortcuts="Control+K Meta+K">' + icon('search') + '</button>' +
           '<button class="st-side-toggle st-side-min" type="button" data-side-toggle aria-controls="stSide" aria-expanded="' + (!sideMini && !sideHidden ? 'true' : 'false') + '" aria-label="' + miniLabel + '" title="' + miniLabel + '">' + icon(sideMini ? 'panelLeftOpen' : 'panelLeftClose') + '</button>' +
           '<button class="st-side-toggle st-side-close" type="button" data-side-close aria-controls="stSide" aria-label="关闭侧栏" title="关闭侧栏">' + icon('close') + '</button>' +
@@ -317,7 +319,8 @@ function shellHtml() {
       '</div>' +
     '</aside>' +
     '<main class="st-main">' +
-      '<div class="st-topbar" role="navigation" aria-label="功能切换"><div class="st-topbar-inner" data-top-tabs></div></div>' +
+      '<div class="st-topbar" role="navigation" aria-label="功能切换"><div class="st-topbar-inner" data-top-tabs></div>' +
+        '<button class="st-topbar-bell" type="button" data-notif-toggle aria-controls="stNotifPop" aria-expanded="false" aria-label="通知" title="通知">' + icon('bell') + '<span class="st-notif-badge" data-notif-badge hidden>0</span></button></div>' +
       '<div class="st-view" id="view"></div>' +
     '</main>' +
   '</div>';
@@ -503,6 +506,7 @@ function updateNav() {
     badge.hidden = !dueCount || (ctx.settings && ctx.settings.showNavBadge === false);
   }
   paintSideProgress();
+  try { refreshNotifications(ctx); } catch (e) { /* 通知模块异常不影响页面 */ }
 }
 
 function activeNavFor(route) {
@@ -1465,6 +1469,7 @@ async function init() {
     updateLangLabels();
     localizeNow();
     globalHandlers();
+    initNotifications(ctx);
     window.__STUDIO_OK = true;
     requestPersistentStorage();
     renderRoute();

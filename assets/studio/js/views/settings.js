@@ -7,11 +7,13 @@ import { getSession, readMeta, readIdentity, syncNow as cloudSyncNow, pullAndMer
 import { getLang, setLang, translateTree, translateText, getLanguages, getLangMeta, isChineseLang } from '../i18n.js';
 import { accountPaneHtml, attachAccountPane, detachAccountPane, flushAccountPane, accountPaneClick, accountPaneInput, accountPaneFocusOut, accountPaneChange } from './account.js';
 import { securityPaneHtml, attachSecurityPane, detachSecurityPane, hydrateSecurityPane, securityPaneClick, securityPaneInput } from './security.js';
+import { notificationPermission, requestNotificationPermission, sendTestNotification } from '../notifications.js';
 
 const CATS = [
   { id: 'account', label: '账户与资料', icon: 'user' },
   { id: 'security', label: '账户安全', icon: 'shield' },
   { id: 'general', label: '通用设置', icon: 'settings' },
+  { id: 'notifications', label: '通知与提醒', icon: 'bell' },
   { id: 'appearance', label: '外观与显示', icon: 'sun' },
   { id: 'personalize', label: '个性化与颜色', icon: 'palette' },
   { id: 'practice', label: '训练与答题', icon: 'play' },
@@ -26,6 +28,11 @@ const BACKUP_INTERVALS = [
   [5, '每 5 分钟'], [15, '每 15 分钟'], [30, '每 30 分钟'],
   [60, '每 1 小时'], [180, '每 3 小时'], [360, '每 6 小时'], [720, '每 12 小时'],
   [1440, '每 1 天'], [4320, '每 3 天'], [10080, '每 7 天']
+];
+
+const REMINDER_INTERVALS = [
+  [15, '每 15 分钟'], [30, '每 30 分钟'], [60, '每 1 小时'],
+  [120, '每 2 小时'], [180, '每 3 小时'], [360, '每 6 小时']
 ];
 
 const ACCENT_OPTIONS = [
@@ -147,6 +154,50 @@ function generalPane(ctx) {
       choiceSeg('', 'notebookSolDir', [['col', '上下栏'], ['row', '左右栏']], settings.notebookSolDir === 'row' ? 'row' : 'col', 'solDir', '新建错题的解法默认排列')) +
     toggleRow('keyboard', '键盘快捷键', '做题时启用数字键选选项、方向键切题等快捷键', settings.keyboard !== false) +
     toggleRow('reduceMotion', '减少动态效果', '关闭侧栏、面板与页面过渡动画', settings.reduceMotion === true) +
+  '</div>';
+}
+
+function notificationsPane(ctx) {
+  const s = ctx.settings || {};
+  const perm = notificationPermission();
+  const permLabel = perm === 'granted' ? L('已允许', 'Allowed') : perm === 'denied' ? L('已拒绝', 'Denied') : perm === 'unsupported' ? L('浏览器不支持', 'Not supported') : L('未授权', 'Not granted');
+  const permDesc = perm === 'granted'
+    ? L('已允许；到点会在系统通知里提醒你', 'Allowed — reminders will pop up as system notifications')
+    : perm === 'denied'
+      ? L('已被浏览器拒绝，请在浏览器的网站设置里重新允许通知', 'Denied by the browser — allow notifications in your browser site settings')
+      : perm === 'unsupported'
+        ? L('当前浏览器不支持系统通知，仍可使用站内通知中心', 'This browser does not support system notifications; the in-app center still works')
+        : L('开启后需要点「允许通知」授权浏览器弹窗', 'Click “Allow notifications” to grant browser pop-ups');
+  const mode = s.reminderMode === 'interval' ? 'interval' : 'daily';
+  const daily = mode === 'daily';
+  const interval = REMINDER_INTERVALS.some((o) => Number(o[0]) === Number(s.reminderInterval)) ? Number(s.reminderInterval) : DEFAULT_SETTINGS.reminderInterval;
+  const time = /^([01]\d|2[0-3]):[0-5]\d$/.test(String(s.reminderTime || '')) ? String(s.reminderTime) : DEFAULT_SETTINGS.reminderTime;
+  const intervalOptions = REMINDER_INTERVALS.map(([n, label]) => [n, L(label, label === '每 15 分钟' ? 'Every 15 min' : label === '每 30 分钟' ? 'Every 30 min' : label === '每 1 小时' ? 'Every hour' : label === '每 2 小时' ? 'Every 2 hours' : label === '每 3 小时' ? 'Every 3 hours' : 'Every 6 hours')]);
+  return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-notifications" aria-labelledby="st-set-tab-notifications">' +
+    '<h3 class="st-set-pane-title">' + L('通知与提醒', 'Notifications & reminders') + '</h3>' +
+    '<div class="notify-sec-label">' + L('站内通知中心', 'In-app notification center') + '</div>' +
+    toggleRow('notifyBadge', L('通知入口显示未读角标', 'Show unread badge on the bell'), L('关闭后铃铛仍在，只是不再显示红色数字', 'The bell stays available; only the red number is hidden'), s.notifyBadge !== false) +
+    toggleRow('notifySystem', L('系统与更新通知', 'System & update notices'), L('版本更新、新功能与重要提示', 'Version updates, new features and important info'), s.notifySystem !== false) +
+    toggleRow('notifySync', L('空间与云同步提醒', 'Storage & cloud sync alerts'), L('云空间用量分级提醒、云同步失败与恢复', 'Cloud storage thresholds, sync failures and recovery'), s.notifySync !== false) +
+    toggleRow('notifyStudy', L('今日待复习提醒', 'Due-review reminder'), L('每天首次打开且有待复习错题时，在通知中心留一条提醒', 'Adds one reminder a day in the notification center when mistakes are due'), s.notifyStudy !== false) +
+    '<div class="notify-sec-label">' + L('浏览器学习提醒', 'Browser study reminders') + '</div>' +
+    '<div class="notify-perm-card">' +
+      '<div class="notify-perm-main"><span class="notify-perm-dot is-' + perm + '"></span><div><b>' + L('浏览器通知权限：', 'Browser notification permission: ') + '<span data-notify-perm>' + permLabel + '</span></b><small>' + permDesc + '</small></div></div>' +
+      (perm === 'default' ? '<button class="btn sm" type="button" data-notify-perm-request data-focus-key="notify:perm">' + L('允许通知', 'Allow notifications') + '</button>' : '') +
+    '</div>' +
+    toggleRow('notifyBrowser', L('开启浏览器学习提醒', 'Enable browser study reminders'), L('到点用浏览器系统通知提醒复习错题；页面关闭后不会后台推送', 'Show a browser system notification at the chosen time; no background push after closing the page'), s.notifyBrowser === true) +
+    rowHtml(L('提醒方式', 'Reminder mode'), L('每天固定时间，或每隔一段时间提醒一次', 'A fixed time each day, or repeated at an interval'),
+      choiceSeg('', 'reminderMode', [['daily', L('每天定时', 'Daily')], ['interval', L('间隔提醒', 'Interval')]], mode, 'notifyMode', L('提醒方式', 'Reminder mode'))) +
+    (daily
+      ? '<div class="set-row"><div class="set-main"><b>' + L('每天提醒时间', 'Daily reminder time') + '</b><small>' + L('到点会提醒；错过时间会在下次打开页面时补一次', 'Fires at this time; if missed, delivers once the next time the page is open') + '</small></div>' +
+        '<input class="input set-time" type="time" step="60" value="' + escapeHtml(time) + '" data-notify-time data-focus-key="notify:time" aria-label="' + L('每天提醒时间', 'Daily reminder time') + '"></div>'
+      : selectRow('reminderInterval', L('提醒间隔', 'Reminder interval'), L('提醒间隔', 'Reminder interval'), intervalOptions, interval, L('每隔这么久提醒一次，页面打开期间生效', 'Remind at this interval while the page is open'))) +
+    toggleRow('reminderOnlyDue', L('只在有待复习错题时提醒', 'Only remind when mistakes are due'), L('关闭后即使今天没有到期错题，到点也会提醒你自由练习', 'When off, still reminds you to study even if nothing is due'), s.reminderOnlyDue !== false) +
+    '<div class="data-actions notify-actions">' +
+      '<button class="btn" type="button" data-notify-test data-focus-key="notify:test">' + icon('bell', 'sm') + '<span>' + L('发送测试通知', 'Send test notification') + '</span></button>' +
+    '</div>' +
+    '<div class="banner info set-data-note">' + icon('info') +
+      '<div>' + L('浏览器通知由本机浏览器弹出（需要授权，本机也没有服务器推送）：浏览器关闭后不会提醒；切到其他标签页时，提醒可能延迟到回到三把刷。站内通知中心不受影响。', 'Browser notifications come from this device (permission required; there is no server push): nothing fires after the browser closes, and reminders may be delayed while another tab is active. The in-app notification center still works.') + '</div></div>' +
   '</div>';
 }
 
@@ -510,6 +561,7 @@ function renderSheet(opts) {
     activeCat === 'account' ? accountPaneHtml(ctx) :
     activeCat === 'security' ? securityPaneHtml() :
     activeCat === 'general' ? generalPane(ctx) :
+    activeCat === 'notifications' ? notificationsPane(ctx) :
     activeCat === 'appearance' ? appearancePane(ctx) :
     activeCat === 'personalize' ? personalizePane(ctx) :
     activeCat === 'practice' ? practicePane(ctx) :
@@ -746,6 +798,35 @@ function onLayerClick(e) {
     });
     return;
   }
+  const permReq = t.closest('[data-notify-perm-request]');
+  if (permReq) {
+    if (permReq.getAttribute('data-busy') === '1') return;
+    permReq.setAttribute('data-busy', '1');
+    requestNotificationPermission().then((p) => {
+      if (p === 'granted') toast(L('已允许浏览器通知', 'Browser notifications allowed'));
+      else if (p === 'denied') toast(L('浏览器通知已被拒绝，请在浏览器的网站设置里重新允许', 'Notifications were denied — allow them in your browser site settings'));
+      else if (p === 'unsupported') toast(L('当前浏览器不支持系统通知，仍可使用站内通知中心', 'This browser does not support system notifications; the in-app center still works'));
+      else toast(L('尚未授权浏览器通知', 'Browser notification permission not granted yet'));
+      if (sheetLayer && !closing && activeCat === 'notifications') renderSheet({ keepScroll: true, focusKey: 'notify:perm' });
+    });
+    return;
+  }
+  const notifyTest = t.closest('[data-notify-test]');
+  if (notifyTest) {
+    if (notifyTest.getAttribute('data-busy') === '1') return;
+    notifyTest.setAttribute('data-busy', '1');
+    sendTestNotification(ctx).then((r) => {
+      if (r && r.system) toast(L('测试通知已发送：站内 + 浏览器系统通知', 'Test sent: in-app + browser notification'));
+      else if (r && r.permission === 'unsupported') toast(L('站内测试通知已送达；当前浏览器不支持系统通知', 'In-app test delivered; this browser does not support system notifications'));
+      else if (r && r.permission === 'denied') toast(L('站内测试通知已送达；浏览器通知已被拒绝，请在网站设置里允许', 'In-app test delivered; browser notifications are denied, allow them in site settings'));
+      else toast(L('站内测试通知已送达；允许浏览器通知后才会弹系统通知', 'In-app test delivered; allow browser notifications to see system pop-ups'));
+      if (sheetLayer && !closing && activeCat === 'notifications') renderSheet({ keepScroll: true, focusKey: 'notify:test' });
+    }).catch(() => {
+      toast(L('发送测试通知失败', 'Failed to send test notification'));
+      if (notifyTest.isConnected) notifyTest.removeAttribute('data-busy');
+    });
+    return;
+  }
   if (t.closest('[data-set-close]')) { closeSettingsSheet(ctx); return; }
   if (activeCat === 'account' && accountPaneClick(e, ctx, (focusKey, opts) => {
     dirty = true;
@@ -889,6 +970,13 @@ function onLayerClick(e) {
       syncSegDom(choice);
       applyPatchInPlace({ analyticsRange: v });
     }
+    else if (key === 'reminderMode') {
+      const mode = v === 'interval' ? 'interval' : 'daily';
+      syncSegDom(choice);
+      applyPatchInPlace({ reminderMode: mode });
+      if (sheetLayer && !closing && activeCat === 'notifications') renderSheet({ keepScroll: true, focusKey: 'notifyMode:' + mode });
+      toast(mode === 'interval' ? L('已切换为间隔提醒', 'Switched to interval reminders') : L('已切换为每天定时提醒', 'Switched to daily reminders'));
+    }
     else if (key === 'notebookSolDir') {
       syncSegDom(choice);
       applyPatchInPlace({ notebookSolDir: v === 'row' ? 'row' : 'col' });
@@ -931,6 +1019,25 @@ function onLayerClick(e) {
   if (tog) {
     const key = tog.getAttribute('data-toggle');
     const on = !(ctx.settings[key] === true);
+    if (key === 'notifyBrowser' && on) {
+      if (tog.getAttribute('data-busy') === '1') return;
+      tog.setAttribute('data-busy', '1');
+      requestNotificationPermission().then((p) => {
+        tog.removeAttribute('data-busy');
+        if (p === 'granted') {
+          applyPatchInPlace({ notifyBrowser: true });
+          toast(L('已开启浏览器学习提醒', 'Browser study reminders enabled'));
+        } else if (p === 'denied') {
+          toast(L('浏览器通知已被拒绝，请在网站设置里重新允许后再开启', 'Notifications are denied — allow them in site settings first'));
+        } else if (p === 'unsupported') {
+          toast(L('当前浏览器不支持系统通知，仍可使用站内通知中心', 'This browser does not support system notifications; the in-app center still works'));
+        } else {
+          toast(L('没有拿到浏览器通知权限，学习提醒尚未开启', 'Browser notification permission not granted — study reminders remain off'));
+        }
+        if (sheetLayer && !closing && activeCat === 'notifications') renderSheet({ keepScroll: true, focusKey: 'tog:notifyBrowser' });
+      });
+      return;
+    }
     const patch = {};
     patch[key] = on;
     syncToggleDom(tog, on);
@@ -1036,7 +1143,16 @@ function onLayerClick(e) {
         uiDensity: DEFAULT_SETTINGS.uiDensity,
         fontStyle: DEFAULT_SETTINGS.fontStyle,
         backupMode: DEFAULT_SETTINGS.backupMode,
-        backupInterval: DEFAULT_SETTINGS.backupInterval
+        backupInterval: DEFAULT_SETTINGS.backupInterval,
+        notifyBadge: DEFAULT_SETTINGS.notifyBadge,
+        notifySystem: DEFAULT_SETTINGS.notifySystem,
+        notifySync: DEFAULT_SETTINGS.notifySync,
+        notifyStudy: DEFAULT_SETTINGS.notifyStudy,
+        notifyBrowser: DEFAULT_SETTINGS.notifyBrowser,
+        reminderMode: DEFAULT_SETTINGS.reminderMode,
+        reminderTime: DEFAULT_SETTINGS.reminderTime,
+        reminderInterval: DEFAULT_SETTINGS.reminderInterval,
+        reminderOnlyDue: DEFAULT_SETTINGS.reminderOnlyDue
       }, null);
       document.dispatchEvent(new CustomEvent('cuoti:backup-settings-changed'));
       const finishDefaults = () => {
@@ -1065,11 +1181,26 @@ function onLayerChange(e) {
   const t = e.target;
   if (activeCat === 'account' && accountPaneChange(e)) return;
   if (t && t.id === 'importStudioFile') { onImportFile(t); return; }
+  if (t && t.matches && t.matches('[data-notify-time]')) {
+    const v = String(t.value || '');
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(v)) { toast(L('请选择有效的提醒时间', 'Choose a valid reminder time')); return; }
+    applyPatchInPlace({ reminderTime: v });
+    toast(L('每天提醒时间已设为 ' + v, 'Daily reminder set to ' + v));
+    return;
+  }
   const sel = t && t.closest ? t.closest('[data-setting-select]') : null;
   if (sel) {
     const key = sel.getAttribute('data-setting-select');
+    const val = Number(sel.value);
+    if (key === 'reminderInterval') {
+      if (!REMINDER_INTERVALS.some((o) => Number(o[0]) === val)) return;
+      applyPatchInPlace({ reminderInterval: val });
+      const opt = REMINDER_INTERVALS.find((o) => Number(o[0]) === val);
+      toast(L('提醒间隔已设为「' + (opt ? opt[1] : '') + '」', 'Reminder interval set to ' + (opt ? opt[1] : '')));
+      return;
+    }
     const patch = {};
-    patch[key] = Number(sel.value);
+    patch[key] = val;
     applyPatchInPlace(patch);
     if (key === 'backupInterval') {
       document.dispatchEvent(new CustomEvent('cuoti:backup-settings-changed'));

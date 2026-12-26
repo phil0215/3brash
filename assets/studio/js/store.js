@@ -88,7 +88,25 @@ export const DEFAULT_SETTINGS = {
   showLastResult: true,
   analyticsRange: 30,
   openLastNotebook: false,
-  notebookSolDir: 'col'
+  notebookSolDir: 'col',
+  // 个性化：主题色 / 圆角 / 界面密度 / 字体（默认保持原有靛蓝主题不变）
+  accentColor: 'indigo',
+  cornerStyle: 'standard',
+  uiDensity: 'comfortable',
+  fontStyle: 'system',
+  // 云端备份：默认沿用自动同步；手动模式只在用户点「立即备份」时上传
+  backupMode: 'auto',
+  backupInterval: 15,
+  // 通知中心与学习提醒（独立新增；旧版本读到也会忽略未知字段）
+  notifyBadge: true,
+  notifySystem: true,
+  notifySync: true,
+  notifyStudy: true,
+  notifyBrowser: false,
+  reminderMode: 'daily',
+  reminderTime: '20:00',
+  reminderInterval: 60,
+  reminderOnlyDue: true
 };
 
 // ---------- localStorage helpers ----------
@@ -870,6 +888,21 @@ export function sanitizeSettings(raw) {
   out.analyticsRange = enumNumber(src.analyticsRange, [7, 30, 90], DEFAULT_SETTINGS.analyticsRange);
   out.openLastNotebook = src.openLastNotebook === true;
   out.notebookSolDir = src.notebookSolDir === 'row' ? 'row' : 'col';
+  out.accentColor = ['indigo', 'teal', 'rose', 'amber', 'violet', 'slate'].indexOf(src.accentColor) >= 0 ? src.accentColor : DEFAULT_SETTINGS.accentColor;
+  out.cornerStyle = (src.cornerStyle === 'soft' || src.cornerStyle === 'sharp') ? src.cornerStyle : DEFAULT_SETTINGS.cornerStyle;
+  out.uiDensity = src.uiDensity === 'compact' ? 'compact' : DEFAULT_SETTINGS.uiDensity;
+  out.fontStyle = src.fontStyle === 'serif' ? 'serif' : DEFAULT_SETTINGS.fontStyle;
+  out.backupMode = src.backupMode === 'manual' ? 'manual' : 'auto';
+  out.backupInterval = enumNumber(src.backupInterval, [5, 15, 30, 60, 180, 360, 720, 1440, 4320, 10080], DEFAULT_SETTINGS.backupInterval);
+  out.notifyBadge = src.notifyBadge !== false;
+  out.notifySystem = src.notifySystem !== false;
+  out.notifySync = src.notifySync !== false;
+  out.notifyStudy = src.notifyStudy !== false;
+  out.notifyBrowser = src.notifyBrowser === true;
+  out.reminderMode = src.reminderMode === 'interval' ? 'interval' : 'daily';
+  out.reminderTime = /^([01]\d|2[0-3]):[0-5]\d$/.test(String(src.reminderTime || '')) ? String(src.reminderTime) : DEFAULT_SETTINGS.reminderTime;
+  out.reminderInterval = enumNumber(src.reminderInterval, [15, 30, 60, 120, 180, 360], DEFAULT_SETTINGS.reminderInterval);
+  out.reminderOnlyDue = src.reminderOnlyDue !== false;
   return out;
 }
 
@@ -1157,7 +1190,7 @@ function mergeStudyList(localList, incoming, cap, timeOf) {
 }
 const recTime = (r) => toTimestamp(r && (r.finishedAt || r.at));
 
-const SETTINGS_KEYS = ['dailyGoal', 'sessionSize', 'shuffle', 'showTimer', 'autoNext', 'autoNextDelay', 'fontScale', 'keyboard', 'shortcuts', 'openLastNotebook', 'theme', 'reduceMotion', 'showNavBadge', 'showHomeStreak', 'showLastResult', 'analyticsRange', 'notebookSolDir'];
+const SETTINGS_KEYS = ['dailyGoal', 'sessionSize', 'shuffle', 'showTimer', 'autoNext', 'autoNextDelay', 'fontScale', 'keyboard', 'shortcuts', 'openLastNotebook', 'theme', 'reduceMotion', 'showNavBadge', 'showHomeStreak', 'showLastResult', 'analyticsRange', 'notebookSolDir', 'accentColor', 'cornerStyle', 'uiDensity', 'fontStyle', 'backupMode', 'backupInterval', 'notifyBadge', 'notifySystem', 'notifySync', 'notifyStudy', 'notifyBrowser', 'reminderMode', 'reminderTime', 'reminderInterval', 'reminderOnlyDue'];
 
 function isPlainObj(v) {
   return Boolean(v) && typeof v === 'object' && !Array.isArray(v);

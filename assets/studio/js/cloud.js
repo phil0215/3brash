@@ -141,9 +141,15 @@ export function getCloud() {
 }
 
 export function emit() {
+  const snapshot = { session: currentSession, syncing, dirty, meta: readMeta(), identity: readIdentity() };
   for (const fn of listeners) {
-    try { fn({ session: currentSession, syncing, dirty, meta: readMeta(), identity: readIdentity() }); } catch (e) { /* ignore */ }
+    try { fn(snapshot); } catch (e) { /* ignore */ }
   }
+  try {
+    document.dispatchEvent(new CustomEvent('cuoti:cloud-state', {
+      detail: { session: Boolean(currentSession), syncing, dirty, meta: snapshot.meta }
+    }));
+  } catch (e) { /* 非浏览器环境忽略 */ }
 }
 
 export function onCloudState(fn) {

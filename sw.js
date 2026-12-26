@@ -4,7 +4,7 @@
    每次发布改 BUILD；activate 时清掉旧缓存。 */
 'use strict';
 
-var BUILD = '1.0.5.39.9.9.2';
+var BUILD = '1.0.5.39.9.9.3';
 var CACHE = 'cuoti-' + BUILD;
 var SHELL = [
   './',
@@ -33,6 +33,7 @@ var SHELL = [
   './assets/studio/css/views.css?v=' + BUILD,
   './assets/studio/css/session.css?v=' + BUILD,
   './assets/studio/css/theme.css?v=' + BUILD,
+  './assets/studio/css/notifications.css?v=' + BUILD,
   './assets/studio/js/app.js?v=' + BUILD,
   './assets/studio/js/i18n.js',
   './assets/studio/js/i18n-dict.js',
@@ -41,6 +42,7 @@ var SHELL = [
   './assets/studio/js/boards.js',
   './assets/studio/js/session.js',
   './assets/studio/js/icons.js',
+  './assets/studio/js/notifications.js?v=' + BUILD,
   './assets/studio/js/ui.js',
   './assets/studio/js/boardcard.js',
   './assets/studio/js/views/home.js',
@@ -188,4 +190,4 @@ self.addEventListener('fetch', function (e) {
     });
   }));
 });
-/* build 1.0.5.39.9.9.2 */
+/* build 1.0.5.39.9.9.3 */
