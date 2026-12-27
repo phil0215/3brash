@@ -1582,6 +1582,22 @@ function activateCat(id, opts) {
   renderSheet({ resetScroll: o.resetScroll !== false, focusKey: 'tab:' + id });
 }
 
+// 设置底部条款说明（与登录页「条款与隐私」口径一致）
+function openSetTerms(kind) {
+  const privacy = kind !== 'security';
+  openModal({
+    title: privacy ? L('隐私政策', 'Privacy Policy') : L('数据处理与安全协议', 'Data & Security Agreement'),
+    body: '<div style="font-size:13.5px;line-height:1.75;color:var(--ink-2);display:flex;flex-direction:column;gap:10px">' +
+      (privacy
+        ? '<p>' + L('本应用的错题、图片、笔记与学习进度默认只保存在本机浏览器（IndexedDB 与 localStorage）中，不上传、不共享给第三方。', 'Your mistakes, images, notes and study progress stay in this browser by default (IndexedDB & localStorage) and are never uploaded or shared with third parties.') + '</p>' +
+          '<p>' + L('只有你主动登录云账户后，学习数据才会按账户同步到云端，且仅本人可见；密码由云端认证服务保管，前端不保存明文。你可以随时在「数据与备份」中导出完整备份，或切换为本地用户。', 'Only after you sign in to a cloud account does your study data sync under that account, visible only to you. Passwords are held by the cloud auth service and never stored in plain text. You can export a full backup or switch to a local account anytime under Data & Backup.') + '</p>'
+        : '<p>' + L('你录入的错题、照片与学习记录仅用于本机存储、复习计划与学习统计；启用云同步时按最小必要原则传输与保存，不用于任何其他用途。', 'The mistakes, photos and study records you enter are used only for local storage, review planning and learning statistics; when cloud sync is enabled, they are transferred and stored on a minimum-necessary basis.') + '</p>' +
+          '<p>' + L('清除浏览器站点数据会移除本机记录，建议定期导出完整备份；云端同步仅按条目合并，不会覆盖已有错题。注销云账户只解除登录会话，不会删除本机错题与进度。', 'Clearing browser site data removes local records, so export a full backup regularly. Cloud sync merges by id and never overwrites existing mistakes. Signing out only clears the session and keeps your local mistakes and progress.') + '</p>') +
+    '</div>',
+    foot: '<button class="btn primary" type="button" data-modal-close>' + L('知道了', 'OK') + '</button>'
+  });
+}
+
 function onLayerClick(e) {
   const t = e.target;
   if (!t || !t.closest) return;
@@ -1614,6 +1630,11 @@ function onLayerClick(e) {
   const checkUpdate = t.closest('[data-check-update]');
   if (checkUpdate) {
     runCheckUpdate(checkUpdate);
+    return;
+  }
+  const footTerms = t.closest('[data-set-terms]');
+  if (footTerms) {
+    openSetTerms(footTerms.getAttribute('data-set-terms'));
     return;
   }
   if (t.closest('[data-cloud-upgrade]') || t.closest('[data-cloud-open]')) {
@@ -2425,7 +2446,14 @@ export function openSettingsSheet(ctx, opts) {
           '</div>' +
           '<div class="st-set-nav-scroll" role="tablist" aria-label="设置分类" data-set-nav></div>' +
           '<div class="st-set-nav-foot">' +
-            '<span class="st-set-autosave">' + icon('checkCircle') + '<span>更改会自动保存</span></span>' +
+            '<div class="st-set-foot-meta">' +
+              '<span class="st-set-foot-ver">' + L('版本', 'Version') + ' <b class="mono">' + escapeHtml((ctx && ctx.version) || window.__STUDIO_BUILD || '—') + '</b></span>' +
+              '<div class="st-set-foot-terms">' +
+                '<button type="button" data-set-terms="privacy">' + L('《隐私政策》', 'Privacy Policy') + '</button>' +
+                '<span aria-hidden="true">·</span>' +
+                '<button type="button" data-set-terms="security">' + L('《数据处理与安全协议》', 'Data & Security Agreement') + '</button>' +
+              '</div>' +
+            '</div>' +
             '<button class="st-set-done" type="button" data-set-close data-focus-key="done">' + icon('checkCircle') + '<span>完成</span></button>' +
           '</div>' +
         '</nav>' +

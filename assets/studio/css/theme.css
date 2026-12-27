@@ -4359,3 +4359,27 @@ html[data-theme="dark"] .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .color-
 .quota-fill.is-red { background: #DC2626; }
 /* 全部线性图标统一 1.5px 细描边（覆盖 SVG 自带 1.8 与局部 1.55/1.9/2.2） */
 .ic { stroke-width: 1.5px !important; }
+
+/* 2026-12-27：设置底部栏改为「版本号 + 条款链接」（替换原「更改会自动保存」） */
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-foot-meta {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  min-width: 0; text-align: center; font-size: 10.5px; line-height: 1.35; color: var(--set-faint);
+}
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-foot-ver b.mono {
+  font-family: var(--mono); font-weight: 500; color: var(--set-ink-2);
+}
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-foot-terms {
+  display: flex; align-items: center; justify-content: center; gap: 5px; flex-wrap: wrap;
+}
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-foot-terms button {
+  border: 0; padding: 0; background: none; cursor: pointer;
+  font: inherit; font-size: 10.5px; color: var(--set-faint);
+  text-decoration: underline; text-underline-offset: 2px;
+}
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-foot-terms button:hover,
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-foot-terms button:focus-visible {
+  color: var(--set-ink);
+}
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-foot-terms button:focus-visible {
+  outline: none; border-radius: 3px; box-shadow: 0 0 0 2px var(--set-accent-soft);
+}
