@@ -9,6 +9,7 @@ import { getLang, setLang, translateTree, translateText, getLanguages, getLangMe
 import { accountPaneHtml, attachAccountPane, detachAccountPane, flushAccountPane, accountPaneClick, accountPaneInput, accountPaneFocusOut, accountPaneChange, profileDisplayName } from './account.js';
 import { securityPaneHtml, attachSecurityPane, detachSecurityPane, hydrateSecurityPane, securityPaneClick, securityPaneInput, refreshSecurityMetaDom } from './security.js';
 import { notificationPermission, requestNotificationPermission, sendTestNotification } from '../notifications.js';
+import { renderHome } from './home.js';
 
 const CATS = [
   { id: 'account', label: '账户与资料', short: '账户', icon: 'user', group: 'account', tone: 'blue' },
@@ -62,62 +63,97 @@ function hexToRgba(hex, alpha) {
   return 'rgba(' + ((v >> 16) & 255) + ',' + ((v >> 8) & 255) + ',' + (v & 255) + ',' + alpha + ')';
 }
 
-// 设置窗里的实时预览岛（外观与显示 / 个性化与颜色）：所有样式都按当前设置即时重算，改一下就能看见。
+// 设置窗里的实时预览岛（外观与显示 / 个性化与颜色）：直接照主界面首页渲染（侧栏 + 顶栏 + 首页内容），
+// 放进 1280×600 的隔离 iframe 再整体缩放，避免外层视口媒体查询/重复 id 干扰；主题、主题色、圆角、密度、字体、侧栏状态实时跟随。
+function buildHomePreviewDoc(ctx, side) {
+  const shell = document.querySelector('.st-app');
+  if (!shell) return '';
+  const clone = shell.cloneNode(true);
+  clone.removeAttribute('id');
+  clone.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+  const sheet = clone.querySelector('.st-sheet');
+  if (sheet) sheet.remove();
+  clone.classList.remove('side-mini', 'side-hidden', 'notebook-mode');
+  if (side === 'mini') clone.classList.add('side-mini');
+  else if (side === 'hidden') clone.classList.add('side-hidden');
+  clone.querySelectorAll('.st-nav-item').forEach((a) => {
+    a.classList.toggle('active', a.getAttribute('data-route') === 'home');
+  });
+  const tabs = clone.querySelector('.st-topbar-inner');
+  if (tabs) tabs.innerHTML = '<a class="st-top-tab is-active" href="#/home" aria-current="page">' + L('首页', 'Home') + '</a>';
+  const view = clone.querySelector('.st-view');
+  if (view) {
+    const tmp = document.createElement('div');
+    try {
+      renderHome(tmp, ctx);
+      if (tmp.innerHTML) {
+        if (getLang() !== 'zh') { try { translateTree(tmp); } catch (e) { /* ignore */ } }
+        view.innerHTML = tmp.innerHTML;
+      }
+    } catch (e) { /* 渲染失败时保留当前视图，至少不空白 */ }
+  }
+  const root = document.documentElement;
+  const attrs = ['lang', 'data-theme', 'data-accent', 'data-corners', 'data-density', 'data-font', 'data-lang']
+    .map((k) => {
+      const v = k === 'lang' ? root.getAttribute('lang') : root.getAttribute(k);
+      return v != null && v !== '' ? ' ' + k + '="' + escapeHtml(v) + '"' : '';
+    }).join('');
+  const rootStyle = escapeHtml(root.getAttribute('style') || '');
+  const links = Array.from(document.querySelectorAll('link[rel="stylesheet"]'))
+    .map((l) => l.getAttribute('href'))
+    .filter((h) => h && !/\/\/(fonts\.|cdn)/.test(h))
+    .map((h) => '<link rel="stylesheet" href="' + escapeHtml(h) + '">').join('');
+  return '<!doctype html><html' + attrs + ' style="' + rootStyle + '"><head><meta charset="utf-8">' + links +
+    '<style>' +
+    'html,body{margin:0!important;width:1280px!important;height:600px!important;overflow:hidden!important;background:var(--bg)!important}' +
+    'body{font-family:var(--font)!important;color:var(--ink)!important;-webkit-font-smoothing:antialiased}' +
+    '.st-app{display:flex!important;flex-direction:row!important;width:1280px!important;height:600px!important;min-height:0!important;overflow:hidden!important}' +
+    '.st-main{flex:1 1 auto!important;min-width:0!important;height:600px!important;min-height:0!important}' +
+    '.st-side{position:relative!important;top:auto!important;height:600px!important;min-height:0!important;overflow:hidden!important;flex-direction:column!important;align-items:stretch!important;border-right:1px solid var(--line)!important;border-bottom:0!important}' +
+    '.st-app.side-mini .st-side{width:76px!important;flex-basis:76px!important}' +
+    '.st-app.side-hidden .st-side{width:0!important;flex-basis:0!important;min-width:0!important;padding:0!important;border-right-width:0!important;opacity:0!important;visibility:hidden!important}' +
+    '.st-view{height:600px!important;overflow:hidden!important;padding-bottom:0!important;flex:1 1 auto!important}' +
+    '.st-side,.st-brand,.st-brand-text,.st-side-toggle,.st-side-toggle .ic,.st-nav-item,.st-view{transition:none!important;animation:none!important}' +
+    '.st-topbar{position:relative!important;flex:none!important}' +
+    '.st-side-open{display:none!important}' +
+    'body{pointer-events:none!important;user-select:none!important}' +
+    '</style></head><body class="' + (document.body.classList.contains('reduce-motion') ? 'reduce-motion' : '') + '">' + clone.outerHTML + '</body></html>';
+}
+
 function livePreviewHtml(ctx) {
   const st = (ctx && ctx.settings) || {};
   const side = typeof ctx.getSidebarMode === 'function' ? ctx.getSidebarMode() : 'expanded';
-  const customHex = /^#[0-9A-Fa-f]{6}$/.test(String(st.accentCustom || '')) ? String(st.accentCustom).toUpperCase() : '';
-  const accentEntry = ACCENT_OPTIONS.find((a) => a[0] === (st.accentColor || 'indigo'));
-  const accent = st.accentColor === 'custom' && customHex ? customHex : ((accentEntry || ACCENT_OPTIONS[0])[2]);
-  const accentSoft = hexToRgba(accent, 0.15);
   const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-  const goal = Math.max(1, Number(st.dailyGoal) || 10);
-  const done = Math.min(6, goal);
-  const progress = Math.max(6, Math.min(100, Math.round(done / goal * 100)));
-  const corner = st.cornerStyle === 'soft' ? 14 : (st.cornerStyle === 'sharp' ? 4 : 10);
-  const cardCorner = Math.max(2, corner - 2);
-  const pad = st.uiDensity === 'compact' ? 10 : 12;
-  const fs = Math.max(0.9, Math.min(1.3, Number(st.fontScale) || 1));
-  const qFont = (13 * fs).toFixed(2) + 'px';
-  const showBadge = st.showNavBadge !== false;
-  const showStreak = st.showHomeStreak !== false;
-  const showLast = st.showLastResult !== false;
-  const sideHtml = side === 'hidden' ? '' :
-    '<div class="pv-side' + (side === 'mini' ? ' is-mini' : '') + '">' +
-      '<span class="pv-side-item is-on"><i class="pv-ico"></i>' + (side === 'mini' ? '' : '<em>首页</em>') + '</span>' +
-      '<span class="pv-side-item"><i class="pv-ico"></i>' + (side === 'mini' ? '' : '<em>错题本</em>' + (showBadge ? '<b class="pv-badge">3</b>' : '')) + '</span>' +
-      '<span class="pv-side-item"><i class="pv-ico"></i>' + (side === 'mini' ? '' : '<em>训练</em>') + '</span>' +
-    '</div>';
-  const chipsHtml =
-    (showStreak ? '<span class="pv-chip"><i class="pv-dot is-green"></i><span>连续 3 天</span></span>' : '') +
-    (showLast ? '<span class="pv-chip"><i class="pv-dot is-blue"></i><span>上次 8/10</span></span>' : '');
+  const doc = buildHomePreviewDoc(ctx || {}, side);
+  if (!doc) return '';
   return '<section class="set-preview" data-live-preview aria-hidden="true">' +
     '<div class="set-preview-head">' +
       '<div class="set-preview-title"><b>实时预览</b></div>' +
       '<span class="set-preview-tag">' + (theme === 'dark' ? '深色' : '浅色') + '</span>' +
     '</div>' +
-    '<div class="set-preview-stage' + (theme === 'dark' ? ' is-dark' : '') + '" style="--pv-accent:' + accent + ';--pv-accent-soft:' + accentSoft + ';--pv-corner:' + corner + 'px;--pv-card-corner:' + cardCorner + 'px;--pv-pad:' + pad + 'px;--pv-q:' + qFont + '">' +
-      '<div class="pv-win">' +
-        '<div class="pv-top"><span class="pv-dots"><i></i><i></i><i></i></span><span class="pv-top-title">三把刷</span></div>' +
-        '<div class="pv-body' + (side === 'hidden' ? ' is-hidden-side' : '') + '">' + sideHtml +
-          '<div class="pv-main">' +
-            '<div class="pv-main-head"><b>今日待练</b><span class="pv-goal"><span>今日目标</span> ' + done + ' / ' + goal + '</span></div>' +
-            '<div class="pv-bar"><i style="width:' + progress + '%"></i></div>' +
-            '<div class="pv-quiz"><span>2x + 5 = 11</span></div>' +
-            '<div class="pv-cards">' +
-              '<div class="pv-card"><span data-no-i18n>' + L('数学', 'Math') + '</span><b>4</b><small data-no-i18n>' + L('已完成', 'Done') + '</small></div>' +
-              '<div class="pv-card"><span data-no-i18n>' + L('阅读', 'Reading') + '</span><b>4</b><small data-no-i18n>' + L('已完成', 'Done') + '</small></div>' +
-              '<div class="pv-card"><span data-no-i18n>' + L('训练', 'Drill') + '</span><b>2</b><small data-no-i18n>' + L('已完成', 'Done') + '</small></div>' +
-            '</div>' +
-            '<div class="pv-foot">' +
-              '<div class="pv-week"><span class="pv-week-label">近 7 天</span><span class="pv-bars"><i style="height:36%"></i><i style="height:52%"></i><i style="height:44%"></i><i style="height:68%"></i><i style="height:58%"></i><i style="height:80%"></i><i class="is-now" style="height:64%"></i></span></div>' +
-              (chipsHtml ? '<div class="pv-chips">' + chipsHtml + '</div>' : '') +
-            '</div>' +
-          '</div>' +
-        '</div>' +
+    '<div class="set-preview-stage' + (theme === 'dark' ? ' is-dark' : '') + '">' +
+      '<div class="pv-real" data-pv-real>' +
+        '<iframe class="pv-real-frame" tabindex="-1" scrolling="no" aria-hidden="true" title="主界面预览" srcdoc="' + escapeHtml(doc) + '"></iframe>' +
       '</div>' +
     '</div>' +
   '</section>';
+}
+
+let previewRO = null;
+function wireLivePreviewScale() {
+  if (previewRO) { try { previewRO.disconnect(); } catch (e) { /* ignore */ } previewRO = null; }
+  if (!sheetLayer || closing) return;
+  const box = sheetLayer.querySelector('[data-pv-real]');
+  if (!box) return;
+  const fit = () => {
+    const w = box.clientWidth;
+    if (w > 0) box.style.setProperty('--pv-scale', String(w / 1280));
+  };
+  fit();
+  if (typeof ResizeObserver === 'function') {
+    previewRO = new ResizeObserver(fit);
+    previewRO.observe(box);
+  }
 }
 
 function refreshLivePreview() {
@@ -129,7 +165,7 @@ function refreshLivePreview() {
   const next = tmp.firstElementChild;
   if (!next) return;
   old.replaceWith(next);
-  if (getLang() !== 'zh') translateTree(next);
+  wireLivePreviewScale();
 }
 
 const SHORTCUT_ACTIONS = [
@@ -1282,6 +1318,7 @@ function renderSheet(opts) {
   if (activeCat === 'data') { hydrateStorageInfo(contentEl); hydrateQuotaInfo(contentEl); }
   if (activeCat === 'backup') hydrateQuotaInfo(contentEl);
   if (activeCat === 'security') hydrateSecurityPane();
+  wireLivePreviewScale();
   const focusKey = o.focusKey !== undefined ? o.focusKey : prevFocus;
   const keepLangMenu = o.keepLangMenu === true;
   if (!keepLangMenu) langOpen = false;
@@ -2237,6 +2274,7 @@ export function openSettingsSheet(ctx, opts) {
       return;
     }
     recordingShortcut = null;
+    if (previewRO) { try { previewRO.disconnect(); } catch (e) { /* ignore */ } previewRO = null; }
     clearTimeout(closeTimer);
     closeTimer = null;
     if (keyHandler) { document.removeEventListener('keydown', keyHandler, true); keyHandler = null; }
@@ -2323,6 +2361,7 @@ export function openSettingsSheet(ctx, opts) {
 
 function finishClose(ctx, opts) {
   if (!sheetLayer) return;
+  if (previewRO) { try { previewRO.disconnect(); } catch (e) { /* ignore */ } previewRO = null; }
   if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
   flushAccountPane();
   detachAccountPane();
