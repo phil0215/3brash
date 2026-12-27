@@ -1,7 +1,7 @@
 // 三把刷 · 学习设置（底部滑入的居中设置窗口）
 import { escapeHtml, studioExportFull, backupKind, DEFAULT_SETTINGS, DEFAULT_SHORTCUTS, SHORTCUT_IDS, sanitizeShortcuts, normalizeShortcutKey, shortcutKeyLabel, loadStudyHistory, countStudyDrafts, loadProfile } from '../store.js';
 import { QUOTA_MB, OVER_MB, GRACE_DAYS, utf8Bytes, mbOf, bandOf, evaluateQuota, evaluateOverLimit, readOverState, cancelOverLimit, readNotices, quotaLabel } from '../quota.js';
-import { browserCacheInfo, clearBrowserCache } from '../cache.js';
+import { clearBrowserCache } from '../cache.js';
 import { icon } from '../icons.js';
 import { confirmDialog, downloadText, toast } from '../ui.js';
 import { getSession, readMeta, readIdentity, isDirty as isCloudDirty, syncNow as cloudSyncNow, pullAndMerge, friendlyError, requestQuotaUpgrade, readQuotaUpgrade, checkOverLimit } from '../cloud.js';
@@ -19,8 +19,7 @@ const CATS = [
   { id: 'personalize', label: '个性化与颜色', short: '配色', icon: 'palette', group: 'pref', tone: 'orange' },
   { id: 'practice', label: '训练与答题', short: '训练', icon: 'play', group: 'pref', tone: 'blue' },
   { id: 'overview', label: '首页与统计', short: '首页', icon: 'chart', group: 'pref', tone: 'teal' },
-  { id: 'backup', label: '云端备份', short: '云备份', icon: 'cloud', group: 'data', tone: 'blue' },
-  { id: 'storage', label: '空间与缓存', short: '空间', icon: 'sliders', group: 'data', tone: 'teal' },
+  { id: 'backup', label: '云端与空间', short: '云空间', icon: 'cloud', group: 'data', tone: 'blue' },
   { id: 'data', label: '数据与备份', short: '数据', icon: 'download', group: 'data', tone: 'gray' },
   { id: 'shortcuts', label: '快捷键', short: '快捷键', icon: 'keyboard', group: 'data', tone: 'gray' },
   { id: 'help', label: '帮助与反馈', short: '帮助', icon: 'help', group: 'about', tone: 'purple' },
@@ -51,7 +50,7 @@ const ACCENT_OPTIONS = [
 const NAV_GROUPS = [
   { label: '账户', ids: ['account', 'security'] },
   { label: '应用', ids: ['general', 'notifications', 'appearance', 'personalize', 'practice', 'overview'] },
-  { label: '数据', ids: ['backup', 'storage', 'data', 'shortcuts'] },
+  { label: '数据', ids: ['backup', 'data', 'shortcuts'] },
   { label: '其他', ids: ['help', 'about'] }
 ];
 
@@ -293,12 +292,12 @@ function syncThemeRowDom(btn) {
 
 const HELP_FAQS = [
   ['错题图片放上去会消失或抽搐吗？', 'Do mistake images disappear or jitter?', '错题 图片 保存 自动保存 抽搐 消失 notebook image', 'data', '数据与备份'],
-  ['怎么开启云端备份？自动备份间隔在哪改？', 'How do I turn on cloud backup and change the interval?', '云端 备份 自动 间隔 同步 backup cloud', 'backup', '云端备份'],
+  ['怎么开启云端备份？自动备份间隔在哪改？', 'How do I turn on cloud backup and change the interval?', '云端 备份 自动 间隔 同步 backup cloud', 'backup', '云端与空间'],
   ['怎么开启通知和浏览器学习提醒？', 'How do I turn on notifications and browser reminders?', '通知 提醒 浏览器 权限 声音 notification reminder', 'notifications', '通知与提醒'],
   ['快捷键在哪里改？答题数字键怎么用？', 'Where do I change shortcuts and use number keys?', '快捷键 数字键 方向键 键盘 shortcut keyboard', 'shortcuts', '快捷键'],
   ['主题、字号、侧栏和主题色怎么调？', 'How do I change theme, font size, sidebar and accent color?', '主题 字号 侧栏 颜色 外观 深色 浅色 appearance theme', 'appearance', '外观与显示'],
   ['怎么导出全部数据或从旧版导入？', 'How do I export all data or import from an older version?', '导出 导入 备份 数据 迁移 export import', 'data', '数据与备份'],
-  ['换设备或换浏览器后怎样恢复错题和进度？', 'How do I restore mistakes and progress on a new device?', '换设备 恢复 云同步 登录 账号 sync device', 'backup', '云端备份']
+  ['换设备或换浏览器后怎样恢复错题和进度？', 'How do I restore mistakes and progress on a new device?', '换设备 恢复 云同步 登录 账号 sync device', 'backup', '云端与空间']
 ];
 
 // 每个设置页可恢复的默认项（只动偏好，不碰错题/进度/云数据；语言不随页重置）
@@ -346,7 +345,7 @@ function helpPane(ctx) {
     return '<button type="button" class="help-chip" data-help-chip="' + L(c, en) + '">' + L(c, en) + '</button>';
   }).join('');
   const qHtml = HELP_FAQS.map(([zh, en, kw, jump, target], i) => {
-    const enTarget = { backup: 'Cloud backup', notifications: 'Notifications', shortcuts: 'Shortcuts', appearance: 'Appearance', data: 'Data & backup' }[jump] || '';
+    const enTarget = { backup: 'Cloud & storage', notifications: 'Notifications', shortcuts: 'Shortcuts', appearance: 'Appearance', data: 'Data & backup' }[jump] || '';
     return '<button type="button" class="help-q" data-help-q data-help-keywords="' + escapeHtml(kw + ' ' + zh + ' ' + en) + '" data-help-jump="' + jump + '" data-focus-key="help:q' + i + '">' +
       '<span class="help-q-num">' + (i + 1) + '</span><span class="help-q-text">' + L(zh, en) + '</span>' +
       '<span class="help-q-go">' + L(target, enTarget) + icon('chevronRight', 'sm') + '</span></button>';
@@ -389,19 +388,19 @@ function paneHtmlFor(catId, ctx) {
     catId === 'practice' ? practicePane(ctx) :
     catId === 'overview' ? overviewPane(ctx) :
     catId === 'backup' ? backupPane(ctx) :
-    catId === 'storage' ? storagePane(ctx) :
     catId === 'data' ? dataPane(ctx) :
     catId === 'shortcuts' ? shortcutsPane(ctx) :
     catId === 'help' ? helpPane(ctx) :
     aboutPane(ctx);
 }
 
-// 设置窗全局搜索：把 14 个分类的设置行与常见问题离线建成一份索引，不改变任何设置项 DOM 与业务逻辑
+// 设置窗全局搜索：把 13 个分类的设置行与常见问题离线建成一份索引，不改变任何设置项 DOM 与业务逻辑
 const SEARCH_ALIASES = {
   account: ['头像 昵称 名字 账号 个人资料', 'avatar nickname name account profile'],
   security: ['登录 密码 邮箱 手机 绑定 安全 验证', 'sign in login password email phone security'],
   shortcuts: ['快捷键 上一题 下一题 提交 标记 草稿板 计算器 录制', 'keyboard shortcut hotkey prev next submit mark scratch calculator'],
-  about: ['关于 版本 更新 工作室 三把刷', 'about version updates studio sanbashua']
+  about: ['关于 版本 更新 工作室 三把刷', 'about version updates studio sanbashua'],
+  backup: ['云端 备份 同步 恢复 导出 导入 空间 扩容 缓存 清理', 'cloud backup sync restore export import space quota cache clear']
 };
 function buildNavSearchIndex(ctx) {
   if (navSearchIndex) return navSearchIndex;
@@ -638,7 +637,7 @@ function infoDocHtml(key) {
     else if (deviceStorageUnsupported) extra.push(L('当前浏览器不支持用量查询，无法判断保护状态。', 'This browser does not support usage queries, so protection status is unknown.'));
   }
   if (key === 'security') {
-    extra.push(L('如遇可疑登录或需要退出，可在「云端备份」中管理登录状态。', 'If you notice suspicious sign-ins or need to sign out, manage sessions from Cloud backup.'));
+    extra.push(L('如遇可疑登录或需要退出，可在「云端与空间」中管理登录状态。', 'If you notice suspicious sign-ins or need to sign out, manage sessions from Cloud & storage.'));
   }
   const paras = doc.paras.map((pair) => L(pair[0], pair[1])).concat(extra);
   return '<div class="info-doc-backdrop" data-info-doc-close></div>' +
@@ -923,9 +922,11 @@ function backupStatusInfo(ctx) {
 function backupPane(ctx) {
   const info = backupStatusInfo(ctx);
   const { signed, manual, interval, modeLabel, statusDesc } = info;
+  const upgrade = readQuotaUpgrade();
+  const requested = !!(upgrade && upgrade.at);
   const intervalDesc = manual ? '手动模式下不会自动上传' : '按间隔自动备份完整数据';
   return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-backup" aria-labelledby="st-set-tab-backup">' +
-    paneTitle('云端备份', 'backup') +
+    paneTitle(L('云端与空间', 'Cloud & storage'), 'backup') +
     '<div class="backup-status-card' + (signed ? '' : ' is-offline') + '" data-backup-status>' +
       '<div class="backup-status-main"><span class="backup-dot"></span><div><b>' + modeLabel + '</b><small>' + statusDesc + '</small></div></div>' +
       '<button class="btn sm" type="button" data-cloud-open data-focus-key="backup:cloud">' + icon('cloud', 'sm') + '<span>' + L('云账户与同步', 'Cloud account & sync') + '</span></button>' +
@@ -942,6 +943,25 @@ function backupPane(ctx) {
       '<button class="btn" type="button" data-export-studio-from-backup data-focus-key="backup:export">' + icon('download', 'sm') + '<span>导出</span></button>' +
       '<label class="btn" for="importStudioFileBackup" data-focus-key="backup:import">' + icon('upload', 'sm') + '<span>导入</span>' +
         '<input id="importStudioFileBackup" type="file" accept="application/json,.json,.gz" hidden></label>' +
+    '</div>' +
+    '<div class="set-sec-label set-sec-head"><span>' + L('云空间', 'Cloud storage') + '</span>' + infoBtn('quota') + '</div>' +
+    '<div class="quota-card" data-quota-card>' +
+      '<div class="quota-head"><span>' + L('用量', 'Used') + '</span><b data-quota-text data-no-i18n>' + L('检测中…', 'Checking…') + '</b></div>' +
+      '<div class="quota-bar" role="progressbar" aria-label="' + L('云空间用量', 'Cloud storage') + '" aria-valuemin="0" aria-valuemax="' + QUOTA_MB + '" aria-valuenow="0" data-quota-bar>' +
+        '<div class="quota-fill is-safe" data-quota-fill></div>' +
+      '</div>' +
+      '<div class="quota-foot"><span data-quota-state data-no-i18n>' + L('空间充足', 'Plenty of space') + '</span></div>' +
+    '</div>' +
+    '<div class="quota-notices" data-quota-notices data-no-i18n></div>' +
+    '<div class="quota-actions">' +
+      '<div class="quota-action-row">' +
+        '<b>' + L('云空间扩容', 'More cloud space') + '</b>' +
+        '<button class="btn sm" type="button" data-quota-upgrade data-focus-key="storage:upgrade"' + (requested ? ' disabled' : '') + '>' + icon('cloud', 'sm') + '<span>' + (requested ? L('审核中', 'Pending') : L('申请', 'Request')) + '</span></button>' +
+      '</div>' +
+      '<div class="quota-action-row">' +
+        '<b>' + L('清理浏览器缓存', 'Clear browser cache') + infoBtn('cache') + '</b>' +
+        '<button class="btn sm" type="button" data-clear-cache data-focus-key="storage:cache">' + icon('trash', 'sm') + '<span>' + L('清理', 'Clear') + '</span></button>' +
+      '</div>' +
     '</div>' +
   '</div>';
 }
@@ -1122,58 +1142,6 @@ async function hydrateQuotaInfo(host) {
   } catch (e) { /* 体积估算失败不阻断设置页 */ }
 }
 
-// 空间与缓存：每账户 500 MB 云端备份额度说明、用量进度、超出后的两条出路（申请扩容 / 清理缓存）
-function storagePane(ctx) {
-  const upgrade = readQuotaUpgrade();
-  const upgradeNote = upgrade && upgrade.at
-    ? L('已提交扩容申请（' + fmtBackupTime(upgrade.at) + ' · 当时 ' + upgrade.mb + ' MB），等待管理员审核；当前额度仍为 500 MB',
-        'Upgrade request submitted (' + fmtBackupTime(upgrade.at) + ' · ' + upgrade.mb + ' MB then), awaiting review; limit is still 500 MB')
-    : L('当前额度 500 MB，尚未提交扩容申请', 'Current limit 500 MB, no upgrade request yet');
-  return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-storage" aria-labelledby="st-set-tab-storage">' +
-    paneTitle(L('空间与缓存', 'Space & cache')) +
-    '<div class="set-sec-label set-sec-head"><span>' + L('云空间额度', 'Cloud storage quota') + '</span>' + infoBtn('quota') + '</div>' +
-    '<div class="quota-card" data-quota-card>' +
-      '<div class="quota-head"><span>' + L('云空间用量', 'Cloud storage') + '</span><b data-quota-text data-no-i18n>' + L('检测中…', 'Checking…') + '</b></div>' +
-      '<div class="quota-bar" role="progressbar" aria-label="' + L('云空间用量', 'Cloud storage') + '" aria-valuemin="0" aria-valuemax="' + QUOTA_MB + '" aria-valuenow="0" data-quota-bar>' +
-        '<div class="quota-fill is-safe" data-quota-fill></div>' +
-      '</div>' +
-      '<div class="quota-foot"><span data-quota-state data-no-i18n>' + L('空间充足', 'Plenty of space') + '</span></div>' +
-    '</div>' +
-    '<div class="quota-notices" data-quota-notices data-no-i18n></div>' +
-    '<div class="set-sec-label">' + L('空间不足时', 'When space runs low') + '</div>' +
-    '<div class="quota-actions">' +
-      '<div class="quota-action-row">' +
-        '<div><b>' + L('空间不够？申请扩容权限', 'Need more space? Request a quota increase') + '</b>' +
-          '<small data-quota-upgrade-note data-no-i18n>' + escapeHtml(upgradeNote) + '</small></div>' +
-        '<button class="btn" type="button" data-quota-upgrade data-focus-key="storage:upgrade">' + icon('cloud', 'sm') + '<span>' + L('申请扩容权限', 'Request quota increase') + '</span></button>' +
-      '</div>' +
-      '<div class="quota-action-row">' +
-        '<div><b>' + L('清理浏览器缓存', 'Clear browser cache') + infoBtn('cache') + '</b>' +
-          '<small data-cache-info data-no-i18n>' + L('本机缓存检测中…', 'Checking local cache…') + '</small></div>' +
-        '<button class="btn" type="button" data-clear-cache data-focus-key="storage:cache">' + icon('trash', 'sm') + '<span>' + L('清理缓存', 'Clear cache') + '</span></button>' +
-      '</div>' +
-    '</div>' +
-    '<div class="data-actions">' +
-      '<button class="btn primary" type="button" data-backup-now data-focus-key="storage:backup">' + icon('upload', 'sm') + '<span>' + L('同步', 'Sync') + '</span></button>' +
-      '<button class="btn" type="button" data-export-studio data-focus-key="storage:export">' + icon('download', 'sm') + '<span>' + L('导出', 'Export') + '</span></button>' +
-    '</div>' +
-  '</div>';
-}
-
-// 缓存明细与扩容申请状态：切换到「空间与缓存」时异步刷新
-async function hydrateStoragePaneInfo(host) {
-  const cacheEl = host.querySelector('[data-cache-info]');
-  if (cacheEl) {
-    const info = await browserCacheInfo();
-    if (cacheEl.isConnected) {
-      cacheEl.textContent = !info.supported
-        ? L('当前浏览器不支持缓存清理', 'Cache clearing is not supported in this browser')
-        : L('本机静态缓存 ' + info.count + ' 项，清理后自动重建', info.count + ' cached static assets; rebuilt automatically');
-    }
-  }
-  hydrateQuotaInfo(host);
-}
-
 function shortcutLabelOf(id) {
   const row = SHORTCUT_ACTIONS.find((a) => a.id === id);
   return row ? row.label : '';
@@ -1312,7 +1280,7 @@ function renderSheet(opts) {
   else detachSecurityPane();
   contentEl.scrollTop = o.resetScroll ? 0 : prevScroll;
   if (activeCat === 'data') { hydrateStorageInfo(contentEl); hydrateQuotaInfo(contentEl); }
-  if (activeCat === 'storage') hydrateStoragePaneInfo(contentEl);
+  if (activeCat === 'backup') hydrateQuotaInfo(contentEl);
   if (activeCat === 'security') hydrateSecurityPane();
   const focusKey = o.focusKey !== undefined ? o.focusKey : prevFocus;
   const keepLangMenu = o.keepLangMenu === true;
@@ -1460,6 +1428,7 @@ async function onImportFile(input) {
 }
 
 function activateCat(id, opts) {
+  if (id === 'storage') id = 'backup';
   if (!id || !CATS.some((c) => c.id === id)) return;
   const o = opts || {};
   langOpen = false;
@@ -1518,19 +1487,19 @@ function onLayerClick(e) {
       document.dispatchEvent(new CustomEvent('cuoti:open-cloud'));
       return;
     }
-    const note = sheetLayer && sheetLayer.querySelector('[data-quota-upgrade-note]');
-    const oldNote = note ? note.textContent : '';
+    const labelEl = quotaUpgrade.querySelector('span');
+    const oldLabel = labelEl ? labelEl.textContent : '';
     quotaUpgrade.setAttribute('data-busy', '1');
-    if (note) note.textContent = L('正在提交申请…', 'Submitting request…');
+    if (labelEl) labelEl.textContent = L('提交中…', 'Submitting…');
     Promise.resolve().then(() => studioExportFull()).then((snap) => mbOf(utf8Bytes(snap)))
       .then((mb) => requestQuotaUpgrade(mb))
       .then(() => {
-        toast(L('扩容申请已提交（当前额度仍为 500 MB，等待管理员审核）', 'Quota increase request submitted (limit is still 500 MB, awaiting review)'));
-        if (sheetLayer && !closing && activeCat === 'storage') renderSheet({ keepScroll: true, focusKey: 'storage:upgrade' });
+        toast(L('已提交扩容申请', 'Quota increase requested'));
+        if (sheetLayer && !closing && activeCat === 'backup') renderSheet({ keepScroll: true, focusKey: 'storage:upgrade' });
       })
       .catch((err) => {
         toast(L('申请提交失败：') + translateText(friendlyError(err, '网络异常，请稍后重试')));
-        if (note && note.isConnected) note.textContent = oldNote;
+        if (labelEl && labelEl.isConnected) labelEl.textContent = oldLabel;
       })
       .then(() => {
         if (quotaUpgrade.isConnected) quotaUpgrade.removeAttribute('data-busy');
@@ -1542,16 +1511,16 @@ function onLayerClick(e) {
     if (clearCache.getAttribute('data-busy') === '1') return;
     confirmDialog({
       title: L('清理浏览器缓存？', 'Clear browser cache?'),
-      message: L('只删除浏览器里可再生的静态资源缓存，释放本机空间；不会删除任何错题、图片、学习进度或云端备份，也不会减少云端备份体积。',
-        'Only removes regenerable static asset cache to free device space. No mistakes, images, progress or cloud backups are deleted, and your cloud backup size will not change.'),
-      confirmText: L('清理缓存', 'Clear cache'),
+      message: L('只清理可再生的浏览器缓存，不会删除错题、图片、进度或云端备份。',
+        'Only regenerable browser cache is cleared; mistakes, images, progress and cloud backups are kept.'),
+      confirmText: L('清理', 'Clear'),
     }).then((ok) => {
       if (!ok) return;
       clearCache.setAttribute('data-busy', '1');
       return clearBrowserCache().then((r) => {
         if (!r.ok) toast(L('清理缓存失败：当前浏览器不支持', 'Could not clear cache in this browser'));
-        else toast(L('已清理浏览器缓存（' + r.count + ' 项静态资源），错题与进度不受影响', 'Browser cache cleared (' + r.count + ' assets); mistakes and progress are safe'));
-        if (sheetLayer && !closing && activeCat === 'storage') renderSheet({ keepScroll: true, focusKey: 'storage:cache' });
+        else toast(L('已清理缓存（' + r.count + ' 项）', 'Cache cleared (' + r.count + ' items)'));
+        if (sheetLayer && !closing && activeCat === 'backup') renderSheet({ keepScroll: true, focusKey: 'storage:cache' });
       }).finally(() => {
         if (clearCache.isConnected) clearCache.removeAttribute('data-busy');
       });
@@ -1575,7 +1544,7 @@ function onLayerClick(e) {
     cloudSyncNow('manual').then((r) => {
       if (r && r.skipped) { toast('正在同步中，请稍后再试'); return; }
       toast('已同步');
-      if (sheetLayer && !closing && (activeCat === 'backup' || activeCat === 'storage')) renderSheet({ keepScroll: true, focusKey: activeCat === 'backup' ? 'backup:now' : 'storage:backup' });
+      if (sheetLayer && !closing && activeCat === 'backup') renderSheet({ keepScroll: true, focusKey: 'backup:now' });
     }).catch((err) => {
       toast(translateText('同步失败：') + translateText(friendlyError(err, '网络异常，本机数据未受影响')));
     }).then(() => {
@@ -2250,7 +2219,8 @@ export function openSettingsSheet(ctx, opts) {
   const o = opts || {};
   langOpen = false;
   langBusy = false;
-  const hasCat = !!(o.cat && CATS.some((c) => c.id === o.cat));
+  const openCat = o.cat === 'storage' ? 'backup' : o.cat;
+  const hasCat = !!(openCat && CATS.some((c) => c.id === openCat));
   const hasFocus = typeof o.focusKey === 'string' && o.focusKey.length > 0;
   if (sheetLayer) {
     if (!closing) {
@@ -2262,7 +2232,7 @@ export function openSettingsSheet(ctx, opts) {
         if (sinp) sinp.value = '';
         updateSearchClear();
       }
-      if (hasCat) activeCat = o.cat;
+      if (hasCat) activeCat = openCat;
       renderSheet({ keepScroll: !hasFocus, focusKey: hasFocus ? o.focusKey : null, scrollToFocus: hasFocus });
       return;
     }
@@ -2281,7 +2251,7 @@ export function openSettingsSheet(ctx, opts) {
   sheetCtx = ctx;
   navQuery = '';
   navSearchIndex = null;
-  if (hasCat) activeCat = o.cat;
+  if (hasCat) activeCat = openCat;
   deepLinkOpen = !!(opts && opts.deepLink);
   dirty = false;
   closing = false;

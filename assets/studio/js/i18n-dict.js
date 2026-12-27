@@ -1925,6 +1925,8 @@ export const EN = {
   "请先登录云账户，再使用恢复": "Sign in to a cloud account to restore",
   "云端还没有备份": "No cloud backup yet",
   "登录后可用": "Sign in to use",
+  "云端与空间": "Cloud & storage",
+  "云空间": "Cloud storage",
   "已导出（不含错题与图片）": "Exported (without mistakes and images)",
   "已切换为手动备份：改完点「同步」": "Switched to manual backup — tap Sync when done",
   "已切换为自动备份：按间隔自动同步": "Switched to auto backup — syncs on your interval",};
