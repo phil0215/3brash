@@ -27,6 +27,7 @@ let host = null;
 let busy = false;
 let showPwdForm = false;
 let boostOn = false;
+let boostVerifyTarget = null; // 开关二次验证进行中：等待验证的目标状态（true 开启 / false 关闭），null 表示未展开
 let sfCooldown = null;
 let hydrateSeq = 0;
 let activeHydrate = 0;
@@ -155,7 +156,32 @@ function boostHtml() {
         '<p class="sec-hint">' + L('开启后，改密与新设备登录需验证码。', 'When on, password changes and new-device sign-in require a code.') + '</p></div>' +
       '<button class="sec-switch' + (boostOn ? ' is-on' : '') + '" type="button" role="switch" aria-checked="' + boostOn + '" data-sec-boost aria-label="' + L('账户安全加强', 'Security boost') + '"><span></span></button>' +
     '</div>' +
+    (boostVerifyTarget !== null ? boostVerifyHtml() : '') +
   '</section>';
+}
+
+// 开启或关闭「账户安全加强」都需先验证当前账户（向已绑定邮箱/手机发验证码并校验 uid 归属），
+// 验证通过后才真正切换开关；未通过或取消时开关维持原状。
+function boostVerifyHtml() {
+  const targetOn = boostVerifyTarget;
+  const actZh = targetOn ? '开启' : '关闭';
+  const actEn = targetOn ? 'enable' : 'disable';
+  const act = L(actZh, actEn);
+  return '<div class="sec-sf sec-boost-verify">' +
+    '<div class="sec-hint">' + (isChineseLang()
+      ? actZh + '「账户安全加强」前需验证当前账户：填写已绑定的邮箱或手机号获取验证码。'
+      : 'Verify your account before you ' + actEn + ' security boost: enter your bound email or phone to get a code.') + '</div>' +
+    '<label class="st-gate-field"><span>' + L('绑定邮箱 / 手机', 'Bound email / phone') + '</span>' +
+      '<div class="st-gate-code-row"><input type="text" autocomplete="username" spellcheck="false" maxlength="254" data-sec-bv-account placeholder="' + L('已绑定的邮箱或手机号', 'Bound email or phone') + '">' +
+      '<button class="btn" type="button" data-sec-bv-getcode>' + L('获取验证码', 'Get code') + '</button></div></label>' +
+    '<label class="st-gate-field"><span>' + L('验证码', 'Verification code') + '</span>' +
+      '<input type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" data-sec-bv-code placeholder="' + L('请输入验证码', 'Enter code') + '"></label>' +
+    '<p class="st-gate-err" data-sec-bv-err hidden></p>' +
+    '<div class="sec-actions">' +
+      '<button class="btn primary" type="button" data-sec-bv-confirm>' + L('验证并' + act, 'Verify & ' + (targetOn ? 'enable' : 'disable')) + '</button>' +
+      '<button class="btn" type="button" data-sec-bv-cancel>' + L('取消', 'Cancel') + '</button>' +
+    '</div>' +
+  '</div>';
 }
 
 function metaBlockHtml(meta) {
@@ -214,6 +240,7 @@ export function detachSecurityPane() {
   host = null;
   busy = false;
   showPwdForm = false;
+  boostVerifyTarget = null;
   hydrateSeq += 1;
   activeHydrate = 0;
   hydratePromise = null;
@@ -260,6 +287,10 @@ function secErr(msg) {
   const p = host && host.querySelector('[data-sec-err]');
   if (p) { p.textContent = msg || ''; p.hidden = !msg; }
 }
+function bvErr(msg) {
+  const p = host && host.querySelector('[data-sec-bv-err]');
+  if (p) { p.textContent = msg || ''; p.hidden = !msg; }
+}
 
 export async function hydrateSecurityPane(opts) {
   const options = opts || {};
@@ -287,8 +318,8 @@ export async function hydrateSecurityPane(opts) {
     if (canNet) {
       try {
         const fetchedBoost = Boolean(await getSecurityBoost());
-        // 拉取期间用户若已手动切换开关（或切换请求尚在进行），以用户刚操作为准，不被旧查询结果覆盖
-        if (!busy && boostOn === beforeBoost) boostOn = fetchedBoost;
+        // 拉取期间用户若已手动切换开关（或切换请求/验证流程尚在进行），以用户刚操作为准，不被旧查询结果覆盖
+        if (!busy && boostVerifyTarget === null && boostOn === beforeBoost) boostOn = fetchedBoost;
         boostOk = true;
       } catch (e) { boostOk = false; }
     } else {
@@ -402,18 +433,54 @@ export function securityPaneClick(e, rerender) {
     return true;
   }
   if (t.closest('[data-sec-boost]')) {
-    if (busy) return true;
-    const btn = t.closest('[data-sec-boost]');
-    const prev = boostOn;
-    const next = !prev;
+    if (busy || boostVerifyTarget !== null) return true;
+    // 开启或关闭都需先验证当前账户，不直接切换开关
+    boostVerifyTarget = !boostOn;
+    bvErr('');
+    if (typeof rerender === 'function') rerender('tab:security');
+    else host.innerHTML = securityPaneHtml();
+    const acc = host.querySelector('[data-sec-bv-account]');
+    if (acc) { try { acc.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+    return true;
+  }
+  if (t.closest('[data-sec-bv-cancel]')) {
+    boostVerifyTarget = null;
+    bvErr('');
+    if (sfCooldown) { clearInterval(sfCooldown); sfCooldown = null; }
+    if (typeof rerender === 'function') rerender('tab:security');
+    else host.innerHTML = securityPaneHtml();
+    return true;
+  }
+  if (t.closest('[data-sec-bv-getcode]')) {
+    const btn = t.closest('[data-sec-bv-getcode]');
+    const acc = host.querySelector('[data-sec-bv-account]');
+    const value = acc ? acc.value.trim() : '';
+    if (!value) { bvErr(L('请输入当前账户已绑定的邮箱或手机号', 'Enter your bound email or phone')); return true; }
+    bvErr('');
+    btn.disabled = true;
+    sendSecondFactorCode(value).then(() => {
+      startSfCountdown(btn);
+      const codeEl = host.querySelector('[data-sec-bv-code]');
+      if (codeEl) codeEl.focus();
+    }).catch((err) => {
+      btn.disabled = false;
+      bvErr(friendlyError(err, L('验证码发送失败，请稍后重试', 'Could not send code')));
+    });
+    return true;
+  }
+  if (t.closest('[data-sec-bv-confirm]')) {
+    if (busy || boostVerifyTarget === null) return true;
+    const codeEl = host.querySelector('[data-sec-bv-code]');
+    const code = codeEl ? codeEl.value.trim() : '';
+    const accEl = host.querySelector('[data-sec-bv-account]');
+    const acc = accEl ? accEl.value.trim() : '';
+    if (!acc) { bvErr(L('请输入当前账户已绑定的邮箱或手机号', 'Enter your bound email or phone')); return true; }
+    if (!code) { bvErr(L('请输入验证码', 'Enter the verification code')); return true; }
+    bvErr('');
     busy = true;
-    // 原地切换开关状态，让 CSS 滑块动画完整播放；接口失败再滑回原状态，不整块重绘造成「卡一下」
-    boostOn = next;
-    if (btn) {
-      btn.classList.toggle('is-on', next);
-      btn.setAttribute('aria-checked', next ? 'true' : 'false');
-      btn.setAttribute('aria-busy', 'true');
-    }
+    const btn = t.closest('[data-sec-bv-confirm]');
+    if (btn) btn.disabled = true;
+    const next = boostVerifyTarget;
     const syncPwdBoost = () => {
       const form = host && host.querySelector('.sec-pwd-form .sec-form');
       if (!form) return;
@@ -425,19 +492,20 @@ export function securityPaneClick(e, rerender) {
         old.remove();
       }
     };
-    setSecurityBoost(next).then(() => {
+    verifySecondFactorCode(code).then(() => setSecurityBoost(next)).then(() => {
+      boostOn = next;
+      boostVerifyTarget = null;
+      if (sfCooldown) { clearInterval(sfCooldown); sfCooldown = null; }
       syncPwdBoost();
       toast(next ? L('已开启账户安全加强', 'Security boost enabled') : L('已关闭账户安全加强', 'Security boost disabled'));
+      if (typeof rerender === 'function') rerender('tab:security');
+      else host.innerHTML = securityPaneHtml();
     }).catch((err) => {
-      boostOn = prev;
-      if (btn) {
-        btn.classList.toggle('is-on', prev);
-        btn.setAttribute('aria-checked', prev ? 'true' : 'false');
-      }
-      toast(friendlyError(err, L('设置失败，请稍后重试', 'Could not update setting')));
+      bvErr(friendlyError(err, L('验证失败，请稍后重试', 'Verification failed. Please try again')));
     }).finally(() => {
       busy = false;
-      if (btn) btn.removeAttribute('aria-busy');
+      const b = host && host.querySelector('[data-sec-bv-confirm]');
+      if (b) b.disabled = false;
     });
     return true;
   }
