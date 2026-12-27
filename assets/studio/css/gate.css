@@ -176,12 +176,13 @@ body{overscroll-behavior-y:none}
    豆包式叠加：背后原页面整体虚化 + 压暗，前景实心登录卡片清晰浮现 */
 .st-gate.is-modal {
   z-index: 140;
-  background: rgba(12, 14, 20, .52);
+  background: rgba(10, 12, 18, .60);
+  color-scheme: dark;
   -webkit-backdrop-filter: blur(18px) saturate(.85);
   backdrop-filter: blur(18px) saturate(.85);
 }
 html[data-theme="dark"] .st-gate.is-modal {
-  background: rgba(4, 6, 10, .64);
+  background: rgba(4, 6, 10, .68);
   -webkit-backdrop-filter: blur(20px) saturate(.85);
   backdrop-filter: blur(20px) saturate(.85);
 }
@@ -538,9 +539,15 @@ html[data-theme="dark"] .st-gate-land-back:hover { background: #303642; }
 .st-gate.is-modal .st-gate-card[data-gate-page="code"],
 .st-gate.is-modal .st-gate-card[data-gate-page="register"] {
   background: #14161B;
+  color: #F1F4F9;
   border: 1px solid #2A2F39;
   box-shadow: 0 28px 72px rgba(0, 0, 0, .48);
 }
+.st-gate.is-modal .st-gate-rules-title,
+.st-gate.is-modal .st-gate-rule { color: #9BA4B4; }
+.st-gate.is-modal .st-gate-rule.is-ok { color: #B9E4CF; }
+.st-gate.is-modal .st-gate-rule-mark { border-color: #454B57; }
+.st-gate.is-modal .st-gate-rule.is-ok .st-gate-rule-mark { border-color: #B9E4CF; background: #1E2B26; }
 .st-gate.is-modal .st-gate-land-title,
 .st-gate.is-modal .st-gate-subhead-title { color: #F1F4F9; }
 .st-gate.is-modal .st-gate-land-sub,
