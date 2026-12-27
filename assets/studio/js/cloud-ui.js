@@ -16,10 +16,10 @@ const COPY = {
     title: '云账户与同步',
     intro: '登录后错题本、进度、历史、设置与个人资料自动同步到云端，换设备也不会丢。',
     unavailable: '云同步组件未能加载，请检查网络后刷新。本机数据不受影响。',
-    notSignedIn: '未登录，请重新登录', syncNow: '立即同步', pull: '从云端恢复', signOut: '退出登录', lastSync: '上次同步', never: '尚未同步',
+    notSignedIn: '未登录，请重新登录', syncNow: '同步', pull: '恢复', signOut: '退出登录', lastSync: '上次同步', never: '尚未同步',
     syncing: '正在同步…', synced: '已与云端同步', dirty: '有本机改动等待同步',
     syncBusy: '正在同步中，请稍后再试',
-    syncOk: '同步完成', pullOk: '已从云端恢复并合并',
+    syncOk: '已同步', pullOk: '已恢复',
     syncFail: '同步失败，本机数据未受影响', pullFail: '恢复失败，本机数据未受影响',
     opFail: '操作失败，请稍后重试',
     signOutOk: '已退出登录，本机数据已保留', signOutFail: '退出登录失败，请稍后重试',
@@ -37,10 +37,10 @@ const COPY = {
     title: 'Cloud Account & Sync',
     intro: 'Sign in to sync your mistake books, progress, history, settings and profile across devices.',
     unavailable: 'Cloud sync component failed to load. Check your network and refresh. Local data is safe.',
-    notSignedIn: 'Not signed in. Please sign in again.', syncNow: 'Sync now', pull: 'Restore from cloud', signOut: 'Sign out', lastSync: 'Last sync', never: 'Never synced',
+    notSignedIn: 'Not signed in. Please sign in again.', syncNow: 'Sync', pull: 'Restore', signOut: 'Sign out', lastSync: 'Last sync', never: 'Never synced',
     syncing: 'Syncing…', synced: 'Synced with cloud', dirty: 'Local changes pending sync',
     syncBusy: 'A sync is already in progress. Please try again shortly.',
-    syncOk: 'Sync complete', pullOk: 'Restored and merged from cloud',
+    syncOk: 'Synced', pullOk: 'Restored',
     syncFail: 'Sync failed; local data is unaffected', pullFail: 'Restore failed; local data is unaffected',
     opFail: 'Something went wrong. Please try again later.',
     signOutOk: 'Signed out; local data is kept', signOutFail: 'Sign-out failed. Please try again later.',
@@ -331,7 +331,6 @@ function bindSheet(state) {
       try { r = await pullAndMerge(); }
       catch (e) { toast(errText(e, 'pullFail')); return; }
       toast(r && r.pulled ? t('pullOk') : t('never'));
-      try { await syncNow('after-pull'); } catch (e) { /* 失败已写入状态并在面板显示 */ }
     } finally { const b = layer && layer.querySelector('[data-cloud-pull]'); if (b) b.disabled = false; }
   });
   const out = layer.querySelector('[data-cloud-signout]');

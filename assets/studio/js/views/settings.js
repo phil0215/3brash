@@ -568,9 +568,9 @@ const INFO_DOCS = {
   backup: {
     title: ['云端备份策略说明', 'Cloud backup policy'],
     paras: [
-      ['自动模式下，本机改动先保存在本机，每隔设定间隔自动上传完整快照；点「立即备份到云端」可随时马上备份。', 'In auto mode, changes are saved locally first and a full snapshot uploads at the chosen interval. Click “Back up to cloud now” to upload immediately.'],
-      ['手动模式不会自动上传，改完请点「立即备份到云端」或切回自动备份。', 'Manual mode never uploads automatically; after changes, click “Back up to cloud now” or switch back to auto.'],
-      ['「从云端恢复（合并）」按 ID 合并，本机已有错题不覆盖、不删除。', '“Restore from cloud (merge)” merges by ID and never overwrites or deletes existing local mistakes.']
+      ['自动模式下，本机改动先保存在本机，每隔设定间隔自动上传；点「同步」可随时马上上传。', 'In auto mode, changes are saved locally first and a full snapshot uploads at the chosen interval. Click “Sync” to upload immediately.'],
+      ['手动模式不会自动上传，改完请点「同步」或切回自动备份。', 'Manual mode never uploads automatically; after changes, click “Sync” or switch back to auto.'],
+      ['「同步」只上传本机新增内容，云端已有内容不动；「恢复」只补下云端有、本机没有的内容，不删除本机已有内容。', '“Sync” only uploads local additions and keeps existing cloud data; “Restore” only downloads cloud items missing locally and never deletes local data.']
     ]
   },
   security: {
@@ -914,7 +914,7 @@ function backupStatusInfo(ctx) {
   const last = Number(meta.lastPushAt) || 0;
   const eta = signed && !manual && last ? fmtBackupEta(Math.max(0, last + interval * 60000 - Date.now())) : '';
   let statusDesc;
-  if (!signed) statusDesc = '登录后可跨设备恢复错题、进度与设置';
+  if (!signed) statusDesc = '登录后可用';
   else if (manual) statusDesc = '上次备份：' + fmtBackupTime(last) + ' · 手动备份模式' + (pending ? ' · 有本机改动待备份' : '');
   else statusDesc = '上次备份：' + fmtBackupTime(last) + (eta ? ' · 下次自动备份' + eta : ' · 首次自动备份即将进行');
   return { signed, manual, interval, modeLabel, statusDesc, pending };
@@ -937,9 +937,11 @@ function backupPane(ctx) {
       selectRow('backupInterval', '自动备份间隔', '自动备份间隔', BACKUP_INTERVALS, interval, intervalDesc, manual) +
     '</div>' +
     '<div class="data-actions backup-actions">' +
-      '<button class="btn primary" type="button" data-backup-now data-focus-key="backup:now">' + icon('upload', 'sm') + '<span>立即备份到云端</span></button>' +
-      '<button class="btn" type="button" data-backup-pull data-focus-key="backup:pull">' + icon('download', 'sm') + '<span>从云端恢复（合并）</span></button>' +
-      '<button class="btn" type="button" data-export-studio-from-backup data-focus-key="backup:export">' + icon('download', 'sm') + '<span>导出本机备份文件</span></button>' +
+      '<button class="btn primary" type="button" data-backup-now data-focus-key="backup:now">' + icon('upload', 'sm') + '<span>同步</span></button>' +
+      '<button class="btn" type="button" data-backup-pull data-focus-key="backup:pull">' + icon('download', 'sm') + '<span>恢复</span></button>' +
+      '<button class="btn" type="button" data-export-studio-from-backup data-focus-key="backup:export">' + icon('download', 'sm') + '<span>导出</span></button>' +
+      '<label class="btn" for="importStudioFileBackup" data-focus-key="backup:import">' + icon('upload', 'sm') + '<span>导入</span>' +
+        '<input id="importStudioFileBackup" type="file" accept="application/json,.json,.gz" hidden></label>' +
     '</div>' +
   '</div>';
 }
@@ -1000,8 +1002,8 @@ function dataPane(ctx) {
     '<div class="data-storage-line"><span class="hint" data-storage-text>' + L('本机存储：检测中…', 'Device storage: checking…') + '</span>' + infoBtn('deviceStorage') + '</div>' +
     '<div class="set-sec-label set-sec-head"><span>本机数据与备份</span>' + infoBtn('dataBackup') + '</div>' +
     '<div class="data-actions">' +
-      '<button class="btn primary" type="button" data-export-studio data-focus-key="act:export">' + icon('download', 'sm') + '<span>导出完整备份（错题 + 图片 + 进度）</span></button>' +
-      '<label class="btn" for="importStudioFile">' + icon('upload', 'sm') + '<span>导入备份</span>' +
+      '<button class="btn primary" type="button" data-export-studio data-focus-key="act:export">' + icon('download', 'sm') + '<span>导出</span></button>' +
+      '<label class="btn" for="importStudioFile" data-focus-key="act:import">' + icon('upload', 'sm') + '<span>导入</span>' +
         '<input id="importStudioFile" type="file" accept="application/json,.json,.gz" hidden></label>' +
       '<button class="btn" type="button" data-reset-session data-focus-key="act:session"' + (draftTotal ? '' : ' disabled') + '>' + icon('refresh', 'sm') + '<span>清除断点练习</span></button>' +
       '<button class="btn danger" type="button" data-clear-history data-focus-key="act:history">' + icon('trash', 'sm') + '<span>清空练习记录</span></button>' +
@@ -1152,8 +1154,8 @@ function storagePane(ctx) {
       '</div>' +
     '</div>' +
     '<div class="data-actions">' +
-      '<button class="btn primary" type="button" data-backup-now data-focus-key="storage:backup">' + icon('upload', 'sm') + '<span>' + L('立即备份到云端', 'Back up to cloud now') + '</span></button>' +
-      '<button class="btn" type="button" data-export-studio data-focus-key="storage:export">' + icon('download', 'sm') + '<span>' + L('导出完整备份', 'Export full backup') + '</span></button>' +
+      '<button class="btn primary" type="button" data-backup-now data-focus-key="storage:backup">' + icon('upload', 'sm') + '<span>' + L('同步', 'Sync') + '</span></button>' +
+      '<button class="btn" type="button" data-export-studio data-focus-key="storage:export">' + icon('download', 'sm') + '<span>' + L('导出', 'Export') + '</span></button>' +
     '</div>' +
   '</div>';
 }
@@ -1446,12 +1448,9 @@ async function onImportFile(input) {
     let res = null;
     if (ctx.importBackup) res = await ctx.importBackup(obj);
     else { ctx.importStudio(obj); res = { added: 0, skipped: 0, folders: 0, studio: true, kind: 'studio' }; }
-    const studioPart = res.studio ? '，进度 / 历史 / 设置已恢复' : '';
-    toast(res.kind === 'studio'
-      ? 'Studio 备份已导入'
-      : ('已导入：新增 ' + res.added + ' 本错题本' + (res.folders ? '、' + res.folders + ' 个文件夹' : '') + (res.skipped ? '，跳过 ' + res.skipped + ' 本（本机已有或内容无效）' : '') + studioPart));
+    toast('已导入');
     dirty = false;
-    if (sheetCtx) renderSheet({ keepScroll: true, focusKey: 'act:export' });
+    if (sheetCtx) renderSheet({ keepScroll: true, focusKey: activeCat === 'backup' ? 'backup:now' : 'act:export' });
   } catch (e) {
     toast(e && e.message === 'storage-full'
       ? '导入失败：本机存储空间不足，原有数据未改动'
@@ -1565,20 +1564,20 @@ function onLayerClick(e) {
     let signed = false;
     try { signed = Boolean(getSession()); } catch (e) { signed = false; }
     if (!signed) {
-      toast('请先登录云账户，再使用云端备份');
+      toast('请先登录云账户，再使用同步');
       document.dispatchEvent(new CustomEvent('cuoti:open-cloud'));
       return;
     }
     backupNow.setAttribute('data-busy', '1');
     const label = backupNow.querySelector('span');
     const oldLabel = label ? label.textContent : '';
-    if (label) label.textContent = '正在备份到云端…';
+    if (label) label.textContent = '正在同步…';
     cloudSyncNow('manual').then((r) => {
       if (r && r.skipped) { toast('正在同步中，请稍后再试'); return; }
-      toast('已备份到云端');
+      toast('已同步');
       if (sheetLayer && !closing && (activeCat === 'backup' || activeCat === 'storage')) renderSheet({ keepScroll: true, focusKey: activeCat === 'backup' ? 'backup:now' : 'storage:backup' });
     }).catch((err) => {
-      toast(translateText('云端备份失败：') + translateText(friendlyError(err, '网络异常，本机数据未受影响')));
+      toast(translateText('同步失败：') + translateText(friendlyError(err, '网络异常，本机数据未受影响')));
     }).then(() => {
       if (!backupNow.isConnected) return;
       backupNow.removeAttribute('data-busy');
@@ -1592,16 +1591,16 @@ function onLayerClick(e) {
     let signed = false;
     try { signed = Boolean(getSession()); } catch (e) { signed = false; }
     if (!signed) {
-      toast('请先登录云账户，再使用云端恢复');
+      toast('请先登录云账户，再使用恢复');
       document.dispatchEvent(new CustomEvent('cuoti:open-cloud'));
       return;
     }
     backupPull.setAttribute('data-busy', '1');
     pullAndMerge().then((r) => {
-      toast(r && r.pulled ? '已从云端合并恢复；本机已有内容不会被覆盖' : '云端还没有备份，已跳过恢复');
+      toast(r && r.pulled ? '已恢复' : '云端还没有备份');
       if (sheetLayer && !closing && activeCat === 'backup') renderSheet({ keepScroll: true, focusKey: 'backup:pull' });
     }).catch((err) => {
-      toast(translateText('从云端恢复失败：') + translateText(friendlyError(err, '网络异常，本机数据未受影响')));
+      toast(translateText('恢复失败：') + translateText(friendlyError(err, '网络异常，本机数据未受影响')));
     }).then(() => {
       if (backupPull.isConnected) backupPull.removeAttribute('data-busy');
     });
@@ -1813,7 +1812,7 @@ function onLayerClick(e) {
       applyPatchInPlace({ backupMode: mode });
       document.dispatchEvent(new CustomEvent('cuoti:backup-settings-changed'));
       renderSheet({ keepScroll: true, focusKey: 'backupMode:' + mode });
-      toast(mode === 'manual' ? '已切换为手动备份：改完记得点「立即备份到云端」' : '已切换为自动备份：会按设定间隔自动备份到云端');
+      toast(mode === 'manual' ? '已切换为手动备份：改完点「同步」' : '已切换为自动备份：按间隔自动同步');
     }
     else if (key === 'accentColor') {
       const accents = ACCENT_OPTIONS.map((a) => a[0]);
@@ -1897,19 +1896,16 @@ function onLayerClick(e) {
     expBtn.setAttribute('data-busy', '1');
     const label = expBtn.querySelector('span');
     const oldLabel = label ? label.textContent : '';
-    if (label) label.textContent = '正在打包错题与图片…';
+    if (label) label.textContent = '正在导出…';
     studioExportFull().then((rec) => {
       const d = new Date();
       const day = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
       downloadText('cuoti-backup-' + day + '.json', JSON.stringify(rec), 'application/json');
       // 用户已导出完整备份（转移数据），视为在 7 天宽限期内采取措施，取消超限自动清理倒计时
       cancelOverLimit('export');
-      const cards = rec.lib.items.reduce((n, it) => n + ((it.data && it.data.cards) ? it.data.cards.length : 0), 0);
-      toast(rec.libOk === false
-        ? '仅导出进度与设置：本机错题本读取失败，这份备份不含错题与图片'
-        : '完整备份已导出：' + rec.lib.items.length + ' 本错题本 · ' + cards + ' 道错题');
+      toast(rec.libOk === false ? '已导出（不含错题与图片）' : '已导出');
     }).catch(() => {
-      toast('导出失败：读取错题本数据时出错，请重试');
+      toast('导出失败，请重试');
     }).then(() => {
       if (!expBtn.isConnected) return;
       expBtn.removeAttribute('data-busy');
@@ -2044,7 +2040,7 @@ function onLayerChange(e) {
     [120, 350, 800].forEach((ms) => setTimeout(refreshHeaderProfile, ms));
     return;
   }
-  if (t && t.id === 'importStudioFile') { onImportFile(t); return; }
+  if (t && (t.id === 'importStudioFile' || t.id === 'importStudioFileBackup')) { onImportFile(t); return; }
   if (t && t.matches && t.matches('[data-accent-custom]')) {
     const hex = String(t.value || '').toUpperCase();
     if (!/^#[0-9A-F]{6}$/.test(hex)) return;

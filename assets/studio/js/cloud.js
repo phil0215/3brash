@@ -4,7 +4,7 @@
 //   sync_state —— 本机已验证事务化的完整备份格式（错题本正文/图片 + 进度/历史/设置）
 //   profiles   —— 账户个人信息（昵称、头像、绑定手机号），密码由官方认证服务保管，前端绝不落明文。
 // 身份规范：手机 / 邮箱二选一，前端只做规范化与校验，密钥与密码永不落本地存储。
-import { studioExportFull, studioImportBackup, studioApplyQuotaTrim, loadProfile, saveProfile, profileSavedAt, loadSettings } from './store.js';
+import { studioExportFull, studioImportBackup, mergeCloudUploadPayload, studioApplyQuotaTrim, loadProfile, saveProfile, profileSavedAt, loadSettings } from './store.js';
 import { QUOTA_MB, OVER_MB, utf8Bytes, mbOf, evaluateQuota, evaluateOverLimit, cancelOverLimit, markOverLimitTrim, trimBackupToLimit } from './quota.js';
 
 let client = null;
@@ -796,17 +796,22 @@ export async function checkOverLimit(mb) {
   return { skipped: true, over: st.over, daysLeft: st.daysLeft, msLeft: st.msLeft };
 }
 
+// 「同步」只上传：先读云端快照，把本机新增/更新合并进去再写回；
+// 云端独有的错题、进度、历史原样保留，不往本机下载，也不删除本机或云端任何数据。
 export async function pushNow() {
   const c = getCloud();
   if (!c || !currentSession) throw new Error('not-signed-in');
-  let snap = await studioExportFull();
+  const { data: cloudRow, error: readErr } = await c.database.from(TABLE).select('payload').maybeSingle();
+  if (readErr) throw new Error(readErr.message || 'read-cloud-failed');
+  const cloudPayload = cloudRow && cloudRow.payload ? cloudRow.payload : null;
+  let snap = mergeCloudUploadPayload(cloudPayload, await studioExportFull());
   let quotaMb = Number(mbOf(utf8Bytes(snap)).toFixed(1));
   const id = readIdentity();
   evaluateQuota(quotaMb, { phone: (id && id.cloudPhone) || '', queueSms: queueQuotaNotice });
   // 超过 550 MB 且警告满 7 天仍未处理：先警告、再清除多余的约 50 MB，然后推送裁剪后的快照
   const over = await checkOverLimit(quotaMb);
   if (over && over.trimmed) {
-    snap = await studioExportFull();
+    snap = mergeCloudUploadPayload(cloudPayload, await studioExportFull());
     quotaMb = Number(mbOf(utf8Bytes(snap)).toFixed(1));
   }
   // owner_id 由 DEFAULT auth.uid() 服务端填充，前端绝不传
@@ -825,10 +830,9 @@ export async function syncNow(reason) {
   resyncNeeded = false;
   emit();
   try {
-    // 登录 / 注册 / 手动点「立即同步」一律先拉云端合并在推：拉取已是非破坏性合并（本机新数据与偏好不丢），
-    // 手动同步即使本机有待推改动，也能同时拿到其他设备的数据再一起推上去，不会用单端快照覆盖云端。
-    // 本机改动触发的自动同步（local-change / 切后台 / 恢复联网）只推不拉，减少不必要的往返。
-    const shouldPull = reason === 'sign-in' || reason === 'register' || reason === 'manual';
+    // 只有登录/注册首轮同步先拉云端合并（新设备需要拿到云端数据）。
+    // 手动「同步」与自动备份都只上传：pushNow 会把本机内容与云端已有快照做非破坏性合并，不上云端已有的内容拉回本机。
+    const shouldPull = reason === 'sign-in' || reason === 'register';
     const pulled = shouldPull ? await pullAndMerge() : { pulled: false };
     const pushed = await pushNow();
     try { await pushProfile(); } catch (e) { /* 资料表暂不可用不阻断学习数据同步 */ }

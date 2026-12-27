@@ -1497,6 +1497,131 @@ export async function studioExportFull() {
   return { app: 'cuoti', kind: 'backup', v: 2, at: Date.now(), lib, studio, libOk };
 }
 
+// 上传合并（「同步」只上传、不改本机）：以云端已有快照为底，合入本机快照。
+// 云端有、本机没有的内容原样保留；本机有、云端没有的补上去；两边都有的本机优先（本机是本次上传方）。
+// 返回可写回云端的新快照，不触碰本机存储。
+function mergeUploadList(baseList, mineList, cap) {
+  const map = new Map();
+  const extra = [];
+  const take = (arr, prefer) => (Array.isArray(arr) ? arr : []).forEach((r, i) => {
+    if (!isPlainObj(r)) return;
+    const id = typeof r.id === 'string' && r.id ? r.id : '';
+    if (id) map.set(id, r);
+    else extra.push(r);
+  });
+  take(baseList, false);
+  take(mineList, true);
+  return Array.from(map.values()).concat(extra).sort((a, b) => (recTime(b) || 0) - (recTime(a) || 0)).slice(0, cap);
+}
+
+function mergeUploadLib(base, mine) {
+  if (!isPlainObj(base)) return mine;
+  if (!isPlainObj(mine)) return base;
+  const out = Object.assign({}, base, mine);
+  if (Array.isArray(base.items) || Array.isArray(mine.items)) {
+    const byId = new Map();
+    (Array.isArray(base.items) ? base.items : []).forEach((it) => {
+      if (isPlainObj(it) && it.id) byId.set(String(it.id), it);
+    });
+    (Array.isArray(mine.items) ? mine.items : []).forEach((it) => {
+      if (!isPlainObj(it) || !it.id) return;
+      const id = String(it.id);
+      const old = byId.get(id);
+      const mineOk = isPlainObj(it.data) && Array.isArray(it.data.cards);
+      const tu = Number(it.updated) || 0;
+      const ou = Number(old && old.updated) || 0;
+      if (!old || (mineOk && tu >= ou)) byId.set(id, it);
+    });
+    out.items = Array.from(byId.values());
+  }
+  if (Array.isArray(base.folders) || Array.isArray(mine.folders)) {
+    const byKey = new Map();
+    const keyOf = (f) => typeof f === 'string' ? f : (isPlainObj(f) && (f.id || f.key) ? String(f.id || f.key) : JSON.stringify(f));
+    [...(Array.isArray(base.folders) ? base.folders : []), ...(Array.isArray(mine.folders) ? mine.folders : [])].forEach((f) => {
+      if (f === null || f === undefined) return;
+      byKey.set(keyOf(f), f);
+    });
+    out.folders = Array.from(byKey.values());
+  }
+  if (Array.isArray(base.trash) || Array.isArray(mine.trash)) {
+    const byKey = new Map();
+    [...(Array.isArray(base.trash) ? base.trash : []), ...(Array.isArray(mine.trash) ? mine.trash : [])].forEach((t) => {
+      const k = isPlainObj(t) && t.id ? 'id:' + String(t.id) : JSON.stringify(t);
+      byKey.set(k, t);
+    });
+    out.trash = Array.from(byKey.values());
+  }
+  ['causes', 'causeBook', 'causeTree'].forEach((k) => {
+    const mv = mine[k];
+    const hasMine = mv !== undefined && mv !== null && !(Array.isArray(mv) && !mv.length);
+    if (hasMine) out[k] = mv;
+    else if (base[k] !== undefined) out[k] = base[k];
+  });
+  ['grid', 'papers', 'paperCur'].forEach((k) => {
+    const mv = mine[k];
+    const hasMine = mv !== undefined && mv !== null && mv !== '';
+    if (hasMine) out[k] = mv;
+    else if (base[k] !== undefined) out[k] = base[k];
+  });
+  return out;
+}
+
+function mergeUploadStudio(base, mine) {
+  const b = isPlainObj(base) ? base : {};
+  const m = isPlainObj(mine) ? mine : {};
+  const out = Object.assign({}, b, m);
+  out.app = 'cuoti-studio';
+  out.version = 1;
+  out.exportedAt = Date.now();
+  if (isPlainObj(m.progress)) out.progress = isPlainObj(b.progress) ? mergeProgressState(m.progress, b.progress) : m.progress;
+  else if (isPlainObj(b.progress)) out.progress = b.progress;
+  if (Array.isArray(m.history) || Array.isArray(b.history)) out.history = mergeUploadList(b.history, m.history, 200);
+  if (isPlainObj(m.settings)) out.settings = m.settings;
+  else if (isPlainObj(b.settings)) out.settings = b.settings;
+  if (isPlainObj(m.vocab) || isPlainObj(b.vocab)) {
+    out.vocab = isPlainObj(m.vocab) ? mergeVocabState(m.vocab, b.vocab) : b.vocab;
+  }
+  [['satHistory', 60], ['readingHistory', 120], ['vocabHistory', VOCAB_HISTORY_MAX]].forEach(([k, cap]) => {
+    if (Array.isArray(m[k]) || Array.isArray(b[k])) out[k] = mergeUploadList(b[k], m[k], cap);
+  });
+  [['satWrong'], ['readingWrong']].forEach(([k]) => {
+    if (isPlainObj(m[k]) || isPlainObj(b[k])) out[k] = Object.assign({}, isPlainObj(b[k]) ? b[k] : {}, isPlainObj(m[k]) ? m[k] : {});
+  });
+  if (isValidReadingLast(m.readingLast) || isValidReadingLast(b.readingLast)) {
+    const mt = isValidReadingLast(m.readingLast) ? (toTimestamp(m.readingLast.at) || 0) : -1;
+    const bt = isValidReadingLast(b.readingLast) ? (toTimestamp(b.readingLast.at) || 0) : -1;
+    out.readingLast = mt >= bt ? m.readingLast : b.readingLast;
+  }
+  return out;
+}
+
+export function mergeCloudUploadPayload(cloudPayload, localPayload) {
+  const local = isPlainObj(localPayload) ? localPayload : null;
+  if (!local) return cloudPayload;
+  const cloud = isPlainObj(cloudPayload) && cloudPayload.app === 'cuoti' && cloudPayload.kind === 'backup' ? cloudPayload : null;
+  if (!cloud) {
+    // 早期云端只存了 Studio 进度段：仍然合并保留，再补上本机错题本
+    if (isPlainObj(cloudPayload) && cloudPayload.app === 'cuoti-studio' && isPlainObj(local.studio)) {
+      const out = Object.assign({}, local);
+      out.studio = mergeUploadStudio(cloudPayload, local.studio);
+      out.at = Date.now();
+      return out;
+    }
+    return local;
+  }
+  const localLibHasData = (() => {
+    if (!isPlainObj(local.lib) || !Array.isArray(local.lib.items)) return false;
+    return local.lib.items.some((it) => isPlainObj(it) && isPlainObj(it.data) && Array.isArray(it.data.cards));
+  })();
+  const out = {
+    app: 'cuoti', kind: 'backup', v: 2, at: Date.now(),
+    lib: mergeUploadLib(cloud.lib, local.lib),
+    studio: mergeUploadStudio(cloud.studio, local.studio),
+    libOk: local.libOk !== false || localLibHasData || Boolean(isPlainObj(cloud.lib) && Array.isArray(cloud.lib.items) && cloud.lib.items.length)
+  };
+  return out;
+}
+
 export function backupKind(obj) {
   if (!isPlainObj(obj)) return null;
   if (backupParts(obj)) return 'studio';
