@@ -368,3 +368,25 @@ html[data-theme="dark"] .st-gate-local-note { background: #1B1F27; border-color:
 /* 内容超高时 flex 居中会裁掉顶部：改为 margin:auto 居中，超长可完整滚动 */
 .st-gate { align-items: flex-start; }
 .st-gate > .st-gate-card { margin: auto; }
+
+/* 落地页圆球一排居中：初始 4 个（验证码/邮箱/微信/更多），点「更多」后原地换成 WorkBuddy（后续可再加 QQ），整排自动居中 */
+.st-gate-quick {
+  width: min(400px, 100%); margin: 26px 0 0;
+  display: flex; justify-content: center; align-items: flex-start;
+  gap: 6px; flex-wrap: nowrap;
+}
+.st-gate-quick-btn { flex: 1 1 0; min-width: 0; max-width: 78px; }
+.st-gate-quick-ic { width: min(52px, 100%); height: auto; aspect-ratio: 1; }
+/* 落地页底部低调的本地/游客入口（不注册也能用，视觉不抢主流程） */
+.st-gate-land-local {
+  width: min(336px, 100%); margin: 16px auto 0;
+  display: flex; justify-content: center; align-items: center; gap: 8px;
+}
+.st-gate-land-local-link {
+  border: 0; background: none; padding: 0; font: inherit;
+  font-size: 12px; color: #8A919C; cursor: pointer;
+}
+.st-gate-land-local-link:hover { color: #14161B; text-decoration: underline; text-underline-offset: 2px; }
+.st-gate-land-local-sep { font-size: 12px; color: #C7CCD3; }
+html[data-theme="dark"] .st-gate-land-local-link { color: #8D98AA; }
+html[data-theme="dark"] .st-gate-land-local-link:hover { color: #F1F4F9; }
