@@ -1494,6 +1494,7 @@ export const EN = {
   "无法高亮这段文字": "Couldn’t highlight this text",
   "表达式无法计算": "Invalid expression",
   "在原文中划选文字，即可高亮或添加批注；点击选项右侧的划掉按钮可排除选项。": "Select text in the passage to highlight or add a note; click the circle beside an option to cross it out.",
+  "划选文字添加批注": "Select text to add a note",
   "划掉选项": "Cross out option",
   "阅读原文": "Passage",
   "Δ = b² − 4ac　Δ>0 两实根 · Δ=0 一实根 · Δ<0 无实根": "Δ = b² − 4ac　Δ>0: two real roots · Δ=0: one real root · Δ<0: no real roots",
@@ -1905,4 +1906,7 @@ export const EN = {
   "只会把本页设置恢复为默认值，不会删除错题和练习记录。": "Only settings on this page are restored to defaults. Mistakes and practice records are not deleted.",
   "已恢复本页默认设置": "This page's settings were restored to defaults",
   "恢复本页默认设置": "Restore this page's default settings",
+  "开启后，改密与新设备登录需验证码。": "When on, password changes and new-device sign-in require a code.",
+  "登录已过期，请重新登录；本机数据不受影响。": "Session expired. Sign in again; local data is untouched.",
+  "只移除本机昵称与头像，错题和进度都会保留。": "Only the local nickname and avatar are removed. Mistakes and progress stay.",
 };
