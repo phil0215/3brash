@@ -6,7 +6,7 @@ import {
   readIdentity, guestDaysLeft, guestExpired, chooseLocal, startGuest,
   sendCode, verifyCode, signInWithPassword, startWechatLogin, startWorkBuddyLogin,
   sendEmailRecoveryCode, completeEmailRecovery,
-  syncNow, loadProfileFromCloud, waitForCloudBootSync, passwordRules, passwordValid,
+  syncNow, loadProfileFromCloud, passwordRules, passwordValid,
   parseIdentifier, friendlyError,
   getSecurityBoost, sendSecondFactorCode, verifySecondFactorCode,
 } from './cloud.js';
@@ -68,7 +68,7 @@ const COPY = {
     ruleLen: '至少 6 位', ruleUpper: '大写字母 (A–Z)', ruleLower: '小写字母 (a–z)',
     ruleDigit: '数字 (0–9)', ruleSymbol: '符号（可选）',
     getCode: '获取验证码', resend: '重新发送',
-    regSubmit: '注册并同步', pwdSubmit: '登录并同步', codeSubmit: '登录 / 注册',
+    regSubmit: '登录', pwdSubmit: '登录', codeSubmit: '登录',
     recoverSubmit: '重置密码并登录', recoverTitle: '邮箱找回密码',
     recoverLead: '输入注册时使用的邮箱，获取验证码后设置新密码。',
     wechat: '微信登录',
@@ -103,10 +103,10 @@ const COPY = {
     forceLead: '免费体验已到期，注册账户后即可继续使用，本机已有的错题与记录会自动同步上云。',
     expiredTag: '本机有数据',
     unavailable: '云同步组件未能加载，暂时无法注册或登录。可先以本地用户继续，本机数据不受影响。',
-    syncing: '正在同步本机数据…',
-    regOk: '注册成功，正在把本机数据同步上云',
-    loginOk: '登录成功，正在加载云端资料与错题',
-    recoverOk: '密码已重置，正在加载云端资料与错题',
+    syncing: '登录中…',
+    regOk: '注册成功，已登录',
+    loginOk: '登录成功',
+    recoverOk: '密码已重置，已登录',
     localOk: '已进入本地模式',
     guestOk: '已进入游客体验，3 天内数据存本机',
     back: '返回选择',
@@ -152,7 +152,7 @@ const COPY = {
     ruleLen: 'At least 6 characters', ruleUpper: 'Uppercase letter (A–Z)', ruleLower: 'Lowercase letter (a–z)',
     ruleDigit: 'Number (0–9)', ruleSymbol: 'Symbol (optional)',
     getCode: 'Get code', resend: 'Resend',
-    regSubmit: 'Sign up & sync', pwdSubmit: 'Sign in & sync', codeSubmit: 'Sign in / Sign up',
+    regSubmit: 'Sign in', pwdSubmit: 'Sign in', codeSubmit: 'Sign in',
     recoverSubmit: 'Reset password & sign in', recoverTitle: 'Reset password',
     recoverLead: 'Enter the email you signed up with, then verify with a code and set a new password.',
     wechat: 'Sign in with WeChat',
@@ -187,10 +187,10 @@ const COPY = {
     forceLead: 'Your trial has ended. Sign up to continue; local mistakes and progress will sync to your cloud account.',
     expiredTag: 'Local data',
     unavailable: 'Cloud sync could not load. You can continue as a local user; local data is safe.',
-    syncing: 'Syncing local data…',
-    regOk: 'Account created, syncing local data to cloud',
-    loginOk: 'Signed in, loading your profile and data',
-    recoverOk: 'Password reset, loading your profile and data',
+    syncing: 'Signing in…',
+    regOk: 'Account created, signed in',
+    loginOk: 'Signed in',
+    recoverOk: 'Password reset, signed in',
     localOk: 'Continuing as local user',
     guestOk: 'Guest trial started, data stays on this device for 3 days',
     back: 'Back to choices',
@@ -747,10 +747,15 @@ function bind() {
       // 验证码/邮箱注册登录合一：已有账户直接登录，新账户由 ephemeralPassword 现场生成强密码完成注册并登录
       else await verifyCode(id.value, code, ephemeralPassword());
       const msg = currentTab === 'recover' ? t('recoverOk') : t('loginOk');
-      try { await loadProfileFromCloud(); } catch (e) { /* 资料表暂不可用不阻断 */ }
-      try { await syncNow('sign-in'); } catch (e) { /* 同步失败会写入 meta 并在侧栏提示 */ }
+      // 认证通过即进入应用、显示该账户；云端资料与错题同步在后台执行，不阻塞界面。
+      // 同步仍按 id 非破坏性合并，失败信息写入 meta 并由侧栏云按钮提示，本机数据一概不动。
       pass();
       toast(msg);
+      Promise.resolve()
+        .then(() => loadProfileFromCloud())
+        .catch(() => { /* 资料表暂不可用不阻断 */ })
+        .then(() => syncNow('sign-in'))
+        .catch(() => { /* 同步失败会写入 meta 并在侧栏提示 */ });
     } catch (e) {
       submitting = false;
       showError(e, t('authFail'));
@@ -826,12 +831,10 @@ export async function initGate() {
   const session = getSession();
   // 本地用户：直接放行
   if (id && id.mode === 'local') { pass(); return false; }
-  // 云账户且会话有效：直接放行。首轮资料拉取与学习数据同步由上方 initCloud 统一处理：
-  // 自动备份模式按「自动备份」语义拉取合并并上传；手动备份模式只做非破坏性拉取合并，不自动上传。
-  // 这里只等待同一份同步 Promise，保证云端数据先合并进本机再进入应用，不重复发起同步。
+  // 云账户且会话有效：立即放行进入应用并显示该账户。首轮资料拉取与学习数据同步由 initCloud
+  // 在后台进行（与登录提交共用的同一份 Promise，按 id 非破坏性合并，不重复发起），不阻塞界面。
   if (id && id.mode === 'cloud' && session) {
     pass();
-    try { await waitForCloudBootSync(); } catch (e) { /* 同步失败不阻断进入，错误已写入 meta */ }
     return false;
   }
   // 无身份记录（首次打开）或游客到期或云会话失效 → 门禁
