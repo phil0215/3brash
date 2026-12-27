@@ -8,6 +8,7 @@ import { openGate } from '../gate.js';
 
 const ACCOUNTS_KEY = 'cuoti:studio:accounts:v1';
 const ACCOUNT_ACTIVE_KEY = 'cuoti:studio:account-active:v1';
+const PROFILE_ID_KEY = 'cuoti:studio:profile-id:v1';
 const MAX_ACCOUNTS = 5;
 
 let nameTimer = null;
@@ -114,6 +115,83 @@ function persistActiveProfile(profile) {
   saveAccountStore(st);
 }
 
+// ---------- 个人 ID（一串号码，本机唯一标识，加法式补齐，不覆盖旧数据） ----------
+function normalizeProfileId(raw) {
+  const s = String(raw == null ? '' : raw).replace(/[^0-9A-Za-z]/g, '').toUpperCase().slice(0, 16);
+  return s.length >= 6 ? s : '';
+}
+function generateProfileId() {
+  let s = '';
+  try {
+    const a = new Uint32Array(5);
+    if (globalThis.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
+    else for (let i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 0xffffffff);
+    for (let i = 0; i < a.length; i++) s += String(a[i] % 100000).padStart(5, '0');
+  } catch (e) { s = String(Date.now()); }
+  return ('XL' + s).slice(0, 16);
+}
+function readProfileId() {
+  let id = '';
+  try { id = normalizeProfileId(localStorage.getItem(PROFILE_ID_KEY)); } catch (e) { id = ''; }
+  if (!id) {
+    id = generateProfileId();
+    try { localStorage.setItem(PROFILE_ID_KEY, id); } catch (e) { /* 存储受限仍可展示 */ }
+  }
+  return id;
+}
+function saveProfileId(raw) {
+  const id = normalizeProfileId(raw);
+  if (!id) return null;
+  try { localStorage.setItem(PROFILE_ID_KEY, id); return id; } catch (e) { return null; }
+}
+function formatProfileId(id) {
+  const s = String(id || '');
+  return s.replace(/(.{4})/g, '$1 ').trim();
+}
+function fallbackCopy(text, done) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+    done();
+  } catch (e) { toast(text); }
+}
+function editProfileId(rerender) {
+  const cur = readProfileId();
+  openModal({
+    title: L('修改个人 ID', 'Edit Personal ID'),
+    body: '<div style="display:flex;flex-direction:column;gap:10px">' +
+      '<p style="font-size:12.5px;color:var(--muted);margin:0">' + L('6–16 位字母或数字，仅用于本机标识，可随时修改。', '6–16 letters or digits, for local identification only; changeable anytime.') + '</p>' +
+      '<input id="acctIdInput" class="input mono" type="text" maxlength="16" autocomplete="off" spellcheck="false" value="' + escapeHtml(cur) + '" aria-label="' + L('个人 ID', 'Personal ID') + '">' +
+      '</div>',
+    foot: '<button class="btn ghost" type="button" data-modal-close>' + L('取消', 'Cancel') + '</button>' +
+      '<button class="btn primary" type="button" data-acct-id-save>' + L('保存', 'Save') + '</button>',
+    onClose: null
+  });
+  const layer = document.querySelector('.st-modal-layer');
+  const input = layer && layer.querySelector('#acctIdInput');
+  const save = layer && layer.querySelector('[data-acct-id-save]');
+  const commit = () => {
+    if (!input) return;
+    const saved = saveProfileId(input.value);
+    if (!saved) { toast(L('ID 需为 6–16 位字母或数字', 'ID must be 6–16 letters or digits')); return; }
+    const val = layer.querySelector('[data-acct-id-val]');
+    if (val) val.textContent = formatProfileId(saved);
+    const close = layer.querySelector('[data-modal-close]');
+    if (close) close.click();
+    toast(L('个人 ID 已更新', 'Personal ID updated'));
+    if (typeof rerender === 'function') rerender('acct:id-edit', { keepScroll: true });
+  };
+  if (save) save.addEventListener('click', commit);
+  if (input) input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); commit(); } });
+  if (input) { try { input.focus(); input.select(); } catch (e) { /* ignore */ } }
+}
+
 // ---------- 侧栏底部账户栏 ----------
 
 export function accountFootHtml() {
@@ -165,8 +243,47 @@ function statsHtml(ctx) {
   '</div>';
 }
 
-function accountPaneHtml(ctx) {
+// 个人资料页：名字、头像、个人 ID（同豆包「我的」；由设置顶部账户块与账户管理里的入口打开）
+function profilePaneHtml(ctx) {
   const profile = loadProfile();
+  const id = readProfileId();
+  return '<div class="st-set-pane st-set-pane-profile" role="tabpanel" id="st-set-panel-profile" aria-labelledby="st-set-tab-profile">' +
+    '<div class="acct-pane-head">' +
+      '<button class="icon-btn acct-pane-back" type="button" data-set-cat="account" aria-label="' + L('返回账户管理', 'Back to Account management') + '" title="' + L('返回账户管理', 'Back to Account management') + '" data-focus-key="profile:back">' + icon('arrowLeft') + '</button>' +
+      '<h3 class="st-set-pane-title">' + L('个人资料', 'Personal profile') + '</h3>' +
+    '</div>' +
+    '<div class="acct-profile">' +
+      '<div class="acct-hero">' +
+        '<button class="acct-avatar" type="button" data-acct-pick aria-label="更换头像" title="更换头像" data-focus-key="acct:avatar">' +
+          '<span class="acct-avatar-view" data-acct-avatar-view>' + avatarInner(profile) + '</span>' +
+          '<span class="acct-avatar-edit">' + icon('edit', 'sm') + '</span>' +
+        '</button>' +
+        '<div class="acct-info">' +
+          '<label class="acct-label" for="acctName">' + L('名字', 'Name') + '</label>' +
+          '<input class="input acct-name" id="acctName" type="text" maxlength="20" autocomplete="off" placeholder="' + L('输入名字', 'Enter your name') + '" aria-label="' + L('名字', 'Name') + '" value="' + escapeHtml(profile.name) + '" data-acct-name data-focus-key="acct:name">' +
+        '</div>' +
+      '</div>' +
+      '<div class="acct-avatar-actions">' +
+        '<button class="btn sm ghost" type="button" data-acct-avatar-reset data-focus-key="acct:reset"' + (profile.avatar ? '' : ' hidden') + '>' + icon('trash', 'sm') + '<span>' + L('恢复默认头像', 'Reset avatar') + '</span></button>' +
+      '</div>' +
+      '<div class="acct-id-row">' +
+        '<div class="acct-id-copy">' +
+          '<span class="acct-label">' + L('个人 ID', 'Personal ID') + '</span>' +
+          '<span class="acct-id-val mono" data-acct-id-val data-no-i18n>' + escapeHtml(formatProfileId(id)) + '</span>' +
+        '</div>' +
+        '<div class="acct-id-actions">' +
+          '<button class="btn sm ghost" type="button" data-acct-id-copy data-focus-key="acct:id-copy">' + icon('source', 'sm') + '<span>' + L('复制', 'Copy') + '</span></button>' +
+          '<button class="btn sm ghost" type="button" data-acct-id-edit data-focus-key="acct:id-edit">' + icon('edit', 'sm') + '<span>' + L('修改', 'Edit') + '</span></button>' +
+        '</div>' +
+      '</div>' +
+      '<div data-acct-stats>' + statsHtml(ctx) + '</div>' +
+    '</div>' +
+    '<input class="acct-file" type="file" accept="image/*" hidden data-acct-file>' +
+  '</div>';
+}
+
+// 账户管理页：一个设备可有多个账户，添加账户/登录手机号、切换本机账号，并进入个人资料与其他设置
+function accountPaneHtml(ctx) {
   const st = accountStore();
   const cur = activeAccountOf(st);
   const rows = st.list.map((a) => {
@@ -178,36 +295,34 @@ function accountPaneHtml(ctx) {
     '</button>';
   }).join('');
   return '<div class="st-set-pane st-set-pane-account" role="tabpanel" id="st-set-panel-account" aria-labelledby="st-set-tab-account">' +
-    '<h3 class="st-set-pane-title">账户与资料</h3>' +
-    '<div class="acct-profile">' +
-      '<div class="acct-hero">' +
-        '<button class="acct-avatar" type="button" data-acct-pick aria-label="更换头像" title="更换头像" data-focus-key="acct:avatar">' +
-          '<span class="acct-avatar-view" data-acct-avatar-view>' + avatarInner(profile) + '</span>' +
-          '<span class="acct-avatar-edit">' + icon('edit', 'sm') + '</span>' +
-        '</button>' +
-        '<div class="acct-info">' +
-          '<label class="acct-label" for="acctName">昵称</label>' +
-          '<input class="input acct-name" id="acctName" type="text" maxlength="20" autocomplete="off" placeholder="输入昵称" aria-label="昵称" value="' + escapeHtml(profile.name) + '" data-acct-name data-focus-key="acct:name">' +
-        '</div>' +
-      '</div>' +
-      '<div class="acct-avatar-actions">' +
-        '<button class="btn sm ghost" type="button" data-acct-avatar-reset data-focus-key="acct:reset"' + (profile.avatar ? '' : ' hidden') + '>' + icon('trash', 'sm') + '<span>恢复默认头像</span></button>' +
-      '</div>' +
-      '<div data-acct-stats>' + statsHtml(ctx) + '</div>' +
-    '</div>' +
+    '<h3 class="st-set-pane-title">' + L('账户管理', 'Account management') + '</h3>' +
+    '<p class="acct-lead">' + L('一个设备可以添加多个账户，错题与进度按本机档案分别保存。', 'One device can hold multiple accounts; mistakes and progress are kept per local profile.') + '</p>' +
     '<section class="acct-local" aria-labelledby="acctLocalTitle">' +
-      '<h4 class="acct-sec-title" id="acctLocalTitle">本机账号</h4>' +
+      '<div class="acct-local-actions acct-local-top">' +
+        '<button class="btn sm primary" type="button" data-acct-add-login data-focus-key="acct:add-login">' + icon('plusCircle', 'sm') + '<span>' + L('添加账户', 'Add account') + '</span></button>' +
+      '</div>' +
+      '<h4 class="acct-sec-title" id="acctLocalTitle">' + L('本机账户', 'Accounts on this device') + '</h4>' +
       '<div class="acct-list" role="radiogroup" aria-labelledby="acctLocalTitle">' + rows + '</div>' +
       '<div class="acct-local-actions">' +
-        '<button class="btn sm" type="button" data-acct-add data-focus-key="acct:add">' + icon('plusCircle', 'sm') + '<span>添加账号</span></button>' +
-        '<button class="btn sm ghost" type="button" data-acct-logout data-focus-key="acct:logout">' + icon('logout', 'sm') + '<span>退出登录</span></button>' +
+        '<button class="btn sm" type="button" data-acct-add data-focus-key="acct:add">' + icon('user', 'sm') + '<span>' + L('添加本机账号', 'Add local profile') + '</span></button>' +
+        '<button class="btn sm ghost" type="button" data-acct-logout data-focus-key="acct:logout">' + icon('logout', 'sm') + '<span>' + L('退出登录', 'Log out') + '</span></button>' +
       '</div>' +
     '</section>' +
-    '<input class="acct-file" type="file" accept="image/*" hidden data-acct-file>' +
+    '<section class="acct-links" aria-label="' + L('个人资料与其他设置', 'Profile & other settings') + '">' +
+      '<button class="acct-link-row" type="button" data-set-cat="profile" data-focus-key="acct:goto-profile">' +
+        '<span class="set-ic" aria-hidden="true">' + icon('user') + '</span><span class="acct-link-label">' + L('个人资料', 'Personal profile') + '</span>' + icon('chevronRight', 'acct-link-chev') +
+      '</button>' +
+      '<button class="acct-link-row" type="button" data-set-cat="security" data-focus-key="acct:goto-security">' +
+        '<span class="set-ic" aria-hidden="true">' + icon('shield') + '</span><span class="acct-link-label">' + L('账户安全', 'Account security') + '</span>' + icon('chevronRight', 'acct-link-chev') +
+      '</button>' +
+      '<button class="acct-link-row" type="button" data-set-cat="data" data-focus-key="acct:goto-data">' +
+        '<span class="set-ic" aria-hidden="true">' + icon('download') + '</span><span class="acct-link-label">' + L('数据与备份', 'Data & backup') + '</span>' + icon('chevronRight', 'acct-link-chev') +
+      '</button>' +
+    '</section>' +
   '</div>';
 }
 
-export { accountPaneHtml };
+export { accountPaneHtml, profilePaneHtml };
 
 export function attachAccountPane(host, ctx) {
   paneHost = host || null;
@@ -455,6 +570,22 @@ export function accountPaneClick(e, ctx, rerender) {
     return true;
   }
   if (t.closest('[data-acct-avatar-reset]')) { resetAvatar(); return true; }
+  if (t.closest('[data-acct-id-copy]')) {
+    const id = readProfileId();
+    const done = () => toast(L('个人 ID 已复制', 'Personal ID copied'));
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(id).then(done).catch(() => fallbackCopy(id, done));
+      else fallbackCopy(id, done);
+    } catch (e) { toast(id); }
+    return true;
+  }
+  if (t.closest('[data-acct-id-edit]')) { editProfileId(rerender); return true; }
+  if (t.closest('[data-acct-add-login]')) {
+    flushAccountPane();
+    try { document.dispatchEvent(new CustomEvent('cuoti:close-settings')); } catch (e) { /* ignore */ }
+    openGate({ modal: true });
+    return true;
+  }
   const sw = t.closest('[data-acct-switch]');
   if (sw) {
     const id = sw.getAttribute('data-acct-switch');
@@ -617,7 +748,7 @@ function guideModalBody() {
       '<li><b>错题本</b>：数学和阅读各自独立，从侧栏对应分组进入。</li>' +
       '<li><b>快捷键</b>：在 设置 → 快捷键 中查看与修改。</li>' +
       '<li><b>数据备份</b>：设置 → 数据与备份 可导出练习进度、历史与设置；错题和图片请在各科错题本内用「导出」保存。</li>' +
-      '<li><b>本机账号</b>：在 设置 → 账户与资料 中编辑昵称与头像、切换或添加账号；账号之间共用本机错题与学习进度。</li>' +
+      '<li><b>账户与个人资料</b>：在 设置 → 账户管理 中添加账户、切换本机账号；点击顶部头像昵称进入个人资料，可编辑名字、头像与个人 ID；账号之间共用本机错题与学习进度。</li>' +
     '</ul></div>';
 }
 

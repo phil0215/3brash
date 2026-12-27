@@ -7,13 +7,15 @@ import { confirmDialog, openModal, downloadText, toast } from '../ui.js';
 import { checkForUpdate, applyUpdate } from '../updater.js';
 import { getSession, readMeta, readIdentity, isDirty as isCloudDirty, syncNow as cloudSyncNow, pullAndMerge, friendlyError, requestQuotaUpgrade, readQuotaUpgrade, checkOverLimit } from '../cloud.js';
 import { getLang, setLang, translateTree, translateText, getLanguages, getLangMeta, isChineseLang } from '../i18n.js';
-import { accountPaneHtml, attachAccountPane, detachAccountPane, flushAccountPane, accountPaneClick, accountPaneInput, accountPaneFocusOut, accountPaneChange, profileDisplayName } from './account.js';
+import { accountPaneHtml, profilePaneHtml, attachAccountPane, detachAccountPane, flushAccountPane, accountPaneClick, accountPaneInput, accountPaneFocusOut, accountPaneChange, profileDisplayName } from './account.js';
 import { securityPaneHtml, attachSecurityPane, detachSecurityPane, hydrateSecurityPane, securityPaneClick, securityPaneInput, refreshSecurityMetaDom } from './security.js';
 import { notificationPermission, requestNotificationPermission, sendTestNotification } from '../notifications.js';
 import { renderHome } from './home.js';
 
 const CATS = [
-  { id: 'account', label: '账户与资料', short: '账户', icon: 'user', group: 'account', tone: 'blue' },
+  // 个人资料不在左栏导航显示：由设置顶部「小丽同学」账户块与「账户管理」里的入口打开（同豆包「我的」）
+  { id: 'profile', label: '个人资料', short: '资料', icon: 'user', group: 'account', tone: 'blue', hidden: true },
+  { id: 'account', label: '账户管理', short: '账户', icon: 'user', group: 'account', tone: 'blue' },
   { id: 'security', label: '账户安全', short: '安全', icon: 'shield', group: 'account', tone: 'green' },
   { id: 'general', label: '通用设置', short: '通用', icon: 'settings', group: 'pref', tone: 'gray' },
   { id: 'notifications', label: '通知与提醒', short: '通知', icon: 'bell', group: 'pref', tone: 'purple' },
@@ -210,7 +212,7 @@ function profileAvatarInner(profile, nameOverride) {
 
 function headerProfileHtml() {
   const profile = loadProfile();
-  const liveInput = sheetLayer && activeCat === 'account' ? sheetLayer.querySelector('[data-acct-name]') : null;
+  const liveInput = sheetLayer && (activeCat === 'account' || activeCat === 'profile') ? sheetLayer.querySelector('[data-acct-name]') : null;
   const liveName = liveInput ? String(liveInput.value || '').trim() : '';
   const name = liveName || profileDisplayName(profile);
   let signed = false;
@@ -219,7 +221,7 @@ function headerProfileHtml() {
   try { identity = readIdentity(); } catch (e) { identity = null; }
   const cloud = signed || !!(identity && identity.mode === 'cloud');
   const status = cloud ? L('云端已连接', 'Cloud connected') : L('本机模式', 'Local mode');
-  return '<button type="button" class="st-set-profile" data-set-cat="account" data-focus-key="profile:account" title="' + escapeHtml(L('账户与资料', 'Account & profile')) + '">' +
+  return '<button type="button" class="st-set-profile" data-set-cat="profile" data-focus-key="profile:profile" title="' + escapeHtml(L('个人资料', 'Personal profile')) + '">' +
     '<span class="st-set-profile-avatar">' + profileAvatarInner(profile, liveName || name) + '</span>' +
     '<span class="st-set-profile-meta"><b class="st-set-profile-name"' + ((liveName || (profile && profile.name)) ? ' data-no-i18n' : '') + '>' + escapeHtml(name) + '</b><small class="st-set-profile-sub">' + status + '</small></span>' +
     icon('chevronRight', 'st-set-profile-chev') + '</button>';
@@ -417,7 +419,8 @@ function filterHelp(q) {
 }
 
 function paneHtmlFor(catId, ctx) {
-  return catId === 'account' ? accountPaneHtml(ctx) :
+  return catId === 'profile' ? profilePaneHtml(ctx) :
+    catId === 'account' ? accountPaneHtml(ctx) :
     catId === 'security' ? securityPaneHtml() :
     catId === 'general' ? generalPane(ctx) :
     catId === 'notifications' ? notificationsPane(ctx) :
@@ -434,7 +437,7 @@ function paneHtmlFor(catId, ctx) {
 
 // 设置窗全局搜索：把 13 个分类的设置行与常见问题离线建成一份索引，不改变任何设置项 DOM 与业务逻辑
 const SEARCH_ALIASES = {
-  account: ['头像 昵称 名字 账号 个人资料', 'avatar nickname name account profile'],
+  account: ['账户管理 添加账户 多账户 本机账号 头像 昵称 名字 个人ID 个人资料', 'account management add account profile avatar nickname name personal id'],
   security: ['登录 密码 邮箱 手机 绑定 安全 验证', 'sign in login password email phone security'],
   shortcuts: ['快捷键 上一题 下一题 提交 标记 草稿板 计算器 录制', 'keyboard shortcut hotkey prev next submit mark scratch calculator'],
   about: ['关于 版本 更新 检查更新 新版本 工作室 三把刷', 'about version updates check for updates new version studio sanbashua'],
@@ -445,7 +448,7 @@ function buildNavSearchIndex(ctx) {
   const items = [];
   const localized = getLang() !== 'zh';
   const en = getLang() === 'en';
-  CATS.forEach((c) => {
+  CATS.filter((c) => !c.hidden).forEach((c) => {
     const catLabel = localized ? translateText(c.label) : c.label;
     const catAlias = SEARCH_ALIASES[c.id] ? (en ? SEARCH_ALIASES[c.id][1] : SEARCH_ALIASES[c.id][0]) : '';
     items.push({ cat: c.id, kind: 'cat', title: catLabel, desc: '', catLabel, hay: (catLabel + ' ' + c.label + ' ' + c.short + ' ' + c.id + ' ' + catAlias).toLowerCase() });
@@ -1383,8 +1386,8 @@ function renderSheet(opts) {
   const prevNavTop = navEl ? navEl.scrollTop : 0;
   const byId = new Map(CATS.map((c) => [c.id, c]));
   const groupedIds = new Set(NAV_GROUPS.reduce((all, g) => all.concat(g.ids), []));
-  const groups = NAV_GROUPS.map((g) => ({ label: g.label, cats: g.ids.map((id) => byId.get(id)).filter(Boolean) }));
-  const rest = CATS.filter((c) => !groupedIds.has(c.id));
+  const groups = NAV_GROUPS.map((g) => ({ label: g.label, cats: g.ids.map((id) => byId.get(id)).filter((c) => c && !c.hidden) }));
+  const rest = CATS.filter((c) => !groupedIds.has(c.id) && !c.hidden);
   if (rest.length) groups.push({ label: '其他', cats: rest });
   const navHtml = groups.map((g) =>
     '<div class="st-set-nav-group">' +
@@ -1411,7 +1414,7 @@ function renderSheet(opts) {
   if (titleEl) titleEl.textContent = '学习设置';
   const contentEl = layer.querySelector('[data-set-content]');
   contentEl.innerHTML = paneHtml;
-  if (activeCat === 'account') attachAccountPane(contentEl, ctx);
+  if (activeCat === 'account' || activeCat === 'profile') attachAccountPane(contentEl, ctx);
   else detachAccountPane();
   if (activeCat === 'security') attachSecurityPane(contentEl);
   else detachSecurityPane();
@@ -1579,7 +1582,7 @@ function activateCat(id, opts) {
   }
   recordingShortcut = null;
   activeCat = id;
-  renderSheet({ resetScroll: o.resetScroll !== false, focusKey: 'tab:' + id });
+  renderSheet({ resetScroll: o.resetScroll !== false, focusKey: id === 'profile' ? 'profile:back' : 'tab:' + id });
 }
 
 // 设置底部条款说明（与登录页「条款与隐私」口径一致）
@@ -1782,7 +1785,7 @@ function onLayerClick(e) {
     return;
   }
   if (t.closest('[data-set-close]')) { closeSettingsSheet(ctx); return; }
-  if (activeCat === 'account' && accountPaneClick(e, ctx, (focusKey, opts) => {
+  if ((activeCat === 'account' || activeCat === 'profile') && accountPaneClick(e, ctx, (focusKey, opts) => {
     dirty = true;
     renderSheet(Object.assign({ keepScroll: true, focusKey }, opts || {}));
   })) { setTimeout(refreshHeaderProfile, 0); return; }
@@ -2159,19 +2162,19 @@ function onLayerInput(e) {
     }
     return;
   }
-  if (activeCat === 'account') { accountPaneInput(e); refreshHeaderProfile(); }
+  if (activeCat === 'account' || activeCat === 'profile') { accountPaneInput(e); refreshHeaderProfile(); }
   else if (activeCat === 'security') securityPaneInput(e);
 }
 
 function onLayerFocusOut(e) {
-  if (activeCat === 'account') accountPaneFocusOut(e);
+  if (activeCat === 'account' || activeCat === 'profile') accountPaneFocusOut(e);
 }
 
 function onLayerChange(e) {
   const ctx = sheetCtx;
   if (!ctx) return;
   const t = e.target;
-  if (activeCat === 'account' && accountPaneChange(e)) {
+  if ((activeCat === 'account' || activeCat === 'profile') && accountPaneChange(e)) {
     [120, 350, 800].forEach((ms) => setTimeout(refreshHeaderProfile, ms));
     return;
   }
@@ -2342,18 +2345,19 @@ function onKeyDown(e) {
     closeSettingsSheet(sheetCtx);
     return;
   }
+  const VISIBLE_CATS = CATS.filter((c) => !c.hidden);
   const activeTab = document.activeElement && document.activeElement.closest ? document.activeElement.closest('[data-set-cat]') : null;
   if (activeTab && sheetLayer.contains(activeTab)) {
-    const curIdx = CATS.findIndex((c) => c.id === activeTab.getAttribute('data-set-cat'));
+    const curIdx = VISIBLE_CATS.findIndex((c) => c.id === activeTab.getAttribute('data-set-cat'));
     let nextIdx = -1;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIdx = (curIdx + 1) % CATS.length;
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextIdx = (curIdx - 1 + CATS.length) % CATS.length;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIdx = (curIdx + 1) % VISIBLE_CATS.length;
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextIdx = (curIdx - 1 + VISIBLE_CATS.length) % VISIBLE_CATS.length;
     else if (e.key === 'Home') nextIdx = 0;
-    else if (e.key === 'End') nextIdx = CATS.length - 1;
+    else if (e.key === 'End') nextIdx = VISIBLE_CATS.length - 1;
     if (nextIdx >= 0) {
       e.preventDefault();
       e.stopPropagation();
-      activateCat(CATS[nextIdx].id, { resetScroll: true, focus: true });
+      activateCat(VISIBLE_CATS[nextIdx].id, { resetScroll: true, focus: true });
       return;
     }
   }
