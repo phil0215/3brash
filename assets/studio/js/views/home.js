@@ -160,7 +160,7 @@ export function renderHome(root, ctx) {
       '</header>' +
 
       '<section class="home-section">' +
-        '<div class="home-sec-head"><div><h2>今日待练</h2></div>' +
+        '<div class="home-sec-head"><div><h2>今日待练</h2><p>按学科汇总今天要重做的错题，点一下直接开始。</p></div>' +
           '<a class="home-link" href="#/drill">完整错题训练 ' + icon('arrowRight', 'sm') + '</a></div>' +
         '<div class="home-subject-grid">' +
           subjectPanel('math', ctx, now) +
@@ -169,7 +169,7 @@ export function renderHome(root, ctx) {
       '</section>' +
 
       '<section class="home-section">' +
-        '<div class="home-sec-head"><div><h2>最近错题</h2></div>' +
+        '<div class="home-sec-head"><div><h2>最近错题</h2><p>刚录入或刚更新的错题，可以直接练这一题。</p></div>' +
           '<div class="home-sec-links"><a href="#/library?mode=math">数学错题</a><a href="#/library?mode=read">阅读错题</a></div></div>' +
         '<div class="panel home-recent-panel">' + recentListHtml(recentCards, ctx, now, 5) + '</div>' +
       '</section>' +

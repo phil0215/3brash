@@ -13,9 +13,9 @@
   --faint: #97A0AE;
   --line: #E6EBEE;
   --line-strong: #D4DDE1;
-  --accent: #0CA6B8;
-  --accent-strong: #098A99;
-  --accent-soft: #E1F5F7;
+  --accent: #17181B;
+  --accent-strong: #000000;
+  --accent-soft: #EFF1F3;
   --blue: #2563EB;
   --blue-soft: #E8F0FF;
   --green: #059669;
@@ -44,9 +44,9 @@
   --faint: #667085;
   --line: #252B36;
   --line-strong: #364050;
-  --accent: #4DD4E0;
-  --accent-strong: #7CE6EF;
-  --accent-soft: #133C42;
+  --accent: #ECEFF2;
+  --accent-strong: #FFFFFF;
+  --accent-soft: #262B34;
   --blue: #7DA8FF;
   --blue-soft: #1C2A47;
   --green: #4ADE9B;
@@ -473,14 +473,14 @@ select.input { background-position: calc(100% - 15px) 18px, calc(100% - 10px) 18
 /* 热力图：青绿阶 */
 .hm-days { font-size: 10px; }
 .hm-cell { width: 14px; height: 14px; border-radius: 4px; }
-.hm-cell.lv1, .hm-legend i.lv1 { background: #D9F2F5; }
-.hm-cell.lv2, .hm-legend i.lv2 { background: #A7E3E9; }
-.hm-cell.lv3, .hm-legend i.lv3 { background: #63CBD6; }
-.hm-cell.lv4, .hm-legend i.lv4 { background: #0CA6B8; }
-[data-theme="dark"] .hm-cell.lv1, [data-theme="dark"] .hm-legend i.lv1 { background: #123A40; }
-[data-theme="dark"] .hm-cell.lv2, [data-theme="dark"] .hm-legend i.lv2 { background: #1B5B63; }
-[data-theme="dark"] .hm-cell.lv3, [data-theme="dark"] .hm-legend i.lv3 { background: #2D959F; }
-[data-theme="dark"] .hm-cell.lv4, [data-theme="dark"] .hm-legend i.lv4 { background: #4DD4E0; }
+.hm-cell.lv1, .hm-legend i.lv1 { background: #E8EBEE; }
+.hm-cell.lv2, .hm-legend i.lv2 { background: #CFD5DB; }
+.hm-cell.lv3, .hm-legend i.lv3 { background: #9AA3AE; }
+.hm-cell.lv4, .hm-legend i.lv4 { background: #17181B; }
+[data-theme="dark"] .hm-cell.lv1, [data-theme="dark"] .hm-legend i.lv1 { background: #232830; }
+[data-theme="dark"] .hm-cell.lv2, [data-theme="dark"] .hm-legend i.lv2 { background: #38404C; }
+[data-theme="dark"] .hm-cell.lv3, [data-theme="dark"] .hm-legend i.lv3 { background: #6B7584; }
+[data-theme="dark"] .hm-cell.lv4, [data-theme="dark"] .hm-legend i.lv4 { background: #ECEFF2; }
 .hm-legend { font-size: 11px; }
 .fc-label { font-size: 11px; }
 
@@ -1964,8 +1964,8 @@ button.st-top-tab { border-top: 0; border-left: 0; border-right: 0; background: 
 }
 
 /* 1.0.5.39.9.7：设置页丰富化——个性化主题色 / 圆角 / 界面密度 / 字体，以及云端备份状态卡 */
-html[data-accent="teal"] { --accent: #0CA6B8; --accent-strong: #098A99; --accent-soft: #E1F5F7; }
-html[data-theme="dark"][data-accent="teal"] { --accent: #4DD4E0; --accent-strong: #7CE6EF; --accent-soft: #133C42; }
+html[data-accent="teal"] { --accent: #17181B; --accent-strong: #000000; --accent-soft: #EFF1F3; }
+html[data-theme="dark"][data-accent="teal"] { --accent: #ECEFF2; --accent-strong: #FFFFFF; --accent-soft: #262B34; }
 html[data-accent="rose"] { --accent: #E11D48; --accent-strong: #BE123C; --accent-soft: #FFE4E9; }
 html[data-theme="dark"][data-accent="rose"] { --accent: #FB7185; --accent-strong: #FDA4AF; --accent-soft: #3B1A22; }
 html[data-accent="amber"] { --accent: #C2410C; --accent-strong: #9A3412; --accent-soft: #FFEDD5; }
@@ -2520,9 +2520,9 @@ body.reduce-motion .info-doc-backdrop { transition: none; }
   --set-ink-2: #3C4043;
   --set-muted: #63666C;
   --set-faint: #8F9299;
-  --set-accent: #33AEBF;
-  --set-accent-strong: #218F9F;
-  --set-accent-soft: #E2F4F6;
+  --set-accent: #17181B;
+  --set-accent-strong: #000000;
+  --set-accent-soft: #EFF1F3;
   --set-red: #C05757;
   --set-red-soft: #FCEDED;
   --set-green: #3F8F6B;
@@ -2543,7 +2543,7 @@ body.reduce-motion .info-doc-backdrop { transition: none; }
   --accent: var(--set-accent);
   --accent-strong: var(--set-accent-strong);
   --accent-soft: var(--set-accent-soft);
-  --blue: #3B7F91;
+  --blue: #6B7584;
   --blue-soft: #EAF4F6;
   --green: var(--set-green);
   --green-soft: var(--set-green-soft);
@@ -2576,8 +2576,8 @@ html[data-theme="dark"] .st-set-layer {
   --set-ink-2: #D2D6DA;
   --set-muted: #A2A9B2;
   --set-faint: #7E858F;
-  --set-accent: #45C0D0;
-  --set-accent-strong: #6CD2DF;
+  --set-accent: #ECEFF2;
+  --set-accent-strong: #FFFFFF;
   --set-accent-soft: rgba(69, 192, 208, .16);
   --set-red: #E08D8D;
   --set-red-soft: rgba(224, 141, 141, .14);
@@ -2745,12 +2745,12 @@ html[data-theme="dark"] .st-set-tab[aria-selected="true"] .ic { color: var(--set
   background: var(--set-accent); color: #FFFFFF;
   font-size: 13px; font-weight: 600; line-height: 1;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(51, 174, 191, .18);
+  box-shadow: 0 2px 8px rgba(23, 24, 27, .14);
   transition: background .15s ease, transform .12s ease, box-shadow .15s ease;
 }
 .st-set-done:hover { background: var(--set-accent-strong); }
 .st-set-done:active { transform: scale(.985); }
-.st-set-done:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--set-accent-soft), 0 2px 8px rgba(51, 174, 191, .18); }
+.st-set-done:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--set-accent-soft), 0 2px 8px rgba(23, 24, 27, .14); }
 .st-set-done .ic { width: 16px; height: 16px; color: #FFFFFF; stroke-width: 1.9; }
 html[data-theme="dark"] .st-set-done { color: #102427; }
 html[data-theme="dark"] .st-set-done .ic { color: #102427; }
@@ -3243,8 +3243,8 @@ html[data-theme="dark"] .st-set-layer .sec-mode-badge { color: var(--set-accent-
   font-size: 10.5px; font-weight: 500; line-height: 1.4;
 }
 .st-set-layer .set-preview-stage {
-  --pv-accent: #0CA6B8;
-  --pv-accent-soft: rgba(12, 166, 184, .15);
+  --pv-accent: #17181B;
+  --pv-accent-soft: rgba(23, 24, 27, .10);
   --pv-corner: 10px;
   --pv-card-corner: 8px;
   --pv-pad: 12px;
@@ -3602,12 +3602,12 @@ html[data-theme="dark"] .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set
   width: 100%; height: 38px; padding: 0 14px;
   border: 0; border-radius: 999px; background: var(--set-accent); color: #FFFFFF;
   font-size: 13px; font-weight: 600; line-height: 1;
-  cursor: pointer; box-shadow: 0 2px 8px rgba(51, 174, 191, .18);
+  cursor: pointer; box-shadow: 0 2px 8px rgba(23, 24, 27, .14);
   transition: background .15s ease, transform .12s ease, box-shadow .15s ease;
 }
 .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-done:hover { background: var(--set-accent-strong); }
 .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-done:active { transform: scale(.985); }
-.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-done:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--set-accent-soft), 0 2px 8px rgba(51, 174, 191, .18); }
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-done:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--set-accent-soft), 0 2px 8px rgba(23, 24, 27, .14); }
 .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-done .ic { width: 16px; height: 16px; color: #FFFFFF; stroke-width: 1.9; }
 html[data-theme="dark"] .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-done { color: #102427; }
 html[data-theme="dark"] .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-done .ic { color: #102427; }
@@ -4528,8 +4528,8 @@ html[data-theme="dark"] .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .color-
 /* ---------- 2026-12-27：Anki 青绿精确校准（只动 theme.css，不改 JS / HTML / 存储） ---------- */
 /* 实时预览岛：JS 会把旧主题色写成内联 --pv-accent，按规范用 !important 锁定为品牌青绿 */
 .st-set-layer .set-preview-stage {
-  --pv-accent: #0CA6B8 !important;
-  --pv-accent-soft: rgba(12, 166, 184, .15) !important;
+  --pv-accent: #17181B !important;
+  --pv-accent-soft: rgba(23, 24, 27, .10) !important;
 }
 /* 配额进度条四色：不跟品牌色，也不随深色主题 / 设置窗作用域漂移 */
 .quota-fill.is-blue { background: #2563EB; }

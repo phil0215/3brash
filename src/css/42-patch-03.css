@@ -162,7 +162,7 @@ html[data-theme="dark"] .home-fab .fab:hover{background:rgba(255,255,255,.09); b
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.55), inset 0 -8px 14px -10px rgba(120,95,60,.25);
 }
 /* 三个图标各自带一点色相，别全是灰，看着"活"一点 */
-#fabFeed svg{color:#0CA6B8}
+#fabFeed svg{color:#17181B}
 #fabTrash svg{color:#3A4150}
 #fabSet svg{color:#3A4150}
 .home-fab .fab:hover svg{color:#3A4150}

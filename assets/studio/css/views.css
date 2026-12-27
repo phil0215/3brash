@@ -364,14 +364,14 @@
 .hm-days span { line-height: 14px; }
 .hm-grid { display: grid; gap: 3px; grid-auto-flow: column; flex: none; }
 .hm-cell { width: 14px; height: 14px; border-radius: 3px; background: var(--surface-3); display: block; }
-.hm-cell.lv1 { background: #D9F2F5; }
-.hm-cell.lv2 { background: #A7E3E9; }
-.hm-cell.lv3 { background: #63CBD6; }
-.hm-cell.lv4 { background: #0CA6B8; }
+.hm-cell.lv1 { background: #E8EBEE; }
+.hm-cell.lv2 { background: #CFD5DB; }
+.hm-cell.lv3 { background: #9AA3AE; }
+.hm-cell.lv4 { background: #17181B; }
 [data-theme="dark"] .hm-cell.lv1 { background: #3b2c23; }
 [data-theme="dark"] .hm-cell.lv2 { background: #5c3e2d; }
-[data-theme="dark"] .hm-cell.lv3 { background: #2D959F; }
-[data-theme="dark"] .hm-cell.lv4 { background: #4DD4E0; }
+[data-theme="dark"] .hm-cell.lv3 { background: #6B7584; }
+[data-theme="dark"] .hm-cell.lv4 { background: #ECEFF2; }
 .hm-cell.future { opacity: .28; }
 .hm-cell.today { outline: 2px solid var(--ink); outline-offset: 1px; }
 .hm-legend { display: flex; align-items: center; gap: 3px; font-size: 10px; color: var(--muted); }
@@ -659,14 +659,14 @@ select.input.sort-input, select.input.lib-status, select.input.lib-sort, select.
 .lib-toolbar { flex-wrap: nowrap; }
 .act-chart { padding-left: 14px; padding-right: 14px; }
 .hm-legend i.lv0 { background: var(--surface-3); }
-.hm-legend i.lv1 { background: #D9F2F5; }
-.hm-legend i.lv2 { background: #A7E3E9; }
-.hm-legend i.lv3 { background: #63CBD6; }
-.hm-legend i.lv4 { background: #0CA6B8; }
+.hm-legend i.lv1 { background: #E8EBEE; }
+.hm-legend i.lv2 { background: #CFD5DB; }
+.hm-legend i.lv3 { background: #9AA3AE; }
+.hm-legend i.lv4 { background: #17181B; }
 [data-theme="dark"] .hm-legend i.lv1 { background: #3b2c23; }
 [data-theme="dark"] .hm-legend i.lv2 { background: #5c3e2d; }
-[data-theme="dark"] .hm-legend i.lv3 { background: #2D959F; }
-[data-theme="dark"] .hm-legend i.lv4 { background: #4DD4E0; }
+[data-theme="dark"] .hm-legend i.lv3 { background: #6B7584; }
+[data-theme="dark"] .hm-legend i.lv4 { background: #ECEFF2; }
 @media (max-width: 700px) {
   .special-toolbar, .lib-toolbar { flex-wrap: wrap; }
   .lib-toolbar .grow { flex-basis: 100%; }
@@ -2137,14 +2137,14 @@ body.st-testing .st-toast-wrap { bottom: calc(82px + env(safe-area-inset-bottom)
 .sat-exam .sat-sheet-legend { gap: 12px; color: var(--ex-muted); margin-bottom: 14px; }
 .sat-exam .sat-sheet-label { color: var(--ex-muted); }
 .sat-exam .sat-sheet-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
-.sat-exam .sat-sheet-cell { height: 42px; border-radius: 4px; border: 1.5px solid #A7E3E9; background: #fff; color: var(--ex-ink); font-size: 13px; }
+.sat-exam .sat-sheet-cell { height: 42px; border-radius: 4px; border: 1.5px solid #CFD5DB; background: #fff; color: var(--ex-ink); font-size: 13px; }
 .sat-exam .sat-sheet-cell:hover:not(:disabled) { border-color: var(--ex-blue); background: var(--ex-blue-weak); }
 .sat-exam .sat-sheet-cell.answered { background: var(--ex-blue); border-color: var(--ex-blue); color: #fff; }
 .sat-exam .sat-sheet-cell.current { outline: 2px solid var(--ex-ink); outline-offset: 1px; }
 .sat-exam .sat-sheet-cell.marked::after { background: #e5484d; }
 .sat-exam .sat-sheet-legend .lg { border-radius: 2px; }
 .sat-exam .sat-sheet-legend .lg.answered { background: var(--ex-blue); border-color: var(--ex-blue); }
-.sat-exam .sat-sheet-legend .lg.blank { background: #fff; border-color: #A7E3E9; }
+.sat-exam .sat-sheet-legend .lg.blank { background: #fff; border-color: #CFD5DB; }
 .sat-exam .sat-sheet-legend .lg.current { outline: 2px solid var(--ex-ink); outline-offset: 1px; }
 .sat-exam .sat-sheet-legend .lg.marked { background: #fdecec; border-color: #e5484d; }
 .sat-exam .sat-sheet-note { color: var(--ex-muted); }

@@ -10,7 +10,7 @@
 .slot-plus{top:8px; right:8px; font-size:16px; font-weight:300}
 .slot-pen{top:8px; right:38px; font-size:13px}
 .slot-pen svg{display:block}
-.slot-plus:hover,.slot-pen:hover{border-color:#0CA6B8; color:#0CA6B8}
+.slot-plus:hover,.slot-pen:hover{border-color:#17181B; color:#17181B}
 .slot-pen.on{background:#c8453c; border-color:#c8453c; color:#fff}
 .slot:not(.has) .slot-plus,.slot:not(.has) .slot-pen{display:none}
 

@@ -103,7 +103,7 @@
 }
 .tile-ico svg{width:42px; height:42px; display:block}
 .tile-ico-math{background:#edf1fa; color:#1b4f9c}
-.tile-ico-read{background:#F7F9FA; color:#0CA6B8}
+.tile-ico-read{background:#F7F9FA; color:#17181B}
 
 .tile-body{display:flex; flex-direction:column; gap:5px; min-width:0}
 .tile-t{font-size:22px; font-weight:700; letter-spacing:.08em; line-height:1.3}

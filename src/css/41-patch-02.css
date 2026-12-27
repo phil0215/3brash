@@ -271,11 +271,11 @@ html[data-theme="dark"] .sheet{
   }
   .doc-head .doc-f:hover{
     background:rgba(255,252,244,.85);
-    border-bottom-color:#0CA6B8;
+    border-bottom-color:#17181B;
   }
   .doc-head .doc-f:focus-within{
     background:#fff;
-    border-bottom-color:#0CA6B8;
+    border-bottom-color:#17181B;
   }
   .doc-head .doc-k{
     font-size:12px;
@@ -305,7 +305,7 @@ html[data-theme="dark"] .sheet{
     background:transparent; border-color:rgba(120,105,80,.26);
   }
   html[data-theme="dark"] .sheet .doc-head .doc-f:hover,
-  html[data-theme="dark"] .sheet .doc-head .doc-f:focus-within{background:rgba(255,255,255,.9); border-bottom-color:#0CA6B8}
+  html[data-theme="dark"] .sheet .doc-head .doc-f:focus-within{background:rgba(255,255,255,.9); border-bottom-color:#17181B}
   html[data-theme="dark"] .sheet .doc-head .doc-k{color:#97A0AE}
   html[data-theme="dark"] .sheet .doc-head .doc-sel{color:#14161B}
   /* 表头下面那条虚线去掉：字段自己带下划线，再画一条就重了 */
@@ -623,7 +623,7 @@ html[data-theme="dark"] .sol-pane[data-pane="2"]::before{color:rgba(230,220,200,
 .set-nav-i i{display:none}
 .set-nav-i.on::before{
   content:""; position:absolute; left:5px; top:9px; bottom:9px;
-  width:2px; border-radius:2px; background:#0CA6B8;
+  width:2px; border-radius:2px; background:#17181B;
 }
 html[data-theme="dark"] .set-nav-i.on::before{background:#D4DDE1}
 .set-main .sr{border-bottom-color:rgba(90,70,40,.09)}

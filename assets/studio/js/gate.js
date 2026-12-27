@@ -21,12 +21,38 @@ const BRAND_ICON = {
   workbuddy: '<svg class="ic ic-brand" viewBox="0 0 40 40" fill="none" aria-hidden="true"> <g clip-path="url(#wbGateClip)"> <rect width="40" height="40" rx="20" fill="url(#wbGateBg)"/> <path d="M28.5931 3.12762C28.9853 2.77585 29.0091 2.76226 29.2968 2.74499C29.7628 2.71096 30.1894 2.93488 30.916 3.59634C32.6132 5.13875 34.9769 8.30904 36.4462 11.0168L37.0138 12.0682L37.8156 12.4668C38.5896 12.8579 39.8593 13.6593 40.3898 14.0895C40.6297 14.2878 40.6638 14.2925 40.9133 14.1954C42.0388 13.7572 43.6506 14.3382 45.0727 15.7024C46.3529 16.9294 47.5794 19.026 48.0491 20.7757C48.1177 21.0574 48.2087 21.6628 48.2419 22.1134C48.349 23.6964 47.8414 24.9608 46.8637 25.5331C46.664 25.6484 46.6505 25.6795 46.6561 26.1774C46.7011 28.5481 46.0621 30.9144 44.7785 33.2221C43.3293 35.8133 40.7489 38.4945 37.2566 41.0199C35.3813 42.3846 30.9445 44.9701 28.9382 45.8778C24.1324 48.0414 20.2794 48.8709 16.9329 48.4609C14.9368 48.219 12.6769 47.44 11.34 46.5355C10.9885 46.2925 10.9325 46.2774 10.6637 46.3543C9.2327 46.7651 7.35867 45.9207 5.76659 44.1535C5.13165 43.4471 4.1065 41.7127 3.77404 40.7843C3.0054 38.6118 3.15852 36.6506 4.18236 35.4799C4.44671 35.1785 4.45511 35.1658 4.39735 34.6589C4.30195 33.8289 4.25837 32.6008 4.30192 31.808L4.33666 31.0674L3.22502 29.101C1.5033 26.0375 0.409325 23.4645 -0.012563 21.4992C-0.235219 20.4218 -0.221193 19.9436 0.0522186 19.5899C0.21871 19.3763 0.764928 19.1545 1.42322 19.0329C3.08041 18.742 6.69466 19.0056 10.7155 19.7155L11.1329 19.788L12.0511 18.976C13.5747 17.6264 14.587 16.8696 16.4531 15.706C18.3981 14.4891 20.5929 13.4877 23.0648 12.695L23.8577 12.4414L24.2939 11.2964C25.8547 7.17615 27.4533 4.13844 28.5931 3.12762ZM15.5182 24.243C13.7542 25.2615 12.8718 25.7706 12.2236 26.3413C9.59893 28.6526 8.61811 32.3134 9.73545 35.6274C10.0114 36.4457 10.5201 37.3283 11.5386 39.0923C12.5571 40.8564 13.0671 41.7383 13.6378 42.3864C15.9491 45.0112 19.6103 45.9929 22.9243 44.8755C23.7426 44.5995 24.6249 44.0899 26.3888 43.0714L36.5375 37.2121C38.3016 36.1936 39.184 35.6845 39.8321 35.1137C42.4568 32.8024 43.4373 29.1409 42.3198 25.8269C42.0438 25.0086 41.5342 24.1264 40.5158 22.3624C39.4973 20.5983 38.9882 19.7159 38.4175 19.0678C36.1062 16.4432 32.4454 15.4622 29.1314 16.5796C28.3131 16.8556 27.431 17.3651 25.6669 18.3836L15.5182 24.243Z" fill="url(#wbGateFg)"/> <rect x="16.4961" y="31.3344" width="4.00904" height="8.32646" rx="2.00452" transform="rotate(-30 16.4961 31.3344)" fill="white"/> <rect x="27.3125" y="25.0894" width="4.00904" height="8.32646" rx="2.00452" transform="rotate(-30 27.3125 25.0894)" fill="white"/> </g> <defs> <linearGradient id="wbGateBg" x1="20" y1="0" x2="20" y2="40" gradientUnits="userSpaceOnUse"> <stop stop-color="#0EC8A9"/> <stop offset="1" stop-color="#01C886"/> </linearGradient> <linearGradient id="wbGateFg" x1="14.6642" y1="11.0783" x2="33.3762" y2="43.4885" gradientUnits="userSpaceOnUse"> <stop stop-color="white" stop-opacity="0.8"/> <stop offset="0.437689" stop-color="white"/> </linearGradient> <clipPath id="wbGateClip"> <rect width="40" height="40" rx="20" fill="white"/> </clipPath> </defs> </svg>',
 };
 
+// Notability 风格手绘「错题本 + 笔」插画：纯黑白灰、1.6px 圆头手绘线，表达「记下每一道错题」
+const NOTEBOOK_ART = '<svg class="st-gate-art-svg" viewBox="0 0 180 150" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+  '<ellipse cx="92" cy="136" rx="60" ry="7" fill="#EDEEF0"/>' +
+  '<g transform="rotate(-7 90 76)">' +
+    '<rect x="34" y="24" width="104" height="98" rx="10" fill="#FFFFFF" stroke="#17181B" stroke-width="1.8"/>' +
+    '<path d="M48 24v98" stroke="#17181B" stroke-width="1.6"/>' +
+    '<circle cx="41" cy="38" r="2.6" fill="#EDEEF0" stroke="#17181B" stroke-width="1.4"/>' +
+    '<circle cx="41" cy="58" r="2.6" fill="#EDEEF0" stroke="#17181B" stroke-width="1.4"/>' +
+    '<circle cx="41" cy="78" r="2.6" fill="#EDEEF0" stroke="#17181B" stroke-width="1.4"/>' +
+    '<circle cx="41" cy="98" r="2.6" fill="#EDEEF0" stroke="#17181B" stroke-width="1.4"/>' +
+    '<path d="M58 48h64M58 62h52M58 76h60M58 90h40" stroke="#B9BEC6" stroke-width="1.6" stroke-linecap="round"/>' +
+    '<path d="M78 40l10 10m0-10-10 10" stroke="#17181B" stroke-width="2" stroke-linecap="round"/>' +
+    '<path d="M98 98l4 4 8-9" stroke="#17181B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>' +
+  '</g>' +
+  '<g transform="rotate(34 128 84)">' +
+    '<rect x="123" y="34" width="10" height="60" rx="3" fill="#17181B"/>' +
+    '<path d="M123 94l5 15 5-15z" fill="#FFFFFF" stroke="#17181B" stroke-width="1.6" stroke-linejoin="round"/>' +
+    '<path d="M126 108l2 6 2-6z" fill="#17181B"/>' +
+    '<rect x="126" y="40" width="2" height="26" rx="1" fill="#FFFFFF" opacity=".7"/>' +
+    '<path d="M123 48h10" stroke="#FFFFFF" stroke-width="1.2"/>' +
+  '</g>' +
+  '<path d="M150 32l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#17181B" opacity=".85"/>' +
+  '<circle cx="26" cy="44" r="2.2" fill="#17181B" opacity=".55"/>' +
+  '<circle cx="156" cy="112" r="2.6" fill="#17181B" opacity=".4"/>' +
+'</svg>';
+
 
 const COPY = {
   zh: {
     brand: '三把刷', sub: '错题本 · 刷题 · 学习报告',
-    lead: '',
-    hasLocal: '本机已有数据',
+    lead: '选择使用方式，开始你的学习。错题与记录默认只保存在这台设备上。',
+    hasLocal: '检测到本机已有错题与学习记录：选择「本地用户」即可原样继续，之后可在设置里升级为云端账户，数据不会丢。',
     tabRegister: '注册账户', tabPwd: '密码登录', tabCode: '验证码登录',
     pagePwd: '登录账户', pageCode: '验证码登录', pageReg: '注册账户',
     pwdLead: '输入账号与密码，继续你的错题与学习进度。',
@@ -50,7 +76,7 @@ const COPY = {
     wechatFail: '微信登录暂不可用，请改用手机或邮箱验证码登录',
     otherWays: '其他登录方式',
     methodsTitle: '选择登录方式',
-    methodsLead: '',
+    methodsLead: '选一种方式登录或注册；已有账户直接登录，没有账户会自动为你创建，错题与进度都会同步上云。',
     methodEmail: '邮箱', methodEmailDesc: '使用邮箱和密码进行用户注册和登录',
     methodPhone: '手机验证码', methodPhoneDesc: '使用手机短信验证码进行用户注册和登录',
     methodWechat: '微信', methodWechatDesc: '用户扫码后使用微信账号登录',
@@ -73,8 +99,8 @@ const COPY = {
     needLoginPwd: '请输入密码',
     existingAccount: '该账号已注册，可直接用密码或验证码登录',
     sideTitle: '不注册也可以先使用',
-    localTitle: '本地用户', localDesc: '仅存本机',
-    guestTitle: '游客体验', guestDesc: '试用 3 天',
+    localTitle: '本地用户', localDesc: '不注册账户，错题与进度只存在这台设备上，随时可升级为云端账户。',
+    guestTitle: '游客体验', guestDesc: '先试用 3 天，数据存本机；到期后注册即可同步上云。',
     forceLead: '免费体验已到期，注册账户后即可继续使用，本机已有的错题与记录会自动同步上云。',
     expiredTag: '本机有数据',
     unavailable: '云同步组件未能加载，暂时无法注册或登录。可先以本地用户继续，本机数据不受影响。',
@@ -89,11 +115,27 @@ const COPY = {
     opFail: '操作失败，请稍后重试',
     sendCodeFail: '验证码发送失败，请稍后重试',
     authFail: '登录或注册失败，请稍后重试',
+    // 落地页（黑白灰极简，按参考图）
+    landTitle: '记下每一道错题', landSub: '错题本 · 刷题 · 学习报告',
+    pwdSubmitPlain: '密码登录',
+    qCode: '验证码', qWechat: '微信', qWorkBuddy: 'WorkBuddy', qMore: '更多',
+    agreePrefix: '我已阅读并同意',
+    privacyPolicy: '《隐私政策》', securityAgreement: '《数据处理与安全协议》',
+    termsTitle: '条款与隐私',
+    termsBody: '注册或登录后，本机错题与学习进度会自动同步到云端，不会丢失；密码由云端认证服务保管，前端不保存明文，个人信息与学习数据仅本人可见。你可以随时在设置中导出完整备份或切换为本地用户。',
+    confirmTitle: '确认登录服务',
+    confirmBody: '继续使用此登录方式将跳转至 WorkBuddy 的登录服务。请确认你已阅读并同意 WorkBuddy 的',
+    confirmAnd: '与',
+    confirmPrivacy: '隐私政策', confirmService: '服务协议',
+    confirmOk: '确认', confirmCancel: '取消',
+    signInUnlock: '登录，解锁完整体验',
+    phoneTitle: '验证码登录',
+    backToLand: '返回',
   },
   en: {
     brand: 'Three Brushes', sub: 'Mistake book · Practice · Reports',
     lead: 'Choose how to start. Your mistakes and progress stay on this device by default.',
-    hasLocal: 'Local data found',
+    hasLocal: 'Existing local data found: choose "Local user" to continue unchanged, and upgrade to a cloud account anytime in Settings.',
     tabRegister: 'Sign up', tabPwd: 'Password', tabCode: 'Code',
     pagePwd: 'Sign in', pageCode: 'Code sign-in', pageReg: 'Create account',
     pwdLead: 'Enter your account and password to continue where you left off.',
@@ -140,8 +182,8 @@ const COPY = {
     needLoginPwd: 'Enter your password',
     existingAccount: 'This account is registered. Sign in with password or code.',
     sideTitle: 'Or start without an account',
-    localTitle: 'Local user', localDesc: 'This device only',
-    guestTitle: 'Guest trial', guestDesc: '3-day trial',
+    localTitle: 'Local user', localDesc: 'No account. Data stays on this device only; upgrade in Settings anytime.',
+    guestTitle: 'Guest trial', guestDesc: 'Try it for 3 days on this device, then sign up to sync everything to the cloud.',
     forceLead: 'Your trial has ended. Sign up to continue; local mistakes and progress will sync to your cloud account.',
     expiredTag: 'Local data',
     unavailable: 'Cloud sync could not load. You can continue as a local user; local data is safe.',
@@ -156,6 +198,21 @@ const COPY = {
     opFail: 'Something went wrong. Please try again later.',
     sendCodeFail: 'Could not send the code. Please try again later.',
     authFail: 'Sign-in or sign-up failed. Please try again later.',
+    landTitle: 'Every mistake, remembered', landSub: 'Mistake book · Practice · Reports',
+    pwdSubmitPlain: 'Sign in with password',
+    qCode: 'Code', qWechat: 'WeChat', qWorkBuddy: 'WorkBuddy', qMore: 'More',
+    agreePrefix: 'I have read and agree to the',
+    privacyPolicy: 'Privacy Policy', securityAgreement: 'Data Processing and Security Agreement',
+    termsTitle: 'Terms & Privacy',
+    termsBody: 'Signing in syncs your local mistakes and progress to the cloud without losing anything. Passwords are managed by the cloud auth service and never stored in plain text. Your data is private to you, and you can export a full backup anytime in Settings.',
+    confirmTitle: 'Confirm login service',
+    confirmBody: 'Continuing with this login method will take you to WorkBuddy\'s login service. Please confirm that you have read and agree to WorkBuddy\'s',
+    confirmAnd: 'and',
+    confirmPrivacy: 'Privacy Policy', confirmService: 'Service Agreement',
+    confirmOk: 'Confirm', confirmCancel: 'Cancel',
+    signInUnlock: 'Sign in to unlock the full experience',
+    phoneTitle: 'Sign in with phone',
+    backToLand: 'Back',
   },
 };
 
@@ -180,6 +237,8 @@ let forced = false;
 let hasLocal = false;
 let submitting = false;
 let modalMode = false; // 途中升级/重新登录时以「设置同款小窗口」呈现，不整屏包住学习主界面
+let confirmProvider = null; // 当前待确认的 OAuth 提供方（图4弹窗）
+let termsOpen = false;      // 条款详情弹窗开关
 
 function ensureRoot() {
   if (root && root.isConnected) return root;
@@ -203,7 +262,9 @@ function pass() {
   countdown = 0;
   submitting = false;
   modalMode = false;
-  if (root) { root.hidden = true; root.classList.remove('is-modal'); }
+  confirmProvider = null;
+  termsOpen = false;
+  if (root) { root.hidden = true; root.classList.remove('is-modal', 'is-land'); }
   // 软件外壳在门禁之后才挂载，通知云朵按钮补注入
   document.dispatchEvent(new CustomEvent('cuoti:gate-passed'));
   const r = passResolve;
@@ -218,7 +279,9 @@ function closeModal() {
   countdown = 0;
   submitting = false;
   modalMode = false;
-  if (root) { root.hidden = true; root.classList.remove('is-modal'); }
+  confirmProvider = null;
+  termsOpen = false;
+  if (root) { root.hidden = true; root.classList.remove('is-modal', 'is-land'); }
   const r = passResolve;
   passResolve = null;
   if (r) r();
@@ -228,10 +291,45 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && modalMode && root && !root.hidden) closeModal();
 });
 
+const MORE_DOTS = '<svg class="ic" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.7" fill="currentColor" stroke="none"/></svg>';
+
 function brandHtml() {
   return '<div class="st-gate-brand">' +
     '<div class="st-gate-mark" aria-hidden="true">刷</div>' +
     '<div><h1>' + t('brand') + '</h1><p>' + t('sub') + '</p></div>' +
+  '</div>';
+}
+
+// 底部条款（图1样式：两个已勾选圆勾 + 隐私政策 / 数据处理与安全协议）
+function termsHtml() {
+  return '<div class="st-gate-terms" data-gate-terms>' +
+    '<label class="st-gate-term"><input type="checkbox" data-gate-agree checked>' +
+      '<span class="st-gate-term-box" aria-hidden="true"></span>' +
+      '<span>' + t('agreePrefix') + '<button class="st-gate-term-link" type="button" data-gate-terms-open>' + t('privacyPolicy') + '</button></span>' +
+    '</label>' +
+    '<label class="st-gate-term"><input type="checkbox" data-gate-agree checked>' +
+      '<span class="st-gate-term-box" aria-hidden="true"></span>' +
+      '<span>' + t('agreePrefix') + '<button class="st-gate-term-link" type="button" data-gate-terms-open>' + t('securityAgreement') + '</button></span>' +
+    '</label>' +
+  '</div>';
+}
+
+// 落地页（100% 按参考图1：本子+笔插画、标题、黑色密码登录大按钮、四个圆形图标、条款）
+function landingHtml() {
+  return '<div class="st-gate-land">' +
+    '<div class="st-gate-art">' + NOTEBOOK_ART + '</div>' +
+    '<h1 class="st-gate-land-title">' + t('landTitle') + '</h1>' +
+    '<p class="st-gate-land-sub">' + t('landSub') + '</p>' +
+    (forced ? '<p class="st-gate-land-tip">' + t('forceLead') + '</p>' : '') +
+    (modalMode ? '<p class="st-gate-land-tip">' + t('modalLead') + '</p>' : '') +
+    '<button class="st-gate-primary" type="button" data-gate-go="pwd">' + t('pwdSubmitPlain') + '</button>' +
+    '<div class="st-gate-quick">' +
+      '<button class="st-gate-quick-btn" type="button" data-gate-go="code"><span class="st-gate-quick-ic">' + icon('phone') + '</span><span>' + t('qCode') + '</span></button>' +
+      '<button class="st-gate-quick-btn" type="button" data-gate-confirm="wechat"><span class="st-gate-quick-ic is-brand">' + BRAND_ICON.wechat + '</span><span>' + t('qWechat') + '</span></button>' +
+      '<button class="st-gate-quick-btn" type="button" data-gate-confirm="workbuddy"><span class="st-gate-quick-ic is-brand">' + BRAND_ICON.workbuddy + '</span><span>' + t('qWorkBuddy') + '</span></button>' +
+      '<button class="st-gate-quick-btn" type="button" data-gate-go="methods"><span class="st-gate-quick-ic">' + MORE_DOTS + '</span><span>' + t('qMore') + '</span></button>' +
+    '</div>' +
+    termsHtml() +
   '</div>';
 }
 
@@ -246,9 +344,50 @@ function pageHeadHtml() {
     second: { title: t('sfTitle'), lead: t('sfLead'), ic: 'shield' },
   };
   const p = pages[currentTab] || pages.pwd;
+  const lead = (currentTab === 'pwd' || currentTab === 'code') && forced ? t('forceLead')
+    : (currentTab === 'pwd' || currentTab === 'code') && modalMode ? t('modalLead')
+    : p.lead;
   return '<div class="st-gate-page" data-gate-page="' + currentTab + '">' +
     '<span class="st-gate-page-ic" aria-hidden="true">' + icon(p.ic) + '</span>' +
     '<h2 class="st-gate-page-title">' + p.title + '</h2>' +
+    '<p class="st-gate-page-lead">' + lead + '</p>' +
+  '</div>';
+}
+
+// 图3风格内页页头：左上返回箭头 + 顶部小标题 + 大号加粗主标题（大留白）
+function subPageHeadHtml() {
+  const top = currentTab === 'code' ? t('phoneTitle') : currentTab === 'pwd' ? t('pagePwd') : t('pageReg');
+  return '<div class="st-gate-subhead">' +
+    '<button class="st-gate-arrow" type="button" data-gate-back aria-label="' + t('backToLand') + '" title="' + t('backToLand') + '">' + icon('arrowLeft') + '</button>' +
+    '<div class="st-gate-subhead-top">' + top + '</div>' +
+    '<h2 class="st-gate-subhead-title">' + t('signInUnlock') + '</h2>' +
+  '</div>';
+}
+
+// 图4风格授权确认弹窗（灰色遮罩 + 白色圆角卡片 + Confirm / Cancel）
+function confirmModalHtml(provider) {
+  return '<div class="st-gate-confirm" data-gate-confirm-layer role="dialog" aria-modal="true" aria-label="' + t('confirmTitle') + '">' +
+    '<div class="st-gate-confirm-card">' +
+      '<h3>' + t('confirmTitle') + '</h3>' +
+      '<p>' + t('confirmBody') + ' ' +
+        '<button class="st-gate-confirm-link" type="button" data-gate-terms-open>' + t('confirmPrivacy') + '</button> ' +
+        t('confirmAnd') + ' ' +
+        '<button class="st-gate-confirm-link" type="button" data-gate-terms-open>' + t('confirmService') + '</button>。' +
+      '</p>' +
+      '<p class="st-gate-err st-gate-confirm-err" data-gate-err hidden></p>' +
+      '<button class="st-gate-confirm-ok" type="button" data-gate-oauth="' + provider + '">' + t('confirmOk') + '</button>' +
+      '<button class="st-gate-confirm-cancel" type="button" data-gate-confirm-cancel>' + t('confirmCancel') + '</button>' +
+    '</div>' +
+  '</div>';
+}
+
+function termsModalHtml() {
+  return '<div class="st-gate-confirm" data-gate-terms-layer role="dialog" aria-modal="true" aria-label="' + t('termsTitle') + '">' +
+    '<div class="st-gate-confirm-card">' +
+      '<h3>' + t('termsTitle') + '</h3>' +
+      '<p>' + t('termsBody') + '</p>' +
+      '<button class="st-gate-confirm-ok" type="button" data-gate-terms-close>' + t('confirmCancel') + '</button>' +
+    '</div>' +
   '</div>';
 }
 
@@ -292,24 +431,28 @@ function rulesHtml() {
     '</div></div>';
 }
 
-// 「其他登录方式」列表：把邮箱、手机验证码、微信、WorkBuddy 账号登录全部列出供用户自己选
+// 「更多」页：把邮箱密码、手机验证码、微信、WorkBuddy、注册与本地/游客全部列出供用户自己选
 function methodListHtml() {
   const rows = [
     { key: 'email', title: t('methodEmail'), desc: t('methodEmailDesc'), ic: 'mail', go: 'pwd' },
     { key: 'phone', title: t('methodPhone'), desc: t('methodPhoneDesc'), ic: 'phone', go: 'code' },
-    { key: 'wechat', title: t('methodWechat'), desc: t('methodWechatDesc'), brand: 'wechat', oauth: 'wechat' },
-    { key: 'workbuddy', title: t('methodWorkBuddy'), desc: t('methodWorkBuddyDesc'), brand: 'workbuddy', oauth: 'workbuddy' },
+    { key: 'wechat', title: t('methodWechat'), desc: t('methodWechatDesc'), brand: 'wechat', confirm: 'wechat' },
+    { key: 'workbuddy', title: t('methodWorkBuddy'), desc: t('methodWorkBuddyDesc'), brand: 'workbuddy', confirm: 'workbuddy' },
+    { key: 'register', title: t('tabRegister'), desc: t('regLead'), ic: 'user', go: 'register' },
   ];
-  return '<div class="st-gate-methods">' + rows.map((r) =>
+  let html = '<div class="st-gate-methods">' + rows.map((r) =>
     '<button class="st-gate-method" type="button" data-gate-method="' + r.key + '"' +
-      (r.go ? ' data-gate-go="' + r.go + '"' : ' data-gate-oauth="' + r.oauth + '"') + '>' +
+      (r.go ? ' data-gate-go="' + r.go + '"' : ' data-gate-confirm="' + r.confirm + '"') + '>' +
       '<span class="st-gate-method-ic' + (r.brand ? ' is-brand' : '') + '" aria-hidden="true">' +
         (r.brand ? BRAND_ICON[r.brand] : icon(r.ic)) + '</span>' +
-      '<span class="st-gate-method-txt"><b>' + r.title + '</b></span>' +
+      '<span class="st-gate-method-txt"><b>' + r.title + '</b><span>' + r.desc + '</span></span>' +
       icon('chevronRight') +
     '</button>'
-  ).join('') + '</div>' +
-    navHtml([{ go: 'pwd', label: t('backPwd') }]);
+  ).join('') + '</div>';
+  // 本地/游客入口只在「更多」页提供，保证云组件不可用或本机有数据时用户不会被锁在门外
+  const side = choicesHtml(true);
+  if (side) html += '<div class="st-gate-methods-local">' + side + '</div>';
+  return html + navHtml([{ go: 'land', label: t('backToLand') }]);
 }
 
 function formHtml() {
@@ -319,9 +462,7 @@ function formHtml() {
       pwdField('pwdLogin', 'pwdLoginPh', 'data-gate-pwd', 'current-password') +
       '<p class="st-gate-err" data-gate-err hidden></p>' +
       '<button class="btn primary st-gate-submit" type="submit" data-gate-submit>' + t('pwdSubmit') + '</button></form>' +
-      navHtml([{ go: 'code', label: t('forgot') }, { go: 'register', label: t('noAccount') }]) +
-      '<div class="st-gate-divider"></div>' +
-      '<button class="btn st-gate-wechat is-quiet" type="button" data-gate-go="methods">' + t('otherWays') + '</button>';
+      navHtml([{ go: 'code', label: t('forgot') }, { go: 'register', label: t('noAccount') }]);
   }
   if (currentTab === 'methods') return methodListHtml();
   if (currentTab === 'code') {
@@ -360,11 +501,12 @@ function formHtml() {
     '<div class="st-gate-row-link"><button class="st-gate-link" type="button" data-gate-back>' + t('back') + '</button></div>';
 }
 
-function choicesHtml() {
-  // 本地/游客只在注册页侧栏出现；登录页与验证码登录页保持纯净的单栏登录界面
-  if (currentTab !== 'register' || modalMode) return '';
-  // 到期强制注册时隐藏本地/游客入口；但云组件不可用时给本地降级，绝不把用户锁在门外
-  if (forced && cloudAvailable()) return '';
+function choicesHtml(inMethods) {
+  // 本地/游客入口只在「更多」页提供；登录落地页与验证码页保持纯净单栏
+  if (!inMethods && currentTab !== 'register') return '';
+  if (modalMode && !inMethods) return '';
+  // 到期强制注册时若云组件可用则不显示本地/游客；但云组件不可用时给本地降级，绝不把用户锁在门外
+  if (forced && cloudAvailable() && !inMethods) return '';
   const guestDays = guestDaysLeft();
   return '<div class="st-gate-side-inner">' +
     '<div class="st-gate-side-title">' + t('sideTitle') + '</div>' +
@@ -384,21 +526,34 @@ function render() {
   const el = ensureRoot();
   el.hidden = false;
   el.classList.toggle('is-modal', modalMode);
-  const side = choicesHtml();
-  el.innerHTML = '<div class="st-gate-card' + (side ? '' : ' is-solo') + '" data-gate-page="' + currentTab + '">' +
-    '<div class="st-gate-grid">' +
-      '<div class="st-gate-main">' +
-        '<div class="st-gate-top">' + brandHtml() +
-          (modalMode ? '<button class="icon-btn st-set-close st-gate-x" type="button" data-gate-x aria-label="' + t('close') + '" title="' + t('close') + '">' + icon('close') + '</button>' : '') +
+  el.classList.toggle('is-land', currentTab === 'land' && !modalMode);
+  if (currentTab === 'land') {
+    el.innerHTML = '<div class="st-gate-card st-gate-card-land" data-gate-page="land">' +
+      (modalMode ? '<button class="icon-btn st-set-close st-gate-x" type="button" data-gate-x aria-label="' + t('close') + '" title="' + t('close') + '">' + icon('close') + '</button>' : '') +
+      landingHtml() + '</div>' +
+      (confirmProvider ? confirmModalHtml(confirmProvider) : '') +
+      (termsOpen ? termsModalHtml() : '');
+  } else {
+    const side = choicesHtml();
+    const minimal = currentTab === 'pwd' || currentTab === 'code';
+    el.innerHTML = '<div class="st-gate-card' + (side ? '' : ' is-solo') + '" data-gate-page="' + currentTab + '">' +
+      '<div class="st-gate-grid">' +
+        '<div class="st-gate-main">' +
+          (minimal ? subPageHeadHtml() : '<div class="st-gate-top">' + brandHtml() +
+            (modalMode ? '<button class="icon-btn st-set-close st-gate-x" type="button" data-gate-x aria-label="' + t('close') + '" title="' + t('close') + '">' + icon('close') + '</button>' : '') +
+            '</div>' + pageHeadHtml()) +
+          formHtml() +
+          (minimal ? '' : '<p class="st-gate-note">' + t('manage') + '</p>') +
         '</div>' +
-        pageHeadHtml() +
-        formHtml() +
+        (side ? '<div class="st-gate-side">' + side + '</div>' : '') +
       '</div>' +
-      (side ? '<div class="st-gate-side">' + side + '</div>' : '') +
     '</div>' +
-  '</div>';
+    (confirmProvider ? confirmModalHtml(confirmProvider) : '') +
+    (termsOpen ? termsModalHtml() : '');
+  }
   bind();
   paintPwdRules();
+  try { el.scrollTop = 0; } catch (e) { /* ignore */ }
   const first = el.querySelector('[data-gate-account]');
   if (first) { try { first.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
 }
@@ -465,10 +620,25 @@ function bind() {
   root.querySelectorAll('[data-gate-go]').forEach((btn) => {
     btn.addEventListener('click', () => {
       currentTab = btn.getAttribute('data-gate-go');
+      confirmProvider = null; termsOpen = false;
       clearInterval(countdownTimer); countdown = 0;
       render();
     });
   });
+  // 「更多」页或落地页的微信/WorkBuddy：先弹图4确认弹窗，确认后再走 OAuth
+  root.querySelectorAll('[data-gate-confirm]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      confirmProvider = btn.getAttribute('data-gate-confirm');
+      render();
+    });
+  });
+  const cCancel = root.querySelector('[data-gate-confirm-cancel]');
+  if (cCancel) cCancel.addEventListener('click', () => { confirmProvider = null; render(); });
+  root.querySelectorAll('[data-gate-terms-open]').forEach((btn) => {
+    btn.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); termsOpen = true; render(); });
+  });
+  const tClose = root.querySelector('[data-gate-terms-close]');
+  if (tClose) tClose.addEventListener('click', () => { termsOpen = false; render(); });
   const form = root.querySelector('[data-gate-form]');
   const accountEl = root.querySelector('[data-gate-account]');
   const codeEl = root.querySelector('[data-gate-code]');
@@ -580,13 +750,17 @@ function bind() {
     } catch (e) {
       btn.disabled = false;
       // 授权失败不外露 SDK 英文原文，给明确可操作的中文提示
-      err(provider === 'workbuddy' ? t('oauthFail') : t('wechatFail'));
+      const msg = provider === 'workbuddy' ? t('oauthFail') : t('wechatFail');
+      const box = root.querySelector('[data-gate-confirm-layer] [data-gate-err]');
+      if (box) { box.textContent = msg; box.hidden = false; }
+      else err(msg);
+      toast(msg);
     }
   }));
   const rec = root.querySelector('[data-gate-recover]');
   if (rec) rec.addEventListener('click', () => { currentTab = 'recover'; clearInterval(countdownTimer); countdown = 0; render(); });
   const back = root.querySelector('[data-gate-back]');
-  if (back) back.addEventListener('click', () => { currentTab = 'pwd'; clearInterval(countdownTimer); countdown = 0; render(); });
+  if (back) back.addEventListener('click', () => { currentTab = 'land'; confirmProvider = null; termsOpen = false; clearInterval(countdownTimer); countdown = 0; render(); });
   const localBtn = root.querySelector('[data-gate-local]');
   if (localBtn) localBtn.addEventListener('click', () => {
     chooseLocal();
@@ -606,7 +780,9 @@ function bind() {
 export function openGate(opts) {
   modalMode = Boolean(opts && opts.modal);
   forced = !modalMode && Boolean(opts && opts.force);
-  currentTab = (opts && opts.tab) || 'pwd';
+  currentTab = (opts && opts.tab) || 'land';
+  confirmProvider = null;
+  termsOpen = false;
   hasLocal = false;
   submitting = false;
   if (modalMode) {
@@ -642,7 +818,9 @@ export async function initGate() {
   // 无身份记录（首次打开）或游客到期或云会话失效 → 门禁
   const expire = guestExpired();
   forced = expire || Boolean(id && id.mode === 'cloud');
-  currentTab = 'pwd';
+  currentTab = 'land';
+  confirmProvider = null;
+  termsOpen = false;
   hasLocal = await hasLocalData();
   render();
   return new Promise((resolve) => {

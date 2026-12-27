@@ -26,7 +26,7 @@ html[data-theme="dark"] #rail .rail-mid{border-top-color:rgba(255,255,255,.08)}
 #rail .rail-fn.on{background:rgba(0,0,0,.06)}
 #rail .rail-fn.on::before{
   content:""; position:absolute; left:0; top:9px; bottom:9px; width:2px;
-  border-radius:2px; background:#0CA6B8;
+  border-radius:2px; background:#17181B;
 }
 html[data-theme="dark"] #rail .rail-fn:hover{background:rgba(255,255,255,.07)}
 html[data-theme="dark"] #rail .rail-fn.on{background:rgba(255,255,255,.09)}

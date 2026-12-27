@@ -285,7 +285,7 @@ body:not(.mode-read) .c-sol{flex:1 1 auto}
 }
 
 /* ---------- 颜色与控件 ---------- */
-/* 开关的"开"是土黄 #0CA6B8，全站主按钮是深墨棕 #3A4150，
+/* 开关的"开"是土黄 #17181B，全站主按钮是深墨棕 #3A4150，
    同一个界面里两套强调色，一个像旧版。开关跟主色走。 */
 .sw input:checked + i{background:#3A4150}
 .sw input:focus-visible + i{box-shadow:0 0 0 3px rgba(51,41,29,.18)}

@@ -67,7 +67,7 @@ body.dragging-blk{cursor:grabbing; user-select:none}
   transition:border-color .15s ease, background .15s ease;
 }
 
-.slot:hover{border-color:#0CA6B8}
+.slot:hover{border-color:#17181B}
 .slot:focus-visible{outline:2px solid var(--orange); outline-offset:2px}
 .slot.is-over{border-style:solid; border-color:var(--orange); background:#F7F9FA}
 .slot.has{
@@ -117,7 +117,7 @@ body.dragging-blk{cursor:grabbing; user-select:none}
   cursor:pointer;
   transition:border-color .15s ease, color .15s ease;
 }
-.thumb-add:hover{border-color:#0CA6B8; color:var(--orange)}
+.thumb-add:hover{border-color:#17181B; color:var(--orange)}
 
 .thumb-del{
   position:absolute;
@@ -187,7 +187,7 @@ body.dragging-blk{cursor:grabbing; user-select:none}
 }
 
 .mf:hover{border-color:#D4DDE1}
-.mf:focus{border-color:#0CA6B8}
+.mf:focus{border-color:#17181B}
 .mf:empty::before{content:attr(data-ph); color:#97A0AE; pointer-events:none}
 
 .mf-fill{flex:1; min-height:230px}
@@ -259,7 +259,7 @@ sup, sub{font-size:.72em; line-height:1}
 }
 .input-line::placeholder{color:#97A0AE}
 .input-line:hover{border-color:#D4DDE1}
-.input-line:focus{outline:none; border-color:#0CA6B8}
+.input-line:focus{outline:none; border-color:#17181B}
 
 .c-answer .c-b{flex:1; min-width:0}
 

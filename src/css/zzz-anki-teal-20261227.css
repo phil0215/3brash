@@ -1,6 +1,6 @@
 /* 2026-12-27 · Anki 青绿极简全站统一（近白底 + 细灰线 + 青绿主色） */
-:root{--ui-bg:#F7F9FA;--ui-fg:#14161B;--ui-muted:#687182;--fabbar:rgba(247,249,250,.965);--fabbar-line:#E6EBEE;--paper:#FFFFFF;--ink:#14161B;--card:#FFFFFF;--card-line:#E6EBEE;--slot:#FFFFFF;--slot-line:#D4DDE1;--field:#FFFFFF;--field-line:#E6EBEE;--orange:#0CA6B8;--blue:#2563EB;--green:#059669;--note:#687182;--bar:rgba(247,249,250,.93);--accent:#0CA6B8;}
+:root{--ui-bg:#F7F9FA;--ui-fg:#14161B;--ui-muted:#687182;--fabbar:rgba(247,249,250,.965);--fabbar-line:#E6EBEE;--paper:#FFFFFF;--ink:#14161B;--card:#FFFFFF;--card-line:#E6EBEE;--slot:#FFFFFF;--slot-line:#D4DDE1;--field:#FFFFFF;--field-line:#E6EBEE;--orange:#17181B;--blue:#2563EB;--green:#059669;--note:#687182;--bar:rgba(247,249,250,.93);--accent:#17181B;}
 html[data-theme=dark]{--ui-bg:#0D0F14;--ui-fg:#F1F4F9;--ui-muted:#8D98AA;--bar:rgba(13,15,20,.93);--fabbar:rgba(22,25,32,.965);--fabbar-line:#252B36;}
-.fabplus{background:#0CA6B8!important;color:#FFFFFF!important;box-shadow:0 10px 26px -12px rgba(12,166,184,.55)!important;}
-.fabplus:hover{background:#098A99!important;}
-html[data-theme=dark] .fabplus{background:#4DD4E0!important;color:#0D0F14!important;}
+.fabplus{background:#17181B!important;color:#FFFFFF!important;box-shadow:0 10px 26px -12px rgba(23,24,27,.35)!important;}
+.fabplus:hover{background:#000000!important;}
+html[data-theme=dark] .fabplus{background:#ECEFF2!important;color:#0D0F14!important;}

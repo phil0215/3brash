@@ -94,7 +94,7 @@ html[data-theme="dark"] .cz-addgroup{border-color:#14161B; color:#3A4150}
 .czg-v{width:2.6em; font-weight:650; color:#14161B}
 .czg-d{padding-left:20px}
 html[data-theme="dark"] .czg-bar{background:#232327}
-html[data-theme="dark"] .czg-bar i{background:linear-gradient(90deg,#0CA6B8,#3A4150)}
+html[data-theme="dark"] .czg-bar i{background:linear-gradient(90deg,#17181B,#3A4150)}
 @media screen and (max-width:560px){
   .czg-n{width:118px; font-size:12px}
   .czg-bar{height:7px}

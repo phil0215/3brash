@@ -69,10 +69,10 @@ html[data-theme="dark"] .bar .expwrap .btn.primary:hover{
 
 /* ---------- 二、选中语言 ---------- */
 .opt.on{
-  border-color:#0CA6B8; background:#F7F9FA; color:#3A4150;
+  border-color:#17181B; background:#F7F9FA; color:#3A4150;
   box-shadow:0 0 0 2px rgba(185,162,118,.14); font-weight:600;
 }
-.opt.on:hover{border-color:#0CA6B8}
+.opt.on:hover{border-color:#17181B}
 html[data-theme="dark"] .opt.on{
   border-color:#3A4150; background:#2c2822; color:#F7F9FA;
   box-shadow:0 0 0 2px rgba(185,162,118,.10);
@@ -82,7 +82,7 @@ html[data-theme="dark"] .opt.on:hover{border-color:#97A0AE}
 /* 字体颜色那五个圆点：选中的那颗要看得出来是选中的，
    原来是五个点一样，靠记忆猜自己点了哪个 */
 .ink-row .ink{position:relative}
-.ink-row .ink.on{box-shadow:0 0 0 2px #fff, 0 0 0 3.5px #0CA6B8}
+.ink-row .ink.on{box-shadow:0 0 0 2px #fff, 0 0 0 3.5px #17181B}
 html[data-theme="dark"] .ink-row .ink.on{box-shadow:0 0 0 2px #3A4150, 0 0 0 3.5px #97A0AE}
 
 /* 手机上保存换成深底以后，原来那点 padding（0 2px）就露馅了：

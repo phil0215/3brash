@@ -372,7 +372,7 @@ html:not([data-page-box="fixed"]) body.splitv .sol-pane .pane-seg .seg{flex-wrap
 .newbig-body{flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:2px}
 .newbig-body b{font-size:15px; font-weight:650; letter-spacing:.01em}
 .newbig-body i{font-style:normal; font-size:12px; color:#687182}
-.newbig-go{color:#0CA6B8; font-size:13px}
+.newbig-go{color:#17181B; font-size:13px}
 
 /* 整屏面板 */
 .panel.full-panel{
@@ -419,7 +419,7 @@ html:not([data-page-box="fixed"]) body.splitv .sol-pane .pane-seg .seg{flex-wrap
 .lp-main{flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:3px}
 .lp-main b{font-size:14px; font-weight:600; color:#14161B; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .lp-main i{font-style:normal; font-size:12px; color:#687182; font-variant-numeric:tabular-nums}
-.lp-go{flex:0 0 auto; font-size:12px; color:#0CA6B8}
+.lp-go{flex:0 0 auto; font-size:12px; color:#17181B}
 .lp-del{
   flex:0 0 auto; border:0; background:transparent; color:#97A0AE;
   font-size:17px; width:30px; height:30px; border-radius:8px; cursor:pointer;
@@ -443,7 +443,7 @@ html:not([data-page-box="fixed"]) body.splitv .sol-pane .pane-seg .seg{flex-wrap
   border:1px solid #E6EBEE; border-radius:10px; background:#fff;
   font:inherit; font-size:14px; color:#14161B;
 }
-.np-in:focus{outline:none; border-color:#0CA6B8; box-shadow:0 0 0 3px rgba(0,0,0,.12)}
+.np-in:focus{outline:none; border-color:#17181B; box-shadow:0 0 0 3px rgba(0,0,0,.12)}
 .np-ro{
   height:40px; display:flex; align-items:center; padding:0 12px;
   border:1px solid #E6EBEE; border-radius:10px; background:#F7F9FA;
@@ -458,7 +458,7 @@ html:not([data-page-box="fixed"]) body.splitv .sol-pane .pane-seg .seg{flex-wrap
   background:#fff; font:inherit; cursor:pointer;
 }
 .ntpl b{font-size:12px; color:#3A4150; font-weight:600}
-.ntpl.on{border-color:#0CA6B8; box-shadow:0 0 0 2px rgba(0,0,0,.14)}
+.ntpl.on{border-color:#17181B; box-shadow:0 0 0 2px rgba(0,0,0,.14)}
 .ntpl-paper{
   width:56px; height:72px; box-sizing:border-box;
   background:#fff; border:1px solid #E6EBEE; border-radius:5px;
@@ -481,7 +481,7 @@ html:not([data-page-box="fixed"]) body.splitv .sol-pane .pane-seg .seg{flex-wrap
   border:1px solid rgba(0,0,0,.25);
   box-shadow:inset 0 0 0 2px #fff;
 }
-.nclr.on{box-shadow:inset 0 0 0 2px #fff, 0 0 0 2px #0CA6B8}
+.nclr.on{box-shadow:inset 0 0 0 2px #fff, 0 0 0 2px #17181B}
 .nclr.c-cream{background:#E6EBEE}
 .nclr.c-sand{background:#D4DDE1}
 .nclr.c-mint{background:#a9cdb4}

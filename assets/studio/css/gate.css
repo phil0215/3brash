@@ -188,3 +188,183 @@ body{overscroll-behavior-y:none}
 @media (max-width: 420px) {
   .st-gate.is-modal .st-gate-card { padding: 20px 18px 18px; border-radius: 22px; }
 }
+
+/* ==========================================================================
+   2026-12-27 · 黑白灰极简登录页（100% 按参考图：本子+笔插画 / 黑色密码登录 /
+   四圆形图标 验证码·微信·WorkBuddy·更多 / 条款勾选 / 图3内页 / 图4确认弹窗）
+   只动外观，不动任何数据与后端流程。
+   ========================================================================== */
+.st-gate.is-land { background: #F7F8FA; }
+.st-gate-card-land {
+  width: min(420px, 100%);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 24px 20px 20px;
+  position: relative;
+}
+.st-gate-land { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.st-gate-art { width: 148px; height: 124px; margin: 0 auto 6px; display: grid; place-items: center; }
+.st-gate-art-svg { width: 100%; height: 100%; display: block; }
+.st-gate-land-title {
+  margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -.02em;
+  color: #14161B; line-height: 1.25;
+}
+.st-gate-land-sub { margin: 8px 0 0; font-size: 14px; color: #7B828E; line-height: 1.4; }
+.st-gate-land-tip { margin: 12px 0 0; font-size: 12px; line-height: 1.6; color: #6B7280; max-width: 340px; }
+.st-gate-primary {
+  width: min(336px, 100%); height: 52px; margin: 46px 0 0;
+  border: 0; border-radius: 14px; background: #14161B; color: #FFFFFF;
+  font: inherit; font-size: 16px; font-weight: 600; cursor: pointer;
+  transition: background .15s;
+}
+.st-gate-primary:hover { background: #000000; }
+.st-gate-primary:focus-visible { outline: 2px solid #14161B; outline-offset: 2px; }
+.st-gate-quick {
+  width: min(336px, 100%); margin: 26px 0 0;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+}
+.st-gate-quick-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 4px 0; border: 0; background: none; cursor: pointer; font: inherit;
+  color: #4B525E; font-size: 12px;
+}
+.st-gate-quick-ic {
+  width: 52px; height: 52px; border-radius: 50%;
+  display: grid; place-items: center; background: #EEEFF1; color: #14161B;
+  transition: background .15s;
+}
+.st-gate-quick-btn:hover .st-gate-quick-ic { background: #E3E5E8; }
+.st-gate-quick-ic .ic { width: 22px; height: 22px; stroke-width: 1.7px; }
+.st-gate-quick-ic.is-brand { background: #EEEFF1; overflow: hidden; }
+.st-gate-quick-ic.is-brand .ic { width: 28px; height: 28px; display: block; }
+.st-gate-terms {
+  width: min(336px, 100%); margin: 30px auto 0;
+  display: flex; flex-direction: column; gap: 10px; text-align: left;
+}
+.st-gate-term { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; line-height: 1.5; color: #6B7280; cursor: pointer; }
+.st-gate-term input { position: absolute; opacity: 0; width: 0; height: 0; }
+.st-gate-term-box {
+  width: 17px; height: 17px; flex: 0 0 17px; margin-top: 1px;
+  border-radius: 50%; background: #14161B; position: relative;
+}
+.st-gate-term-box::after {
+  content: ''; position: absolute; left: 5px; top: 4px; width: 5px; height: 8px;
+  border: solid #FFFFFF; border-width: 0 1.8px 1.8px 0; transform: rotate(45deg);
+}
+.st-gate-term input:not(:checked) + .st-gate-term-box { background: #FFFFFF; border: 1.5px solid #C7CCD3; }
+.st-gate-term input:not(:checked) + .st-gate-term-box::after { display: none; }
+.st-gate-term-link {
+  border: 0; background: none; padding: 0; font: inherit; font-weight: 600;
+  color: #14161B; cursor: pointer; text-decoration: underline; text-underline-offset: 2px;
+}
+/* 图3：内页（密码/验证码）大留白 + 返回箭头 + 浅灰胶囊输入 */
+.st-gate-card[data-gate-page="pwd"],
+.st-gate-card[data-gate-page="code"] {
+  border: 0; box-shadow: none; background: #F7F8FA; padding: 12px 20px 24px;
+  width: min(440px, 100%);
+}
+.st-gate-subhead { max-width: 336px; margin: 0 auto 28px; }
+.st-gate-arrow {
+  width: 36px; height: 36px; border-radius: 50%; border: 0;
+  background: #FFFFFF; color: #14161B; display: grid; place-items: center;
+  cursor: pointer; box-shadow: 0 1px 4px rgba(16,24,40,.06);
+}
+.st-gate-arrow .ic { width: 18px; height: 18px; }
+.st-gate-subhead-top { margin: 20px 0 0; font-size: 12px; font-weight: 600; color: #7B828E; text-align: center; }
+.st-gate-subhead-title { margin: 10px 0 0; font-size: 23px; font-weight: 700; color: #14161B; line-height: 1.3; }
+.st-gate-card[data-gate-page="pwd"] .st-gate-form,
+.st-gate-card[data-gate-page="code"] .st-gate-form { max-width: 336px; margin: 0 auto; gap: 12px; }
+.st-gate-card[data-gate-page="pwd"] .st-gate-field span,
+.st-gate-card[data-gate-page="code"] .st-gate-field span { font-size: 12px; color: #6B7280; font-weight: 600; }
+.st-gate-card[data-gate-page="pwd"] .st-gate-field input,
+.st-gate-card[data-gate-page="code"] .st-gate-field input {
+  height: 48px; border-radius: 999px; border: 1px solid #E6E8EB;
+  background: #F0F1F3; padding: 0 18px; color: #14161B; font-size: 14px;
+}
+.st-gate-card[data-gate-page="pwd"] .st-gate-field input:focus,
+.st-gate-card[data-gate-page="code"] .st-gate-field input:focus {
+  outline: none; border-color: #14161B; background: #FFFFFF; box-shadow: none;
+}
+.st-gate-card[data-gate-page="pwd"] .st-gate-code-row .btn,
+.st-gate-card[data-gate-page="code"] .st-gate-code-row .btn {
+  height: 48px; border-radius: 999px; border: 0; background: #D5D8DD; color: #6B7280;
+  font-size: 14px; font-weight: 600; padding: 0 20px;
+}
+.st-gate-card[data-gate-page="pwd"] .st-gate-submit,
+.st-gate-card[data-gate-page="code"] .st-gate-submit {
+  height: 50px; border-radius: 999px; border: 0; background: #14161B; color: #FFFFFF;
+  font-size: 15px; font-weight: 600; margin-top: 6px;
+}
+.st-gate-card[data-gate-page="pwd"] .st-gate-submit:hover,
+.st-gate-card[data-gate-page="code"] .st-gate-submit:hover { background: #000000; }
+/* 图4：授权确认弹窗与条款弹窗 */
+.st-gate-confirm {
+  position: fixed; inset: 0; z-index: 160;
+  background: rgba(20, 22, 27, .42);
+  display: grid; place-items: center; padding: 20px; box-sizing: border-box;
+}
+.st-gate-confirm-card {
+  width: min(340px, 100%); background: #FFFFFF; border-radius: 20px;
+  padding: 24px 22px 20px; box-shadow: 0 20px 60px rgba(0,0,0,.18);
+  display: flex; flex-direction: column; gap: 12px; text-align: center;
+}
+.st-gate-confirm-card h3 { margin: 0; font-size: 17px; font-weight: 700; color: #14161B; }
+.st-gate-confirm-card p { margin: 0; font-size: 13px; line-height: 1.6; color: #6B7280; text-align: left; }
+.st-gate-confirm-link {
+  border: 0; background: none; padding: 0; font: inherit; font-weight: 600;
+  color: #14161B; text-decoration: underline; text-underline-offset: 2px; cursor: pointer;
+}
+.st-gate-confirm-err { text-align: left; }
+.st-gate-confirm-ok {
+  width: 100%; height: 46px; margin-top: 4px; border: 0; border-radius: 999px;
+  background: #14161B; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+}
+.st-gate-confirm-cancel {
+  width: 100%; height: 46px; border: 1px solid #E6E8EB; border-radius: 999px;
+  background: #FFFFFF; color: #14161B; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+}
+.st-gate-methods-local { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+/* 「更多」页本机数据提示：绿框改中性灰，保持黑白灰统一 */
+.st-gate-local-note {
+  background: #F0F1F3; border: 1px solid #E6E8EB; color: #4B525E;
+}
+/* 深色模式：黑白灰反色，保持极简 */
+html[data-theme="dark"] .st-gate.is-land { background: #0D0F14; }
+html[data-theme="dark"] .st-gate-land-title,
+html[data-theme="dark"] .st-gate-subhead-title,
+html[data-theme="dark"] .st-gate-confirm-card h3 { color: #F1F4F9; }
+html[data-theme="dark"] .st-gate-land-sub { color: #8D98AA; }
+html[data-theme="dark"] .st-gate-primary,
+html[data-theme="dark"] .st-gate-confirm-ok,
+html[data-theme="dark"] .st-gate-card[data-gate-page="pwd"] .st-gate-submit,
+html[data-theme="dark"] .st-gate-card[data-gate-page="code"] .st-gate-submit { background: #F1F4F9; color: #0D0F14; }
+html[data-theme="dark"] .st-gate-primary:hover,
+html[data-theme="dark"] .st-gate-confirm-ok:hover,
+html[data-theme="dark"] .st-gate-card[data-gate-page="pwd"] .st-gate-submit:hover,
+html[data-theme="dark"] .st-gate-card[data-gate-page="code"] .st-gate-submit:hover { background: #FFFFFF; }
+html[data-theme="dark"] .st-gate-quick-ic,
+html[data-theme="dark"] .st-gate-quick-ic.is-brand,
+html[data-theme="dark"] .st-gate-arrow { background: #23272F; color: #F1F4F9; }
+html[data-theme="dark"] .st-gate-quick-btn { color: #C4CCD9; }
+html[data-theme="dark"] .st-gate-term-link,
+html[data-theme="dark"] .st-gate-confirm-link { color: #F1F4F9; }
+html[data-theme="dark"] .st-gate-term-box { background: #F1F4F9; }
+html[data-theme="dark"] .st-gate-term-box::after { border-color: #0D0F14; }
+html[data-theme="dark"] .st-gate-confirm-card { background: #171A21; }
+html[data-theme="dark"] .st-gate-confirm-cancel { background: #171A21; border-color: #303642; color: #F1F4F9; }
+html[data-theme="dark"] .st-gate-card[data-gate-page="pwd"],
+html[data-theme="dark"] .st-gate-card[data-gate-page="code"] { background: #0D0F14; }
+html[data-theme="dark"] .st-gate-subhead-top { color: #8D98AA; }
+html[data-theme="dark"] .st-gate-card[data-gate-page="pwd"] .st-gate-field span,
+html[data-theme="dark"] .st-gate-card[data-gate-page="code"] .st-gate-field span { color: #8D98AA; }
+html[data-theme="dark"] .st-gate-card[data-gate-page="pwd"] .st-gate-field input,
+html[data-theme="dark"] .st-gate-card[data-gate-page="code"] .st-gate-field input { background: #1B1F27; border-color: #303642; color: #F1F4F9; }
+html[data-theme="dark"] .st-gate-card[data-gate-page="pwd"] .st-gate-field input:focus,
+html[data-theme="dark"] .st-gate-card[data-gate-page="code"] .st-gate-field input:focus { background: #23272F; border-color: #F1F4F9; }
+html[data-theme="dark"] .st-gate-card[data-gate-page="pwd"] .st-gate-code-row .btn,
+html[data-theme="dark"] .st-gate-card[data-gate-page="code"] .st-gate-code-row .btn { background: #2A2F39; color: #8D98AA; }
+html[data-theme="dark"] .st-gate-local-note { background: #1B1F27; border-color: #303642; color: #C4CCD9; }
+/* 内容超高时 flex 居中会裁掉顶部：改为 margin:auto 居中，超长可完整滚动 */
+.st-gate { align-items: flex-start; }
+.st-gate > .st-gate-card { margin: auto; }

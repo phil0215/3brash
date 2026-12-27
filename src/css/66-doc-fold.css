@@ -77,7 +77,7 @@
 }
 
 /* 折叠着也别忘了提醒"还差卷型"，不然摘要看着像填完了 */
-.doc-fold .doc-miss{font-style:normal; font-size:11px; color:#0CA6B8;
+.doc-fold .doc-miss{font-style:normal; font-size:11px; color:#17181B;
   margin-left:8px; padding:1px 6px; border-radius:5px; background:rgba(201,138,99,.12);
   flex:0 0 auto}
 html[data-theme="dark"] .doc-fold .doc-miss{color:#E6EBEE; background:rgba(201,138,99,.18)}

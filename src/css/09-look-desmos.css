@@ -108,7 +108,7 @@ html[data-theme="dark"] .setbtn[aria-expanded="true"]{background:#3A4150}
   text-align:left;
 }
 .tpl:hover{border-color:#97A0AE}
-.tpl.on{border-color:#0CA6B8; box-shadow:0 0 0 2px rgba(185,162,118,.16)}
+.tpl.on{border-color:#17181B; box-shadow:0 0 0 2px rgba(185,162,118,.16)}
 .tpl-sw{
   flex:none;
   width:22px; height:22px;
@@ -139,7 +139,7 @@ html[data-theme="dark"] .setbtn[aria-expanded="true"]{background:#3A4150}
   line-height:1.5;
 }
 .opt:hover{border-color:#97A0AE}
-.opt.on{border-color:#0CA6B8; background:#F7F9FA; box-shadow:0 0 0 2px rgba(185,162,118,.14)}
+.opt.on{border-color:#17181B; background:#F7F9FA; box-shadow:0 0 0 2px rgba(185,162,118,.14)}
 
 .rng{
   width:100%;
@@ -177,7 +177,7 @@ html[data-theme="dark"] .setbtn[aria-expanded="true"]{background:#3A4150}
   position:absolute;
   inset:-4px;
   border-radius:50%;
-  border:1.5px solid #0CA6B8;
+  border:1.5px solid #17181B;
 }
 
 .p-btn{

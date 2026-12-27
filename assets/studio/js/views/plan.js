@@ -201,6 +201,15 @@ export function renderPlan(root, ctx) {
           '</div>' +
         '</section>' +
 
+        '<section class="panel plan-rules span2">' +
+          '<div class="panel-head"><h2>复习规则</h2></div>' +
+          '<div class="panel-body rules-grid">' +
+            '<div class="rule"><span class="rule-n">1</span><b>未练习优先</b><p>新错题立即进入今日队列。</p></div>' +
+            '<div class="rule"><span class="rule-n">2</span><b>做对拉长间隔</b><p>连续答对：1、3、7、14、30、60、120 天后复习。</p></div>' +
+            '<div class="rule"><span class="rule-n">3</span><b>又错了回到明日</b><p>答错或「不会」标记为「又错了」，连续答对次数归零。</p></div>' +
+            '<div class="rule"><span class="rule-n">4</span><b>断点自动保存</b><p>未交卷的练习会留在断点，下次打开可接着做。</p></div>' +
+          '</div>' +
+        '</section>' +
       '</div>' +
     '</section>';
 

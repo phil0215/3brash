@@ -181,7 +181,8 @@ async function beginSet(ctx, bank, setId, opts) {
 // ---------- 首页（阅读页） ----------
 function hubHeadHtml(stats, bank, loading) {
   return '<div class="page-head rd-head">' +
-    '<div><div class="eyebrow">READING</div><h1>阅读</h1></div>' +
+    '<div><div class="eyebrow">READING</div><h1>阅读</h1>' +
+      '<p class="lede">略读 · 语法 · 专项 · 阅读训练</p></div>' +
     '<div class="page-actions">' +
       (bank && bank.total
         ? '<button class="btn primary" type="button" data-rd-start-all>' + icon('play', 'sm') + '<span>开始阅读训练</span></button>'
@@ -624,7 +625,7 @@ function annDrawerHtml(sess, passages) {
           '</div>' +
           '<button class="rd-note-del" type="button" data-rd-note-del="' + escapeHtml(pid + '|' + n.id) + '" aria-label="删除批注" title="删除批注">' + icon('close', 'sm') + '</button>' +
         '</div>').join('') + '</div>'
-    : '<div class="rd-ann-empty">' + icon('pen', 'sm') + '<span>划选文字添加批注</span></div>';
+    : '<div class="rd-ann-empty">' + icon('pen', 'sm') + '<span>在原文中划选文字，即可高亮或添加批注；点击选项右侧的划掉按钮可排除选项。</span></div>';
   return drawerHeadHtml('标注') +
     '<div class="rd-drawer-body rd-ann-drawer">' +
       '<div class="rd-ann-summary"><span>' + icon('pen', 'sm') + '高亮 <b>' + hlCount + '</b></span><span>' + icon('note', 'sm') + '批注 <b>' + noted.length + '</b></span></div>' +

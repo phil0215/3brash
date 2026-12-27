@@ -7,7 +7,7 @@
 }
 .mt-search:focus{outline:none; border-color:#D4DDE1; box-shadow:0 0 0 2px rgba(216,185,138,.25)}
 .mt-chk{display:inline-flex; align-items:center; gap:5px; font-size:12px; color:var(--muted); cursor:pointer; white-space:nowrap}
-.mt-chk input{width:14px; height:14px; accent-color:#0CA6B8}
+.mt-chk input{width:14px; height:14px; accent-color:#17181B}
 .mt-sp{flex:1}
 .mt-bar .czg-btn{flex:0 0 auto}
 .mt-chk{flex:0 0 auto}

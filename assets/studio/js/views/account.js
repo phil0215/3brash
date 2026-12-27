@@ -431,7 +431,10 @@ function addAccount(after) {
 async function doLogout(after) {
   const ok = await confirmDialog({
     title: L('退出登录？', 'Log out?'),
-    message: L('只移除本机昵称与头像，错题和进度都会保留。', 'Only the local nickname and avatar are removed. Mistakes and progress stay.'),
+    message: L(
+      '三把刷是本地离线应用：退出登录只会移除当前本机账号的昵称与头像，并切换到其他账号或恢复默认“学习者”；错题、练习进度和历史记录都会保留。',
+      'Sanbashua works offline: logging out only removes this local profile’s nickname and avatar, then switches to another profile or resets to the default “Learner”. Mistakes, progress and history stay on this device.'
+    ),
     confirmText: L('退出登录', 'Log out'),
     cancelText: L('取消', 'Cancel')
   });

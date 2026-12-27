@@ -252,6 +252,7 @@ function signedHtml(state) {
   const prof = loadProfile();
   return '<div class="st-cloud-pane">' +
     modeRow(state) +
+    '<p class="st-cloud-lead">' + t('intro') + '</p>' +
     '<div class="st-cloud-meta">' + escapeHtml(t('profile') + sep() + (prof.name || t('profileDefault'))) + '</div>' +
     '<div class="st-cloud-meta">' + escapeHtml(t('bound') + sep() + bindingsLine()) + '</div>' +
     '<div class="st-cloud-status' + (hasError ? ' is-error' : '') + '">' + escapeHtml(statusText(state)) + '</div>' +
@@ -261,6 +262,7 @@ function signedHtml(state) {
       '<button class="btn" type="button" data-cloud-pull' + (state.syncing ? ' disabled' : '') + '>' + t('pull') + '</button>' +
       '<button class="btn" type="button" data-cloud-signout>' + t('signOut') + '</button>' +
     '</div>' +
+    '<p class="st-cloud-note">' + t('manage') + '</p>' +
   '</div>';
 }
 
@@ -268,7 +270,9 @@ function unsignedHtml(state) {
   if (!cloudAvailable()) return '<div class="st-cloud-pane"><p class="st-cloud-note is-error">' + t('unavailable') + '</p></div>';
   return '<div class="st-cloud-pane">' +
     modeRow(state) +
+    '<p class="st-cloud-lead">' + t('upgradeTip') + '</p>' +
     '<button class="btn primary st-cloud-submit" type="button" data-cloud-upgrade>' + t('upgrade') + '</button>' +
+    '<p class="st-cloud-note">' + t('manage') + '</p>' +
   '</div>';
 }
 

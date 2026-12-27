@@ -62,8 +62,8 @@ export function renderCheck(root, ctx) {
         '<div class="cf-info">' +
           ((stats.unanswered || stats.pending)
             ? icon('alert') + '<div><b>还有 ' + (stats.unanswered ? stats.unanswered + ' 题未作答' : '') + (stats.unanswered && stats.pending ? '，' : '') + (stats.pending ? stats.pending + ' 题待自评' : '') + '</b>' +
-              '</div>'
-            : icon('checkCircle') + '<div><b>所有题目都已作答并完成判定</b></div>') +
+              '<span>未作答会在结果里记为未答；待自评可以回到题目里选择「做对了 / 又错了」。</span></div>'
+            : icon('checkCircle') + '<div><b>所有题目都已作答并完成判定</b><span>确认无误后即可提交本场，系统会更新每道题的复习计划。</span></div>') +
         '</div>' +
         '<div class="cf-actions">' +
           '<button class="btn" type="button" data-back-session>返回修改</button>' +
@@ -82,7 +82,7 @@ export function renderCheck(root, ctx) {
     const s = ctx.session;
     if (!s) return;
     const st = sessionStats(s);
-    let msg = '提交后按判定更新复习进度，不修改原题。';
+    let msg = '提交后将生成结果页，并按每道题的判定更新复习进度，错题本原题不会被修改。';
     if (st.unanswered || st.pending) {
       msg += '\n\n当前还有 ' + (st.unanswered ? st.unanswered + ' 题未作答' : '') +
         (st.unanswered && st.pending ? '、' : '') + (st.pending ? st.pending + ' 题待自评' : '') + '，会按实际情况计入结果。';

@@ -53,15 +53,15 @@ body.split .topbar{
 .cp-item{display:flex; flex-direction:column; gap:4px; width:100%; padding:12px 16px; text-align:left;
   border:0; background:transparent; border-radius:0; cursor:pointer}
 .cp-item:hover{background:rgba(0,0,0,.055)}
-.cp-item.on{background:#F7F9FA; box-shadow:inset 2px 0 0 #0CA6B8}
+.cp-item.on{background:#F7F9FA; box-shadow:inset 2px 0 0 #17181B}
 .cp-item b{font-size:13.5px; font-weight:600; color:#14161B; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .cp-item i{font-style:normal; font-size:11.5px; color:#687182}
 
 .cc-item{display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%;
   padding:11px 14px; border:0; background:transparent; font-size:13px; color:#3A4150; text-align:left; cursor:pointer}
 .cc-item:hover{background:rgba(0,0,0,.055)}
-.cc-item.on{background:#F7F9FA; color:#098A99; font-weight:600; box-shadow:inset 2px 0 0 #0CA6B8}
-.cc-item b{font-size:11px; font-weight:600; color:#0CA6B8; background:#F7F9FA;
+.cc-item.on{background:#F7F9FA; color:#000000; font-weight:600; box-shadow:inset 2px 0 0 #17181B}
+.cc-item b{font-size:11px; font-weight:600; color:#17181B; background:#F7F9FA;
   border-radius:20px; padding:1px 7px}
 
 .cause-detail{flex:1 1 auto; overflow-y:auto; padding:22px 26px 40px; min-width:0}
@@ -74,9 +74,9 @@ body.split .topbar{
   padding:10px 12px 10px 44px; position:relative; transition:border-color .15s}
 .cd-item.on{border-color:#E6EBEE; background:#F7F9FA}
 .cd-box{position:absolute; left:12px; top:11px; width:20px; height:20px; border-radius:6px;
-  border:1.5px solid #D4DDE1; background:#fff; color:#0CA6B8; font-size:12px; line-height:18px;
+  border:1.5px solid #D4DDE1; background:#fff; color:#17181B; font-size:12px; line-height:18px;
   cursor:pointer; padding:0}
-.cd-item.on .cd-box{background:#0CA6B8; border-color:#0CA6B8; color:#fff}
+.cd-item.on .cd-box{background:#17181B; border-color:#17181B; color:#fff}
 .cd-name{font-size:13.5px; color:#14161B}
 .cd-fill{display:flex; align-items:center; gap:8px; margin-top:10px; font-size:12px; color:#687182}
 .cd-n{width:58px; height:30px; border:1px solid #E6EBEE; border-radius:9px; background:#fff;

@@ -6,8 +6,8 @@
 .rk-main b{font-size:13.5px; color:#14161B}
 .rk-main i{font-style:normal; font-size:11.5px; color:#97A0AE; margin-left:8px}
 .rk-bar{height:5px; border-radius:3px; margin-top:7px; background:#F7F9FA; overflow:hidden}
-.rk-bar span{display:block; height:100%; border-radius:3px; background:#0CA6B8}
-.rk-n{font-size:13px; font-weight:600; color:#0CA6B8}
+.rk-bar span{display:block; height:100%; border-radius:3px; background:#17181B}
+.rk-n{font-size:13px; font-weight:600; color:#17181B}
 
 @media screen and (max-width:900px){
   .cause-col{width:150px}

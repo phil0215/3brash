@@ -9,10 +9,10 @@
 .co-main b{display:block; font-size:13.5px; font-weight:600; color:#3A4150; line-height:1.4}
 .co-main i{display:block; margin-top:2px; font-style:normal; font-size:11.5px; color:#97A0AE}
 .co-bar{margin-top:7px; height:4px; border-radius:2px; background:rgba(0,0,0,.06); overflow:hidden}
-.co-bar span{display:block; height:100%; border-radius:2px; background:#0CA6B8; opacity:.75}
+.co-bar span{display:block; height:100%; border-radius:2px; background:#17181B; opacity:.75}
 .co-n{flex:0 0 auto; font-size:11.5px; color:#97A0AE; font-variant-numeric:tabular-nums; padding-top:3px}
 .co-foot{display:flex; justify-content:flex-end; padding-top:14px}
-.co-more{border:0; background:transparent; color:#0CA6B8; font-size:12.5px; padding:7px 10px;
+.co-more{border:0; background:transparent; color:#17181B; font-size:12.5px; padding:7px 10px;
   border-radius:8px; cursor:pointer}
 .co-more:hover{background:rgba(0,0,0,.06)}
 .co-steps{margin:14px 0 0; padding:0 0 0 4px; list-style:none; counter-reset:co}

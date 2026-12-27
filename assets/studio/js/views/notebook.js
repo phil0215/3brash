@@ -210,7 +210,7 @@ function renderNotebookList(root, ctx, curMode) {
       '</header>' +
       '<div class="nb-list-body">' +
         (list.length
-          ? '<div class="nb-list-head"><div><h2>全部' + ctxLabel + '</h2></div></div>' +
+          ? '<div class="nb-list-head"><div><h2>全部' + ctxLabel + '</h2><p>点开一本错题本继续编辑；删除错题本会同时移除里面的错题。</p></div></div>' +
             '<div class="nb-doc-grid">' + list.map(docCard).join('') + '</div>'
           : '<div class="nb-list-empty">' +
               '<span class="nb-empty-ic">' + icon(isRead ? 'read' : 'wrongBook', 'lg') + '</span>' +
@@ -331,7 +331,8 @@ export function renderWarehouse(root, ctx) {
   root.innerHTML =
     '<section class="page warehouse-view" data-warehouse-view>' +
       '<div class="page-head">' +
-        '<div><h1>总仓库</h1></div>' +
+        '<div><h1>总仓库</h1>' +
+          '<p class="lede">数学与阅读的全部错题本都在这里，点开任意一本就能查看和编辑。</p></div>' +
         '<div class="page-actions">' +
           '<a class="btn" href="#/notebook?mode=math&new=1&from=warehouse">' + icon('note', 'sm') + '<span>新建数学错题</span></a>' +
           '<a class="btn" href="#/notebook?mode=read&new=1&from=warehouse">' + icon('note', 'sm') + '<span>新建阅读错题</span></a>' +

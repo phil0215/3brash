@@ -26,14 +26,14 @@ html[data-theme="dark"] #causePanel .cp-item b{color:#E6EBEE}
 html[data-theme="dark"] #causePanel .cp-item i{color:#D4DDE1}
 html[data-theme="dark"] #causePanel .cp-item:hover{background:rgba(255,255,255,.06)}
 html[data-theme="dark"] #causePanel .cp-item.on{
-  background:rgba(201,138,99,.16); box-shadow:inset 2px 0 0 #0CA6B8;
+  background:rgba(201,138,99,.16); box-shadow:inset 2px 0 0 #17181B;
 }
 html[data-theme="dark"] #causePanel .cp-item.on b{color:#F7F9FA}
 
 html[data-theme="dark"] #causePanel .cc-item{color:#E6EBEE}
 html[data-theme="dark"] #causePanel .cc-item:hover{background:rgba(255,255,255,.06)}
 html[data-theme="dark"] #causePanel .cc-item.on{
-  background:rgba(201,138,99,.16); color:#F7F9FA; box-shadow:inset 2px 0 0 #0CA6B8;
+  background:rgba(201,138,99,.16); color:#F7F9FA; box-shadow:inset 2px 0 0 #17181B;
 }
 html[data-theme="dark"] #causePanel .cc-item b{
   background:rgba(201,138,99,.2); color:#F7F9FA;
@@ -61,7 +61,7 @@ html[data-theme="dark"] #causePanel .cd-box{
   background:#141210; border-color:#3A4150; color:#E6EBEE;
 }
 html[data-theme="dark"] #causePanel .cd-item.on .cd-box{
-  background:#0CA6B8; border-color:#0CA6B8; color:#1a1712;
+  background:#17181B; border-color:#17181B; color:#1a1712;
 }
 html[data-theme="dark"] #causePanel .cd-fill label{color:#97A0AE}
 html[data-theme="dark"] #causePanel .cd-n,

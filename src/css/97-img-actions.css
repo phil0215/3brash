@@ -11,7 +11,7 @@
 .slot.has > .slot-acts > button:hover,.slot.has .thumb > .thumb-acts > button:hover{background:rgba(120,105,80,.12)!important;color:#9a6a2f!important}
 .slot.has > .slot-acts .thumb-del:hover,.slot.has .thumb > .thumb-acts .thumb-del:hover{background:#fbe7e4!important;color:#c8453c!important}
 .slot.has > .slot-acts .slot-pen.on{background:#c8453c!important;color:#fff!important}
-.slot.has > .slot-acts > button:focus-visible,.slot.has .thumb > .thumb-acts > button:focus-visible{outline:2px solid #0CA6B8;outline-offset:1px}
+.slot.has > .slot-acts > button:focus-visible,.slot.has .thumb > .thumb-acts > button:focus-visible{outline:2px solid #17181B;outline-offset:1px}
 .slot.has .thumb > .thumb-acts{position:absolute;top:10px;right:8px;z-index:6;display:flex;flex-direction:column;align-items:center;gap:2px;padding:2px;border-radius:10px;background:rgba(255,255,255,.9);border:1px solid rgba(120,105,80,.18);box-shadow:0 2px 8px rgba(40,30,18,.14);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);pointer-events:none}
 .slot.has .thumb > .thumb-acts > button{pointer-events:auto}
 .slot.has .thumb > .thumb-acts > button.thumb-crop,.slot.has .thumb > .thumb-acts > button.thumb-del{width:24px!important;height:24px!important;min-width:24px!important}

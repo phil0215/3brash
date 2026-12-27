@@ -13,7 +13,7 @@
 }
 .libbar:hover{background:rgba(255,255,255,.85); border-color:rgba(150,130,100,.34)}
 .libbar:active{transform:scale(.995)}
-.libbar-ico{flex:0 0 auto; width:34px; height:34px; display:grid; place-items:center; border-radius:8px; background:rgba(196,164,120,.16); color:#0CA6B8}
+.libbar-ico{flex:0 0 auto; width:34px; height:34px; display:grid; place-items:center; border-radius:8px; background:rgba(196,164,120,.16); color:#17181B}
 .libbar-ico svg{width:20px; height:20px}
 .libbar-body{flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:3px}
 .libbar-t{font-size:14px; font-weight:650; letter-spacing:.01em}

@@ -31,7 +31,7 @@
 .std-main{min-width:0}
 .std-main b{display:block; font-size:13px; font-weight:600; color:#14161B; line-height:1.45}
 .std-main i{display:block; font-style:normal; font-size:12px; color:#687182; line-height:1.55; margin-top:2px; text-wrap:pretty}
-.std-p{font-style:normal; text-align:right; font-size:13px; color:#0CA6B8; font-variant-numeric:tabular-nums; white-space:nowrap}
+.std-p{font-style:normal; text-align:right; font-size:13px; color:#17181B; font-variant-numeric:tabular-nums; white-space:nowrap}
 
 .std-total{
   display:flex; justify-content:space-between; gap:10px;
@@ -45,7 +45,7 @@
 }
 .std-g b{font-size:13px; color:#14161B}
 .std-g:first-child{border-color:rgba(0,0,0,.38); background:#F7F9FA}
-.std-g:first-child b{color:#0CA6B8}
+.std-g:first-child b{color:#17181B}
 .std-g i{font-style:normal; font-size:11px; color:#687182}
 
 @media (max-width:640px){

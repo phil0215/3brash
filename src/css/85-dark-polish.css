@@ -26,7 +26,7 @@ html[data-theme="dark"] .rng::-moz-range-thumb{background:#F7F9FA; border-color:
 html[data-theme="dark"] .side-search input::placeholder{color:rgba(233,226,214,.46)}
 html[data-theme="dark"] .side-search input{background:#1d1913; border-color:#3A4150}
 
-/* 列表里那句"打开 →"在深色下原来是 #0CA6B8，压在 #141210 上不够亮，
+/* 列表里那句"打开 →"在深色下原来是 #17181B，压在 #141210 上不够亮，
    看久了会以为它是禁用状态 */
 html[data-theme="dark"] .mopen{color:#D4DDE1}
 html[data-theme="dark"] .mopen:hover{background:rgba(255,255,255,.09)}

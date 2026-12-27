@@ -89,7 +89,7 @@ function bindingsHtml() {
       '<div class="sec-bind-row"><span>登录密码</span><b class="sec-bind-val' + (b.isCloud ? ' is-bound' : '') + '">' + (b.isCloud ? '已设置 · 认证服务保管' : '尚未设置') + '</b>' + pwdAction + '</div>' +
       (b.uid ? '<div class="sec-bind-row"><span>账户标识</span><b class="sec-bind-val mono" data-no-i18n>' + escapeHtml(b.uid.length > 12 ? b.uid.slice(0, 8) + '…' + b.uid.slice(-4) : b.uid) + '</b></div>' : '') +
     '</div>' +
-    '';
+    (b.isCloud ? '<p class="sec-bind-hint">' + L('登录邮箱与手机由云端认证服务在注册时确定，暂不支持换绑或解绑；本机错题与云端备份在任何更新中都不会被删除。', 'Your sign-in email or phone is set at registration by the cloud auth provider and cannot be changed or unlinked here. Your local and cloud data are never deleted.') + '</p>' : '');
 }
 
 function rulesHtml() {
@@ -152,7 +152,7 @@ function boostHtml() {
   return '<section class="sec-section" aria-label="账户安全加强">' +
     '<div class="sec-boost-row">' +
       '<div class="sec-boost-copy"><h4 class="acct-sec-title">' + L('账户安全加强', 'Security boost') + '</h4>' +
-        '<p class="sec-hint">' + L('开启后，改密与新设备登录需验证码。', 'When on, password changes and new-device sign-in require a code.') + '</p></div>' +
+        '<p class="sec-hint">' + L('开启后，修改密码需再验证绑定邮箱/手机验证码；在新设备用密码登录时，还需输入绑定邮箱/手机并填写验证码完成二次验证。', 'When on, changing your password requires a code sent to your bound email/phone, and signing in with a password on a new device requires an extra verification code.') + '</p></div>' +
       '<button class="sec-switch' + (boostOn ? ' is-on' : '') + '" type="button" role="switch" aria-checked="' + boostOn + '" data-sec-boost aria-label="' + L('账户安全加强', 'Security boost') + '"><span></span></button>' +
     '</div>' +
   '</section>';
@@ -170,7 +170,7 @@ function signedActionsHtml() {
   const reloginBar = sessionOk ? '' :
     '<section class="sec-section" aria-label="恢复登录">' +
       '<h4 class="acct-sec-title">' + L('登录状态已失效', 'Session expired') + '</h4>' +
-      '<p class="sec-hint">' + L('登录已过期，请重新登录；本机数据不受影响。', 'Session expired. Sign in again; local data is untouched.') + '</p>' +
+      '<p class="sec-hint">' + L('当前会话已过期或已在其他设备重新登录，请用密码重新登录以恢复同步与改密；本机错题与云端备份均未受影响。', 'Your session expired or was signed in on another device. Sign in with your password to restore sync and password changes. Your local and cloud data are untouched.') + '</p>' +
       '<div class="sec-actions"><button class="btn sm primary" type="button" data-sec-relogin>' + L('重新登录', 'Sign in again') + '</button></div>' +
     '</section>';
   return reloginBar +
@@ -190,6 +190,7 @@ function signedActionsHtml() {
 function unsignedActionsHtml() {
   return '<section class="sec-section" aria-label="升级为云端账户">' +
       '<h4 class="acct-sec-title">启用云端账户</h4>' +
+      '<p class="sec-hint">注册或登录后可绑定手机号或邮箱，实现跨设备密码登录与云端数据同步。本机已有错题与记录会原样保留并同步上云。</p>' +
       '<div class="sec-actions">' +
         '<button class="btn primary" type="button" data-sec-upgrade' + (cloudAvailable() ? '' : ' disabled') + '>' + icon('user', 'sm') + '<span>升级为云端账户</span></button>' +
       '</div>' +

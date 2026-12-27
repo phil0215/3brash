@@ -25,7 +25,7 @@ html[data-theme="dark"] #rail .bar .bar-sep{background:rgba(255,255,255,.13)}
 @media screen and (min-width:821px){
   .mitem .mopen{color:#97A0AE; transition:color .12s ease, background .12s ease}
   .mitem:hover .mopen,
-  .mitem:focus-within .mopen{color:#0CA6B8}
+  .mitem:focus-within .mopen{color:#17181B}
   .mitem .mopen:hover{background:rgba(0,0,0,.07)}
 }
 html[data-theme="dark"] .mitem .mopen{color:#687182}
