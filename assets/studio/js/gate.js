@@ -118,7 +118,7 @@ const COPY = {
     // 落地页（黑白灰极简，按参考图）
     landTitle: '学习，从错题开始', landSub: '错题本 · 刷题 · 学习报告',
     pwdSubmitPlain: '密码登录',
-    qCode: '验证码', qEmail: '邮箱', qWechat: '微信', qWorkBuddy: 'WorkBuddy', qMore: '更多',
+    qCode: '验证码', qEmail: '邮箱', qWechat: '微信', qWorkBuddy: 'WorkBuddy',
     agreePrefix: '我已阅读并同意',
     privacyPolicy: '《隐私政策》', securityAgreement: '《数据处理与安全协议》',
     termsTitle: '条款与隐私',
@@ -201,7 +201,7 @@ const COPY = {
     authFail: 'Sign-in or sign-up failed. Please try again later.',
     landTitle: 'Learning starts with mistakes', landSub: 'Mistake book · Practice · Reports',
     pwdSubmitPlain: 'Sign in with password',
-    qCode: 'Code', qEmail: 'Email', qWechat: 'WeChat', qWorkBuddy: 'WorkBuddy', qMore: 'More',
+    qCode: 'Code', qEmail: 'Email', qWechat: 'WeChat', qWorkBuddy: 'WorkBuddy',
     agreePrefix: 'I have read and agree to the',
     privacyPolicy: 'Privacy Policy', securityAgreement: 'Data Processing and Security Agreement',
     termsTitle: 'Terms & Privacy',
@@ -241,7 +241,6 @@ let submitting = false;
 let modalMode = false; // 途中升级/重新登录时以「设置同款小窗口」呈现，不整屏包住学习主界面
 let confirmProvider = null; // 当前待确认的 OAuth 提供方（图4弹窗）
 let termsOpen = false;      // 条款详情弹窗开关
-let moreExpanded = false;   // 落地页「更多」就地展开为同一排圆球，不跳列表页
 
 function ensureRoot() {
   if (root && root.isConnected) return root;
@@ -267,7 +266,6 @@ function pass() {
   modalMode = false;
   confirmProvider = null;
   termsOpen = false;
-  moreExpanded = false;
   if (root) { root.hidden = true; root.classList.remove('is-modal', 'is-land'); }
   // 软件外壳在门禁之后才挂载，通知云朵按钮补注入
   document.dispatchEvent(new CustomEvent('cuoti:gate-passed'));
@@ -285,7 +283,6 @@ function closeModal() {
   modalMode = false;
   confirmProvider = null;
   termsOpen = false;
-  moreExpanded = false;
   if (root) { root.hidden = true; root.classList.remove('is-modal', 'is-land'); }
   const r = passResolve;
   passResolve = null;
@@ -295,8 +292,6 @@ function closeModal() {
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && modalMode && root && !root.hidden) closeModal();
 });
-
-const MORE_DOTS = '<svg class="ic" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.7" fill="currentColor" stroke="none"/></svg>';
 
 function brandHtml() {
   return '<div class="st-gate-brand">' +
@@ -329,19 +324,15 @@ function landLocalHtml() {
 }
 
 // 落地页（本子+笔插画、标题、黑色密码登录大按钮、一排圆形图标、条款）
-// 圆球：验证码 / 邮箱 / 微信 + 更多；点「更多」就地展开 WorkBuddy（若后续接入 QQ 追加同排），更多按钮消失、整排居中。
+// 圆球：验证码 / 邮箱 / 微信 / WorkBuddy，一排四个居中；更多里原本只有 WorkBuddy，故直接呈现，不再绕一层「更多」。
 function landingHtml() {
   const quick = [
     '<button class="st-gate-quick-btn" type="button" data-gate-go="code"><span class="st-gate-quick-ic">' + icon('phone') + '</span><span>' + t('qCode') + '</span></button>',
     '<button class="st-gate-quick-btn" type="button" data-gate-go="code" data-gate-email="1"><span class="st-gate-quick-ic">' + icon('mail') + '</span><span>' + t('qEmail') + '</span></button>',
     '<button class="st-gate-quick-btn" type="button" data-gate-confirm="wechat"><span class="st-gate-quick-ic is-brand">' + BRAND_ICON.wechat + '</span><span>' + t('qWechat') + '</span></button>',
-  ];
-  if (moreExpanded) {
-    quick.push('<button class="st-gate-quick-btn" type="button" data-gate-confirm="workbuddy"><span class="st-gate-quick-ic is-brand">' + BRAND_ICON.workbuddy + '</span><span>' + t('qWorkBuddy') + '</span></button>');
+    '<button class="st-gate-quick-btn" type="button" data-gate-confirm="workbuddy"><span class="st-gate-quick-ic is-brand">' + BRAND_ICON.workbuddy + '</span><span>' + t('qWorkBuddy') + '</span></button>',
     // QQ 登录能力当前未接入后端；接入后在此追加同排圆球即可，整排自动居中
-  } else {
-    quick.push('<button class="st-gate-quick-btn" type="button" data-gate-more><span class="st-gate-quick-ic">' + MORE_DOTS + '</span><span>' + t('qMore') + '</span></button>');
-  }
+  ];
   return '<div class="st-gate-land">' +
     '<div class="st-gate-art">' + NOTEBOOK_ART + '</div>' +
     '<h1 class="st-gate-land-title">' + t('landTitle') + '</h1>' +
@@ -349,7 +340,7 @@ function landingHtml() {
     (forced ? '<p class="st-gate-land-tip">' + t('forceLead') + '</p>' : '') +
     (modalMode ? '<p class="st-gate-land-tip">' + t('modalLead') + '</p>' : '') +
     '<button class="st-gate-primary" type="button" data-gate-go="pwd">' + t('pwdSubmitPlain') + '</button>' +
-    '<div class="st-gate-quick' + (moreExpanded ? ' is-expanded' : '') + '">' + quick.join('') + '</div>' +
+    '<div class="st-gate-quick">' + quick.join('') + '</div>' +
     termsHtml() +
     landLocalHtml() +
   '</div>';
@@ -538,7 +529,7 @@ function render() {
   el.classList.toggle('is-land', (currentTab === 'land' || mini) && !modalMode);
   if (currentTab === 'land') {
     el.innerHTML = '<div class="st-gate-card st-gate-card-land" data-gate-page="land">' +
-      (modalMode ? '<button class="icon-btn st-set-close st-gate-x" type="button" data-gate-x aria-label="' + t('close') + '" title="' + t('close') + '">' + icon('close') + '</button>' : '') +
+      (modalMode ? '<button class="st-gate-arrow st-gate-x st-gate-land-back" type="button" data-gate-x aria-label="' + t('close') + '" title="' + t('close') + '">' + icon('arrowLeft') + '</button>' : '') +
       landingHtml() + '</div>' +
       (confirmProvider ? confirmModalHtml(confirmProvider) : '') +
       (termsOpen ? termsModalHtml() : '');
@@ -649,15 +640,12 @@ function bind() {
   root.querySelectorAll('[data-gate-go]').forEach((btn) => {
     btn.addEventListener('click', () => {
       currentTab = btn.getAttribute('data-gate-go');
-      confirmProvider = null; termsOpen = false; moreExpanded = false;
+      confirmProvider = null; termsOpen = false;
       clearInterval(countdownTimer); countdown = 0;
       render();
     });
   });
-  // 「更多」就地展开同排圆球（更多按钮消失），不跳长列表页
-  const moreBtn = root.querySelector('[data-gate-more]');
-  if (moreBtn) moreBtn.addEventListener('click', () => { moreExpanded = true; render(); });
-  // 「更多」页或落地页的微信/WorkBuddy：先弹图4确认弹窗，确认后再走 OAuth
+  // 落地页微信/WorkBuddy：先弹图4确认弹窗，确认后再走 OAuth
   root.querySelectorAll('[data-gate-confirm]').forEach((btn) => {
     btn.addEventListener('click', () => {
       confirmProvider = btn.getAttribute('data-gate-confirm');
@@ -791,7 +779,7 @@ function bind() {
   const rec = root.querySelector('[data-gate-recover]');
   if (rec) rec.addEventListener('click', () => { currentTab = 'recover'; clearInterval(countdownTimer); countdown = 0; render(); });
   const back = root.querySelector('[data-gate-back]');
-  if (back) back.addEventListener('click', () => { currentTab = 'land'; confirmProvider = null; termsOpen = false; moreExpanded = false; clearInterval(countdownTimer); countdown = 0; render(); });
+  if (back) back.addEventListener('click', () => { currentTab = 'land'; confirmProvider = null; termsOpen = false; clearInterval(countdownTimer); countdown = 0; render(); });
   const localBtn = root.querySelector('[data-gate-local]');
   if (localBtn) localBtn.addEventListener('click', () => {
     chooseLocal();
@@ -815,7 +803,6 @@ export function openGate(opts) {
   currentTab = (opts && opts.tab) || 'land';
   confirmProvider = null;
   termsOpen = false;
-  moreExpanded = false;
   hasLocal = false;
   submitting = false;
   if (modalMode) {
@@ -854,7 +841,6 @@ export async function initGate() {
   currentTab = 'land';
   confirmProvider = null;
   termsOpen = false;
-  moreExpanded = false;
   hasLocal = await hasLocalData();
   render();
   return new Promise((resolve) => {

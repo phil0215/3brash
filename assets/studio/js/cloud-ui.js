@@ -391,7 +391,8 @@ document.addEventListener('cuoti:open-cloud', () => {
 });
 
 function openUpgradeGate() {
-  if (typeof window.__studioOpenGate === 'function') window.__studioOpenGate({ tab: 'pwd', modal: true });
+  // 先进落地首屏（本子+笔、密码登录、四圆球），让用户自己选登录/注册方式，不直接跳密码子页
+  if (typeof window.__studioOpenGate === 'function') window.__studioOpenGate({ modal: true });
   else toast(t('unavailable'));
 }
 

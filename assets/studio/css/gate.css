@@ -173,7 +173,8 @@ body{overscroll-behavior-y:none}
 }
 
 /* 1.0.5.39.9.3 途中升级/重新登录：与设置同款小窗口浮在主界面前，不整屏包住学习主界面 */
-.st-gate.is-modal { z-index: 140; background: rgba(8, 11, 20, .44); }
+.st-gate.is-modal { z-index: 140; background: rgba(8, 11, 20, .68); }
+html[data-theme="dark"] .st-gate.is-modal { background: rgba(6, 8, 14, .78); }
 .st-gate.is-modal .st-gate-card {
   width: min(540px, 100%);
   max-height: calc(var(--dvh) - 48px);
@@ -369,7 +370,7 @@ html[data-theme="dark"] .st-gate-local-note { background: #1B1F27; border-color:
 .st-gate { align-items: flex-start; }
 .st-gate > .st-gate-card { margin: auto; }
 
-/* 落地页圆球一排居中：初始 4 个（验证码/邮箱/微信/更多），点「更多」后原地换成 WorkBuddy（后续可再加 QQ），整排自动居中 */
+/* 落地页圆球一排居中：验证码 / 邮箱 / 微信 / WorkBuddy（更多里只有 WorkBuddy，故直接呈现；后续接入 QQ 追加同排即可，整排自动居中） */
 .st-gate-quick {
   width: min(400px, 100%); margin: 26px 0 0;
   display: flex; justify-content: center; align-items: flex-start;
@@ -461,3 +462,50 @@ html[data-theme="dark"] .st-gate-land-local-link:hover { color: #F1F4F9; }
 .st-gate-card[data-gate-page="register"] .st-gate-row-link,
 .st-gate-card[data-gate-page="recover"] .st-gate-row-link,
 .st-gate-card[data-gate-page="second"] .st-gate-row-link { justify-content: center; }
+
+/* ==========================================================================
+   2026-12-27 · 主窗口实心不透底 + 顶部白色返回箭头
+   落地页与子页卡片统一实心黑（深色）/白（浅色），绝不透出背后的主界面；
+   弹窗模式左上角白色返回箭头，与子页的白色返回箭头风格一致。
+   ========================================================================== */
+.st-gate.is-modal .st-gate-card-land,
+.st-gate.is-modal .st-gate-card[data-gate-page="pwd"],
+.st-gate.is-modal .st-gate-card[data-gate-page="code"],
+.st-gate.is-modal .st-gate-card[data-gate-page="register"] {
+  width: min(420px, 100%);
+  border-radius: 22px;
+  background: #FFFFFF;
+  border: 1px solid #E6E8EB;
+  box-shadow: 0 24px 64px rgba(8, 11, 20, .22);
+  padding: 36px 20px 24px;
+  position: relative;
+}
+html[data-theme="dark"] .st-gate.is-modal .st-gate-card-land,
+html[data-theme="dark"] .st-gate.is-modal .st-gate-card[data-gate-page="pwd"],
+html[data-theme="dark"] .st-gate.is-modal .st-gate-card[data-gate-page="code"],
+html[data-theme="dark"] .st-gate.is-modal .st-gate-card[data-gate-page="register"] {
+  background: #14161B;
+  border-color: #2A2F39;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, .55);
+}
+/* 全屏落地页同样实心不透底（深色黑 / 浅色白） */
+.st-gate.is-land .st-gate-card-land {
+  background: #FFFFFF;
+  border: 1px solid #E6E8EB;
+  box-shadow: 0 18px 48px rgba(16, 24, 40, .08);
+  border-radius: 22px;
+}
+html[data-theme="dark"] .st-gate.is-land .st-gate-card-land {
+  background: #14161B;
+  border-color: #2A2F39;
+}
+/* 弹窗落地页左上角白色返回箭头 */
+.st-gate-land-back {
+  position: absolute; top: 14px; left: 14px; z-index: 2;
+  background: #23272F; color: #FFFFFF;
+  box-shadow: none;
+}
+.st-gate-land-back .ic { width: 18px; height: 18px; stroke: #FFFFFF; }
+.st-gate-land-back:hover { background: #303642; }
+html[data-theme="dark"] .st-gate-land-back { background: #23272F; color: #FFFFFF; }
+html[data-theme="dark"] .st-gate-land-back:hover { background: #303642; }

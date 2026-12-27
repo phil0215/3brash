@@ -380,7 +380,8 @@ export function securityPaneClick(e, rerender) {
     return true;
   }
   if (t.closest('[data-sec-relogin]')) {
-    if (typeof window.__studioOpenGate === 'function') window.__studioOpenGate({ tab: 'pwd', modal: true });
+    // 统一从落地首屏进入，不直接跳密码子页
+    if (typeof window.__studioOpenGate === 'function') window.__studioOpenGate({ modal: true });
     else document.dispatchEvent(new CustomEvent('cuoti:open-cloud'));
     return true;
   }
