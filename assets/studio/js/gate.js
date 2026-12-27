@@ -809,6 +809,7 @@ function bind() {
 // 供设置页「升级为云端账户」与游客到期时主动唤起
 // opts.modal = true：途中升级用「设置同款小窗口」，先同步关掉设置窗口，再浮在学习主界面前
 export function openGate(opts) {
+  window.__GATE_ACTIVE__ = true;
   modalMode = Boolean(opts && opts.modal);
   forced = !modalMode && Boolean(opts && opts.force);
   currentTab = (opts && opts.tab) || 'land';

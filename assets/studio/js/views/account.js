@@ -3,6 +3,8 @@ import { escapeHtml, loadProfile, saveProfile, sanitizeProfile, summarizeCards, 
 import { icon } from '../icons.js';
 import { toast, openModal, confirmDialog } from '../ui.js';
 import { getLang, setLang, translateText, translateTree, getLanguages, getLangMeta } from '../i18n.js';
+import { signOut } from '../cloud.js';
+import { openGate } from '../gate.js';
 
 const ACCOUNTS_KEY = 'cuoti:studio:accounts:v1';
 const ACCOUNT_ACTIVE_KEY = 'cuoti:studio:account-active:v1';
@@ -428,31 +430,20 @@ function addAccount(after) {
   if (typeof after === 'function') after();
 }
 
-async function doLogout(after) {
+async function doLogout() {
   const ok = await confirmDialog({
     title: L('退出登录？', 'Log out?'),
-    message: L('只移除本机昵称与头像，错题和进度都会保留。', 'Only the local nickname and avatar are removed. Mistakes and progress stay.'),
+    message: L('退出后回到登录页，本机错题、昵称、头像与进度都会原样保留；随时可用「本地用户」继续，或重新登录云账户。', 'You will return to the sign-in page. Your local mistakes, profile and progress stay untouched — continue as a local user or sign in again anytime.'),
     confirmText: L('退出登录', 'Log out'),
     cancelText: L('取消', 'Cancel')
   });
   if (!ok) return;
-  const st = syncActiveFromProfile();
-  const rest = st.list.filter((a) => a.id !== st.activeId);
-  let next = rest[0];
-  if (!next) next = { id: 'acct-' + Date.now().toString(36), name: '', avatar: '' };
-  const prevProf = loadProfile();
-  const saved = saveProfile({ name: next.name, avatar: next.avatar });
-  if (!saved) { toast('保存失败：本机存储空间不足'); return; }
-  const list = rest.length ? rest : [next];
-  if (!saveAccountStore({ list: list, activeId: next.id })) {
-    saveProfile({ name: prevProf.name, avatar: prevProf.avatar });
-    refreshAccountFooter();
-    toast('保存失败：本机存储空间不足');
-    return;
-  }
-  refreshAccountFooter();
-  toast('已退出登录');
-  if (typeof after === 'function') after();
+  // 只清云会话，绝不动本机错题、昵称、头像、进度与历史；登录页底部保留本地用户入口，不把用户锁在门外
+  try { await signOut(); } catch (e) { /* 云组件不可用或已登出也不阻断返回登录页 */ }
+  try { document.dispatchEvent(new CustomEvent('cuoti:close-settings')); } catch (e) { /* ignore */ }
+  window.__GATE_ACTIVE__ = true;
+  toast(L('已退出登录，本机数据已保留', 'Logged out; local data kept'));
+  openGate();
 }
 
 export function accountPaneClick(e, ctx, rerender) {
@@ -487,9 +478,7 @@ export function accountPaneClick(e, ctx, rerender) {
   }
   if (t.closest('[data-acct-logout]')) {
     flushAccountPane();
-    doLogout(() => {
-      if (typeof rerender === 'function') rerender('acct:add', { skipAcctFlush: true });
-    });
+    doLogout();
     return true;
   }
   return false;

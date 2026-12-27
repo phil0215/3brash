@@ -1909,6 +1909,8 @@ export const EN = {
   "开启后，改密与新设备登录需验证码。": "When on, password changes and new-device sign-in require a code.",
   "登录已过期，请重新登录；本机数据不受影响。": "Session expired. Sign in again; local data is untouched.",
   "只移除本机昵称与头像，错题和进度都会保留。": "Only the local nickname and avatar are removed. Mistakes and progress stay.",
+  "退出后回到登录页，本机错题、昵称、头像与进度都会原样保留；随时可用「本地用户」继续，或重新登录云账户。": "You will return to the sign-in page. Your local mistakes, profile and progress stay untouched - continue as a local user or sign in again anytime.",
+  "已退出登录，本机数据已保留": "Logged out; local data kept",
   "同步": "Sync",
   "恢复": "Restore",
   "导出": "Export",

@@ -500,7 +500,8 @@ export function securityPaneClick(e, rerender) {
       try {
         await signOut();
         toast(L('已退出云账户，本机数据已保留', 'Signed out of cloud account; local data kept'));
-        if (typeof rerender === 'function') rerender('tab:security');
+        try { document.dispatchEvent(new CustomEvent('cuoti:close-settings')); } catch (e) { /* ignore */ }
+        if (typeof window.__studioOpenGate === 'function') window.__studioOpenGate();
       } catch (err) { toast(friendlyError(err, L('退出失败，请稍后重试', 'Sign-out failed. Please try again later.'))); }
     });
     return true;

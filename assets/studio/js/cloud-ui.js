@@ -336,7 +336,13 @@ function bindSheet(state) {
   const out = layer.querySelector('[data-cloud-signout]');
   if (out) out.addEventListener('click', async () => {
     out.disabled = true;
-    try { await signOut(); toast(t('signOutOk')); closeCloudSheet(); }
+    try {
+      await signOut();
+      toast(t('signOutOk'));
+      closeCloudSheet();
+      try { document.dispatchEvent(new CustomEvent('cuoti:close-settings')); } catch (e) { /* ignore */ }
+      if (typeof window.__studioOpenGate === 'function') window.__studioOpenGate();
+    }
     catch (e) { toast(errText(e, 'signOutFail')); out.disabled = false; }
   });
 }
