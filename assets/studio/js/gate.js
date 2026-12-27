@@ -25,8 +25,8 @@ const BRAND_ICON = {
 const COPY = {
   zh: {
     brand: '三把刷', sub: '错题本 · 刷题 · 学习报告',
-    lead: '选择使用方式，开始你的学习。错题与记录默认只保存在这台设备上。',
-    hasLocal: '检测到本机已有错题与学习记录：选择「本地用户」即可原样继续，之后可在设置里升级为云端账户，数据不会丢。',
+    lead: '',
+    hasLocal: '本机已有数据',
     tabRegister: '注册账户', tabPwd: '密码登录', tabCode: '验证码登录',
     pagePwd: '登录账户', pageCode: '验证码登录', pageReg: '注册账户',
     pwdLead: '输入账号与密码，继续你的错题与学习进度。',
@@ -50,7 +50,7 @@ const COPY = {
     wechatFail: '微信登录暂不可用，请改用手机或邮箱验证码登录',
     otherWays: '其他登录方式',
     methodsTitle: '选择登录方式',
-    methodsLead: '选一种方式登录或注册；已有账户直接登录，没有账户会自动为你创建，错题与进度都会同步上云。',
+    methodsLead: '',
     methodEmail: '邮箱', methodEmailDesc: '使用邮箱和密码进行用户注册和登录',
     methodPhone: '手机验证码', methodPhoneDesc: '使用手机短信验证码进行用户注册和登录',
     methodWechat: '微信', methodWechatDesc: '用户扫码后使用微信账号登录',
@@ -73,8 +73,8 @@ const COPY = {
     needLoginPwd: '请输入密码',
     existingAccount: '该账号已注册，可直接用密码或验证码登录',
     sideTitle: '不注册也可以先使用',
-    localTitle: '本地用户', localDesc: '不注册账户，错题与进度只存在这台设备上，随时可升级为云端账户。',
-    guestTitle: '游客体验', guestDesc: '先试用 3 天，数据存本机；到期后注册即可同步上云。',
+    localTitle: '本地用户', localDesc: '仅存本机',
+    guestTitle: '游客体验', guestDesc: '试用 3 天',
     forceLead: '免费体验已到期，注册账户后即可继续使用，本机已有的错题与记录会自动同步上云。',
     expiredTag: '本机有数据',
     unavailable: '云同步组件未能加载，暂时无法注册或登录。可先以本地用户继续，本机数据不受影响。',
@@ -93,7 +93,7 @@ const COPY = {
   en: {
     brand: 'Three Brushes', sub: 'Mistake book · Practice · Reports',
     lead: 'Choose how to start. Your mistakes and progress stay on this device by default.',
-    hasLocal: 'Existing local data found: choose "Local user" to continue unchanged, and upgrade to a cloud account anytime in Settings.',
+    hasLocal: 'Local data found',
     tabRegister: 'Sign up', tabPwd: 'Password', tabCode: 'Code',
     pagePwd: 'Sign in', pageCode: 'Code sign-in', pageReg: 'Create account',
     pwdLead: 'Enter your account and password to continue where you left off.',
@@ -140,8 +140,8 @@ const COPY = {
     needLoginPwd: 'Enter your password',
     existingAccount: 'This account is registered. Sign in with password or code.',
     sideTitle: 'Or start without an account',
-    localTitle: 'Local user', localDesc: 'No account. Data stays on this device only; upgrade in Settings anytime.',
-    guestTitle: 'Guest trial', guestDesc: 'Try it for 3 days on this device, then sign up to sync everything to the cloud.',
+    localTitle: 'Local user', localDesc: 'This device only',
+    guestTitle: 'Guest trial', guestDesc: '3-day trial',
     forceLead: 'Your trial has ended. Sign up to continue; local mistakes and progress will sync to your cloud account.',
     expiredTag: 'Local data',
     unavailable: 'Cloud sync could not load. You can continue as a local user; local data is safe.',
@@ -246,13 +246,9 @@ function pageHeadHtml() {
     second: { title: t('sfTitle'), lead: t('sfLead'), ic: 'shield' },
   };
   const p = pages[currentTab] || pages.pwd;
-  const lead = (currentTab === 'pwd' || currentTab === 'code') && forced ? t('forceLead')
-    : (currentTab === 'pwd' || currentTab === 'code') && modalMode ? t('modalLead')
-    : p.lead;
   return '<div class="st-gate-page" data-gate-page="' + currentTab + '">' +
     '<span class="st-gate-page-ic" aria-hidden="true">' + icon(p.ic) + '</span>' +
     '<h2 class="st-gate-page-title">' + p.title + '</h2>' +
-    '<p class="st-gate-page-lead">' + lead + '</p>' +
   '</div>';
 }
 
@@ -309,7 +305,7 @@ function methodListHtml() {
       (r.go ? ' data-gate-go="' + r.go + '"' : ' data-gate-oauth="' + r.oauth + '"') + '>' +
       '<span class="st-gate-method-ic' + (r.brand ? ' is-brand' : '') + '" aria-hidden="true">' +
         (r.brand ? BRAND_ICON[r.brand] : icon(r.ic)) + '</span>' +
-      '<span class="st-gate-method-txt"><b>' + r.title + '</b><span>' + r.desc + '</span></span>' +
+      '<span class="st-gate-method-txt"><b>' + r.title + '</b></span>' +
       icon('chevronRight') +
     '</button>'
   ).join('') + '</div>' +
@@ -397,7 +393,6 @@ function render() {
         '</div>' +
         pageHeadHtml() +
         formHtml() +
-        '<p class="st-gate-note">' + t('manage') + '</p>' +
       '</div>' +
       (side ? '<div class="st-gate-side">' + side + '</div>' : '') +
     '</div>' +
