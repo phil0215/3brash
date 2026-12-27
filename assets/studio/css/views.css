@@ -459,6 +459,15 @@ kbd { display: inline-grid; place-items: center; min-width: 24px; height: 23px; 
 .about-brand small { font-size: 11px; color: var(--muted); }
 .about-meta { display: flex; gap: 16px; flex-wrap: wrap; font-size: 11.5px; color: var(--muted); }
 .about-meta b { color: var(--ink-2); }
+.about-update-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
+.about-update-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.about-update-info b { font-size: 13px; font-weight: 600; color: var(--ink); }
+.about-update-info small { font-size: 11.5px; line-height: 1.5; color: var(--muted); overflow-wrap: anywhere; }
+.upd-box { display: flex; flex-direction: column; gap: 8px; }
+.upd-line { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 15px; font-weight: 600; color: var(--ink); }
+.upd-line b { font-size: 18px; font-weight: 700; overflow-wrap: anywhere; }
+.upd-sub { font-size: 12.5px; color: var(--muted); }
+.upd-note { margin: 6px 0 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12.5px; line-height: 1.65; color: var(--muted); }
 
 /* ============ Card modal ============ */
 .card-modal { display: flex; flex-direction: column; gap: 16px; }

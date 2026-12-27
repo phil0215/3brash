@@ -3,7 +3,8 @@ import { escapeHtml, studioExportFull, backupKind, DEFAULT_SETTINGS, DEFAULT_SHO
 import { QUOTA_MB, OVER_MB, GRACE_DAYS, utf8Bytes, mbOf, bandOf, evaluateQuota, evaluateOverLimit, readOverState, cancelOverLimit, readNotices, quotaLabel } from '../quota.js';
 import { clearBrowserCache } from '../cache.js';
 import { icon } from '../icons.js';
-import { confirmDialog, downloadText, toast } from '../ui.js';
+import { confirmDialog, openModal, downloadText, toast } from '../ui.js';
+import { checkForUpdate, applyUpdate } from '../updater.js';
 import { getSession, readMeta, readIdentity, isDirty as isCloudDirty, syncNow as cloudSyncNow, pullAndMerge, friendlyError, requestQuotaUpgrade, readQuotaUpgrade, checkOverLimit } from '../cloud.js';
 import { getLang, setLang, translateTree, translateText, getLanguages, getLangMeta, isChineseLang } from '../i18n.js';
 import { accountPaneHtml, attachAccountPane, detachAccountPane, flushAccountPane, accountPaneClick, accountPaneInput, accountPaneFocusOut, accountPaneChange, profileDisplayName } from './account.js';
@@ -192,6 +193,7 @@ let langOpen = false;
 let langBusy = false;
 let navQuery = '';
 let navSearchIndex = null;
+let updateState = null;
 
 function reducedMotion() {
   return !!(document.body && document.body.classList.contains('reduce-motion'));
@@ -435,7 +437,7 @@ const SEARCH_ALIASES = {
   account: ['头像 昵称 名字 账号 个人资料', 'avatar nickname name account profile'],
   security: ['登录 密码 邮箱 手机 绑定 安全 验证', 'sign in login password email phone security'],
   shortcuts: ['快捷键 上一题 下一题 提交 标记 草稿板 计算器 录制', 'keyboard shortcut hotkey prev next submit mark scratch calculator'],
-  about: ['关于 版本 更新 工作室 三把刷', 'about version updates studio sanbashua'],
+  about: ['关于 版本 更新 检查更新 新版本 工作室 三把刷', 'about version updates check for updates new version studio sanbashua'],
   backup: ['云端 备份 同步 恢复 导出 导入 空间 扩容 缓存 清理', 'cloud backup sync restore export import space quota cache clear']
 };
 function buildNavSearchIndex(ctx) {
@@ -1233,6 +1235,20 @@ function shortcutsPane(ctx) {
   '</div>';
 }
 
+function updateStatusText(ctx) {
+  const version = (ctx && ctx.version) || '—';
+  if (!updateState) {
+    return L('当前版本 ' + version + ' · 点「检查更新」查看是否有新版本', 'Current version ' + version + ' · Check for updates');
+  }
+  if (updateState.status === 'update') {
+    return L('检测到新版本 ' + updateState.remote + '，点「更新」即可升级', 'Update available: ' + updateState.remote);
+  }
+  if (updateState.status === 'latest') {
+    return L('已是最新版本 ' + version, 'Up to date: ' + version);
+  }
+  return L('暂时无法连接更新服务器，请检查网络后重试', 'Cannot reach the update server, please try again');
+}
+
 function aboutPane(ctx) {
   const version = ctx.version || '—';
   return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-about" aria-labelledby="st-set-tab-about">' +
@@ -1240,6 +1256,10 @@ function aboutPane(ctx) {
     '<div class="about-box">' +
       '<div class="about-brand"><span class="st-brand-mark">刷</span><div><b>三把刷</b><small>错题 · 刷题 · 测试 · XiaoLi Studio</small></div></div>' +
       '<div class="about-meta"><span>版本 <b class="mono">' + escapeHtml(version) + '</b></span><span>存储 <b>IndexedDB（错题本与图片）+ localStorage（进度与设置）</b></span></div>' +
+      '<div class="about-update-row">' +
+        '<div class="about-update-info"><b>' + L('检查更新', 'Check for updates') + '</b><small data-update-status>' + escapeHtml(updateStatusText(ctx)) + '</small></div>' +
+        '<button class="btn sm" type="button" data-check-update data-focus-key="about:check-update">' + L('检查更新', 'Check') + '</button>' +
+      '</div>' +
       '<div class="row wrap set-about-links">' +
         '<a class="btn sm" href="#/notebook">打开错题本 ' + icon('edit', 'sm') + '</a>' +
         '<a class="btn sm" href="#/sat">数学训练</a>' +
@@ -1248,6 +1268,74 @@ function aboutPane(ctx) {
       '</div>' +
     '</div>' +
   '</div>';
+}
+
+function syncUpdateStatusDom() {
+  if (!sheetLayer || !sheetCtx) return;
+  const el = sheetLayer.querySelector('[data-update-status]');
+  if (el) el.textContent = updateStatusText(sheetCtx);
+}
+
+async function runCheckUpdate(btn) {
+  if (!btn || btn.getAttribute('data-busy') === '1') return;
+  const labelEl = btn.querySelector('span') || btn;
+  const oldText = labelEl.textContent;
+  btn.setAttribute('data-busy', '1');
+  btn.disabled = true;
+  labelEl.textContent = L('检查中…', 'Checking…');
+  let res;
+  try {
+    res = await checkForUpdate();
+  } catch (e) {
+    res = { status: 'offline', current: (sheetCtx && sheetCtx.version) || '', remote: '', feature: '', sources: [] };
+  }
+  updateState = res;
+  btn.removeAttribute('data-busy');
+  btn.disabled = false;
+  labelEl.textContent = oldText;
+  syncUpdateStatusDom();
+
+  if (res.status === 'update') {
+    openModal({
+      title: L('检测到更新', 'Update available'),
+      initialFocus: '[data-upd-apply]',
+      body: '<div class="upd-box">' +
+        '<div class="upd-line"><span>' + L('检测到更新', 'New version found') + '</span><b class="mono">' + escapeHtml(res.remote) + '</b></div>' +
+        '<div class="upd-sub">' + L('当前版本', 'Current version') + ' <span class="mono">' + escapeHtml(res.current || '—') + '</span></div>' +
+        '<p class="upd-note">' + L('更新仅刷新程序文件，不会清除本机错题、图片、学习进度或云账户登录状态。', 'Updating only refreshes app files — your mistakes, images, progress and cloud sign-in stay intact.') + '</p>' +
+      '</div>',
+      foot: '<button class="btn ghost" type="button" data-modal-close>' + L('稍后', 'Later') + '</button>' +
+        '<button class="btn primary" type="button" data-upd-apply>' + L('更新', 'Update') + '</button>',
+      onMount(modal, close) {
+        const applyBtn = modal.querySelector('[data-upd-apply]');
+        if (applyBtn) applyBtn.addEventListener('click', async () => {
+          if (applyBtn.getAttribute('data-busy') === '1') return;
+          applyBtn.setAttribute('data-busy', '1');
+          applyBtn.disabled = true;
+          applyBtn.textContent = L('正在更新…', 'Updating…');
+          toast(L('正在更新，请稍候…', 'Updating, please wait…'));
+          try { await applyUpdate(); }
+          catch (e) { applyBtn.disabled = false; applyBtn.textContent = L('更新', 'Update'); toast(L('更新失败，请稍后重试', 'Update failed, please try again')); }
+        });
+      }
+    });
+  } else if (res.status === 'latest') {
+    openModal({
+      title: L('已是最新版本', 'You are up to date'),
+      body: '<p style="font-size:14px;line-height:1.65;color:var(--ink-2)">' +
+        L('当前版本', 'Current version') + ' <b class="mono">' + escapeHtml(res.current || '—') + '</b> ' +
+        L('已是最新，无需更新。', 'is the latest. No update needed.') + '</p>',
+      foot: '<button class="btn primary" type="button" data-modal-close>' + L('知道了', 'OK') + '</button>'
+    });
+  } else {
+    openModal({
+      title: L('检查更新失败', 'Update check failed'),
+      body: '<p style="font-size:14px;line-height:1.65;color:var(--ink-2)">' +
+        L('暂时无法连接更新服务器，请检查网络后重试。当前版本', 'Cannot reach the update server. Please check your network and try again. Current version') +
+        ' <b class="mono">' + escapeHtml(res.current || '—') + '</b>。</p>',
+      foot: '<button class="btn primary" type="button" data-modal-close>' + L('知道了', 'OK') + '</button>'
+    });
+  }
 }
 
 // 手机端设置分类条是横向滚动：让当前激活的分类标签始终完整露出来。
@@ -1521,6 +1609,11 @@ function onLayerClick(e) {
   const helpJump = t.closest('[data-help-jump]');
   if (helpJump) {
     activateCat(helpJump.getAttribute('data-help-jump'), { focus: true });
+    return;
+  }
+  const checkUpdate = t.closest('[data-check-update]');
+  if (checkUpdate) {
+    runCheckUpdate(checkUpdate);
     return;
   }
   if (t.closest('[data-cloud-upgrade]') || t.closest('[data-cloud-open]')) {
