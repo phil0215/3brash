@@ -184,6 +184,26 @@ def _decode_blob(sha):
         return ''
 
 
+def mirror_nested(loc):
+    """托管站入口通过 /3brash/... 加载静态资源，而部署目录里的嵌套 3brash/ 会优先被命中。
+    把根目录静态文件同步覆盖到嵌套副本（只覆盖、不删除），保证托管站与 GitHub 完全一致。"""
+    nested = os.path.join(ROOT, '3brash')
+    if not os.path.isdir(nested):
+        return 0
+    n = 0
+    for rel, data in sorted(loc.items()):
+        dst = os.path.join(nested, rel)
+        try:
+            if os.path.isfile(dst) and open(dst, 'rb').read() == data:
+                continue
+        except OSError:
+            pass
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        open(dst, 'wb').write(data)
+        n += 1
+    return n
+
+
 def do_pull(remote):
     loc = local_files()
     changed = []
@@ -198,7 +218,8 @@ def do_pull(remote):
         open(full, 'wb').write(raw)
         changed.append(rel)
     extra = sorted(set(loc) - set(remote))
-    print('从 GitHub 同步完成：更新 %d 个文件，版本 %s' % (len(changed), read_version()))
+    mirrored = mirror_nested(local_files())
+    print('从 GitHub 同步完成：更新 %d 个文件，镜像到嵌套 3brash/ %d 个，版本 %s' % (len(changed), mirrored, read_version()))
     for rel in changed[:40]:
         print('  +', rel)
     if len(changed) > 40:
