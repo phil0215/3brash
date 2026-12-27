@@ -533,7 +533,9 @@ function render() {
   const el = ensureRoot();
   el.hidden = false;
   el.classList.toggle('is-modal', modalMode);
-  el.classList.toggle('is-land', currentTab === 'land' && !modalMode);
+  // 落地页与所有简约登录子界面共用同一背景与几何规范（同一位置、同一大小）
+  const mini = currentTab === 'pwd' || currentTab === 'code' || currentTab === 'register';
+  el.classList.toggle('is-land', (currentTab === 'land' || mini) && !modalMode);
   if (currentTab === 'land') {
     el.innerHTML = '<div class="st-gate-card st-gate-card-land" data-gate-page="land">' +
       (modalMode ? '<button class="icon-btn st-set-close st-gate-x" type="button" data-gate-x aria-label="' + t('close') + '" title="' + t('close') + '">' + icon('close') + '</button>' : '') +

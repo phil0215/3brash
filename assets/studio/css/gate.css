@@ -390,3 +390,74 @@ html[data-theme="dark"] .st-gate-local-note { background: #1B1F27; border-color:
 .st-gate-land-local-sep { font-size: 12px; color: #C7CCD3; }
 html[data-theme="dark"] .st-gate-land-local-link { color: #8D98AA; }
 html[data-theme="dark"] .st-gate-land-local-link:hover { color: #F1F4F9; }
+
+/* ==========================================================================
+   用户硬规则：第二界面（密码/验证码等登录子页）必须在第一界面同样的位置与大小摆放。
+   以落地页为唯一基准：卡片 min(420px,100%) 透明居中、内容列 336px 居中、
+   标题 26px、输入框/胶囊按钮统一 336px 宽、圆角 14px、主按钮 52px 高。
+   只动几何与外观，不动任何数据与流程。
+   ========================================================================== */
+.st-gate-card[data-gate-page="pwd"],
+.st-gate-card[data-gate-page="code"],
+.st-gate-card[data-gate-page="register"] {
+  width: min(420px, 100%);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 24px 20px 20px;
+}
+.st-gate-card[data-gate-page="pwd"] .st-gate-grid,
+.st-gate-card[data-gate-page="code"] .st-gate-grid,
+.st-gate-card[data-gate-page="register"] .st-gate-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* 内容列与落地页主按钮同宽 336px、同居中 */
+.st-gate-subhead,
+.st-gate-card[data-gate-page="pwd"] .st-gate-form,
+.st-gate-card[data-gate-page="code"] .st-gate-form,
+.st-gate-card[data-gate-page="register"] .st-gate-form {
+  width: min(336px, 100%);
+  max-width: none;
+  margin-left: auto;
+  margin-right: auto;
+}
+.st-gate-subhead { margin: 0 auto 28px; }
+.st-gate-arrow { margin: 0; }
+.st-gate-subhead-top { margin: 20px 0 0; }
+.st-gate-subhead-title { font-size: 26px; }
+/* 输入框与胶囊按钮：与第一界面按钮同 336px 列、同 14px 圆角、同 52px 高 */
+.st-gate-card[data-gate-page="pwd"] .st-gate-field input,
+.st-gate-card[data-gate-page="code"] .st-gate-field input,
+.st-gate-card[data-gate-page="register"] .st-gate-field input,
+.st-gate-card[data-gate-page="pwd"] .st-gate-code-row .btn,
+.st-gate-card[data-gate-page="code"] .st-gate-code-row .btn,
+.st-gate-card[data-gate-page="register"] .st-gate-code-row .btn,
+.st-gate-card[data-gate-page="pwd"] .st-gate-submit,
+.st-gate-card[data-gate-page="code"] .st-gate-submit,
+.st-gate-card[data-gate-page="register"] .st-gate-submit {
+  height: 52px;
+  border-radius: 14px;
+  box-sizing: border-box;
+}
+.st-gate-card[data-gate-page="pwd"] .st-gate-submit,
+.st-gate-card[data-gate-page="code"] .st-gate-submit,
+.st-gate-card[data-gate-page="register"] .st-gate-submit {
+  margin-top: 6px;
+}
+/* 页面底部链接/导航同 336px 列居中 */
+.st-gate-card[data-gate-page="pwd"] .st-gate-nav,
+.st-gate-card[data-gate-page="code"] .st-gate-nav,
+.st-gate-card[data-gate-page="register"] .st-gate-nav,
+.st-gate-card[data-gate-page="pwd"] .st-gate-row-link,
+.st-gate-card[data-gate-page="code"] .st-gate-row-link,
+.st-gate-card[data-gate-page="register"] .st-gate-row-link {
+  width: min(336px, 100%);
+  margin-left: auto;
+  margin-right: auto;
+}
+/* 第二界面底部链接同样居中，与第一界面全居中排版一致 */
+.st-gate-card[data-gate-page="pwd"] .st-gate-row-link,
+.st-gate-card[data-gate-page="code"] .st-gate-row-link,
+.st-gate-card[data-gate-page="register"] .st-gate-row-link,
+.st-gate-card[data-gate-page="recover"] .st-gate-row-link,
+.st-gate-card[data-gate-page="second"] .st-gate-row-link { justify-content: center; }
