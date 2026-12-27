@@ -582,8 +582,8 @@ export function accountPaneClick(e, ctx, rerender) {
   if (t.closest('[data-acct-id-edit]')) { editProfileId(rerender); return true; }
   if (t.closest('[data-acct-add-login]')) {
     flushAccountPane();
-    try { document.dispatchEvent(new CustomEvent('cuoti:close-settings')); } catch (e) { /* ignore */ }
-    openGate({ modal: true });
+    // 保留账户管理页在背后一起虚化，前景浮现登录卡片（豆包式叠加），不关闭设置窗口
+    openGate({ modal: true, keepSettings: true });
     return true;
   }
   const sw = t.closest('[data-acct-switch]');

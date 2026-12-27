@@ -172,15 +172,33 @@ body{overscroll-behavior-y:none}
   .st-gate-choice-tag { display: none; }
 }
 
-/* 1.0.5.39.9.3 途中升级/重新登录：与设置同款小窗口浮在主界面前，不整屏包住学习主界面 */
-.st-gate.is-modal { z-index: 140; background: rgba(8, 11, 20, .68); }
-html[data-theme="dark"] .st-gate.is-modal { background: rgba(6, 8, 14, .78); }
+/* 1.0.5.39.9.3 途中升级/重新登录：与设置同款小窗口浮在主界面前，不整屏包住学习主界面
+   豆包式叠加：背后原页面整体虚化 + 压暗，前景实心登录卡片清晰浮现 */
+.st-gate.is-modal {
+  z-index: 140;
+  background: rgba(12, 14, 20, .52);
+  -webkit-backdrop-filter: blur(18px) saturate(.85);
+  backdrop-filter: blur(18px) saturate(.85);
+}
+html[data-theme="dark"] .st-gate.is-modal {
+  background: rgba(4, 6, 10, .64);
+  -webkit-backdrop-filter: blur(20px) saturate(.85);
+  backdrop-filter: blur(20px) saturate(.85);
+}
 .st-gate.is-modal .st-gate-card {
   width: min(540px, 100%);
   max-height: calc(var(--dvh) - 48px);
   overflow-y: auto;
   border-radius: 28px;
   box-shadow: var(--shadow-lg);
+}
+@keyframes st-gate-modal-in {
+  from { opacity: 0; transform: translateY(10px) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+.st-gate.is-modal > .st-gate-card { animation: st-gate-modal-in .22s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .st-gate.is-modal > .st-gate-card { animation: none; }
 }
 .st-gate.is-modal .st-gate-grid { grid-template-columns: minmax(0, 1fr); }
 .st-gate-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
@@ -509,3 +527,69 @@ html[data-theme="dark"] .st-gate.is-land .st-gate-card-land {
 .st-gate-land-back:hover { background: #303642; }
 html[data-theme="dark"] .st-gate-land-back { background: #23272F; color: #FFFFFF; }
 html[data-theme="dark"] .st-gate-land-back:hover { background: #303642; }
+
+/* ==========================================================================
+   2026-12-27 · 叠加登录弹窗统一黑色实心卡片（豆包式：背景虚化 + 深色卡片 + 白色返回箭头）
+   无论当前浅色/深色主题，弹窗一律黑底白字，主按钮反白，绝不透底。
+   只动弹窗外观，不动落地全屏页几何与任何数据流程。
+   ========================================================================== */
+.st-gate.is-modal .st-gate-card-land,
+.st-gate.is-modal .st-gate-card[data-gate-page="pwd"],
+.st-gate.is-modal .st-gate-card[data-gate-page="code"],
+.st-gate.is-modal .st-gate-card[data-gate-page="register"] {
+  background: #14161B;
+  border: 1px solid #2A2F39;
+  box-shadow: 0 28px 72px rgba(0, 0, 0, .48);
+}
+.st-gate.is-modal .st-gate-land-title,
+.st-gate.is-modal .st-gate-subhead-title { color: #F1F4F9; }
+.st-gate.is-modal .st-gate-land-sub,
+.st-gate.is-modal .st-gate-land-tip,
+.st-gate.is-modal .st-gate-subhead-top,
+.st-gate.is-modal .st-gate-field span,
+.st-gate.is-modal .st-gate-terms { color: #9BA4B4; }
+.st-gate.is-modal .st-gate-primary,
+.st-gate.is-modal .st-gate-card[data-gate-page="pwd"] .st-gate-submit,
+.st-gate.is-modal .st-gate-card[data-gate-page="code"] .st-gate-submit,
+.st-gate.is-modal .st-gate-card[data-gate-page="register"] .st-gate-submit {
+  background: #F1F4F9;
+  color: #0D0F14;
+}
+.st-gate.is-modal .st-gate-primary:hover,
+.st-gate.is-modal .st-gate-card[data-gate-page="pwd"] .st-gate-submit:hover,
+.st-gate.is-modal .st-gate-card[data-gate-page="code"] .st-gate-submit:hover,
+.st-gate.is-modal .st-gate-card[data-gate-page="register"] .st-gate-submit:hover { background: #FFFFFF; }
+.st-gate.is-modal .st-gate-quick-btn,
+.st-gate.is-modal .st-gate-land-local-link { color: #C4CCD9; }
+.st-gate.is-modal .st-gate-quick-ic,
+.st-gate.is-modal .st-gate-quick-ic.is-brand,
+.st-gate.is-modal .st-gate-arrow { background: #262A33; color: #F1F4F9; }
+.st-gate.is-modal .st-gate-quick-btn:hover .st-gate-quick-ic,
+.st-gate.is-modal .st-gate-arrow:hover { background: #323844; }
+.st-gate.is-modal .st-gate-term-box { background: #F1F4F9; }
+.st-gate.is-modal .st-gate-term-box::after { border-color: #0D0F14; }
+.st-gate.is-modal .st-gate-term input:not(:checked) + .st-gate-term-box { background: #262A33; border-color: #454B57; }
+.st-gate.is-modal .st-gate-term-link,
+.st-gate.is-modal .st-gate-land-local-link:hover,
+.st-gate.is-modal .st-gate-nav-link,
+.st-gate.is-modal .st-gate-link { color: #F1F4F9; }
+.st-gate.is-modal .st-gate-nav-sep,
+.st-gate.is-modal .st-gate-land-local-sep { color: #6C7482; }
+.st-gate.is-modal .st-gate-card[data-gate-page="pwd"] .st-gate-field input,
+.st-gate.is-modal .st-gate-card[data-gate-page="code"] .st-gate-field input,
+.st-gate.is-modal .st-gate-card[data-gate-page="register"] .st-gate-field input {
+  background: #1E222B; border-color: #353B47; color: #F1F4F9;
+}
+.st-gate.is-modal .st-gate-card[data-gate-page="pwd"] .st-gate-field input:focus,
+.st-gate.is-modal .st-gate-card[data-gate-page="code"] .st-gate-field input:focus,
+.st-gate.is-modal .st-gate-card[data-gate-page="register"] .st-gate-field input:focus {
+  background: #262A33; border-color: #F1F4F9;
+}
+.st-gate.is-modal .st-gate-card[data-gate-page="pwd"] .st-gate-code-row .btn,
+.st-gate.is-modal .st-gate-card[data-gate-page="code"] .st-gate-code-row .btn,
+.st-gate.is-modal .st-gate-card[data-gate-page="register"] .st-gate-code-row .btn {
+  background: #2C313B; color: #C4CCD9;
+}
+.st-gate.is-modal .st-gate-err { color: #FF8B8B; }
+.st-gate.is-modal .st-gate-land-back { background: #2C313B; color: #FFFFFF; }
+.st-gate.is-modal .st-gate-land-back:hover { background: #3A414E; }

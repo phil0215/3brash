@@ -799,7 +799,8 @@ function bind() {
 }
 
 // 供设置页「升级为云端账户」与游客到期时主动唤起
-// opts.modal = true：途中升级用「设置同款小窗口」，先同步关掉设置窗口，再浮在学习主界面前
+// opts.modal = true：途中升级/添加账户用「同款小窗口」，背后原页面虚化压暗，前景浮现登录卡片
+// opts.keepSettings = true：保留设置窗口在背后一起虚化（添加账户/切换登录时与原页面无缝叠加）
 export function openGate(opts) {
   window.__GATE_ACTIVE__ = true;
   modalMode = Boolean(opts && opts.modal);
@@ -809,7 +810,7 @@ export function openGate(opts) {
   termsOpen = false;
   hasLocal = false;
   submitting = false;
-  if (modalMode) {
+  if (modalMode && !(opts && opts.keepSettings)) {
     try { document.dispatchEvent(new CustomEvent('cuoti:close-settings')); } catch (e) { /* ignore */ }
   }
   hasLocalData().then((v) => { hasLocal = Boolean(v); if (root && !root.hidden) render(); });
