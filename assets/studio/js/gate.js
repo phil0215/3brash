@@ -36,13 +36,12 @@ const NOTEBOOK_ART = '<svg class="st-gate-art-svg" viewBox="0 0 180 150" fill="n
     '<path d="M98 98l4 4 8-9" stroke="#17181B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>' +
   '</g>' +
   '<g transform="rotate(34 128 84)">' +
-    '<rect x="123" y="34" width="10" height="60" rx="3" fill="#17181B"/>' +
-    '<path d="M123 94l5 15 5-15z" fill="#FFFFFF" stroke="#17181B" stroke-width="1.6" stroke-linejoin="round"/>' +
-    '<path d="M126 108l2 6 2-6z" fill="#17181B"/>' +
-    '<rect x="126" y="40" width="2" height="26" rx="1" fill="#FFFFFF" opacity=".7"/>' +
-    '<path d="M123 48h10" stroke="#FFFFFF" stroke-width="1.2"/>' +
+    '<rect x="123.5" y="32" width="9" height="62" rx="4.5" fill="#FFFFFF" stroke="#17181B" stroke-width="1.6"/>' +
+    '<path d="M131 41h3.5a1.5 1.5 0 0 1 1.5 1.5v13" fill="none" stroke="#17181B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<path d="M124.5 84h7M124.5 88h7" stroke="#B9BEC6" stroke-width="1.2" stroke-linecap="round"/>' +
+    '<path d="M123.5 94l4.5 14 4.5-14z" fill="#FFFFFF" stroke="#17181B" stroke-width="1.6" stroke-linejoin="round"/>' +
+    '<circle cx="128" cy="109" r="1.5" fill="#17181B"/>' +
   '</g>' +
-  '<path d="M150 32l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#17181B" opacity=".85"/>' +
   '<circle cx="26" cy="44" r="2.2" fill="#17181B" opacity=".55"/>' +
   '<circle cx="156" cy="112" r="2.6" fill="#17181B" opacity=".4"/>' +
 '</svg>';
