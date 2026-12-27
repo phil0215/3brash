@@ -129,7 +129,7 @@ const COPY = {
     confirmOk: '确认', confirmCancel: '取消',
     signInUnlock: '登录，解锁完整体验',
     phoneTitle: '验证码登录 / 注册',
-    codeTopLink: '验证码登录 / 注册',
+    codeTopLink: '没有账户？',
     backToLand: '返回',
   },
   en: {
@@ -212,7 +212,7 @@ const COPY = {
     confirmOk: 'Confirm', confirmCancel: 'Cancel',
     signInUnlock: 'Sign in to unlock the full experience',
     phoneTitle: 'Sign in / Sign up with code',
-    codeTopLink: 'Sign in / Sign up with code',
+    codeTopLink: 'No account?',
     backToLand: 'Back',
   },
 };
