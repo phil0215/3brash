@@ -21,29 +21,30 @@ const BRAND_ICON = {
   workbuddy: '<svg class="ic ic-brand" viewBox="0 0 40 40" fill="none" aria-hidden="true"> <g clip-path="url(#wbGateClip)"> <rect width="40" height="40" rx="20" fill="url(#wbGateBg)"/> <path d="M28.5931 3.12762C28.9853 2.77585 29.0091 2.76226 29.2968 2.74499C29.7628 2.71096 30.1894 2.93488 30.916 3.59634C32.6132 5.13875 34.9769 8.30904 36.4462 11.0168L37.0138 12.0682L37.8156 12.4668C38.5896 12.8579 39.8593 13.6593 40.3898 14.0895C40.6297 14.2878 40.6638 14.2925 40.9133 14.1954C42.0388 13.7572 43.6506 14.3382 45.0727 15.7024C46.3529 16.9294 47.5794 19.026 48.0491 20.7757C48.1177 21.0574 48.2087 21.6628 48.2419 22.1134C48.349 23.6964 47.8414 24.9608 46.8637 25.5331C46.664 25.6484 46.6505 25.6795 46.6561 26.1774C46.7011 28.5481 46.0621 30.9144 44.7785 33.2221C43.3293 35.8133 40.7489 38.4945 37.2566 41.0199C35.3813 42.3846 30.9445 44.9701 28.9382 45.8778C24.1324 48.0414 20.2794 48.8709 16.9329 48.4609C14.9368 48.219 12.6769 47.44 11.34 46.5355C10.9885 46.2925 10.9325 46.2774 10.6637 46.3543C9.2327 46.7651 7.35867 45.9207 5.76659 44.1535C5.13165 43.4471 4.1065 41.7127 3.77404 40.7843C3.0054 38.6118 3.15852 36.6506 4.18236 35.4799C4.44671 35.1785 4.45511 35.1658 4.39735 34.6589C4.30195 33.8289 4.25837 32.6008 4.30192 31.808L4.33666 31.0674L3.22502 29.101C1.5033 26.0375 0.409325 23.4645 -0.012563 21.4992C-0.235219 20.4218 -0.221193 19.9436 0.0522186 19.5899C0.21871 19.3763 0.764928 19.1545 1.42322 19.0329C3.08041 18.742 6.69466 19.0056 10.7155 19.7155L11.1329 19.788L12.0511 18.976C13.5747 17.6264 14.587 16.8696 16.4531 15.706C18.3981 14.4891 20.5929 13.4877 23.0648 12.695L23.8577 12.4414L24.2939 11.2964C25.8547 7.17615 27.4533 4.13844 28.5931 3.12762ZM15.5182 24.243C13.7542 25.2615 12.8718 25.7706 12.2236 26.3413C9.59893 28.6526 8.61811 32.3134 9.73545 35.6274C10.0114 36.4457 10.5201 37.3283 11.5386 39.0923C12.5571 40.8564 13.0671 41.7383 13.6378 42.3864C15.9491 45.0112 19.6103 45.9929 22.9243 44.8755C23.7426 44.5995 24.6249 44.0899 26.3888 43.0714L36.5375 37.2121C38.3016 36.1936 39.184 35.6845 39.8321 35.1137C42.4568 32.8024 43.4373 29.1409 42.3198 25.8269C42.0438 25.0086 41.5342 24.1264 40.5158 22.3624C39.4973 20.5983 38.9882 19.7159 38.4175 19.0678C36.1062 16.4432 32.4454 15.4622 29.1314 16.5796C28.3131 16.8556 27.431 17.3651 25.6669 18.3836L15.5182 24.243Z" fill="url(#wbGateFg)"/> <rect x="16.4961" y="31.3344" width="4.00904" height="8.32646" rx="2.00452" transform="rotate(-30 16.4961 31.3344)" fill="white"/> <rect x="27.3125" y="25.0894" width="4.00904" height="8.32646" rx="2.00452" transform="rotate(-30 27.3125 25.0894)" fill="white"/> </g> <defs> <linearGradient id="wbGateBg" x1="20" y1="0" x2="20" y2="40" gradientUnits="userSpaceOnUse"> <stop stop-color="#0EC8A9"/> <stop offset="1" stop-color="#01C886"/> </linearGradient> <linearGradient id="wbGateFg" x1="14.6642" y1="11.0783" x2="33.3762" y2="43.4885" gradientUnits="userSpaceOnUse"> <stop stop-color="white" stop-opacity="0.8"/> <stop offset="0.437689" stop-color="white"/> </linearGradient> <clipPath id="wbGateClip"> <rect width="40" height="40" rx="20" fill="white"/> </clipPath> </defs> </svg>',
 };
 
-// Notability 风格手绘「错题本 + 笔」插画：纯黑白灰、1.6px 圆头手绘线，表达「学习，从错题开始」
+// Notability 风格手绘「错题本 + 笔」插画：纯黑白灰、细腻圆头手绘线，笔尖落在对勾上，表达「学习，从错题开始」
+// 白底黑线的本子本身不随主题变化；落地阴影用 currentColor 自动适配浅色/深色卡片
 const NOTEBOOK_ART = '<svg class="st-gate-art-svg" viewBox="0 0 180 150" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-  '<ellipse cx="92" cy="136" rx="60" ry="7" fill="#EDEEF0"/>' +
-  '<g transform="rotate(-7 90 76)">' +
-    '<rect x="34" y="24" width="104" height="98" rx="10" fill="#FFFFFF" stroke="#17181B" stroke-width="1.8"/>' +
-    '<path d="M48 24v98" stroke="#17181B" stroke-width="1.6"/>' +
-    '<circle cx="41" cy="38" r="2.6" fill="#EDEEF0" stroke="#17181B" stroke-width="1.4"/>' +
-    '<circle cx="41" cy="58" r="2.6" fill="#EDEEF0" stroke="#17181B" stroke-width="1.4"/>' +
-    '<circle cx="41" cy="78" r="2.6" fill="#EDEEF0" stroke="#17181B" stroke-width="1.4"/>' +
-    '<circle cx="41" cy="98" r="2.6" fill="#EDEEF0" stroke="#17181B" stroke-width="1.4"/>' +
-    '<path d="M58 48h64M58 62h52M58 76h60M58 90h40" stroke="#B9BEC6" stroke-width="1.6" stroke-linecap="round"/>' +
-    '<path d="M78 40l10 10m0-10-10 10" stroke="#17181B" stroke-width="2" stroke-linecap="round"/>' +
-    '<path d="M98 98l4 4 8-9" stroke="#17181B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>' +
+  '<ellipse cx="90" cy="132" rx="58" ry="6" fill="currentColor" opacity=".10"/>' +
+  '<g transform="rotate(-8 90 76)">' +
+    '<rect x="32" y="22" width="106" height="100" rx="10" fill="#FFFFFF" stroke="#1B1D22" stroke-width="1.6"/>' +
+    '<path d="M47 22v100" stroke="#1B1D22" stroke-width="1.5"/>' +
+    '<circle cx="39.5" cy="40" r="2.4" fill="#EDEEF0" stroke="#1B1D22" stroke-width="1.3"/>' +
+    '<circle cx="39.5" cy="59" r="2.4" fill="#EDEEF0" stroke="#1B1D22" stroke-width="1.3"/>' +
+    '<circle cx="39.5" cy="78" r="2.4" fill="#EDEEF0" stroke="#1B1D22" stroke-width="1.3"/>' +
+    '<circle cx="39.5" cy="97" r="2.4" fill="#EDEEF0" stroke="#1B1D22" stroke-width="1.3"/>' +
+    '<circle cx="39.5" cy="116" r="2.4" fill="#EDEEF0" stroke="#1B1D22" stroke-width="1.3"/>' +
+    '<path d="M62 60h58M62 74h46M62 88h52" stroke="#C6CBD2" stroke-width="1.5" stroke-linecap="round"/>' +
+    '<path d="M74 41l9 9m0-9-9 9" stroke="#1B1D22" stroke-width="1.8" stroke-linecap="round"/>' +
+    '<path d="M98 98l4 4 8-9" stroke="#1B1D22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' +
   '</g>' +
-  '<g transform="rotate(34 128 84)">' +
-    '<rect x="123.5" y="32" width="9" height="62" rx="4.5" fill="#FFFFFF" stroke="#17181B" stroke-width="1.6"/>' +
-    '<path d="M131 41h3.5a1.5 1.5 0 0 1 1.5 1.5v13" fill="none" stroke="#17181B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>' +
-    '<path d="M124.5 84h7M124.5 88h7" stroke="#B9BEC6" stroke-width="1.2" stroke-linecap="round"/>' +
-    '<path d="M123.5 94l4.5 14 4.5-14z" fill="#FFFFFF" stroke="#17181B" stroke-width="1.6" stroke-linejoin="round"/>' +
-    '<circle cx="128" cy="109" r="1.5" fill="#17181B"/>' +
+  '<g transform="rotate(32 112 90)">' +
+    '<rect x="107.5" y="20" width="9" height="62" rx="4.5" fill="#FFFFFF" stroke="#1B1D22" stroke-width="1.5"/>' +
+    '<path d="M114.5 28h2.2a1.4 1.4 0 0 1 1.4 1.4v11" stroke="#1B1D22" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<path d="M108 82h8" stroke="#C6CBD2" stroke-width="1.2" stroke-linecap="round"/>' +
+    '<path d="M107.5 82l4.5 8 4.5-8z" fill="#FFFFFF" stroke="#1B1D22" stroke-width="1.5" stroke-linejoin="round"/>' +
+    '<circle cx="112" cy="90" r="1.2" fill="#1B1D22"/>' +
   '</g>' +
-  '<circle cx="26" cy="44" r="2.2" fill="#17181B" opacity=".55"/>' +
-  '<circle cx="156" cy="112" r="2.6" fill="#17181B" opacity=".4"/>' +
+  '<circle cx="156" cy="114" r="2.4" fill="currentColor" opacity=".28"/>' +
 '</svg>';
 
 

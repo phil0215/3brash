@@ -224,21 +224,22 @@ html[data-theme="dark"] .st-gate.is-modal {
   position: relative;
 }
 .st-gate-land { display: flex; flex-direction: column; align-items: center; text-align: center; }
-.st-gate-art { width: 148px; height: 124px; margin: 0 auto 6px; display: grid; place-items: center; }
+.st-gate-art { width: 160px; height: 134px; margin: 0 auto 10px; display: grid; place-items: center; }
 .st-gate-art-svg { width: 100%; height: 100%; display: block; }
 .st-gate-land-title {
-  margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -.02em;
-  color: #14161B; line-height: 1.25;
+  margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -.035em;
+  color: #14161B; line-height: 1.22;
 }
-.st-gate-land-sub { margin: 8px 0 0; font-size: 14px; color: #7B828E; line-height: 1.4; }
+.st-gate-land-sub { margin: 9px 0 0; font-size: 13.5px; letter-spacing: .05em; color: #7B828E; line-height: 1.4; }
 .st-gate-land-tip { margin: 12px 0 0; font-size: 12px; line-height: 1.6; color: #6B7280; max-width: 340px; }
 .st-gate-primary {
   width: min(336px, 100%); height: 52px; margin: 46px 0 0;
   border: 0; border-radius: 14px; background: #14161B; color: #FFFFFF;
   font: inherit; font-size: 16px; font-weight: 600; cursor: pointer;
-  transition: background .15s;
+  box-shadow: 0 2px 10px rgba(16, 24, 40, .10);
+  transition: background .18s, box-shadow .18s;
 }
-.st-gate-primary:hover { background: #000000; }
+.st-gate-primary:hover { background: #000000; box-shadow: 0 4px 14px rgba(16, 24, 40, .16); }
 .st-gate-primary:focus-visible { outline: 2px solid #14161B; outline-offset: 2px; }
 .st-gate-quick {
   width: min(336px, 100%); margin: 26px 0 0;
@@ -252,7 +253,8 @@ html[data-theme="dark"] .st-gate.is-modal {
 .st-gate-quick-ic {
   width: 52px; height: 52px; border-radius: 50%;
   display: grid; place-items: center; background: #EEEFF1; color: #14161B;
-  transition: background .15s;
+  box-shadow: inset 0 0 0 1px rgba(20, 22, 27, .03);
+  transition: background .18s;
 }
 .st-gate-quick-btn:hover .st-gate-quick-ic { background: #E3E5E8; }
 .st-gate-quick-ic .ic { width: 22px; height: 22px; stroke-width: 1.7px; }
@@ -444,7 +446,7 @@ html[data-theme="dark"] .st-gate-land-local-link:hover { color: #F1F4F9; }
 .st-gate-subhead { margin: 0 auto 28px; }
 .st-gate-arrow { margin: 0; }
 .st-gate-subhead-top { margin: 20px 0 0; }
-.st-gate-subhead-title { font-size: 26px; }
+.st-gate-subhead-title { font-size: 26px; font-weight: 800; letter-spacing: -.035em; line-height: 1.22; }
 /* 输入框与胶囊按钮：与第一界面按钮同 336px 列、同 14px 圆角、同 52px 高 */
 .st-gate-card[data-gate-page="pwd"] .st-gate-field input,
 .st-gate-card[data-gate-page="code"] .st-gate-field input,
@@ -561,16 +563,22 @@ html[data-theme="dark"] .st-gate-land-back:hover { background: #303642; }
 .st-gate.is-modal .st-gate-card[data-gate-page="register"] .st-gate-submit {
   background: #F1F4F9;
   color: #0D0F14;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, .28);
 }
 .st-gate.is-modal .st-gate-primary:hover,
 .st-gate.is-modal .st-gate-card[data-gate-page="pwd"] .st-gate-submit:hover,
 .st-gate.is-modal .st-gate-card[data-gate-page="code"] .st-gate-submit:hover,
-.st-gate.is-modal .st-gate-card[data-gate-page="register"] .st-gate-submit:hover { background: #FFFFFF; }
+.st-gate.is-modal .st-gate-card[data-gate-page="register"] .st-gate-submit:hover {
+  background: #FFFFFF; box-shadow: 0 5px 18px rgba(0, 0, 0, .36);
+}
 .st-gate.is-modal .st-gate-quick-btn,
 .st-gate.is-modal .st-gate-land-local-link { color: #C4CCD9; }
 .st-gate.is-modal .st-gate-quick-ic,
 .st-gate.is-modal .st-gate-quick-ic.is-brand,
-.st-gate.is-modal .st-gate-arrow { background: #262A33; color: #F1F4F9; }
+.st-gate.is-modal .st-gate-arrow {
+  background: #262A33; color: #F1F4F9;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .05);
+}
 .st-gate.is-modal .st-gate-quick-btn:hover .st-gate-quick-ic,
 .st-gate.is-modal .st-gate-arrow:hover { background: #323844; }
 .st-gate.is-modal .st-gate-term-box { background: #F1F4F9; }
