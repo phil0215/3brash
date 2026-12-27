@@ -3304,7 +3304,7 @@ html[data-theme="dark"] .st-set-layer .sec-mode-badge { color: var(--set-accent-
   border: 1px solid var(--line);
   box-shadow: 0 8px 22px rgba(22, 26, 30, .08);
 }
-.st-set-layer .pv-real::before { content: ""; display: block; padding-top: 46.875%; }
+.st-set-layer .pv-real::before { content: ""; display: block; padding-top: 35.9375%; }
 .st-set-layer .set-preview-stage.is-dark .pv-real {
   background: #202327; border-color: #32363C;
   box-shadow: 0 8px 22px rgba(0, 0, 0, .34);
@@ -4425,4 +4425,73 @@ html[data-theme="dark"] .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .color-
 }
 .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-foot-terms button:focus-visible {
   outline: none; border-radius: 3px; box-shadow: 0 0 0 2px var(--set-accent-soft);
+}
+
+/* ==========================================================================
+   063 · 整体极简收口：设置窗去掉顶栏/底栏、合并分类后只留浮动关闭；数据页紧凑摘要
+   ========================================================================== */
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-body { padding: 10px 14px 14px; }
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-close {
+  position: absolute; right: 14px; top: 14px; z-index: 8;
+  transform: none; width: 30px; height: 30px; border-radius: 8px;
+  background: transparent; color: var(--set-faint);
+}
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-close:hover { background: var(--set-soft); color: var(--set-ink); }
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-close:active { transform: scale(.96); }
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-content > .st-set-pane > .st-set-pane-title {
+  padding-right: 46px;
+}
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-profile-meta { min-width: 0; }
+.st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-profile-sub { display: none; }
+.st-set-layer .data-summary {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px;
+  padding: 10px 0 2px; color: var(--set-muted); font-size: var(--set-fs-body); line-height: 1.4;
+}
+.st-set-layer .data-summary span { white-space: nowrap; }
+.st-set-layer .data-summary b { color: var(--set-ink); font-weight: 600; font-variant-numeric: tabular-nums; margin-left: 2px; }
+.st-set-layer .set-sec-head .help-dot { margin-left: 0; }
+@media (min-width: 900px) { .home-quick { display: none !important; } }
+@media (max-width: 720px) {
+  .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-body { padding: 8px 10px 10px; }
+  .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-close { top: 12px; right: 12px; width: 32px; height: 32px; }
+  .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-nav-scroll { padding-right: 46px; }
+}
+@media (max-width: 420px) {
+  .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-body { padding: 6px 8px 8px; }
+  .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-close { top: 10px; right: 10px; }
+}
+
+
+/* 063b · 桌面设置窗给实时预览更多空间；行距再收紧一档 */
+@media (min-width: 861px) {
+  .st-set-layer .st-set-sheet:not(.st-cloud-sheet) {
+    height: min(820px, calc(var(--dvh) - 48px));
+    max-height: calc(var(--dvh) - 48px);
+  }
+  .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .set-row { padding-top: 10px; padding-bottom: 10px; }
+}
+
+
+/* 063c · 极简密度：桌面设置行更轻，外观页连同实时预览一屏放得下；手机右上角给关闭让位 */
+@media (min-width: 861px) {
+  .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .set-row { padding-top: 6px; padding-bottom: 6px; }
+  .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .set-preview { margin-top: 8px; }
+  .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-content > .st-set-pane > .st-set-pane-title {
+    min-height: 46px; padding-top: 9px; padding-bottom: 9px;
+  }
+}
+@media (max-width: 720px) {
+  .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-nav { padding-right: 42px; }
+  .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-nav-scroll { padding-right: 6px; }
+}
+@media (min-width: 861px) {
+  .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .st-set-content { padding-bottom: 0; }
+  .st-set-layer .st-set-sheet:not(.st-cloud-sheet) .set-preview { margin-top: 4px; }
+}
+
+/* 063d · 个人资料返回头：标题不再用旧的全宽负边距，避免压住返回按钮 */
+.st-set-layer .acct-pane-head { gap: 4px; }
+.st-set-layer .acct-pane-head .st-set-pane-title {
+  flex: 1 1 auto; min-width: 0; margin: 0; padding-left: 0; padding-right: 0;
+  position: static; z-index: auto;
 }

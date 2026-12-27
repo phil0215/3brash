@@ -19,12 +19,10 @@ const CATS = [
   { id: 'security', label: '账户安全', short: '安全', icon: 'shield', group: 'account', tone: 'green' },
   { id: 'general', label: '通用设置', short: '通用', icon: 'settings', group: 'pref', tone: 'gray' },
   { id: 'notifications', label: '通知与提醒', short: '通知', icon: 'bell', group: 'pref', tone: 'purple' },
-  { id: 'appearance', label: '外观与显示', short: '外观', icon: 'sun', group: 'pref', tone: 'green' },
-  { id: 'personalize', label: '个性化与颜色', short: '配色', icon: 'palette', group: 'pref', tone: 'orange' },
+  { id: 'appearance', label: '外观与配色', short: '外观', icon: 'sun', group: 'pref', tone: 'green' },
   { id: 'practice', label: '训练与答题', short: '训练', icon: 'play', group: 'pref', tone: 'blue' },
   { id: 'overview', label: '首页与统计', short: '首页', icon: 'chart', group: 'pref', tone: 'teal' },
-  { id: 'backup', label: '云端与空间', short: '云空间', icon: 'cloud', group: 'data', tone: 'blue' },
-  { id: 'data', label: '数据与备份', short: '数据', icon: 'download', group: 'data', tone: 'gray' },
+  { id: 'data', label: '数据与云端', short: '数据', icon: 'cloud', group: 'data', tone: 'blue' },
   { id: 'shortcuts', label: '快捷键', short: '快捷键', icon: 'keyboard', group: 'data', tone: 'gray' },
   { id: 'help', label: '帮助与反馈', short: '帮助', icon: 'help', group: 'about', tone: 'purple' },
   { id: 'about', label: '关于三把刷', short: '关于', icon: 'info', group: 'about', tone: 'blue' }
@@ -53,8 +51,8 @@ const ACCENT_OPTIONS = [
 // 左栏分组（顺序必须与 CATS 完全一致，键盘上下切换按 CATS 顺序走）
 const NAV_GROUPS = [
   { label: '账户', ids: ['account', 'security'] },
-  { label: '应用', ids: ['general', 'notifications', 'appearance', 'personalize', 'practice', 'overview'] },
-  { label: '数据', ids: ['backup', 'data', 'shortcuts'] },
+  { label: '应用', ids: ['general', 'notifications', 'appearance', 'practice', 'overview'] },
+  { label: '数据', ids: ['data', 'shortcuts'] },
   { label: '其他', ids: ['help', 'about'] }
 ];
 
@@ -67,7 +65,7 @@ function hexToRgba(hex, alpha) {
 }
 
 // 设置窗里的实时预览岛（外观与显示 / 个性化与颜色）：直接照主界面首页渲染（侧栏 + 顶栏 + 首页内容），
-// 放进 1280×600 的隔离 iframe 再整体缩放，避免外层视口媒体查询/重复 id 干扰；主题、主题色、圆角、密度、字体、侧栏状态实时跟随。
+// 放进 1280×460 的隔离 iframe 再整体缩放，避免外层视口媒体查询/重复 id 干扰；主题、主题色、圆角、密度、字体、侧栏状态实时跟随。
 function buildHomePreviewDoc(ctx, side) {
   const shell = document.querySelector('.st-app');
   if (!shell) return '';
@@ -108,14 +106,14 @@ function buildHomePreviewDoc(ctx, side) {
     .map((h) => '<link rel="stylesheet" href="' + escapeHtml(h) + '">').join('');
   return '<!doctype html><html' + attrs + ' style="' + rootStyle + '"><head><meta charset="utf-8">' + links +
     '<style>' +
-    'html,body{margin:0!important;width:1280px!important;height:600px!important;overflow:hidden!important;background:var(--bg)!important}' +
+    'html,body{margin:0!important;width:1280px!important;height:460px!important;overflow:hidden!important;background:var(--bg)!important}' +
     'body{font-family:var(--font)!important;color:var(--ink)!important;-webkit-font-smoothing:antialiased}' +
-    '.st-app{display:flex!important;flex-direction:row!important;width:1280px!important;height:600px!important;min-height:0!important;overflow:hidden!important}' +
-    '.st-main{flex:1 1 auto!important;min-width:0!important;height:600px!important;min-height:0!important}' +
-    '.st-side{position:relative!important;top:auto!important;height:600px!important;min-height:0!important;overflow:hidden!important;flex-direction:column!important;align-items:stretch!important;border-right:1px solid var(--line)!important;border-bottom:0!important}' +
+    '.st-app{display:flex!important;flex-direction:row!important;width:1280px!important;height:460px!important;min-height:0!important;overflow:hidden!important}' +
+    '.st-main{flex:1 1 auto!important;min-width:0!important;height:460px!important;min-height:0!important}' +
+    '.st-side{position:relative!important;top:auto!important;height:460px!important;min-height:0!important;overflow:hidden!important;flex-direction:column!important;align-items:stretch!important;border-right:1px solid var(--line)!important;border-bottom:0!important}' +
     '.st-app.side-mini .st-side{width:76px!important;flex-basis:76px!important}' +
     '.st-app.side-hidden .st-side{width:0!important;flex-basis:0!important;min-width:0!important;padding:0!important;border-right-width:0!important;opacity:0!important;visibility:hidden!important}' +
-    '.st-view{height:600px!important;overflow:hidden!important;padding-bottom:0!important;flex:1 1 auto!important}' +
+    '.st-view{height:460px!important;overflow:hidden!important;padding-bottom:0!important;flex:1 1 auto!important}' +
     '.st-side,.st-brand,.st-brand-text,.st-side-toggle,.st-side-toggle .ic,.st-nav-item,.st-view{transition:none!important;animation:none!important}' +
     '.st-topbar{position:relative!important;flex:none!important}' +
     '.st-side-open{display:none!important}' +
@@ -215,15 +213,9 @@ function headerProfileHtml() {
   const liveInput = sheetLayer && (activeCat === 'account' || activeCat === 'profile') ? sheetLayer.querySelector('[data-acct-name]') : null;
   const liveName = liveInput ? String(liveInput.value || '').trim() : '';
   const name = liveName || profileDisplayName(profile);
-  let signed = false;
-  try { signed = Boolean(getSession()); } catch (e) { signed = false; }
-  let identity = null;
-  try { identity = readIdentity(); } catch (e) { identity = null; }
-  const cloud = signed || !!(identity && identity.mode === 'cloud');
-  const status = cloud ? L('云端已连接', 'Cloud connected') : L('本机模式', 'Local mode');
   return '<button type="button" class="st-set-profile" data-set-cat="profile" data-focus-key="profile:profile" title="' + escapeHtml(L('个人资料', 'Personal profile')) + '">' +
     '<span class="st-set-profile-avatar">' + profileAvatarInner(profile, liveName || name) + '</span>' +
-    '<span class="st-set-profile-meta"><b class="st-set-profile-name"' + ((liveName || (profile && profile.name)) ? ' data-no-i18n' : '') + '>' + escapeHtml(name) + '</b><small class="st-set-profile-sub">' + status + '</small></span>' +
+    '<span class="st-set-profile-meta"><b class="st-set-profile-name"' + ((liveName || (profile && profile.name)) ? ' data-no-i18n' : '') + '>' + escapeHtml(name) + '</b></span>' +
     icon('chevronRight', 'st-set-profile-chev') + '</button>';
 }
 
@@ -255,6 +247,10 @@ function unlockPageScroll() {
 
 const ROW_ICON_MAP = {
   '语言': ['globe', 'blue'], 'Language': ['globe', 'blue'],
+  '记住上次错题本': ['book', 'blue'], 'Remember last notebook': ['book', 'blue'],
+  '解法排列': ['layers', 'teal'], 'Solution layout': ['layers', 'teal'],
+  '减少动效': ['spark', 'purple'], 'Reduce motion': ['spark', 'purple'],
+  '备份间隔': ['clock', 'teal'], 'Backup interval': ['clock', 'teal'],
   '打开错题本时直接进入上次那一本': ['book', 'blue'], 'Open the last notebook directly': ['book', 'blue'],
   '新建错题的解法默认排列': ['layers', 'teal'], 'Default solution layout for new mistakes': ['layers', 'teal'],
   '键盘快捷键': ['keyboard', 'gray'], 'Keyboard shortcuts': ['keyboard', 'gray'],
@@ -331,51 +327,17 @@ function syncThemeRowDom(btn) {
 }
 
 const HELP_FAQS = [
-  ['错题图片放上去会消失或抽搐吗？', 'Do mistake images disappear or jitter?', '错题 图片 保存 自动保存 抽搐 消失 notebook image', 'data', '数据与备份'],
-  ['怎么开启云端备份？自动备份间隔在哪改？', 'How do I turn on cloud backup and change the interval?', '云端 备份 自动 间隔 同步 backup cloud', 'backup', '云端与空间'],
+  ['错题图片放上去会消失或抽搐吗？', 'Do mistake images disappear or jitter?', '错题 图片 保存 自动保存 抽搐 消失 notebook image', 'data', '数据与云端'],
+  ['怎么开启云端备份？自动备份间隔在哪改？', 'How do I turn on cloud backup and change the interval?', '云端 备份 自动 间隔 同步 backup cloud', 'data', '数据与云端'],
   ['怎么开启通知和浏览器学习提醒？', 'How do I turn on notifications and browser reminders?', '通知 提醒 浏览器 权限 声音 notification reminder', 'notifications', '通知与提醒'],
   ['快捷键在哪里改？答题数字键怎么用？', 'Where do I change shortcuts and use number keys?', '快捷键 数字键 方向键 键盘 shortcut keyboard', 'shortcuts', '快捷键'],
-  ['主题、字号、侧栏和主题色怎么调？', 'How do I change theme, font size, sidebar and accent color?', '主题 字号 侧栏 颜色 外观 深色 浅色 appearance theme', 'appearance', '外观与显示'],
-  ['怎么导出全部数据或从旧版导入？', 'How do I export all data or import from an older version?', '导出 导入 备份 数据 迁移 export import', 'data', '数据与备份'],
-  ['换设备或换浏览器后怎样恢复错题和进度？', 'How do I restore mistakes and progress on a new device?', '换设备 恢复 云同步 登录 账号 sync device', 'backup', '云端与空间']
+  ['主题、字号、侧栏和主题色怎么调？', 'How do I change theme, font size, sidebar and accent color?', '主题 字号 侧栏 颜色 外观 深色 浅色 appearance theme', 'appearance', '外观与配色'],
+  ['怎么导出全部数据或从旧版导入？', 'How do I export all data or import from an older version?', '导出 导入 备份 数据 迁移 export import', 'data', '数据与云端'],
+  ['换设备或换浏览器后怎样恢复错题和进度？', 'How do I restore mistakes and progress on a new device?', '换设备 恢复 云同步 登录 账号 sync device', 'data', '数据与云端']
 ];
 
-// 每个设置页可恢复的默认项（只动偏好，不碰错题/进度/云数据；语言不随页重置）
-const PANE_RESET_KEYS = {
-  general: ['openLastNotebook', 'notebookSolDir', 'keyboard', 'reduceMotion'],
-  notifications: ['notifyBadge', 'notifySystem', 'notifySync', 'notifyStudy', 'notifyBrowser', 'reminderMode', 'reminderTime', 'reminderInterval', 'reminderOnlyDue'],
-  appearance: ['theme', 'fontScale', 'showNavBadge'],
-  personalize: ['accentColor', 'accentCustom', 'cornerStyle', 'uiDensity', 'fontStyle'],
-  practice: ['dailyGoal', 'sessionSize', 'shuffle', 'showTimer', 'autoNext', 'autoNextDelay'],
-  overview: ['showHomeStreak', 'showLastResult', 'analyticsRange'],
-  backup: ['backupMode', 'backupInterval'],
-  shortcuts: ['shortcuts']
-};
-function requestPaneReset(catId) {
-  const keys = PANE_RESET_KEYS[catId];
-  if (!keys || !sheetCtx) return;
-  confirmDialog({
-    title: '恢复本页默认？',
-    message: '只会把本页设置恢复为默认值，不会删除错题和练习记录。',
-    confirmText: '恢复默认'
-  }).then((ok) => {
-    if (!ok || !sheetCtx) return;
-    recordingShortcut = null;
-    const patch = {};
-    keys.forEach((k) => { patch[k] = k === 'shortcuts' ? Object.assign({}, DEFAULT_SHORTCUTS) : DEFAULT_SETTINGS[k]; });
-    if (catId === 'appearance' && typeof sheetCtx.setSidebarMode === 'function') sheetCtx.setSidebarMode('expanded');
-    applyPatch(patch, 'reset:' + catId);
-    if (catId === 'backup') document.dispatchEvent(new CustomEvent('cuoti:backup-settings-changed'));
-    toast('已恢复本页默认设置');
-  });
-}
-
-// 061 · Onigiri 页级 Restore Default：白底描边胶囊直接放进 sticky 标题行右侧（与标题同一行）
-function paneTitle(title, resetCat) {
-  const reset = resetCat
-    ? '<button type="button" class="st-set-pane-reset" data-pane-reset="' + resetCat + '" data-focus-key="reset:' + resetCat + '" aria-label="' + L('恢复本页默认设置', 'Restore this page to defaults') + '">' + L('恢复默认', 'Restore Default') + '</button>'
-    : '';
-  return '<h3 class="st-set-pane-title"><span class="st-set-pane-title-text">' + title + '</span>' + reset + '</h3>';
+function paneTitle(title) {
+  return '<h3 class="st-set-pane-title"><span class="st-set-pane-title-text">' + title + '</span></h3>';
 }
 
 function helpPane(ctx) {
@@ -384,23 +346,19 @@ function helpPane(ctx) {
     const en = c === '备份' ? 'Backup' : c === '通知' ? 'Notifications' : c === '快捷键' ? 'Shortcuts' : c === '错题' ? 'Mistakes' : 'Theme';
     return '<button type="button" class="help-chip" data-help-chip="' + L(c, en) + '">' + L(c, en) + '</button>';
   }).join('');
+  const enTargetOf = { data: 'Data & cloud', notifications: 'Notifications', shortcuts: 'Shortcuts', appearance: 'Appearance' };
   const qHtml = HELP_FAQS.map(([zh, en, kw, jump, target], i) => {
-    const enTarget = { backup: 'Cloud & storage', notifications: 'Notifications', shortcuts: 'Shortcuts', appearance: 'Appearance', data: 'Data & backup' }[jump] || '';
+    const enTarget = enTargetOf[jump] || '';
     return '<button type="button" class="help-q" data-help-q data-help-keywords="' + escapeHtml(kw + ' ' + zh + ' ' + en) + '" data-help-jump="' + jump + '" data-focus-key="help:q' + i + '">' +
       '<span class="help-q-num">' + (i + 1) + '</span><span class="help-q-text">' + L(zh, en) + '</span>' +
       '<span class="help-q-go">' + L(target, enTarget) + icon('chevronRight', 'sm') + '</span></button>';
   }).join('');
   return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-help" aria-labelledby="st-set-tab-help">' +
-    paneTitle('帮助与反馈') +
-    '<div class="help-hero"><span class="set-ic tone-purple">' + icon('help') + '</span><div><b>' + L('遇到问题？先看这里', 'Need a hand? Start here') + '</b><small>' + L('点问题会直接跳到对应的设置页', 'Tap a question to open the matching settings page') + '</small></div></div>' +
+    paneTitle(L('帮助', 'Help')) +
     '<div class="help-search"><span class="help-search-ic">' + icon('search', 'sm') + '</span><input class="input" type="search" data-help-search data-focus-key="help:search" placeholder="' + L('搜索设置项与常见问题', 'Search settings and common questions') + '" aria-label="' + L('搜索设置项与常见问题', 'Search settings and common questions') + '"></div>' +
-    '<div class="notify-sec-label">' + L('热门问题', 'Popular questions') + '</div>' +
+    '<div class="notify-sec-label">' + L('常见问题', 'Common questions') + '</div>' +
     '<div class="help-chips">' + chipHtml + '</div>' +
     '<div class="help-list">' + qHtml + '<div class="help-empty" data-help-empty hidden>' + L('没有找到相关问题，换个关键词试试', 'No matching questions — try another keyword') + '</div></div>' +
-    '<div class="help-actions">' +
-      '<button type="button" class="btn" data-help-jump="shortcuts" data-focus-key="help:shortcuts">' + icon('keyboard', 'sm') + '<span>' + L('查看快捷键', 'View shortcuts') + '</span></button>' +
-      '<button type="button" class="btn primary" data-help-jump="about" data-focus-key="help:about">' + icon('info', 'sm') + '<span>' + L('关于三把刷', 'About 3brash') + '</span></button>' +
-    '</div>' +
   '</div>';
 }
 
@@ -425,23 +383,22 @@ function paneHtmlFor(catId, ctx) {
     catId === 'general' ? generalPane(ctx) :
     catId === 'notifications' ? notificationsPane(ctx) :
     catId === 'appearance' ? appearancePane(ctx) :
-    catId === 'personalize' ? personalizePane(ctx) :
     catId === 'practice' ? practicePane(ctx) :
     catId === 'overview' ? overviewPane(ctx) :
-    catId === 'backup' ? backupPane(ctx) :
     catId === 'data' ? dataPane(ctx) :
     catId === 'shortcuts' ? shortcutsPane(ctx) :
     catId === 'help' ? helpPane(ctx) :
     aboutPane(ctx);
 }
 
-// 设置窗全局搜索：把 13 个分类的设置行与常见问题离线建成一份索引，不改变任何设置项 DOM 与业务逻辑
+// 设置窗全局搜索：把 11 个分类的设置行与常见问题离线建成一份索引，不改变任何设置项 DOM 与业务逻辑
 const SEARCH_ALIASES = {
   account: ['账户管理 添加账户 多账户 本机账号 头像 昵称 名字 个人ID 个人资料', 'account management add account profile avatar nickname name personal id'],
   security: ['登录 密码 邮箱 手机 绑定 安全 验证', 'sign in login password email phone security'],
   shortcuts: ['快捷键 上一题 下一题 提交 标记 草稿板 计算器 录制', 'keyboard shortcut hotkey prev next submit mark scratch calculator'],
   about: ['关于 版本 更新 检查更新 新版本 工作室 三把刷', 'about version updates check for updates new version studio sanbashua'],
-  backup: ['云端 备份 同步 恢复 导出 导入 空间 扩容 缓存 清理', 'cloud backup sync restore export import space quota cache clear']
+  data: ['云端 备份 同步 恢复 导出 导入 空间 扩容 缓存 清理 数据 统计 本机', 'cloud backup sync restore export import space quota cache clear data local storage'],
+  appearance: ['主题 字号 侧栏 颜色 主题色 圆角 密度 字体 外观 深色 浅色', 'theme font size sidebar accent color radius density font appearance dark light']
 };
 function buildNavSearchIndex(ctx) {
   if (navSearchIndex) return navSearchIndex;
@@ -761,15 +718,14 @@ function langPickerHtml() {
 function generalPane(ctx) {
   const settings = ctx.settings;
   return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-general" aria-labelledby="st-set-tab-general">' +
-    paneTitle('通用设置', 'general') +
-    '<div class="set-sec-label">' + L('偏好设置', 'Preferences') + '</div>' +
+    paneTitle('通用设置') +
     '<div class="set-grid">' +
       rowHtml('语言', '切换界面语言，立即生效', langPickerHtml(), 'set-row-lang set-row-wide') +
-      toggleRow('openLastNotebook', '打开错题本时直接进入上次那一本', '', settings.openLastNotebook === true, 'openLast') +
-      rowHtml('新建错题的解法默认排列', '',
-        choiceSeg('', 'notebookSolDir', [['col', '上下栏'], ['row', '左右栏']], settings.notebookSolDir === 'row' ? 'row' : 'col', 'solDir', '新建错题的解法默认排列'), '', 'notebookSol') +
+      toggleRow('openLastNotebook', '记住上次错题本', '打开错题本时直接进入上次那一本', settings.openLastNotebook === true, 'openLast') +
+      rowHtml('解法排列', '新建错题的解法默认排列',
+        choiceSeg('', 'notebookSolDir', [['col', '上下栏'], ['row', '左右栏']], settings.notebookSolDir === 'row' ? 'row' : 'col', 'solDir', '解法排列'), '', 'notebookSol') +
       toggleRow('keyboard', '键盘快捷键', '数字键选选项、方向键切题等', settings.keyboard !== false) +
-      toggleRow('reduceMotion', '减少动态效果', '关闭侧栏、面板与页面过渡动画', settings.reduceMotion === true) +
+      toggleRow('reduceMotion', '减少动效', '关闭侧栏、面板与页面过渡动画', settings.reduceMotion === true) +
     '</div></div>';
 }
 
@@ -824,7 +780,7 @@ function notificationsPane(ctx) {
   const time = /^([01]\d|2[0-3]):[0-5]\d$/.test(String(s.reminderTime || '')) ? String(s.reminderTime) : DEFAULT_SETTINGS.reminderTime;
   const intervalOptions = REMINDER_INTERVALS.map(([n, label]) => [n, L(label, label === '每 15 分钟' ? 'Every 15 min' : label === '每 30 分钟' ? 'Every 30 min' : label === '每 1 小时' ? 'Every hour' : label === '每 2 小时' ? 'Every 2 hours' : label === '每 3 小时' ? 'Every 3 hours' : 'Every 6 hours')]);
   return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-notifications" aria-labelledby="st-set-tab-notifications">' +
-    paneTitle('通知与提醒', 'notifications') +
+    paneTitle('通知与提醒') +
     '<div class="notify-sec-label set-sec-head"><span>' + L('站内通知中心', 'In-app notification center') + '</span>' + infoBtn('notifications') + '</div>' +
     '<div class="set-grid">' +
       toggleRow('notifyBadge', L('通知入口显示未读角标', 'Show unread badge on the bell'), L('关闭后不显示红色数字', 'Hides the red number'), s.notifyBadge !== false) +
@@ -856,24 +812,6 @@ function notificationsPane(ctx) {
 function appearancePane(ctx) {
   const settings = ctx.settings;
   const sidebarMode = typeof ctx.getSidebarMode === 'function' ? ctx.getSidebarMode() : 'expanded';
-  return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-appearance" aria-labelledby="st-set-tab-appearance">' +
-    paneTitle('外观与显示', 'appearance') +
-    '<div class="set-sec-label">' + L('主题与字号', 'Theme & text size') + '</div>' +
-    '<div class="set-grid set-grid-fly">' +
-      themeRowHtml(settings.theme) +
-      rowHtml('题目字号', '做题页题目文字大小',
-        choiceSeg('data-font-scale', '', [[0.9, '小'], [1, '标准'], [1.15, '大'], [1.3, '特大']], Number(settings.fontScale), 'font', '题目字号')) +
-    '</div>' +
-    '<div class="set-sec-label">' + L('布局', 'Layout') + '</div>' +
-    '<div class="set-grid">' +
-      rowHtml('侧栏显示', '展开、仅图标或隐藏侧栏',
-        choiceSeg('data-sidebar-mode', '', [['expanded', '展开'], ['mini', '仅图标'], ['hidden', '隐藏']], sidebarMode, 'side', '侧栏显示'), 'set-row-side-mode') +
-      toggleRow('showNavBadge', '侧栏待复习角标', '显示或隐藏「错题训练」旁的待复习数量', settings.showNavBadge !== false) +
-    '</div>' + livePreviewHtml(ctx) + '</div>';
-}
-
-function personalizePane(ctx) {
-  const settings = ctx.settings;
   const accent = settings.accentColor || 'indigo';
   const custom = /^#[0-9A-Fa-f]{6}$/.test(String(settings.accentCustom || '')) ? String(settings.accentCustom).toUpperCase() : '#4F46E5';
   const accentSeg = ACCENT_OPTIONS.map(([v, label, color]) => {
@@ -881,10 +819,15 @@ function personalizePane(ctx) {
     return '<button type="button" class="color-opt' + (on ? ' on' : '') + '" aria-pressed="' + (on ? 'true' : 'false') + '" data-choice-key="accentColor" data-choice-value="' + v + '" data-focus-key="accent:' + v + '">' +
       '<i style="background:' + color + '"></i><span>' + label + '</span></button>';
   }).join('');
-  return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-personalize" aria-labelledby="st-set-tab-personalize">' +
-    paneTitle('个性化与颜色', 'personalize') +
-    '<div class="set-sec-label">' + L('主题色与界面', 'Accent & interface') + '</div>' +
-    '<div class="set-grid">' +
+  return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-appearance" aria-labelledby="st-set-tab-appearance">' +
+    paneTitle(L('外观与配色', 'Appearance')) +
+    '<div class="set-grid set-grid-fly">' +
+      themeRowHtml(settings.theme) +
+      rowHtml('题目字号', '做题页题目文字大小',
+        choiceSeg('data-font-scale', '', [[0.9, '小'], [1, '标准'], [1.15, '大'], [1.3, '特大']], Number(settings.fontScale), 'font', '题目字号')) +
+      rowHtml('侧栏显示', '展开、仅图标或隐藏侧栏',
+        choiceSeg('data-sidebar-mode', '', [['expanded', '展开'], ['mini', '仅图标'], ['hidden', '隐藏']], sidebarMode, 'side', '侧栏显示'), 'set-row-side-mode') +
+      toggleRow('showNavBadge', '侧栏待复习角标', '显示或隐藏「错题训练」旁的待复习数量', settings.showNavBadge !== false) +
       rowHtml('主题色', '只调整按钮、选中态与进度条的强调色；选预设或点色盘自己调',
         '<div class="accent-controls"><div class="seg color-seg" role="group" aria-label="主题色">' + accentSeg + '</div>' +
         '<label class="accent-custom' + (accent === 'custom' ? ' is-on' : '') + '" title="' + L('自定义主题色', 'Custom accent color') + '">' +
@@ -905,8 +848,7 @@ function practicePane(ctx) {
   const settings = ctx.settings;
   const autoNextOn = settings.autoNext === true;
   return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-practice" aria-labelledby="st-set-tab-practice">' +
-    paneTitle('训练与答题', 'practice') +
-    '<div class="set-sec-label">' + L('训练与答题', 'Practice & answering') + '</div>' +
+    paneTitle('训练与答题') +
     '<div class="set-grid">' +
       selectRow('dailyGoal', '每日目标', '每日目标', [5, 10, 15, 20, 30, 40, 60].map((n) => [n, n + ' 题 / 天']), settings.dailyGoal) +
       selectRow('sessionSize', '单次题量', '单次题量', [10, 20, 30, 50, 0].map((n) => [n, n ? n + ' 题' : '全部']), settings.sessionSize, '', false, 'sessionSize') +
@@ -922,8 +864,7 @@ function practicePane(ctx) {
 function overviewPane(ctx) {
   const settings = ctx.settings;
   return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-overview" aria-labelledby="st-set-tab-overview">' +
-    paneTitle('首页与统计', 'overview') +
-    '<div class="set-sec-label">' + L('首页与统计', 'Home & stats') + '</div>' +
+    paneTitle('首页与统计') +
     '<div class="set-grid">' +
       toggleRow('showHomeStreak', '首页显示连续打卡', '首页问候区显示连续学习天数', settings.showHomeStreak !== false) +
       toggleRow('showLastResult', '显示上一场成绩', '训练页顶部', settings.showLastResult !== false) +
@@ -973,38 +914,44 @@ function backupStatusInfo(ctx) {
   return { signed, manual, interval, modeLabel, statusDesc, pending };
 }
 
-function backupPane(ctx) {
+function dataPane(ctx) {
   const info = backupStatusInfo(ctx);
-  const { signed, manual, interval, modeLabel, statusDesc } = info;
+  const { signed, manual, interval, modeLabel } = info;
   const upgrade = readQuotaUpgrade();
   const requested = !!(upgrade && upgrade.at);
-  const intervalDesc = manual ? '手动模式下不会自动上传' : '按间隔自动备份完整数据';
-  return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-backup" aria-labelledby="st-set-tab-backup">' +
-    paneTitle(L('云端与空间', 'Cloud & storage'), 'backup') +
+  const { data, progress, history } = ctx;
+  const active = ctx.peekSession();
+  const progCards = Object.keys(progress.cards || {}).length;
+  const extraDrafts = countStudyDrafts();
+  const draftTotal = (active ? active.questionIds.length : 0) + extraDrafts.sat + extraDrafts.reading;
+  let studyCount = history.length;
+  try { studyCount = loadStudyHistory().length; } catch (e) { /* 读取失败沿用主历史 */ }
+  const cloudLabel = signed ? L('云账户', 'Cloud account') : L('登录并同步', 'Sign in & sync');
+  return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-data" aria-labelledby="st-set-tab-data">' +
+    paneTitle(L('数据与云端', 'Data & cloud')) +
     '<div class="backup-status-card' + (signed ? '' : ' is-offline') + '" data-backup-status>' +
-      '<div class="backup-status-main"><span class="backup-dot"></span><div><b>' + modeLabel + '</b><small>' + statusDesc + '</small></div></div>' +
-      '<button class="btn sm" type="button" data-cloud-open data-focus-key="backup:cloud">' + icon('cloud', 'sm') + '<span>' + L('云账户与同步', 'Cloud account & sync') + '</span></button>' +
+      '<div class="backup-status-main"><span class="backup-dot"></span><b>' + modeLabel + '</b></div>' +
+      '<button class="btn sm" type="button" data-cloud-open data-focus-key="data:cloud">' + icon('cloud', 'sm') + '<span>' + cloudLabel + '</span></button>' +
     '</div>' +
-    '<div class="set-sec-label set-sec-head"><span>' + L('备份策略', 'Backup policy') + '</span>' + infoBtn('backup') + '</div>' +
+    '<div class="set-sec-label set-sec-head"><span>' + L('云同步', 'Cloud sync') + '</span>' + infoBtn('backup') + '</div>' +
     '<div class="set-grid">' +
       rowHtml('备份方式', manual ? '只在手动点击时上传' : '按下方间隔自动备份',
-        choiceSeg('', 'backupMode', [['auto', '自动备份'], ['manual', '手动备份']], manual ? 'manual' : 'auto', 'backupMode', '备份方式')) +
-      selectRow('backupInterval', '自动备份间隔', '自动备份间隔', BACKUP_INTERVALS, interval, intervalDesc, manual) +
+        choiceSeg('', 'backupMode', [['auto', '自动'], ['manual', '手动']], manual ? 'manual' : 'auto', 'backupMode', '备份方式')) +
+      selectRow('backupInterval', '备份间隔', '自动备份间隔', BACKUP_INTERVALS, interval, '自动备份间隔', manual) +
     '</div>' +
     '<div class="data-actions backup-actions">' +
-      '<button class="btn primary" type="button" data-backup-now data-focus-key="backup:now">' + icon('upload', 'sm') + '<span>同步</span></button>' +
-      '<button class="btn" type="button" data-backup-pull data-focus-key="backup:pull">' + icon('download', 'sm') + '<span>恢复</span></button>' +
-      '<button class="btn" type="button" data-export-studio-from-backup data-focus-key="backup:export">' + icon('download', 'sm') + '<span>导出</span></button>' +
-      '<label class="btn" for="importStudioFileBackup" data-focus-key="backup:import">' + icon('upload', 'sm') + '<span>导入</span>' +
-        '<input id="importStudioFileBackup" type="file" accept="application/json,.json,.gz" hidden></label>' +
+      '<button class="btn primary" type="button" data-backup-now data-focus-key="data:now">' + icon('upload', 'sm') + '<span>同步</span></button>' +
+      '<button class="btn" type="button" data-backup-pull data-focus-key="data:pull">' + icon('download', 'sm') + '<span>恢复</span></button>' +
+      '<button class="btn" type="button" data-export-studio-from-backup data-focus-key="data:export">' + icon('download', 'sm') + '<span>导出</span></button>' +
+      '<label class="btn" for="importStudioFile" data-focus-key="data:import">' + icon('upload', 'sm') + '<span>导入</span>' +
+        '<input id="importStudioFile" type="file" accept="application/json,.json,.gz" hidden></label>' +
     '</div>' +
-    '<div class="set-sec-label set-sec-head"><span>' + L('云空间', 'Cloud storage') + '</span>' + infoBtn('quota') + '</div>' +
     '<div class="quota-card" data-quota-card>' +
-      '<div class="quota-head"><span>' + L('用量', 'Used') + '</span><b data-quota-text data-no-i18n>' + L('检测中…', 'Checking…') + '</b></div>' +
+      '<div class="quota-head"><span>' + L('云空间', 'Cloud storage') + '</span><b data-quota-text data-no-i18n>' + L('检测中…', 'Checking…') + '</b></div>' +
       '<div class="quota-bar" role="progressbar" aria-label="' + L('云空间用量', 'Cloud storage') + '" aria-valuemin="0" aria-valuemax="' + QUOTA_MB + '" aria-valuenow="0" data-quota-bar>' +
         '<div class="quota-fill is-safe" data-quota-fill></div>' +
       '</div>' +
-      '<div class="quota-foot"><span data-quota-state data-no-i18n>' + L('空间充足', 'Plenty of space') + '</span></div>' +
+      '<div class="quota-foot"><span data-quota-state data-no-i18n>' + L('空间充足', 'Plenty of space') + '</span>' + infoBtn('quota') + '</div>' +
     '</div>' +
     '<div class="quota-notices" data-quota-notices data-no-i18n></div>' +
     '<div class="quota-actions">' +
@@ -1017,74 +964,32 @@ function backupPane(ctx) {
         '<button class="btn sm" type="button" data-clear-cache data-focus-key="storage:cache">' + icon('trash', 'sm') + '<span>' + L('清理', 'Clear') + '</span></button>' +
       '</div>' +
     '</div>' +
+    '<div class="set-sec-label set-sec-head"><span>' + L('本机', 'On this device') + '</span>' + infoBtn('deviceStorage') + '</div>' +
+    '<div class="data-summary">' +
+      '<span>' + L('错题', 'Mistakes') + ' <b>' + (data.cards ? data.cards.length : 0) + '</b></span>' +
+      '<span>' + L('进度', 'Progress') + ' <b>' + progCards + '</b></span>' +
+      '<span>' + L('记录', 'Records') + ' <b>' + studyCount + '</b></span>' +
+      '<span>' + L('断点', 'Drafts') + ' <b>' + draftTotal + '</b></span>' +
+    '</div>' +
+    '<div class="data-storage-line"><span class="hint" data-storage-text>' + L('本机存储：检测中…', 'Device storage: checking…') + '</span>' + infoBtn('dataBackup') + '</div>' +
+    '<div class="data-actions">' +
+      '<button class="btn" type="button" data-reset-session data-focus-key="act:session"' + (draftTotal ? '' : ' disabled') + '>' + icon('refresh', 'sm') + '<span>' + L('清除断点', 'Clear drafts') + '</span></button>' +
+      '<button class="btn danger" type="button" data-clear-history data-focus-key="act:history">' + icon('trash', 'sm') + '<span>' + L('清空记录', 'Clear records') + '</span></button>' +
+      '<button class="btn danger" type="button" data-reset-progress data-focus-key="act:progress">' + icon('trash', 'sm') + '<span>' + L('重置进度', 'Reset progress') + '</span></button>' +
+      '<button class="btn" type="button" data-restore-defaults data-focus-key="act:defaults">' + icon('refresh', 'sm') + '<span>' + L('恢复默认', 'Restore defaults') + '</span></button>' +
+    '</div>' +
   '</div>';
 }
 
-// 云端同步状态变化时原地刷新备份状态卡：设置窗打开期间自动备份完成/失败/手动备份后立即看到最新时间与待备份提示，不整页重绘
+// 云端同步状态变化时原地刷新数据页状态卡，不整页重绘
 function refreshBackupStatusDom() {
-  if (!sheetLayer || closing || !sheetCtx || activeCat !== 'backup') return;
+  if (!sheetLayer || closing || !sheetCtx || activeCat !== 'data') return;
   const card = sheetLayer.querySelector('[data-backup-status]');
   if (!card) return;
   const info = backupStatusInfo(sheetCtx);
   card.classList.toggle('is-offline', !info.signed);
   const title = card.querySelector('.backup-status-main b');
-  const desc = card.querySelector('.backup-status-main small');
   if (title) title.textContent = translateText(info.modeLabel);
-  if (desc) desc.textContent = translateText(info.statusDesc);
-}
-
-function dataPane(ctx) {
-  const { data, progress, history } = ctx;
-  const active = ctx.peekSession();
-  const progCards = Object.keys(progress.cards || {}).length;
-  const bytesOf = (key) => { try { return (localStorage.getItem(key) || '').length; } catch (e) { return 0; } };
-  const lsUsage = ['cuoti:studio:progress:v1', 'cuoti:studio:history:v1', 'cuoti:studio:settings:v1', 'cuoti:studio:session:v1', 'cuoti:studio:result:v1',
-    'cuoti:vocab:v1', 'cuoti:sat:history:v1', 'cuoti:reading:history:v1', 'cuoti:vocab:history:v1',
-    'cuoti:sat:wrong:v1', 'cuoti:reading:wrong:v1', 'cuoti:reading:last:v1', 'cuoti:sat:draft:v1', 'cuoti:reading:draft:v1'].reduce((a, k) => a + bytesOf(k), 0);
-  // 断点练习 = 错题训练主断点 + 数学训练断点 + 阅读训练断点（三处都算，按钮据此启用与清除）
-  const extraDrafts = countStudyDrafts();
-  const draftTotal = (active ? active.questionIds.length : 0) + extraDrafts.sat + extraDrafts.reading;
-  // 历史场次 = 全站学习记录（错题训练 + 数学训练 + 阅读训练 + 刷词），不再只数主历史
-  let studyCount = history.length;
-  try { studyCount = loadStudyHistory().length; } catch (e) { /* 读取失败沿用主历史 */ }
-  let identity = null;
-  try { identity = JSON.parse(localStorage.getItem('cuoti:identity:v1') || 'null'); } catch (e) { /* ignore */ }
-  const mode = identity && identity.mode;
-  const cloudLabel = mode === 'cloud' ? '云账户与同步'
-    : mode === 'guest' ? '注册账户并同步本机数据（游客体验中）'
-    : '升级为云端账户（保留本机错题并同步）';
-  return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-data" aria-labelledby="st-set-tab-data">' +
-    '<h3 class="st-set-pane-title">数据与备份</h3>' +
-    '<div class="data-actions">' +
-      '<button class="btn' + (mode === 'cloud' ? '' : ' primary') + '" type="button" data-cloud-upgrade>' + icon('user', 'sm') + '<span>' + cloudLabel + '</span></button>' +
-    '</div>' +
-    '<div class="data-stats">' +
-      '<div class="ds-item"><span>错题卡</span><b>' + (data.cards ? data.cards.length : 0) + '</b><small>' + (data.docs ? data.docs.length : 0) + ' 个文档</small></div>' +
-      '<div class="ds-item"><span>已产生进度</span><b>' + progCards + '</b><small>张卡片</small></div>' +
-      '<div class="ds-item"><span>历史场次</span><b>' + studyCount + '</b><small>条记录</small></div>' +
-      '<div class="ds-item"><span>练习数据体积</span><b>' + (lsUsage > 1024 ? (lsUsage / 1024).toFixed(1) + ' KB' : lsUsage + ' B') + '</b><small>localStorage</small></div>' +
-      '<div class="ds-item"><span>断点练习</span><b>' + draftTotal + '</b><small>' + (draftTotal ? '道待继续' : '没有断点') + '</small></div>' +
-    '</div>' +
-    '<div class="quota-card" data-quota-card>' +
-      '<div class="quota-head"><span>' + L('云空间用量', 'Cloud storage') + '</span><b data-quota-text data-no-i18n>' + L('检测中…', 'Checking…') + '</b></div>' +
-      '<div class="quota-bar" role="progressbar" aria-label="' + L('云空间用量', 'Cloud storage') + '" aria-valuemin="0" aria-valuemax="' + QUOTA_MB + '" aria-valuenow="0" data-quota-bar>' +
-        '<div class="quota-fill is-safe" data-quota-fill></div>' +
-      '</div>' +
-      '<div class="quota-foot"><span data-quota-state data-no-i18n>' + L('空间充足', 'Plenty of space') + '</span>' + infoBtn('quota') + '</div>' +
-    '</div>' +
-    '<div class="quota-notices" data-quota-notices data-no-i18n></div>' +
-    '<div class="data-storage-line"><span class="hint" data-storage-text>' + L('本机存储：检测中…', 'Device storage: checking…') + '</span>' + infoBtn('deviceStorage') + '</div>' +
-    '<div class="set-sec-label set-sec-head"><span>本机数据与备份</span>' + infoBtn('dataBackup') + '</div>' +
-    '<div class="data-actions">' +
-      '<button class="btn primary" type="button" data-export-studio data-focus-key="act:export">' + icon('download', 'sm') + '<span>导出</span></button>' +
-      '<label class="btn" for="importStudioFile" data-focus-key="act:import">' + icon('upload', 'sm') + '<span>导入</span>' +
-        '<input id="importStudioFile" type="file" accept="application/json,.json,.gz" hidden></label>' +
-      '<button class="btn" type="button" data-reset-session data-focus-key="act:session"' + (draftTotal ? '' : ' disabled') + '>' + icon('refresh', 'sm') + '<span>清除断点练习</span></button>' +
-      '<button class="btn danger" type="button" data-clear-history data-focus-key="act:history">' + icon('trash', 'sm') + '<span>清空练习记录</span></button>' +
-      '<button class="btn danger" type="button" data-reset-progress data-focus-key="act:progress">' + icon('trash', 'sm') + '<span>重置全部复习进度</span></button>' +
-      '<button class="btn" type="button" data-restore-defaults data-focus-key="act:defaults">' + icon('refresh', 'sm') + '<span>恢复默认设置</span></button>' +
-    '</div>' +
-  '</div>';
 }
 
 // 本机存储保护状态：错题与图片都在 IndexedDB / localStorage 里，浏览器空间紧张时可能清理「未受保护」站点的数据。
@@ -1221,7 +1126,7 @@ function shortcutsPane(ctx) {
   const allDefault = SHORTCUT_IDS.every((id) => shortcuts[id] === DEFAULT_SHORTCUTS[id]);
   const rows = SHORTCUT_ACTIONS.map((a) => shortcutRowHtml(a, shortcuts)).join('');
   return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-shortcuts" aria-labelledby="st-set-tab-shortcuts">' +
-    paneTitle('快捷键', 'shortcuts') +
+    paneTitle('快捷键') +
     '<div class="sc-editor">' +
       '<div class="sc-head">' +
         '<span class="small muted">' + (recordingShortcut
@@ -1241,7 +1146,7 @@ function shortcutsPane(ctx) {
 function updateStatusText(ctx) {
   const version = (ctx && ctx.version) || '—';
   if (!updateState) {
-    return L('当前版本 ' + version + ' · 点「检查更新」查看是否有新版本', 'Current version ' + version + ' · Check for updates');
+    return L('当前版本 ' + version, 'Version ' + version);
   }
   if (updateState.status === 'update') {
     return L('检测到新版本 ' + updateState.remote + '，点「更新」即可升级', 'Update available: ' + updateState.remote);
@@ -1257,17 +1162,11 @@ function aboutPane(ctx) {
   return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-about" aria-labelledby="st-set-tab-about">' +
     paneTitle('关于三把刷') +
     '<div class="about-box">' +
-      '<div class="about-brand"><span class="st-brand-mark">刷</span><div><b>三把刷</b><small>错题 · 刷题 · 测试 · XiaoLi Studio</small></div></div>' +
-      '<div class="about-meta"><span>版本 <b class="mono">' + escapeHtml(version) + '</b></span><span>存储 <b>IndexedDB（错题本与图片）+ localStorage（进度与设置）</b></span></div>' +
+      '<div class="about-brand"><span class="st-brand-mark">刷</span><div><b>三把刷</b><small>XiaoLi Studio</small></div></div>' +
+      '<div class="about-meta"><span>版本 <b class="mono">' + escapeHtml(version) + '</b></span></div>' +
       '<div class="about-update-row">' +
         '<div class="about-update-info"><b>' + L('检查更新', 'Check for updates') + '</b><small data-update-status>' + escapeHtml(updateStatusText(ctx)) + '</small></div>' +
         '<button class="btn sm" type="button" data-check-update data-focus-key="about:check-update">' + L('检查更新', 'Check') + '</button>' +
-      '</div>' +
-      '<div class="row wrap set-about-links">' +
-        '<a class="btn sm" href="#/notebook">打开错题本 ' + icon('edit', 'sm') + '</a>' +
-        '<a class="btn sm" href="#/sat">数学训练</a>' +
-        '<a class="btn sm" href="#/drill">训练中心</a>' +
-        '<a class="btn sm" href="#/plan">复习计划</a>' +
       '</div>' +
     '</div>' +
   '</div>';
@@ -1410,8 +1309,6 @@ function renderSheet(opts) {
       navEl.scrollTop = prevNavTop;
     }
   }
-  const titleEl = layer.querySelector('#stSetTitle');
-  if (titleEl) titleEl.textContent = '学习设置';
   const contentEl = layer.querySelector('[data-set-content]');
   contentEl.innerHTML = paneHtml;
   if (activeCat === 'account' || activeCat === 'profile') attachAccountPane(contentEl, ctx);
@@ -1420,7 +1317,6 @@ function renderSheet(opts) {
   else detachSecurityPane();
   contentEl.scrollTop = o.resetScroll ? 0 : prevScroll;
   if (activeCat === 'data') { hydrateStorageInfo(contentEl); hydrateQuotaInfo(contentEl); }
-  if (activeCat === 'backup') hydrateQuotaInfo(contentEl);
   if (activeCat === 'security') hydrateSecurityPane();
   wireLivePreviewScale();
   const focusKey = o.focusKey !== undefined ? o.focusKey : prevFocus;
@@ -1559,7 +1455,7 @@ async function onImportFile(input) {
     else { ctx.importStudio(obj); res = { added: 0, skipped: 0, folders: 0, studio: true, kind: 'studio' }; }
     toast('已导入');
     dirty = false;
-    if (sheetCtx) renderSheet({ keepScroll: true, focusKey: activeCat === 'backup' ? 'backup:now' : 'act:export' });
+    if (sheetCtx) renderSheet({ keepScroll: true, focusKey: 'data:now' });
   } catch (e) {
     toast(e && e.message === 'storage-full'
       ? '导入失败：本机存储空间不足，原有数据未改动'
@@ -1568,8 +1464,13 @@ async function onImportFile(input) {
   input.value = '';
 }
 
+function normalizeCat(id) {
+  if (id === 'storage' || id === 'backup') return 'data';
+  if (id === 'personalize') return 'appearance';
+  return id;
+}
 function activateCat(id, opts) {
-  if (id === 'storage') id = 'backup';
+  id = normalizeCat(id);
   if (!id || !CATS.some((c) => c.id === id)) return;
   const o = opts || {};
   langOpen = false;
@@ -1593,7 +1494,7 @@ function openSetTerms(kind) {
     body: '<div style="font-size:13.5px;line-height:1.75;color:var(--ink-2);display:flex;flex-direction:column;gap:10px">' +
       (privacy
         ? '<p>' + L('本应用的错题、图片、笔记与学习进度默认只保存在本机浏览器（IndexedDB 与 localStorage）中，不上传、不共享给第三方。', 'Your mistakes, images, notes and study progress stay in this browser by default (IndexedDB & localStorage) and are never uploaded or shared with third parties.') + '</p>' +
-          '<p>' + L('只有你主动登录云账户后，学习数据才会按账户同步到云端，且仅本人可见；密码由云端认证服务保管，前端不保存明文。你可以随时在「数据与备份」中导出完整备份，或切换为本地用户。', 'Only after you sign in to a cloud account does your study data sync under that account, visible only to you. Passwords are held by the cloud auth service and never stored in plain text. You can export a full backup or switch to a local account anytime under Data & Backup.') + '</p>'
+          '<p>' + L('只有你主动登录云账户后，学习数据才会按账户同步到云端，且仅本人可见；密码由云端认证服务保管，前端不保存明文。你可以随时在「数据与云端」中导出完整备份，或切换为本地用户。', 'Only after you sign in to a cloud account does your study data sync under that account, visible only to you. Passwords are held by the cloud auth service and never stored in plain text. You can export a full backup or switch to a local account anytime under Data & cloud.') + '</p>'
         : '<p>' + L('你录入的错题、照片与学习记录仅用于本机存储、复习计划与学习统计；启用云同步时按最小必要原则传输与保存，不用于任何其他用途。', 'The mistakes, photos and study records you enter are used only for local storage, review planning and learning statistics; when cloud sync is enabled, they are transferred and stored on a minimum-necessary basis.') + '</p>' +
           '<p>' + L('清除浏览器站点数据会移除本机记录，建议定期导出完整备份；云端同步仅按条目合并，不会覆盖已有错题。注销云账户只解除登录会话，不会删除本机错题与进度。', 'Clearing browser site data removes local records, so export a full backup regularly. Cloud sync merges by id and never overwrites existing mistakes. Signing out only clears the session and keeps your local mistakes and progress.') + '</p>') +
     '</div>',
@@ -1662,7 +1563,7 @@ function onLayerClick(e) {
       .then((mb) => requestQuotaUpgrade(mb))
       .then(() => {
         toast(L('已提交扩容申请', 'Quota increase requested'));
-        if (sheetLayer && !closing && activeCat === 'backup') renderSheet({ keepScroll: true, focusKey: 'storage:upgrade' });
+        if (sheetLayer && !closing && activeCat === 'data') renderSheet({ keepScroll: true, focusKey: 'storage:upgrade' });
       })
       .catch((err) => {
         toast(L('申请提交失败：') + translateText(friendlyError(err, '网络异常，请稍后重试')));
@@ -1687,7 +1588,7 @@ function onLayerClick(e) {
       return clearBrowserCache().then((r) => {
         if (!r.ok) toast(L('清理缓存失败：当前浏览器不支持', 'Could not clear cache in this browser'));
         else toast(L('已清理缓存（' + r.count + ' 项）', 'Cache cleared (' + r.count + ' items)'));
-        if (sheetLayer && !closing && activeCat === 'backup') renderSheet({ keepScroll: true, focusKey: 'storage:cache' });
+        if (sheetLayer && !closing && activeCat === 'data') renderSheet({ keepScroll: true, focusKey: 'storage:cache' });
       }).finally(() => {
         if (clearCache.isConnected) clearCache.removeAttribute('data-busy');
       });
@@ -1711,7 +1612,7 @@ function onLayerClick(e) {
     cloudSyncNow('manual').then((r) => {
       if (r && r.skipped) { toast('正在同步中，请稍后再试'); return; }
       toast('已同步');
-      if (sheetLayer && !closing && activeCat === 'backup') renderSheet({ keepScroll: true, focusKey: 'backup:now' });
+      if (sheetLayer && !closing && activeCat === 'data') renderSheet({ keepScroll: true, focusKey: 'data:now' });
     }).catch((err) => {
       toast(translateText('同步失败：') + translateText(friendlyError(err, '网络异常，本机数据未受影响')));
     }).then(() => {
@@ -1734,7 +1635,7 @@ function onLayerClick(e) {
     backupPull.setAttribute('data-busy', '1');
     pullAndMerge().then((r) => {
       toast(r && r.pulled ? '已恢复' : '云端还没有备份');
-      if (sheetLayer && !closing && activeCat === 'backup') renderSheet({ keepScroll: true, focusKey: 'backup:pull' });
+      if (sheetLayer && !closing && activeCat === 'data') renderSheet({ keepScroll: true, focusKey: 'data:pull' });
     }).catch((err) => {
       toast(translateText('恢复失败：') + translateText(friendlyError(err, '网络异常，本机数据未受影响')));
     }).then(() => {
@@ -2086,15 +1987,9 @@ function onLayerClick(e) {
     });
     return;
   }
-  const paneReset = t.closest('[data-pane-reset]');
-  if (paneReset) {
-    const catId = paneReset.getAttribute('data-pane-reset');
-    requestPaneReset(catId);
-    return;
-  }
   const restore = t.closest('[data-restore-defaults]');
   if (restore) {
-    confirmDialog({ title: '恢复默认设置？', message: '会把通用、外观、个性化、云端备份、快捷键、训练与统计偏好恢复为默认值，不会删除错题和练习记录。', confirmText: '恢复默认' }).then((ok) => {
+    confirmDialog({ title: '恢复默认设置？', message: '只恢复设置，不会删除错题和练习记录。', confirmText: '恢复默认' }).then((ok) => {
       if (!ok || !sheetCtx) return;
       const c = sheetCtx;
       recordingShortcut = null;
@@ -2221,7 +2116,7 @@ function onLayerChange(e) {
       document.dispatchEvent(new CustomEvent('cuoti:backup-settings-changed'));
       const opt = BACKUP_INTERVALS.find((o) => Number(o[0]) === Number(sel.value));
       toast('自动备份间隔已设为「' + (opt ? opt[1] : '') + '」');
-      if (sheetLayer && !closing && activeCat === 'backup') renderSheet({ keepScroll: true, focusKey: 'sel:backupInterval' });
+      if (sheetLayer && !closing && activeCat === 'data') renderSheet({ keepScroll: true, focusKey: 'sel:backupInterval' });
     } else {
       toast(key === 'dailyGoal' ? '每日目标已设为 ' + sel.value + ' 题' : '单次题量已更新');
     }
@@ -2389,7 +2284,7 @@ export function openSettingsSheet(ctx, opts) {
   const o = opts || {};
   langOpen = false;
   langBusy = false;
-  const openCat = o.cat === 'storage' ? 'backup' : o.cat;
+  const openCat = normalizeCat(o.cat);
   const hasCat = !!(openCat && CATS.some((c) => c.id === openCat));
   const hasFocus = typeof o.focusKey === 'string' && o.focusKey.length > 0;
   if (sheetLayer) {
@@ -2435,11 +2330,8 @@ export function openSettingsSheet(ctx, opts) {
   layer.className = 'st-set-layer';
   layer.innerHTML =
     '<div class="st-set-backdrop" data-set-close></div>' +
-    '<div class="st-set-sheet" role="dialog" aria-modal="true" aria-labelledby="stSetTitle" tabindex="-1">' +
-      '<header class="st-set-head">' +
-        '<div class="st-set-title"><h2 id="stSetTitle">学习设置</h2></div>' +
-        '<button class="icon-btn st-set-close" type="button" data-set-close aria-label="关闭设置" title="关闭设置" data-focus-key="close">' + icon('close') + '</button>' +
-      '</header>' +
+    '<div class="st-set-sheet" role="dialog" aria-modal="true" aria-label="' + L('学习设置', 'Study Settings') + '" tabindex="-1">' +
+      '<button class="icon-btn st-set-close" type="button" data-set-close aria-label="' + L('关闭设置', 'Close settings') + '" title="' + L('关闭设置', 'Close settings') + '" data-focus-key="close">' + icon('close') + '</button>' +
       '<div class="st-set-body">' +
         '<nav class="st-set-nav" aria-label="设置分类">' +
           '<div class="st-set-profile-slot" data-set-profile-slot></div>' +
@@ -2449,17 +2341,6 @@ export function openSettingsSheet(ctx, opts) {
             '<button type="button" class="st-set-search-clear" data-set-search-clear data-focus-key="nav:search-clear" aria-label="清除搜索" title="清除搜索" hidden>' + icon('close', 'sm') + '</button>' +
           '</div>' +
           '<div class="st-set-nav-scroll" role="tablist" aria-label="设置分类" data-set-nav></div>' +
-          '<div class="st-set-nav-foot">' +
-            '<div class="st-set-foot-meta">' +
-              '<span class="st-set-foot-ver">' + L('版本', 'Version') + ' <b class="mono">' + escapeHtml((ctx && ctx.version) || window.__STUDIO_BUILD || '—') + '</b></span>' +
-              '<div class="st-set-foot-terms">' +
-                '<button type="button" data-set-terms="privacy">' + L('《隐私政策》', 'Privacy Policy') + '</button>' +
-                '<span aria-hidden="true">·</span>' +
-                '<button type="button" data-set-terms="security">' + L('《数据处理与安全协议》', 'Data & Security Agreement') + '</button>' +
-              '</div>' +
-            '</div>' +
-            '<button class="st-set-done" type="button" data-set-close data-focus-key="done">' + icon('checkCircle') + '<span>完成</span></button>' +
-          '</div>' +
         '</nav>' +
         '<section class="st-set-main"><div class="st-set-content" data-set-content></div></section>' +
       '</div>' +

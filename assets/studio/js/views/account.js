@@ -316,7 +316,7 @@ function accountPaneHtml(ctx) {
         '<span class="set-ic" aria-hidden="true">' + icon('shield') + '</span><span class="acct-link-label">' + L('账户安全', 'Account security') + '</span>' + icon('chevronRight', 'acct-link-chev') +
       '</button>' +
       '<button class="acct-link-row" type="button" data-set-cat="data" data-focus-key="acct:goto-data">' +
-        '<span class="set-ic" aria-hidden="true">' + icon('download') + '</span><span class="acct-link-label">' + L('数据与备份', 'Data & backup') + '</span>' + icon('chevronRight', 'acct-link-chev') +
+        '<span class="set-ic" aria-hidden="true">' + icon('download') + '</span><span class="acct-link-label">' + L('数据与云端', 'Data & cloud') + '</span>' + icon('chevronRight', 'acct-link-chev') +
       '</button>' +
     '</section>' +
   '</div>';
@@ -687,7 +687,7 @@ function menuMainHtml() {
     menuValueRowHtml('lang', 'globe', '语言', getLangMeta(cur.lang).native) +
     menuValueRowHtml('fontScale', 'type', '题目字号', optionLabelFor('fontScale', cur.fontScale)) +
     '<div class="st-acct-sep" role="separator"></div>' +
-    '<button type="button" class="st-acct-item" role="menuitem" data-acct-act="data">' + icon('download') + '<span class="st-acct-item-label">数据与备份</span>' + icon('chevronRight', 'st-acct-chev') + '</button>' +
+    '<button type="button" class="st-acct-item" role="menuitem" data-acct-act="data">' + icon('download') + '<span class="st-acct-item-label">数据与云端</span>' + icon('chevronRight', 'st-acct-chev') + '</button>' +
     '<button type="button" class="st-acct-item" role="menuitem" data-acct-act="shortcuts">' + icon('keyboard') + '<span class="st-acct-item-label">快捷键</span>' + icon('chevronRight', 'st-acct-chev') + '</button>' +
     '<button type="button" class="st-acct-item" role="menuitem" data-acct-view="help">' + icon('help') + '<span class="st-acct-item-label">帮助与更多</span>' + icon('chevronRight', 'st-acct-chev') + '</button>' +
   '</div>';

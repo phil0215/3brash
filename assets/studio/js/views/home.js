@@ -125,9 +125,6 @@ export function renderHome(root, ctx) {
       (data.storageOk === false
         ? '<div class="banner warn">' + icon('alert') + '<span>浏览器未开放本机存储，练习记录可能无法保存。</span></div>'
         : '') +
-      (cards.length === 0
-        ? '<div class="banner info">' + icon('info') + '<div>还没有错题，先到错题本录入。</div></div>'
-        : '') +
       (activeSess
         ? '<div class="resume-banner" data-home-resume>' +
             '<div class="rb-main"><span class="rb-ic">' + icon('play') + '</span>' +
@@ -147,7 +144,6 @@ export function renderHome(root, ctx) {
               ? '<button class="btn primary lg" type="button" data-start-board="' + heroStart + '">' + icon('play') + '<span>' + (dueIds.length ? '开始今日训练 · ' + dueIds.length + ' 题' : '开始全部错题训练') + '</span></button>'
               : '<a class="btn primary lg" href="#/notebook?new=1">' + icon('edit') + '<span>添加第一道错题</span></a>') +
             '<a class="btn lg" href="#/notebook">' + icon('edit') + '<span>打开错题本</span></a>' +
-            '<a class="btn lg" href="#/notebook?new=1">' + icon('plusCircle') + '<span>新增错题</span></a>' +
           '</div>' +
         '</div>' +
         '<div class="home-goal">' +
