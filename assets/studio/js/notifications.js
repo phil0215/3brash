@@ -113,7 +113,7 @@ function visibleItems() {
 
 export function addNotification(raw) {
   const item = cleanItem(raw);
-  if (!item || !kindAllowed(item.kind)) return false;
+  if (!item) return false;
   const store = readStore();
   if (store.items.some((x) => x.id === item.id)) return false;
   store.items.unshift(item);
@@ -124,7 +124,7 @@ export function addNotification(raw) {
 }
 
 function addBatch(raws) {
-  const list = (raws || []).map(cleanItem).filter((x) => x && kindAllowed(x.kind));
+  const list = (raws || []).map(cleanItem).filter((x) => x);
   if (!list.length) return;
   const store = readStore();
   const seen = new Set(store.items.map((x) => x.id));
@@ -738,7 +738,7 @@ export function checkStudyReminder(ctx) {
   if (!ctxRef || (typeof document !== 'undefined' && document.hidden)) return false;
   let s;
   try { s = loadSettings(); } catch (e) { s = currentSettings(); }
-  if (s.notifyBrowser !== true) return false;
+  if (s.notifyBrowser !== true || s.notifyStudy === false) return false;
   // 权限被浏览器撤销、或从云端/备份恢复了开关但新设备尚未授权时，不静默失效：
   // 继续按计划触发，由 fireStudyReminder 退回站内通知 + toast 兜底。
   const due = getDueCount(ctxRef);
