@@ -4,7 +4,7 @@
    每次发布改 BUILD；activate 时清掉旧缓存。 */
 'use strict';
 
-var BUILD = '1.0.5.39.9.9.9.1.3.27';
+var BUILD = '1.0.5.39.9.9.9.1.3.28';
 var CACHE = 'cuoti-' + BUILD;
 var SHELL = [
   './',
@@ -43,6 +43,7 @@ var SHELL = [
   './assets/studio/js/quota.js?v=' + BUILD,
   './assets/studio/js/i18n.js',
   './assets/studio/js/i18n-dict.js',
+  './assets/studio/js/locales/zh-hant-map.js',
   './assets/studio/js/store.js',
   './assets/studio/js/points.js',
   './assets/studio/js/boards.js',
@@ -51,6 +52,9 @@ var SHELL = [
   './assets/studio/js/notifications.js?v=' + BUILD,
   './assets/studio/js/ui.js',
   './assets/studio/js/boardcard.js',
+  './assets/studio/js/cache.js',
+  './assets/studio/js/cloud.js',
+  './assets/studio/js/updater.js',
   './assets/studio/js/views/home.js',
   './assets/studio/js/views/drill.js',
   './assets/studio/js/views/special.js',
@@ -72,7 +76,10 @@ var SHELL = [
   './assets/studio/js/readingBank.js',
   './assets/studio/js/views/reading.js',
   './assets/studio/js/views/recorder.js',
+  './assets/studio/js/views/vocab.js',
+  './assets/vendor/workbuddy-cloud-sdk.global.js?v=' + BUILD,
   './assets/sat/data.js',
+  './assets/vocab/data.js',
   './assets/reading/bank.json',
   './icon-192.png',
   './icon-512.png',
@@ -197,4 +204,4 @@ self.addEventListener('fetch', function (e) {
     });
   }));
 });
-/* build 1.0.5.39.9.9.9.1.3.27 */
+/* build 1.0.5.39.9.9.9.1.3.28 */

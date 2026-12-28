@@ -2313,7 +2313,8 @@ body.st-testing .st-toast-wrap { bottom: calc(82px + env(safe-area-inset-bottom)
 .nb-list-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 0 auto 12px; max-width: 1120px; }
 .nb-list-head h2 { margin: 0 0 2px; font-size: 16px; letter-spacing: -.01em; }
 .nb-list-head p { margin: 0; font-size: 12px; color: var(--muted); }
-.nb-doc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; max-width: 1120px; margin: 0 auto; }
+/* 只有 1–2 本错题本时不要空出右侧两列：用 auto-fit 按实际数量铺满整行（与 doc-mini-list 同一口径） */
+.nb-doc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; max-width: 1120px; margin: 0 auto; }
 .nb-doc-card { display: flex; align-items: stretch; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; transition: border-color .15s, background .15s; }
 .nb-doc-card:hover { border-color: var(--line-strong); }
 .nb-doc-open { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 12px; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; border-radius: 14px; font: inherit; }
