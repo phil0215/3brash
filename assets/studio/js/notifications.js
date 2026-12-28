@@ -101,7 +101,14 @@ function kindAllowed(kind) {
   const s = currentSettings();
   if (kind === 'system') return s.notifySystem !== false;
   if (kind === 'sync' || kind === 'space') return s.notifySync !== false;
+  if (kind === 'study') return s.notifyStudy !== false;
   return true;
+}
+
+// 展示层按通知开关过滤：只影响角标与列表，不改写本地存储，
+// 关掉类别后存量通知只是隐藏，重开开关即可完整恢复（绝不删用户数据）。
+function visibleItems() {
+  return readStore().items.filter((it) => kindAllowed(it.kind));
 }
 
 export function addNotification(raw) {
@@ -155,7 +162,7 @@ function markAllRead() {
 }
 
 export function unreadNotificationCount() {
-  return readStore().items.filter((it) => !it.read).length;
+  return visibleItems().filter((it) => !it.read).length;
 }
 
 function findNotification(id) {
@@ -429,7 +436,7 @@ function renderPanel() {
     if (target) { try { target.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
   };
   paintPanelChrome();
-  const all = readStore().items;
+  const all = visibleItems();
   const unread = all.filter((it) => !it.read).length;
   const list = panelFilter === 'unread' ? all.filter((it) => !it.read) : all;
   const sub = panelLayer.querySelector('[data-notif-sub]');

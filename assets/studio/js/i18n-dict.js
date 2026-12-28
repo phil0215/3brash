@@ -776,6 +776,7 @@ export const EN = {
   "已标记": "Marked",
   "已自动保存": "Autosaved",
   "当前题号": "Current question",
+  "快捷操作": "Quick actions",
   "打开原题本": "Open original notebook",
   "打开答题卡": "Open answer sheet",
   "打开草稿板": "Open scratchpad",

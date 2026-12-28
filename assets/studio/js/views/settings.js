@@ -1165,7 +1165,7 @@ function aboutPane(ctx) {
       '<div class="about-brand"><span class="st-brand-mark">刷</span><div><b>三把刷</b><small>XiaoLi Studio</small></div></div>' +
       '<div class="about-meta"><span>版本 <b class="mono">' + escapeHtml(version) + '</b></span></div>' +
       '<div class="about-update-row">' +
-        '<div class="about-update-info"><b>' + L('检查更新', 'Check for updates') + '</b><small data-update-status>' + escapeHtml(updateStatusText(ctx)) + '</small></div>' +
+        '<div class="about-update-info"><b>' + L('软件更新', 'Software update') + '</b><small data-update-status>' + escapeHtml(updateStatusText(ctx)) + '</small></div>' +
         '<button class="btn sm" type="button" data-check-update data-focus-key="about:check-update">' + L('检查更新', 'Check') + '</button>' +
       '</div>' +
     '</div>' +
@@ -1222,21 +1222,11 @@ async function runCheckUpdate(btn) {
       }
     });
   } else if (res.status === 'latest') {
-    openModal({
-      title: L('已是最新版本', 'You are up to date'),
-      body: '<p style="font-size:14px;line-height:1.65;color:var(--ink-2)">' +
-        L('当前版本', 'Current version') + ' <b class="mono">' + escapeHtml(res.current || '—') + '</b> ' +
-        L('已是最新，无需更新。', 'is the latest. No update needed.') + '</p>',
-      foot: '<button class="btn primary" type="button" data-modal-close>' + L('知道了', 'OK') + '</button>'
-    });
+    // 状态行已经写明「已是最新版本 + 版本号」，不再弹重复模态框，轻提示即可
+    toast(L('已是最新版本', 'You are up to date'));
   } else {
-    openModal({
-      title: L('检查更新失败', 'Update check failed'),
-      body: '<p style="font-size:14px;line-height:1.65;color:var(--ink-2)">' +
-        L('暂时无法连接更新服务器，请检查网络后重试。当前版本', 'Cannot reach the update server. Please check your network and try again. Current version') +
-        ' <b class="mono">' + escapeHtml(res.current || '—') + '</b>。</p>',
-      foot: '<button class="btn primary" type="button" data-modal-close>' + L('知道了', 'OK') + '</button>'
-    });
+    // 离线/失败同样由状态行承载完整信息，避免每次检查都弹一个只重复文案的窗口
+    toast(L('暂时无法连接更新服务器，请检查网络后重试', 'Cannot reach the update server, please try again'));
   }
 }
 
@@ -2349,6 +2339,14 @@ export function openSettingsSheet(ctx, opts) {
             '<button type="button" class="st-set-search-clear" data-set-search-clear data-focus-key="nav:search-clear" aria-label="清除搜索" title="清除搜索" hidden>' + icon('close', 'sm') + '</button>' +
           '</div>' +
           '<div class="st-set-nav-scroll" role="tablist" aria-label="设置分类" data-set-nav></div>' +
+          '<div class="st-set-nav-foot"><div class="st-set-foot-meta">' +
+            '<div class="st-set-foot-ver">' + L('版本', 'Version') + ' <b class="mono">' + escapeHtml((sheetCtx && sheetCtx.version) || '—') + '</b></div>' +
+            '<div class="st-set-foot-terms">' +
+              '<button type="button" data-set-terms="privacy">' + L('《隐私政策》', 'Privacy Policy') + '</button>' +
+              '<span aria-hidden="true">·</span>' +
+              '<button type="button" data-set-terms="security">' + L('《数据处理与安全协议》', 'Data & Security Agreement') + '</button>' +
+            '</div>' +
+          '</div></div>' +
         '</nav>' +
         '<section class="st-set-main"><div class="st-set-content" data-set-content></div></section>' +
       '</div>' +

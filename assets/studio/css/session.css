@@ -28,16 +28,14 @@
 .tool-btn.mark.on { background: var(--amber-soft); color: var(--amber); }
 
 .session-tools { display: flex; align-items: center; gap: 7px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 2px; }
-/* 答题区统一 980 阅读列：顶栏 / 工具行 / 题卡 / 底栏左右对齐（全宽度一致） */
-.session-top, .session-tools, .session-foot { width: 100%; max-width: 980px; margin-left: auto; margin-right: auto; }
 .tool-pill { display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 11px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 12.5px; font-weight: 600; color: var(--ink-2); white-space: nowrap; transition: border-color .15s, background .15s; }
 .tool-pill:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-strong); }
 .tool-pill.ghost-link { background: transparent; border-color: transparent; color: var(--muted); }
 .tool-pill.ghost-link:hover { color: var(--ink); background: var(--surface-2); }
 [data-theme="dark"] .tool-pill:hover { color: var(--accent); }
 
-.q-layout { display: block; }
-.q-card { width: 100%; max-width: 980px; margin-left: auto; margin-right: auto; padding: 20px 22px 24px; min-width: 0; }
+.q-layout { display: grid; grid-template-columns: minmax(0, 1fr) 252px; gap: 16px; align-items: start; }
+.q-card { padding: 20px 22px 24px; min-width: 0; }
 .q-meta-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
 .q-meta-left { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
 .q-doc { font-size: 11.5px; color: var(--muted); }
@@ -120,6 +118,20 @@ textarea.answer-input { height: auto; min-height: 84px; padding: 10px 13px; line
 .fb-extra small { font-size: 10.5px; color: var(--muted); font-weight: 700; }
 .fb-extra p { font-size: 12.5px; line-height: 1.6; margin-top: 2px; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink-2); }
 .fb-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 4px; }
+
+.q-side { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 76px; }
+.q-side-card { padding: 14px; }
+.q-side-card h3 { font-size: 13px; font-weight: 700; margin-bottom: 10px; }
+.qs-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+.qs-stats > div { display: flex; flex-direction: column; gap: 1px; }
+.qs-stats b { font-size: 18px; font-weight: 760; letter-spacing: -.02em; line-height: 1.2; }
+.qs-stats b small { font-size: 11px; color: var(--muted); font-weight: 600; }
+.qs-stats span { font-size: 10.5px; color: var(--muted); }
+.q-side-tip { display: flex; align-items: flex-start; gap: 6px; margin-top: 11px; font-size: 11.5px; color: var(--muted); line-height: 1.55; }
+.q-side-tip .ic { margin-top: 2px; color: var(--amber); flex: none; }
+.q-side-links { display: flex; flex-direction: column; gap: 2px; }
+.qs-link { display: flex; align-items: center; gap: 7px; padding: 7px 8px; border-radius: 8px; font-size: 12px; color: var(--ink-2); text-align: left; transition: background .15s; }
+.qs-link:hover { background: var(--surface-2); }
 
 .session-foot {
   position: sticky; bottom: 12px; z-index: 20;
@@ -312,6 +324,9 @@ textarea.answer-input { height: auto; min-height: 84px; padding: 10px 13px; line
 
 /* Responsive · 电脑 / 平板优先 */
 @media (max-width: 1180px) {
+  .q-layout { grid-template-columns: minmax(0, 1fr); }
+  .q-side { display: none; }
+  .q-card, .session-top, .session-tools, .session-foot { width: 100%; max-width: 980px; margin-left: auto; margin-right: auto; }
 }
 @media (max-width: 860px) {
   .session-top { top: 8px; padding: 8px 10px; }

@@ -136,6 +136,27 @@ export function renderQuestion(root, ctx) {
           '</div>' +
         '</article>' +
 
+        '<aside class="q-side">' +
+          '<div class="q-side-card panel">' +
+            '<h3>本场进度</h3>' +
+            '<div class="qs-stats">' +
+              '<div><b>' + (idx + 1) + '<small>/' + total + '</small></b><span>当前题号</span></div>' +
+              '<div><b>' + sessionStats(session).answered + '</b><span>已作答</span></div>' +
+              '<div><b>' + sessionStats(session).marked + '</b><span>已标记</span></div>' +
+            '</div>' +
+            '<div class="bar accent"><i style="width:' + Math.round(((idx + 1) / total) * 100) + '%"></i></div>' +
+          '</div>' +
+          '<div class="q-side-card panel">' +
+            '<h3>快捷操作</h3>' +
+            '<div class="q-side-links">' +
+              '<button type="button" class="qs-link" data-tool="scratch">' + icon('pen', 'sm') + '打开草稿板</button>' +
+              '<button type="button" class="qs-link" data-tool="calc">' + icon('calculator', 'sm') + '打开计算器</button>' +
+              '<button type="button" class="qs-link" data-tool="reference">' + icon('formula', 'sm') + '公式参考</button>' +
+              '<button type="button" class="qs-link" data-tool="trail">' + icon('route', 'sm') + '查看做题轨迹</button>' +
+              '<button type="button" class="qs-link" data-tool="nav">' + icon('grid', 'sm') + '打开答题卡</button>' +
+            '</div>' +
+          '</div>' +
+        '</aside>' +
       '</div>' +
 
       '<div class="session-foot panel">' +
