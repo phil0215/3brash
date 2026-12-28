@@ -355,9 +355,12 @@ textarea.answer-input { height: auto; min-height: 84px; padding: 10px 13px; line
   .session-foot { bottom: calc(84px + env(safe-area-inset-bottom)); padding: 8px; gap: 6px; flex-wrap: wrap; }
   /* 手机端顶栏已写「第 N / M 题」，底栏不再重复题号与进度点，收成单行三键，作答区多出约 40px 视野 */
   .sf-center { display: none; }
-  .session-foot > .btn, .sf-actions { flex: 1 1 auto; }
-  .session-foot .btn { flex: 1 1 auto; }
-  .sf-actions .btn { flex: 1 1 auto; }
+  /* 三键等分整行、可收缩；外语长词用省略号兜底，绝不因文案长短把底栏撑成两行 */
+  .session-foot > .btn, .sf-actions { flex: 1 1 0; min-width: 0; }
+  .sf-actions { flex: 2 1 0; }
+  .session-foot .btn { flex: 1 1 0; min-width: 0; padding-inline: 8px; }
+  .sf-actions .btn { flex: 1 1 0; min-width: 0; }
+  .session-foot .btn > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .session-tools { gap: 5px; }
   .tool-pill { padding: 0 9px; font-size: 12px; height: 34px; }
   .tool-pill.ghost-link { display: none; }
