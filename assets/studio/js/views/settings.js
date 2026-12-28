@@ -1,6 +1,6 @@
 // 三把刷 · 学习设置（底部滑入的居中设置窗口）
 import { escapeHtml, studioExportFull, backupKind, DEFAULT_SETTINGS, DEFAULT_SHORTCUTS, SHORTCUT_IDS, sanitizeShortcuts, normalizeShortcutKey, shortcutKeyLabel, loadStudyHistory, countStudyDrafts, loadProfile } from '../store.js';
-import { QUOTA_MB, OVER_MB, GRACE_DAYS, utf8Bytes, mbOf, bandOf, evaluateQuota, evaluateOverLimit, readOverState, cancelOverLimit, readNotices, quotaLabel } from '../quota.js';
+import { QUOTA_MB, utf8Bytes, mbOf, bandOf, evaluateQuota, evaluateOverLimit, cancelOverLimit, readNotices, quotaLabel } from '../quota.js';
 import { clearBrowserCache } from '../cache.js';
 import { icon } from '../icons.js';
 import { confirmDialog, openModal, downloadText, toast } from '../ui.js';

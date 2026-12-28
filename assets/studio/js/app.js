@@ -1,8 +1,8 @@
 // 三把刷 · app bootstrap & router
 import {
   loadCuotiData, loadProgress, saveProgress, loadSettings, saveSettings,
-  loadHistory, saveHistory, loadStudyHistory, clearActiveSession, loadActiveSession, saveActiveSession,
-  studioImport, studioImportBackup, backupKind, resetStudioProgress, clearStudyRecords, clearStudyDrafts, sanitizeSettings, SHORTCUT_IDS, DEFAULT_SETTINGS,
+  loadHistory, loadStudyHistory, clearActiveSession, loadActiveSession, saveActiveSession,
+  studioImport, studioImportBackup, resetStudioProgress, clearStudyRecords, clearStudyDrafts, sanitizeSettings, SHORTCUT_IDS, DEFAULT_SETTINGS,
   deleteCuotiCard as removeCuotiCard, deleteCuotiDoc as removeCuotiDoc, renameCuotiDoc as renameCuotiDocStore,
   dayKey, computeStreak, recordAnswered
 } from './store.js';

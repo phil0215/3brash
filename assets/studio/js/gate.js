@@ -2,7 +2,7 @@
 // 视觉完全沿用现有设计变量与浮层骨架，不新增配色、不改模板。
 // 1.0.5.31：手机 / 邮箱二选一；本地用户与游客体验并排放在表单侧边；支持邮箱找回密码。
 import {
-  cloudAvailable, initCloud, getSession, readMeta,
+  cloudAvailable, initCloud, getSession,
   readIdentity, guestDaysLeft, guestExpired, chooseLocal, startGuest,
   sendCode, verifyCode, signInWithPassword, startWechatLogin, startWorkBuddyLogin,
   sendEmailRecoveryCode, completeEmailRecovery,

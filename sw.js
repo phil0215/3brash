@@ -4,7 +4,7 @@
    每次发布改 BUILD；activate 时清掉旧缓存。 */
 'use strict';
 
-var BUILD = '1.0.5.39.9.9.9.1.3.26';
+var BUILD = '1.0.5.39.9.9.9.1.3.27';
 var CACHE = 'cuoti-' + BUILD;
 var SHELL = [
   './',
@@ -33,8 +33,14 @@ var SHELL = [
   './assets/studio/css/views.css?v=' + BUILD,
   './assets/studio/css/session.css?v=' + BUILD,
   './assets/studio/css/theme.css?v=' + BUILD,
+  './assets/studio/css/cloud.css?v=' + BUILD,
+  './assets/studio/css/gate.css?v=' + BUILD,
+  './assets/studio/css/vocab.css?v=' + BUILD,
   './assets/studio/css/notifications.css?v=' + BUILD,
   './assets/studio/js/app.js?v=' + BUILD,
+  './assets/studio/js/cloud-ui.js?v=' + BUILD,
+  './assets/studio/js/gate.js?v=' + BUILD,
+  './assets/studio/js/quota.js?v=' + BUILD,
   './assets/studio/js/i18n.js',
   './assets/studio/js/i18n-dict.js',
   './assets/studio/js/store.js',
@@ -106,12 +112,13 @@ self.addEventListener('activate', function (e) {
 function put(req, res) {
   try {
     if (!res || !res.ok) return;
-    /* 只收「固定地址」：版本嗅探 version.json?t=时间戳、带 ?id= / ?_r= / ?sh= 的页面地址
-       每次都不同，按 URL 写进缓存只会只增不删；页面与脚本本身已在 SHELL 里整份预缓存。 */
+    /* 只收「固定地址」：版本嗅探 version.json?t= / ?_t= 时间戳、更新重载 ?_upd=、
+       带 ?id= / ?_r= / ?sh= 的页面地址每次都不同，按 URL 写进缓存只会只增不删；
+       页面与脚本本身已在 SHELL 里整份预缓存。 */
     var u;
     try { u = new URL(req.url, self.location.href); } catch (err) { u = null; }
     if (u && u.search) {
-      if (/(^|[?&])t=/.test(u.search)) return;
+      if (/(^|[?&])_?(?:t|upd)=/.test(u.search)) return;
       if (req.mode === 'navigate') return;
     }
     var copy = res.clone();
@@ -190,4 +197,4 @@ self.addEventListener('fetch', function (e) {
     });
   }));
 });
-/* build 1.0.5.39.9.9.9.1.3.26 */
+/* build 1.0.5.39.9.9.9.1.3.27 */

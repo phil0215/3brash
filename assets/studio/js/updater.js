@@ -111,7 +111,11 @@ export async function applyUpdate() {
   try {
     if ('serviceWorker' in navigator) {
       const regs = await navigator.serviceWorker.getRegistrations();
-      await Promise.all(regs.map((r) => r.unregister().catch(() => {})));
+      // 只注销本站作用域内的 SW，绝不碰同域其它应用的注册
+      const scope = new URL('./', window.location.href).href;
+      await Promise.all(regs.filter((r) => {
+        try { return new URL(r.scope).href.indexOf(scope) === 0; } catch (e) { return false; }
+      }).map((r) => r.unregister().catch(() => {})));
     }
   } catch (e) { /* 旧浏览器忽略 */ }
   const u = new URL(window.location.href);

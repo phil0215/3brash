@@ -87,23 +87,25 @@ await C.signInWithPassword('a@b.com', 'Pass1234');
   console.log('[1/9] sign-in 拉取合并且拉取写盘不误标脏 OK');
 }
 
-// 2) 手动同步即使本机 dirty 也先拉云端合并再推：两端独有记录一起上云，不丢任何一端
+// 2) 手动同步只上传、不把云端旧数据拉回本机；pushNow 先做非破坏性合并，双端独有记录都留在上云快照里
 {
   ls.clear();
   put('cuoti:studio:history:v1', [historyRec('m-local', NOW)]);
   cloud.payload = { app: 'cuoti-studio', version: 1, history: [historyRec('m-cloud', NOW - 500)] };
   cloud.pushes = [];
-  globalThis.window.__STUDIO_LOCAL_CHANGE__(); // dirty = true（旧实现会让 manual 跳过拉取）
+  globalThis.window.__STUDIO_LOCAL_CHANGE__(); // dirty = true
   const res = await C.syncNow('manual');
-  assert.equal(res.pulled.pulled, true);
+  assert.equal(res.pulled.pulled, false, '手动同步不拉取云端覆盖本机');
   assert.equal(cloud.pushes.length, 1);
-  assert.deepEqual(cloud.pushes[0].studio.history.map((r) => r.id).sort(), ['m-cloud', 'm-local']);
-  console.log('[2/9] 手动同步带本机改动时先拉取合并再推，双端记录都在 OK');
+  assert.deepEqual(cloud.pushes[0].studio.history.map((r) => r.id).sort(), ['m-cloud', 'm-local'], '云端独有记录通过非破坏性合并保留在上云快照中');
+  assert.deepEqual(get('cuoti:studio:history:v1').map((r) => r.id), ['m-local'], '本机记录不被云端旧数据改写');
+  console.log('[2/9] 手动同步上云合并保留双端记录、不覆盖本机 OK');
 }
 
 // 3) 同步进行中用户又写了新记录：首推快照之后写入也不丢，本轮结束自动补推一次
 {
   ls.clear();
+  cloud.payload = null; // 隔离上一用例留下的云端快照
   put('cuoti:studio:history:v1', [historyRec('before-sync', NOW)]);
   cloud.pushes = [];
   let release;
