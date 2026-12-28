@@ -23,7 +23,7 @@
 .vw-deck-btn.selected { border-color: var(--accent); background: var(--accent-soft); }
 .vw-deck-btn.selected b { color: var(--accent-strong); }
 
-.vw-group-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.vw-group-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
 .vw-group-btn { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; text-align: left; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .vw-group-btn.selected { border-color: var(--accent); background: var(--accent-soft); }
 .vw-group-top { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 650; color: var(--ink); }
@@ -31,7 +31,7 @@
 .vw-mini-track { height: 5px; border-radius: 99px; background: var(--surface-3); overflow: hidden; }
 .vw-mini-track span { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
 
-.vw-mode-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+.vw-mode-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
 .vw-mode-card { position: relative; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; text-align: left; display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .vw-mode-card.selected { border-color: var(--accent); background: var(--accent-soft); }
 .vw-mode-code { font-size: 10px; letter-spacing: .1em; color: var(--accent); font-weight: 700; }
