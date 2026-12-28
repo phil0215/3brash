@@ -351,7 +351,8 @@ textarea.answer-input { height: auto; min-height: 84px; padding: 10px 13px; line
   .sp-actions { margin-left: auto; }
   .save-chip { display: none; }
   .q-card { padding: 15px 14px 18px; }
-  .session-foot { bottom: 8px; padding: 8px; gap: 6px; flex-wrap: wrap; }
+  /* 手机底部 Dock 是 fixed（高 62 + 下边距 10 + 安全区），底栏必须抬到 Dock 上方，否则「下一题 / 去检查并交卷」被 Dock 盖住点不到 */
+  .session-foot { bottom: calc(84px + env(safe-area-inset-bottom)); padding: 8px; gap: 6px; flex-wrap: wrap; }
   .sf-center { order: 3; flex-basis: 100%; }
   .session-foot > .btn, .sf-actions { flex: 1 1 auto; }
   .session-foot .btn { flex: 1 1 auto; }
