@@ -833,6 +833,8 @@ export async function initGate() {
   const session = getSession();
   // 本地用户：直接放行
   if (id && id.mode === 'local') { pass(); return false; }
+  // 游客且在 3 天体验期内：同样直接放行，刷新/重开页面不再落回门禁重复点「游客体验」；到期后走下面的强制注册门禁
+  if (id && id.mode === 'guest' && !guestExpired()) { pass(); return false; }
   // 云账户且会话有效：立即放行进入应用并显示该账户。首轮资料拉取与学习数据同步由 initCloud
   // 在后台进行（与登录提交共用的同一份 Promise，按 id 非破坏性合并，不重复发起），不阻塞界面。
   if (id && id.mode === 'cloud' && session) {

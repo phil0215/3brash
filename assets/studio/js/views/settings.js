@@ -1797,6 +1797,14 @@ function onLayerClick(e) {
     }
     // 鼠标选完主题后收起焦点，避免浮层在指针移开后仍因 :focus-within 常驻
     try { themeBtn.blur(); } catch (e) { /* ignore */ }
+    // 从右侧浮层菜单点选后立即收起，不用等鼠标移出整行
+    if (themeBtn.classList.contains('set-fly-opt')) {
+      const row = themeBtn.closest('.set-row-theme');
+      if (row) {
+        row.classList.add('fly-picked');
+        row.addEventListener('pointerleave', function () { row.classList.remove('fly-picked'); }, { once: true });
+      }
+    }
     if (!changed) return;
     return;
   }
