@@ -353,7 +353,8 @@ textarea.answer-input { height: auto; min-height: 84px; padding: 10px 13px; line
   .q-card { padding: 15px 14px 18px; }
   /* 手机底部 Dock 是 fixed（高 62 + 下边距 10 + 安全区），底栏必须抬到 Dock 上方，否则「下一题 / 去检查并交卷」被 Dock 盖住点不到 */
   .session-foot { bottom: calc(84px + env(safe-area-inset-bottom)); padding: 8px; gap: 6px; flex-wrap: wrap; }
-  .sf-center { order: 3; flex-basis: 100%; }
+  /* 手机端顶栏已写「第 N / M 题」，底栏不再重复题号与进度点，收成单行三键，作答区多出约 40px 视野 */
+  .sf-center { display: none; }
   .session-foot > .btn, .sf-actions { flex: 1 1 auto; }
   .session-foot .btn { flex: 1 1 auto; }
   .sf-actions .btn { flex: 1 1 auto; }
@@ -383,6 +384,12 @@ textarea.answer-input { height: auto; min-height: 84px; padding: 10px 13px; line
   .result-hero { padding: 15px; gap: 12px; }
   .rh-ring { margin: 0 auto; }
   .rh-side { flex-basis: 100%; flex-direction: column; align-items: stretch; }
+}
+@media (max-width: 360px) {
+  /* 超窄屏（≤360px）把底栏三键收紧到同一行，避免按钮换行再抬高底栏 */
+  .session-foot { padding: 7px 6px; gap: 4px; }
+  .session-foot .btn { padding: 0 6px; font-size: 12px; gap: 3px; }
+  .session-foot .btn .ic { width: 14px; height: 14px; }
 }
 /* 触控平板 / 触屏电脑：放大答题区热区 */
 @media (pointer: coarse) {
