@@ -25,7 +25,7 @@ export function renderCheck(root, ctx) {
   const total = session.questionIds.length;
 
   root.innerHTML =
-    '<section class="page check-view narrow">' +
+    '<section class="page check-view">' +
       '<div class="page-head">' +
         '<div><div class="eyebrow">REVIEW ANSWERS</div><h1>检查作答</h1></div>' +
         '<div class="page-actions"><button class="btn" type="button" data-back-session>' + icon('arrowLeft', 'sm') + '<span>返回做题</span></button></div>' +
@@ -99,7 +99,7 @@ export function renderResult(root, ctx) {
   const result = rawResult && typeof rawResult === 'object' && !Array.isArray(rawResult) && Array.isArray(rawResult.results)
     ? rawResult : null;
   if (!result) {
-    root.innerHTML = '<section class="page result-view narrow">' +
+    root.innerHTML = '<section class="page result-view">' +
       '<div class="panel">' + emptyBlock('award', '还没有练习结果', '完成一场练习并提交后，这里会展示正确率、逐题结果和错题回顾。',
         '<div class="row" style="margin-top:8px"><button class="btn primary" type="button" data-go="drill">去训练中心</button><button class="btn" type="button" data-go="analytics">学习报告</button></div>') + '</div></section>';
     return;
