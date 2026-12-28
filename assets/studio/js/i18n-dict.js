@@ -771,7 +771,7 @@ export const EN = {
   "1,245 道题 · 27 个专项 · 4 套单元卷 · 44 题全真模考（2 模块 × 35 分钟）": "1,245 questions · 27 topics · 4 unit papers · 44-question full mock (2 modules × 35 min)",
   "1,245 道题按 27 个专项练，也可以直接开一套单元卷或 44 题全真模考，答完立即判分。": "Practice 1,245 questions across 27 topics, or start a unit paper or the 44-question full mock — instant scoring.",
   "不会，直接看解析": "Reveal explanation",
-  "做题轨迹": "Question trail",
+  "做题轨迹": "Trail",
   "先独立写出答案再提交；提交后可用「做对了 / 又错了」校准判定，系统会据此安排下次复习。": "Write your own answer first, then submit. After submitting, use “Got it right” or “Wrong again” to calibrate the result — your next review is scheduled from it.",
   "已标记": "Marked",
   "已自动保存": "Autosaved",

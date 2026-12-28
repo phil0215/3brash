@@ -361,10 +361,12 @@ textarea.answer-input { height: auto; min-height: 84px; padding: 10px 13px; line
   .session-foot .btn { flex: 1 1 0; min-width: 0; padding-inline: 8px; }
   .sf-actions .btn { flex: 1 1 0; min-width: 0; }
   .session-foot .btn > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .session-tools { gap: 5px; }
-  .tool-pill { padding: 0 9px; font-size: 12px; height: 34px; }
-  .tool-pill.ghost-link { display: none; }
-  .session-tools { margin-bottom: 8px; }
+  /* 手机端工具条：四个工具排成四等分网格、图标在上文字在下，任何语言都不再被横向裁掉半个按钮（原来 390 宽连中文都裁掉 13px） */
+  .session-tools { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; overflow: visible; padding-bottom: 0; margin-bottom: 8px; }
+  .session-tools .tool-pill { flex-direction: column; justify-content: center; gap: 3px; height: auto; min-height: 50px; padding: 6px 3px; font-size: 11px; line-height: 1.15; }
+  .session-tools .tool-pill .ic { width: 17px; height: 17px; }
+  .session-tools .tool-pill > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .session-tools .tool-pill.ghost-link { display: none; }
   .q-meta-row { margin-bottom: 6px; }
   .q-reasons { margin-bottom: 8px; }
   .q-prompt { padding-top: 10px; }
@@ -393,6 +395,9 @@ textarea.answer-input { height: auto; min-height: 84px; padding: 10px 13px; line
   .session-foot { padding: 7px 6px; gap: 4px; }
   .session-foot .btn { padding: 0 6px; font-size: 12px; gap: 3px; }
   .session-foot .btn .ic { width: 14px; height: 14px; }
+  /* 工具条四等分在 320 宽再缩一点字号，长译文（Formula sheet 等）也不省略 */
+  .session-tools .tool-pill { font-size: 10px; min-height: 46px; gap: 2px; }
+  .session-tools .tool-pill .ic { width: 16px; height: 16px; }
 }
 /* 触控平板 / 触屏电脑：放大答题区热区 */
 @media (pointer: coarse) {
