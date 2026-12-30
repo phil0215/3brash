@@ -2874,3 +2874,76 @@ html[data-theme=dark]{--ui-bg:#0D0F14;--ui-fg:#F1F4F9;--ui-muted:#8D98AA;--bar:r
 .fabplus{background:#17181B!important;color:#FFFFFF!important;box-shadow:0 10px 26px -12px rgba(23,24,27,.35)!important;}
 .fabplus:hover{background:#000000!important;}
 html[data-theme=dark] .fabplus{background:#ECEFF2!important;color:#0D0F14!important;}
+
+/* 第101轮：数学编辑页桌面端（≥961px）等宽双栏 + 底边对齐 + 解法区域稳态高度（打字/贴图切换不跳高） */
+@media (min-width: 961px) {
+  html[data-page-box="fixed"] body:not(.mode-read) #stage #pages .sheet .cols {
+    display: flex !important; flex-direction: row !important; align-items: stretch !important; gap: 22px !important;
+  }
+  html[data-page-box="fixed"] body:not(.mode-read) #stage #pages .sheet .cols > .col {
+    flex: 1 1 0% !important; width: 0 !important; max-width: none !important; min-width: 0 !important;
+    display: flex !important; flex-direction: column !important;
+  }
+  html[data-page-box="fixed"] body:not(.mode-read) #stage #pages#pages .sheet .cols > .col > .c { flex: 0 0 auto !important; }
+  html[data-page-box="fixed"] body:not(.mode-read) #stage #pages#pages .sheet .cols > .col > .c.c-draft,
+  html[data-page-box="fixed"] body:not(.mode-read) #stage #pages#pages .sheet .cols > .col > .c.c-blank,
+  html[data-page-box="fixed"] body:not(.mode-read) #stage #pages#pages .sheet .cols > .col > .c.c-sol {
+    flex: 1 1 auto !important; display: flex !important; flex-direction: column !important;
+  }
+  /* 草稿 / 空题：画布区吸收剩余高度，已贴的图仍保持 300 居中不拉伸 */
+  html[data-page-box="fixed"] body:not(.mode-read) #stage #pages#pages .sheet .cols > .col > .c.c-draft > .c-b,
+  html[data-page-box="fixed"] body:not(.mode-read) #stage #pages#pages .sheet .cols > .col > .c.c-blank > .c-b {
+    flex: 1 1 auto !important; display: flex !important; flex-direction: column !important; justify-content: center !important;
+    min-height: 0 !important; height: auto !important; max-height: none !important;
+  }
+  html[data-page-box="fixed"] body:not(.mode-read) #stage #pages#pages .sheet .cols > .col > .c.c-draft .slot,
+  html[data-page-box="fixed"] body:not(.mode-read) #stage #pages#pages .sheet .cols > .col > .c.c-blank .slot {
+    flex: 1 1 auto !important; height: auto !important; min-height: 300px !important; max-height: none !important;
+  }
+  html[data-page-box="fixed"] body:not(.mode-read) #stage #pages#pages .sheet .cols > .col > .c.c-draft .slot.has:not(.multi),
+  html[data-page-box="fixed"] body:not(.mode-read) #stage #pages#pages .sheet .cols > .col > .c.c-blank .slot.has:not(.multi) {
+    flex: 0 0 300px !important; height: 300px !important; min-height: 300px !important; max-height: 300px !important;
+  }
+  /* 解法卡：吸收本栏剩余高度，上下两栏时每栏弹性撑满，左右两栏时两栏等高居中 */
+  html[data-page-box="fixed"] body:not(.mode-read) #stage #pages#pages .sheet .cols > .col > .c.c-sol {
+    min-height: 690px !important;
+  }
+  html[data-page-box="fixed"] body:not(.mode-read) #stage #pages#pages .sheet .cols > .col > .c.c-sol > .c-b.sol-duo {
+    flex: 1 1 auto !important; display: flex !important; height: auto !important; max-height: none !important; min-height: 0 !important; overflow: visible !important;
+  }
+  html[data-page-box="fixed"] body:not(.mode-read) #stage #pages#pages .sheet .cols > .col > .c.c-sol > .c-b.sol-duo.dir-col { flex-direction: column !important; }
+  html[data-page-box="fixed"] body:not(.mode-read) #stage #pages#pages .sheet .cols > .col > .c.c-sol > .c-b.sol-duo:not(.dir-col) {
+    flex-direction: row !important; align-items: flex-start !important; justify-content: center !important;
+  }
+  /* 上下两栏：每栏主区域弹性撑满（打字/贴图切换高度一致） */
+  html[data-page-box="fixed"] body:not(.mode-read) #stage #pages#pages .sheet .cols > .col > .c.c-sol > .c-b.sol-duo.dir-col > .sol-pane {
+    flex: 1 1 0% !important; display: flex !important; flex-direction: column !important; height: auto !important; min-height: 0 !important;
+  }
+  html[data-page-box="fixed"] body:not(.mode-read) #stage #pages#pages .sheet .cols > .col > .c.c-sol .sol-duo.dir-col .sol-pane > .pane-body {
+    flex: 1 1 auto !important; height: auto !important; max-height: none !important; min-height: 300px !important;
+    display: flex !important; flex-direction: column !important;
+  }
+  /* 左右两栏：两栏等宽、高度随内容，垂直居中在解法卡里 */
+  html[data-page-box="fixed"] body:not(.mode-read) #stage #pages#pages .sheet .cols > .col > .c.c-sol .sol-duo:not(.dir-col) > .sol-pane {
+    flex: 0 0 calc(50% - 8px) !important; display: flex !important; flex-direction: column !important; height: auto !important; min-height: 0 !important;
+  }
+  html[data-page-box="fixed"] body:not(.mode-read) #stage #pages#pages .sheet .cols > .col > .c.c-sol .sol-duo:not(.dir-col) .sol-pane > .pane-body {
+    flex: 0 0 auto !important; height: auto !important; max-height: none !important; min-height: 300px !important;
+  }
+  html[data-page-box="fixed"] body:not(.mode-read) #stage #pages#pages .sheet .cols > .col > .c.c-sol .sol-pane.mode-image > .pane-body > .pane-image {
+    flex: 1 1 auto !important; height: auto !important; max-height: none !important; min-height: 300px !important;
+    display: flex !important; flex-direction: column !important; justify-content: center !important; overflow: visible !important;
+  }
+  html[data-page-box="fixed"] body:not(.mode-read) #stage #pages#pages .sheet .cols > .col > .c.c-sol .sol-duo.dir-col .sol-pane.mode-image .pane-image > .slot:not(.has) {
+    flex: 1 1 auto !important; height: auto !important; min-height: 300px !important; max-height: none !important;
+  }
+  html[data-page-box="fixed"] body:not(.mode-read) #stage #pages#pages .sheet .cols > .col > .c.c-sol .sol-pane.mode-image .pane-image > .slot.has:not(.multi) {
+    flex: 0 0 300px !important; height: 300px !important; min-height: 300px !important; max-height: 300px !important;
+  }
+  html[data-page-box="fixed"] body:not(.mode-read) #stage #pages#pages .sheet .cols > .col > .c.c-sol .sol-duo.dir-col .sol-pane.mode-text > .pane-body > .pane-text {
+    flex: 1 1 auto !important; display: flex !important; flex-direction: column !important; min-height: 0 !important; height: auto !important;
+  }
+  html[data-page-box="fixed"] body:not(.mode-read) #stage #pages#pages .sheet .cols > .col > .c.c-sol .sol-duo.dir-col .sol-pane.mode-text > .pane-body > .pane-text > .mf {
+    flex: 1 1 auto !important; height: auto !important; min-height: 100% !important; max-height: none !important;
+  }
+}
