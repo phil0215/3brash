@@ -5,7 +5,7 @@ import { clearBrowserCache } from '../cache.js';
 import { icon } from '../icons.js';
 import { confirmDialog, openModal, downloadText, toast } from '../ui.js';
 import { checkForUpdate, applyUpdate } from '../updater.js';
-import { getSession, readMeta, readIdentity, isDirty as isCloudDirty, syncNow as cloudSyncNow, pullAndMerge, friendlyError, requestQuotaUpgrade, readQuotaUpgrade, checkOverLimit } from '../cloud.js';
+import { getSession, readMeta, readIdentity, isDirty as isCloudDirty, syncNow as cloudSyncNow, pullAndMerge, friendlyError, requestQuotaUpgrade, readQuotaUpgrade, checkOverLimit, submitFeedback } from '../cloud.js';
 import { getLang, setLang, translateTree, translateText, getLanguages, getLangMeta, isChineseLang } from '../i18n.js';
 import { accountPaneHtml, profilePaneHtml, attachAccountPane, detachAccountPane, flushAccountPane, accountPaneClick, accountPaneInput, accountPaneFocusOut, accountPaneChange, profileDisplayName } from './account.js';
 import { securityPaneHtml, attachSecurityPane, detachSecurityPane, hydrateSecurityPane, securityPaneClick, securityPaneInput, refreshSecurityMetaDom } from './security.js';
@@ -340,6 +340,27 @@ function paneTitle(title) {
   return '<h3 class="st-set-pane-title"><span class="st-set-pane-title-text">' + title + '</span></h3>';
 }
 
+function feedbackPaneHtml() {
+  const cats = [
+    ['bug', '问题反馈', 'Bug report'],
+    ['idea', '功能建议', 'Suggestion'],
+    ['other', '其他', 'Other'],
+  ];
+  const catHtml = cats.map(([k, zh, en], i) =>
+    '<button type="button" class="help-fb-cat' + (i === 0 ? ' is-on' : '') + '" data-feedback-cat="' + k + '" aria-pressed="' + (i === 0 ? 'true' : 'false') + '">' + L(zh, en) + '</button>'
+  ).join('');
+  return '<div class="notify-sec-label">' + L('问题反馈', 'Feedback') + '</div>' +
+    '<div class="help-feedback" data-feedback-card>' +
+      '<div class="help-fb-cats" role="group" aria-label="' + L('反馈类型', 'Feedback type') + '">' + catHtml + '</div>' +
+      '<textarea class="input help-fb-text" data-feedback-text rows="4" maxlength="2000" data-focus-key="help:feedback" placeholder="' + L('描述遇到的问题或建议，越具体越容易帮到你…', 'Describe the issue or suggestion — details help us fix it faster…') + '" aria-label="' + L('反馈内容', 'Feedback content') + '"></textarea>' +
+      '<input class="input help-fb-contact" type="text" data-feedback-contact maxlength="120" placeholder="' + L('联系方式（选填，邮箱或手机号，方便回访）', 'Contact info (optional, email or phone for follow-up)') + '" aria-label="' + L('联系方式', 'Contact info') + '">' +
+      '<div class="help-fb-foot"><span class="help-fb-count" data-feedback-count>0 / 2000</span>' +
+        '<button type="button" class="btn primary help-fb-submit" data-feedback-submit>' + L('提交反馈', 'Send feedback') + '</button></div>' +
+      '<p class="help-fb-note">' + L('只发送你填写的内容与版本号，不含错题、学习进度等本机数据。', 'Only your message and app version are sent — never your mistakes or study data.') + '</p>' +
+      '<p class="help-fb-msg" data-feedback-msg hidden></p>' +
+    '</div>';
+}
+
 function helpPane(ctx) {
   const chips = ['备份', '通知', '快捷键', '错题', '主题'];
   const chipHtml = chips.map((c) => {
@@ -356,6 +377,7 @@ function helpPane(ctx) {
   return '<div class="st-set-pane" role="tabpanel" id="st-set-panel-help" aria-labelledby="st-set-tab-help">' +
     paneTitle(L('帮助', 'Help')) +
     '<div class="help-search"><span class="help-search-ic">' + icon('search', 'sm') + '</span><input class="input" type="search" data-help-search data-focus-key="help:search" placeholder="' + L('搜索设置项与常见问题', 'Search settings and common questions') + '" aria-label="' + L('搜索设置项与常见问题', 'Search settings and common questions') + '"></div>' +
+    feedbackPaneHtml() +
     '<div class="notify-sec-label">' + L('常见问题', 'Common questions') + '</div>' +
     '<div class="help-chips">' + chipHtml + '</div>' +
     '<div class="help-list">' + qHtml + '<div class="help-empty" data-help-empty hidden>' + L('没有找到相关问题，换个关键词试试', 'No matching questions — try another keyword') + '</div></div>' +
@@ -398,7 +420,8 @@ const SEARCH_ALIASES = {
   shortcuts: ['快捷键 上一题 下一题 提交 标记 草稿板 计算器 录制', 'keyboard shortcut hotkey prev next submit mark scratch calculator'],
   about: ['关于 版本 更新 检查更新 新版本 工作室 三把刷', 'about version updates check for updates new version studio sanbashua'],
   data: ['云端 备份 同步 恢复 导出 导入 空间 扩容 缓存 清理 数据 统计 本机', 'cloud backup sync restore export import space quota cache clear data local storage'],
-  appearance: ['主题 字号 侧栏 颜色 主题色 圆角 密度 字体 外观 深色 浅色', 'theme font size sidebar accent color radius density font appearance dark light']
+  appearance: ['主题 字号 侧栏 颜色 主题色 圆角 密度 字体 外观 深色 浅色', 'theme font size sidebar accent color radius density font appearance dark light'],
+  help: ['帮助 反馈 问题反馈 意见 建议 报错 常见问题 搜索', 'help feedback bug report suggestion common questions search']
 };
 function buildNavSearchIndex(ctx) {
   if (navSearchIndex) return navSearchIndex;
@@ -1521,6 +1544,20 @@ function onLayerClick(e) {
     activateCat(helpJump.getAttribute('data-help-jump'), { focus: true });
     return;
   }
+  const fbCat = t.closest('[data-feedback-cat]');
+  if (fbCat && sheetLayer) {
+    sheetLayer.querySelectorAll('[data-feedback-cat]').forEach((b) => {
+      const on = b === fbCat;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    return;
+  }
+  const fbSubmit = t.closest('[data-feedback-submit]');
+  if (fbSubmit) {
+    submitFeedbackForm(fbSubmit);
+    return;
+  }
   const checkUpdate = t.closest('[data-check-update]');
   if (checkUpdate) {
     runCheckUpdate(checkUpdate);
@@ -2038,10 +2075,66 @@ function onLayerClick(e) {
   }
 }
 
+function submitFeedbackForm(btn) {
+  if (!sheetLayer || btn.getAttribute('data-busy') === '1') return;
+  let signed = false;
+  try { signed = Boolean(getSession()); } catch (e) { signed = false; }
+  if (!signed) {
+    toast(L('请先登录云账户，再提交反馈', 'Sign in to a cloud account before sending feedback'));
+    document.dispatchEvent(new CustomEvent('cuoti:open-cloud'));
+    return;
+  }
+  const card = sheetLayer.querySelector('[data-feedback-card]');
+  if (!card) return;
+  const textEl = card.querySelector('[data-feedback-text]');
+  const contactEl = card.querySelector('[data-feedback-contact]');
+  const catEl = card.querySelector('[data-feedback-cat].is-on');
+  const msgEl = card.querySelector('[data-feedback-msg]');
+  const content = textEl ? String(textEl.value || '').trim() : '';
+  if (content.length < 5) {
+    toast(L('请至少输入 5 个字，方便我们定位问题', 'Please enter at least 5 characters so we can help'));
+    if (textEl) textEl.focus();
+    return;
+  }
+  const oldLabel = btn.textContent;
+  btn.setAttribute('data-busy', '1');
+  btn.disabled = true;
+  btn.textContent = L('提交中…', 'Sending…');
+  if (msgEl) { msgEl.hidden = true; msgEl.textContent = ''; }
+  submitFeedback({ category: catEl ? catEl.getAttribute('data-feedback-cat') : 'bug', content, contact: contactEl ? contactEl.value : '' })
+    .then(() => {
+      toast(L('反馈已提交，感谢你的帮助', 'Feedback sent — thank you'));
+      if (textEl) textEl.value = '';
+      if (contactEl) contactEl.value = '';
+      const count = card.querySelector('[data-feedback-count]');
+      if (count) count.textContent = '0 / 2000';
+      if (msgEl) {
+        msgEl.textContent = L('已收到你的反馈，我们会尽快查看。', 'Your feedback has been received.');
+        msgEl.hidden = false;
+      }
+    })
+    .catch((err) => {
+      toast(L('反馈提交失败：') + translateText(friendlyError(err, '网络异常，请稍后重试')));
+    })
+    .then(() => {
+      if (btn.isConnected) {
+        btn.removeAttribute('data-busy');
+        btn.disabled = false;
+        btn.textContent = oldLabel;
+      }
+    });
+}
+
 function onLayerInput(e) {
   const t = e.target;
   if (t && t.matches && t.matches('[data-set-search]')) { setNavSearch(t.value, false); return; }
   if (t && t.matches && t.matches('[data-help-search]')) { filterHelp(t.value); return; }
+  if (t && t.matches && t.matches('[data-feedback-text]')) {
+    const card = t.closest('[data-feedback-card]');
+    const count = card && card.querySelector('[data-feedback-count]');
+    if (count) count.textContent = String(String(t.value || '').length) + ' / 2000';
+    return;
+  }
   if (t && t.matches && t.matches('[data-accent-custom]')) {
     const hex = String(t.value || '');
     if (/^#[0-9a-fA-F]{6}$/.test(hex)) {

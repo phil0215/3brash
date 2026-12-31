@@ -41,6 +41,7 @@ const IDENTITY_KEY = 'cuoti:identity:v1';
 const TABLE = 'sync_state';
 const PROFILE_TABLE = 'profiles';
 const NOTICE_TABLE = 'quota_notices';
+const FEEDBACK_TABLE = 'feedback';
 const GUEST_MS = 3 * 24 * 3600 * 1000; // 游客体验上限：3 天
 const PASSWORD_MIN = 6;
 const PASSWORD_MAX = 64;
@@ -754,6 +755,27 @@ export function readQuotaUpgrade() {
     if (!o || typeof o !== 'object') return null;
     return { at: Number(o.at) || 0, mb: Number(o.mb) || 0 };
   } catch (e) { return null; }
+}
+
+// 提交问题反馈：写入独立的 feedback 表（owner_id 由数据库默认 auth.uid() 注入，仅本人可读写）。
+// 只发送用户主动填写的分类、正文、可选联系方式与版本/路由诊断信息，绝不附带错题、进度或本机数据。
+export async function submitFeedback(raw) {
+  const c = getCloud();
+  if (!c || !currentSession) throw new Error('not-signed-in');
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const category = ['bug', 'idea', 'other'].indexOf(src.category) !== -1 ? src.category : 'bug';
+  const content = String(src.content || '').trim();
+  const contact = String(src.contact || '').trim().slice(0, 120);
+  if (content.length < 5 || content.length > 2000) throw new Error('feedback-invalid');
+  const { error } = await c.database.from(FEEDBACK_TABLE).insert({
+    category,
+    content,
+    contact,
+    app_version: String(window.__STUDIO_BUILD || ''),
+    route: String(location.hash || '#/home'),
+  });
+  if (error) throw new Error(error.message || 'feedback-failed');
+  return true;
 }
 
 // 550 MB 超限满 7 天且未清理 / 导出 / 申请扩容：先发警告，再清除多余的约 50 MB（回到 500 MB 内）。
