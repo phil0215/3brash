@@ -296,7 +296,8 @@ function shellHtml() {
       '<nav class="st-nav" aria-label="主导航">' +
         navDeskGroups.map((g, gi) => (gi ? '<div class="st-nav-sep" aria-hidden="true"></div>' : '') +
           g.items.map(([r, label, ic, route, mode]) => '<a class="st-nav-item is-desktop-nav" href="#/' + r + '" data-route="' + route + '"' + (mode ? ' data-nav-mode="' + mode + '"' : '') + ' title="' + label + '" aria-label="' + label + '">' + icon(ic) + '<span>' + label + '</span>' +
-            (route === 'drill' ? '<span class="st-nav-badge" data-nav-count="due" hidden>0</span>' : '') + '</a>').join('')).join('') +
+            (route === 'drill' ? '<span class="st-nav-badge" data-nav-count="due" hidden>0</span>' : '') + '</a>').join('') +
+          (g.label === '词汇' ? '<a class="st-nav-item is-desktop-nav" href="/3brash/word/" target="_blank" rel="noopener" title="SAT 词汇星球 · 班级闯关与测评" aria-label="词汇星球">' + icon('globe') + '<span>词汇星球</span></a>' : '')).join('') +
         '<div class="st-nav-standalone"><a class="st-nav-item is-desktop-nav" href="#/warehouse" data-route="warehouse" title="总仓库" aria-label="总仓库">' + icon('layers') + '<span>总仓库</span></a></div>' +
         navMob.map(([r, label, ic, order]) => '<a class="st-nav-item is-mobile-only" href="#/' + r + '" data-route="' + r + '" data-mobile-order="' + order + '" title="' + label + '" aria-label="' + label + '">' + icon(ic) + '<span>' + label + '</span></a>').join('') +
         '<button class="st-nav-item st-more-btn" type="button" data-mobile-more aria-expanded="false" aria-controls="mobileMoreSheet" aria-label="更多功能">' + icon('menu') + '<span>更多</span></button>' +
@@ -310,7 +311,9 @@ function shellHtml() {
             '<button class="icon-btn" type="button" data-mobile-more-close aria-label="关闭">' + icon('close') + '</button></div>' +
           '<div class="st-sheet-links">' + moreGroups.map((g) => '<div class="st-sheet-group-label">' + g.label + '</div>' + g.links.map(([r, label, ic, desc, route, mode]) =>
             '<a class="st-sheet-link" href="#/' + r + '" data-sheet-route="' + route + '"' + (mode ? ' data-sheet-mode="' + mode + '"' : '') + '><span class="sl-ic">' + icon(ic) + '</span>' +
-              '<span class="sl-main"><b>' + label + '</b><small>' + desc + '</small></span>' + icon('chevronRight', 'sm') + '</a>').join('')).join('') +
+              '<span class="sl-main"><b>' + label + '</b><small>' + desc + '</small></span>' + icon('chevronRight', 'sm') + '</a>').join('') +
+            (g.label === '词汇' ? '<a class="st-sheet-link" href="/3brash/word/" target="_blank" rel="noopener"><span class="sl-ic">' + icon('globe') + '</span>' +
+              '<span class="sl-main"><b>词汇星球</b><small>SAT 词汇星球 · 班级闯关与测评</small></span>' + icon('chevronRight', 'sm') + '</a>' : '')).join('') +
             '<div class="st-sheet-standalone"><a class="st-sheet-link" href="#/warehouse" data-sheet-route="warehouse">' +
               '<span class="sl-ic">' + icon('layers') + '</span>' +
               '<span class="sl-main"><b>总仓库</b><small>查看并编辑数学与阅读的全部错题本</small></span>' + icon('chevronRight', 'sm') + '</a></div>' +
