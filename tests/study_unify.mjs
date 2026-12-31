@@ -325,7 +325,33 @@ async function run() {
     assert.equal(env.ls.get(K.rdL), beforeLast);
     console.log('[11/11] 阅读上一场成绩随备份导出/合并/恢复并支持失败回滚 OK');
   }
-  console.log('全站学习数据统一回归：11/11 全绿');
+  // 12) 连续打卡新口径：每天有效学习累计满 10 分钟才算打卡一天（跨来源累加；未满 10 分钟不断前一天的连续）
+  {
+    const S = await loadStore();
+    const DAY = 86400000;
+    const d0 = NOW - 2 * DAY, d1 = NOW - DAY, d2 = NOW;
+    const rec = (at, durationMs, extra = {}) => Object.assign({ finishedAt: at, total: 10, correct: 8, wrong: 2, pending: 0, blank: 0, durationMs }, extra);
+    assert.equal(S.STREAK_MIN_MS, 10 * 60 * 1000);
+    // 单日 9 分 59 秒 → 不算打卡
+    assert.equal(S.computeStreak([rec(d0 + 1000, 599000)], d0 + 5000), 0);
+    // 刚好 10 分钟 → 算 1 天
+    assert.equal(S.computeStreak([rec(d0 + 1000, 600000)], d0 + 5000), 1);
+    // 同一天多场跨来源累加：4 分钟 + 6 分钟 = 10 分钟 → 算 1 天
+    assert.equal(S.computeStreak([rec(d0 + 1000, 240000), rec(d0 + 5000, 360000)], d0 + 6000), 1);
+    // 全未作答的 20 分钟场次不算打卡
+    assert.equal(S.computeStreak([rec(d0 + 1000, 1200000, { correct: 0, wrong: 0, pending: 0, blank: 10 })], d0 + 5000), 0);
+    // 前两天都满 10 分钟，今天只学了 5 分钟 → 连续仍算 2 天（今天未满不提前清零）
+    const hist = [rec(d0 + 1000, 610000), rec(d1 + 1000, 300000), rec(d1 + 9000, 300000), rec(d2 + 1000, 300000)];
+    assert.equal(S.computeStreak(hist, d2 + 2000), 2);
+    // 今天补满第 10 分钟 → 连续变 3 天
+    hist.push(rec(d2 + 5000, 300000));
+    assert.equal(S.computeStreak(hist, d2 + 9000), 3);
+    // 中间断了一天（只有 5 分钟）→ 连续重新从今天算 1 天
+    const gap = [rec(d0 + 1000, 600000), rec(d1 + 1000, 299000), rec(d2 + 1000, 600000)];
+    assert.equal(S.computeStreak(gap, d2 + 5000), 1);
+    console.log('[12/12] 连续打卡：每天有效学习累计满 10 分钟算 1 天，跨来源累加/未满不断昨日/断档重算 OK');
+  }
+  console.log('全站学习数据统一回归：12/12 全绿');
 }
 
 run().catch((e) => { console.error(e); process.exit(1); });

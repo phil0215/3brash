@@ -4,7 +4,7 @@ import {
   loadHistory, loadStudyHistory, clearActiveSession, loadActiveSession, saveActiveSession,
   studioImport, studioImportBackup, resetStudioProgress, clearStudyRecords, clearStudyDrafts, sanitizeSettings, SHORTCUT_IDS, DEFAULT_SETTINGS,
   deleteCuotiCard as removeCuotiCard, deleteCuotiDoc as removeCuotiDoc, renameCuotiDoc as renameCuotiDocStore,
-  dayKey, computeStreak, recordAnswered
+  dayKey, computeStreak, recordAnswered, STREAK_RULE_TEXT
 } from './store.js';
 import { buildBoards } from './boards.js';
 import {
@@ -209,7 +209,7 @@ function sideProgressInner() {
       '<div class="sp-ring-val"><b>' + pct + '<i>%</i></b></div>' +
     '</div>' +
     '<div class="sp-info">' +
-      '<div class="sp-streak" title="连续打卡"><span class="sp-fire">' + icon('fire') + '</span><span class="sp-streak-t">连续打卡</span><b>' + streak + '</b><span class="sp-streak-u">天</span></div>' +
+      '<div class="sp-streak" title="' + STREAK_RULE_TEXT + '"><span class="sp-fire">' + icon('fire') + '</span><span class="sp-streak-t">连续打卡</span><b>' + streak + '</b><span class="sp-streak-u">天</span></div>' +
       '<div class="sp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + goal + '" aria-valuenow="' + clamped + '"><i style="width:' + pct + '%"></i></div>' +
       '<div class="sp-goal">今日目标 <b>' + done + '<span>/' + goal + '</span></b> 题</div>' +
     '</div>';

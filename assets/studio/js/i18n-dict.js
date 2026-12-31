@@ -380,6 +380,7 @@ export const EN = {
   "最近 17 周 · 完成量相对每日目标": "Last 17 weeks · volume relative to daily goal",
   "连续打卡": "Streak",
   "已连续打卡": "Current streak",
+  "每天学习满 10 分钟算 1 天（错题本 / 数学 / 阅读 / 刷词）": "10+ minutes of study a day counts as 1 day (notebook / math / reading / vocab)",
   "最高连续": "Best streak",
   "导出报告": "Export report",
   "输出报告": "Export report",

@@ -1,7 +1,7 @@
 // 三把刷 · 首页（精简实用版：今日目标与待练 + 最近错题 + 快捷入口）
 import {
   escapeHtml, fmtRelative, dayKey, getCardProgress, cardStatus,
-  statusLabel, computeStreak, recordAnswered, loadStudyHistory
+  statusLabel, computeStreak, recordAnswered, loadStudyHistory, STREAK_RULE_TEXT
 } from '../store.js';
 import { icon } from '../icons.js';
 import { bindBoardCards, boardProgressPct } from '../boardcard.js';
@@ -150,7 +150,7 @@ export function renderHome(root, ctx) {
           '<div class="hg-top"><span>今日目标</span><b>' + doneToday + '<small> / ' + goal + ' 题</small></b></div>' +
           '<div class="bar"><i style="width:' + goalPct + '%"></i></div>' +
           '<div class="hg-foot"><span>' + (doneToday >= goal ? '今天的目标已完成' : '再刷 ' + (goal - doneToday) + ' 题就达标') + '</span>' +
-            (settings.showHomeStreak !== false ? '<span class="hg-streak">' + icon('fire', 'sm') + '连续 ' + streak + ' 天</span>' : '') +
+            (settings.showHomeStreak !== false ? '<span class="hg-streak" title="' + STREAK_RULE_TEXT + '">' + icon('fire', 'sm') + '连续 ' + streak + ' 天</span>' : '') +
           '</div>' +
         '</div>' +
       '</header>' +

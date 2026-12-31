@@ -1100,13 +1100,25 @@ export function recordAnswered(rec) {
   return Math.max(0, toNonNegInt(rec.total) - toNonNegInt(rec.blank));
 }
 
+// 连续打卡门槛：每天有效学习（错题训练 + 数学训练/全真模考 + 阅读训练 + 刷词）累计满 10 分钟记 1 天。
+export const STREAK_MIN_MS = 10 * 60 * 1000;
+export const STREAK_RULE_TEXT = '每天学习满 10 分钟算 1 天（错题本 / 数学 / 阅读 / 刷词）';
 export function computeStreak(history, now) {
+  // 按自然日累加每场有效学习（答过题的记录）的用时；当天合计满 10 分钟才算打卡一天。
+  // 今天还没满 10 分钟时先按截至昨天计算，避免白天尚未学满时把连续天数误清零。
+  const dayMs = {};
+  (history || []).forEach((s) => {
+    if (!s || !s.finishedAt || recordAnswered(s) <= 0) return;
+    const ms = Math.max(0, Number(s.durationMs) || 0);
+    if (!ms) return;
+    const key = dayKey(s.finishedAt);
+    dayMs[key] = (dayMs[key] || 0) + ms;
+  });
   const days = new Set();
-  (history || []).forEach((s) => { if (s && s.finishedAt && recordAnswered(s) > 0) days.add(dayKey(s.finishedAt)); });
+  Object.keys(dayMs).forEach((key) => { if (dayMs[key] >= STREAK_MIN_MS) days.add(key); });
   let streak = 0;
   let d = new Date(now || Date.now());
   d.setHours(0, 0, 0, 0);
-  // if today has no session, streak can still count up to yesterday? conventional: streak stops unless today done; we count today or yesterday-start
   if (!days.has(dayKey(d.getTime()))) d.setTime(d.getTime() - DAY);
   while (days.has(dayKey(d.getTime()))) {
     streak++;

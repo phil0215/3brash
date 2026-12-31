@@ -1,5 +1,5 @@
 // 三把刷 · 侧栏底部账户栏 + 头像快捷设置菜单 + 设置窗「账户与资料」面板
-import { escapeHtml, loadProfile, saveProfile, sanitizeProfile, summarizeCards, computeStreak, loadStudyHistory } from '../store.js';
+import { escapeHtml, loadProfile, saveProfile, sanitizeProfile, summarizeCards, computeStreak, loadStudyHistory, STREAK_RULE_TEXT } from '../store.js';
 import { icon } from '../icons.js';
 import { toast, openModal, confirmDialog } from '../ui.js';
 import { getLang, setLang, translateText, translateTree, getLanguages, getLangMeta } from '../i18n.js';
@@ -239,7 +239,7 @@ function statsHtml(ctx) {
   return '<div class="acct-stats">' +
     '<div class="acct-stat"><b>' + sum.total + '</b><span>错题</span></div>' +
     '<div class="acct-stat"><b>' + sum.mastered + '</b><span>已掌握</span></div>' +
-    '<div class="acct-stat"><b>' + streak + ' 天</b><span>连续打卡</span></div>' +
+    '<div class="acct-stat" title="' + STREAK_RULE_TEXT + '"><b>' + streak + ' 天</b><span>连续打卡</span></div>' +
   '</div>';
 }
 

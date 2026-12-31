@@ -2,7 +2,7 @@
 import {
   escapeHtml, DAY, dayKey, fmtDate, fmtRelative, getCardProgress,
   cardStatus, statusLabel, isDue, summarizeCards, computeStreak, loadProgress, saveProgress,
-  recordAnswered, loadStudyHistory
+  recordAnswered, loadStudyHistory, STREAK_RULE_TEXT
 } from '../store.js';
 import { icon } from '../icons.js';
 import { emptyBlock, confirmDialog, toast } from '../ui.js';
@@ -117,7 +117,7 @@ export function renderPlan(root, ctx) {
           '<h2>' + (queue.length ? '今天还有 <em>' + queue.length + '</em> 道错题等你重做' : (cards.length ? '今天的复习队列已经清空' : '还没有可安排复习的错题')) + '</h2>' +
           '<div class="ph-meta">' +
             '<span>' + icon('clock', 'sm') + ' 预计 ' + (estMin ? '约 ' + estMin + ' 分钟' : (cards.length ? '已完成' : '暂无安排')) + '</span>' +
-            '<span>' + icon('fire', 'sm') + ' 连续打卡 ' + streak + ' 天</span>' +
+            '<span title="' + STREAK_RULE_TEXT + '">' + icon('fire', 'sm') + ' 连续打卡 ' + streak + ' 天</span>' +
             '<span>' + icon('layers', 'sm') + ' 已掌握 ' + summary.mastered + ' / ' + summary.total + '</span>' +
           '</div>' +
           '<div class="ph-goal">' +
@@ -186,7 +186,7 @@ export function renderPlan(root, ctx) {
               '</div>' +
             '</div>' +
             '<div class="hm-foot"><span class="small muted">从 ' + fmtDate(hm.start) + ' 到 ' + (hm.end > hm.today ? '今天' : fmtDate(hm.end)) + '</span>' +
-              '<span class="small muted">已连续打卡 <b>' + streak + '</b> 天</span></div>' +
+              '<span class="small muted" title="' + STREAK_RULE_TEXT + '">已连续打卡 <b>' + streak + '</b> 天</span></div>' +
           '</div>' +
         '</section>' +
 
